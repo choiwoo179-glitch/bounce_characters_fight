@@ -417,10 +417,37 @@ p {
    ========================================================================== */
 .music-control {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  width: min(100%, 540px);
-  gap: clamp(6px, 2vw, 16px);
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  align-items: center;
+  width: min(100%, 660px);
+  gap: clamp(6px, 2vw, 14px);
   padding: 2px 0;
+}
+
+.damage-text-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid #637487;
+  border-radius: 7px;
+  background: #202e3d;
+  color: #e5f1ff;
+  font-size: clamp(10px, 2.4vw, 12px);
+  font-weight: 700;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+
+.damage-text-toggle[aria-pressed="true"] {
+  border-color: var(--lime);
+  color: var(--lime);
+}
+
+.damage-text-toggle[aria-pressed="false"] {
+  opacity: 0.7;
+  color: var(--muted);
 }
 
 .audio-control-row {
@@ -3515,6 +3542,7 @@ body.battle-theme.practice-mode #arena {
     <div class="music-control" role="group" aria-label="소리 설정">
       <div class="audio-control-row"><button type="button" id="bgmToggle" class="audio-toggle" aria-pressed="true" aria-label="배경음악 끄기"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="speaker-body" d="M4 12h6l8-7v22l-8-7H4z"/><path class="speaker-waves" d="M22 11c3 3 3 7 0 10m4-14c5 5 5 13 0 18"/><path class="speaker-cross" d="M6 5l21 22M27 5L6 27"/></svg></button><label id="musicHint" for="bgmVolume">배경음악</label><input id="bgmVolume" aria-label="배경음악 음량" type="range" min="0" max="100" step="1" value="50"><output id="bgmPercent" for="bgmVolume">50%</output></div>
       <div class="audio-control-row"><button type="button" id="sfxToggle" class="audio-toggle" aria-pressed="true" aria-label="효과음 끄기"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="speaker-body" d="M4 12h6l8-7v22l-8-7H4z"/><path class="speaker-waves" d="M22 11c3 3 3 7 0 10m4-14c5 5 5 13 0 18"/><path class="speaker-cross" d="M6 5l21 22M27 5L6 27"/></svg></button><label for="sfxVolume">효과음</label><input id="sfxVolume" aria-label="효과음 음량" type="range" min="0" max="100" step="1" value="100"><output id="sfxPercent" for="sfxVolume">100%</output></div>
+      <button type="button" id="damageTextToggle" class="damage-text-toggle" aria-pressed="true" aria-label="데미지 숫자 표시 끄기">피해량 ON</button>
     </div>
     </header>
     <div id="error" class="error hidden" role="alert"></div>
@@ -20548,6 +20576,26 @@ function updateBanners() {
   }
 }
 
+const DAMAGE_TEXT_KEY = "bcf_damage_text_v1";
+let damageTextEnabled = (() => {
+  try { return localStorage.getItem(DAMAGE_TEXT_KEY) !== "0"; } catch { return true; }
+})();
+
+function updateDamageTextSwitch() {
+  const btn = $("damageTextToggle");
+  if (!btn) return;
+  btn.setAttribute("aria-pressed", String(damageTextEnabled));
+  btn.setAttribute("aria-label", damageTextEnabled ? "데미지 숫자 표시 끄기" : "데미지 숫자 표시 켜기");
+  btn.textContent = damageTextEnabled ? "피해량 ON" : "피해량 OFF";
+}
+
+function setDamageTextEnabled(enabled) {
+  damageTextEnabled = !!enabled;
+  try { localStorage.setItem(DAMAGE_TEXT_KEY, damageTextEnabled ? "1" : "0"); } catch {}
+  if (!damageTextEnabled) clearFloatingTexts();
+  updateDamageTextSwitch();
+}
+
 const activeFloatingTexts = [];
 const _floatProj = new THREE.Vector3();
 
@@ -20565,7 +20613,7 @@ function ensureFloatingTextLayer() {
 }
 
 function spawnFloatingText(worldX, worldZ, text, kind = "damage") {
-  if (headless || !camera || reducedGraphics() || !text) return;
+  if (headless || !camera || !damageTextEnabled || !text) return;
   const layer = ensureFloatingTextLayer();
   if (!layer) return;
   if (activeFloatingTexts.length >= 22) {
@@ -20588,7 +20636,7 @@ function spawnFloatingText(worldX, worldZ, text, kind = "damage") {
 }
 
 function queueFloatingHeal(actor, gained) {
-  if (headless || reducedGraphics() || !actor) return;
+  if (headless || !damageTextEnabled || !actor) return;
   if (gained >= 18) {
     spawnFloatingText(actor.x, actor.z, "+" + Math.round(gained), "heal");
     return;
@@ -38774,7 +38822,9 @@ function showBalanceSimReport(options = {}) {
   ($("sfxToggle").onclick = () => setEffectsEnabled(muted)),
   $("homeBgmToggle") && ($("homeBgmToggle").onclick = () => setMusicEnabled(!musicEnabled)),
   $("homeSfxToggle") && ($("homeSfxToggle").onclick = () => setEffectsEnabled(muted)),
+  $("damageTextToggle") && ($("damageTextToggle").onclick = () => setDamageTextEnabled(!damageTextEnabled)),
   updateAudioSwitches(),
+  updateDamageTextSwitch(),
   configureGameAudioSession(),
   document.addEventListener("pointerdown", unlockGameAudio),
   document.addEventListener("keydown", unlockGameAudio),
