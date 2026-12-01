@@ -2759,6 +2759,12 @@ body.battle-theme.practice-mode #arena {
   overflow-wrap: anywhere;
 }
 
+.desc-dmg { font-weight: 800; color: #ffffff; }
+.desc-dmg-200 { color: #ffd84d; }
+.desc-dmg-300 { color: #ff5252; }
+.desc-heal { font-weight: 800; color: #5ee89c; }
+.desc-vamp { font-weight: 800; color: #ff5c4d; }
+
 #practiceSkills {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
@@ -3581,12 +3587,15 @@ body.battle-theme.practice-mode #arena {
           <button type="button" id="practiceMode">연습 모드</button>
         </div>
           <div class="home-version" aria-label="버전 정보">
-            <span>최종 수정 <time datetime="2026-11-29">2026.11.29</time></span>
+            <span>최종 수정 <time datetime="2026-12-01">2026.12.01</time></span>
             <span>캐릭터 <span id="homeCharacterCount"></span>명</span>
             <button type="button" id="openPatchNotes" class="patch-notes-btn">패치 노트</button>
           </div>
           <template id="patchNotesTemplate">
-                <strong>최신 패치 · 모드 선택과 파워 아이템</strong>
+                <strong>최신 패치 · 신규 일반 스킬 2종 · 스킬 설명 강조 · 밸런스 조정</strong>
+                <p>몽키 D. 루피의 일반 스킬 [고무고무 바주카포]와 히메지마 교메이의 일반 스킬 [사문암 쌍극]을 추가했습니다(기존 일반 스킬과 각 50% 확률). 스킬 설명에서 피해량(200 이상 노랑, 300 이상 빨강), 회복량(초록), 흡혈(다홍)을 색상 볼드로 강조합니다.</p>
+                <p>고죠 창 투사체 제거, 티치 쿠로우즈 적중 시 MP 25 회복, 나오야 10중첩 시 스페셜 사용 전까지 MP 회복·일반기 제한, 사카즈키 화상 대상 추가 피해 +30, 사황 루피 니카 번개 약추적 등 18명 이상의 밸런스와 스킬 설명을 조정했습니다.</p>
+                <strong>이전 패치 · 모드 선택과 파워 아이템</strong>
                 <p>대전 전 배속과 스킬 조작, 아이템 모드를 선택할 수 있습니다. 파워 아이템은 7초마다 등장합니다.</p>
                 <strong>이전 패치 · 방위대 전투 밸런스</strong>
                 <p>키코루의 도끼 사거리와 착지 추적, 호시나의 돌진과 반격, 미나의 포격과 조준을 강화했습니다.</p>
@@ -3864,6 +3873,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   "STONE_WHIRLWIND": "./assets/sfx/STONE_WHIRLWIND.mp3",
   "RIKA_MANIFESTATION": "./assets/sfx/RIKA_MANIFESTATION.mp3",
   "STONE_FLAIL": "./assets/sfx/STONE_FLAIL.mp3",
+  "STONE_DUAL_CHAIN": "./assets/sfx/gyomei_skill_2.mp3",
+  "GUM_GUM_BAZOOKA": "./assets/sfx/gomugomu-bazuka.mp3",
   "EXPLOSION_DRIVE": "./assets/sfx/EXPLOSION_DRIVE.mp3",
   "HOWITZER_IMPACT": "./assets/sfx/HOWITZER_IMPACT.mp3",
   "ORA_RUSH": "./assets/sfx/ORA_RUSH.mp3",
@@ -4095,6 +4106,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   "CHIDORI": "./assets/skill-banners/CHIDORI.webp",
   "SUSANOO": "./assets/skill-banners/SUSANOO.webp",
   "GUM_GUM_GATLING": "./assets/skill-banners/GUM_GUM_GATLING.webp",
+  "GUM_GUM_BAZOOKA": "./assets/skill-banners/gomugomu-bazuka.webp",
   "GEAR_THIRD_GIANT_PISTOL": "./assets/skill-banners/GEAR_THIRD_GIANT_PISTOL.webp",
   "DESTRUCTIVE_DEATH_AIR_TYPE": "./assets/skill-banners/DESTRUCTIVE_DEATH_AIR_TYPE.webp",
   "COMPASS_NEEDLE_DISORDER": "./assets/skill-banners/COMPASS_NEEDLE_DISORDER.webp",
@@ -4124,6 +4136,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   "CRESCENT_SLASH": "./assets/skill-banners/CRESCENT_SLASH.webp",
   "MOONLIGHT_BARRAGE": "./assets/skill-banners/MOONLIGHT_BARRAGE.webp",
   "STONE_FLAIL": "./assets/skill-banners/STONE_FLAIL.webp",
+  "STONE_DUAL_CHAIN": "./assets/skill-banners/gyomei_skill_2.webp",
   "STONE_WHIRLWIND": "./assets/skill-banners/STONE_WHIRLWIND.webp",
   "PROJECTION_SORCERY": "./assets/skill-banners/PROJECTION_SORCERY.webp",
   "PROJECTION_BARRAGE": "./assets/skill-banners/PROJECTION_BARRAGE.webp",
@@ -5476,6 +5489,70 @@ function advanceStoneFlail(shot, dt) {
   return alive;
 }
 
+function advanceStoneDualChain(shot, dt) {
+  if (!shot.a.alive) {
+    removeMesh(shot.chain);
+    removeMesh(shot.mesh);
+    return false;
+  }
+  if (shot.returning) {
+    const toOwner = unit(shot.a.x - shot.x, shot.a.z - shot.z);
+    shot.dx = toOwner.x;
+    shot.dz = toOwner.z;
+  }
+  const fromX = shot.x;
+  const fromZ = shot.z;
+  let distance = (shot.returning ? shot.returnSpeed : shot.speed) * dt;
+  let alive = true;
+  let wall = false;
+  if (shot.returning) {
+    distance = Math.min(distance, Math.hypot(shot.a.x - shot.x, shot.a.z - shot.z));
+  } else {
+    distance = Math.min(distance, shot.remaining);
+    const bounded = boundedTravel(shot, { x: shot.dx, z: shot.dz }, distance, 0);
+    wall =
+      bounded < distance ||
+      Math.abs(shot.x + shot.dx * distance) >= W / 2 - 1e-8 ||
+      Math.abs(shot.z + shot.dz * distance) >= H / 2 - 1e-8;
+    distance = bounded;
+  }
+  shot.x += shot.dx * distance;
+  shot.z += shot.dz * distance;
+  if (!shot.returning) shot.remaining -= distance;
+  let hitEnemy = false;
+  for (const enemy of opmProjectileActors()) {
+    if (
+      enemy !== shot.a &&
+      enemy.alive &&
+      !shot.hit.has(enemy) &&
+      segmentDistance(enemy.x, enemy.z, fromX, fromZ, shot.x, shot.z) <= actorRadius(enemy) + shot.width / 2
+    ) {
+      if (reflectAlchemyShot(shot, enemy, fromX, fromZ, shot.damage, shot.width / 2)) {
+        removeMesh(shot.chain);
+        return false;
+      }
+      shot.hit.add(enemy);
+      hurt(shot.a, enemy, shot.damage, "skill", 0, { statsSkill: "STONE_DUAL_CHAIN" });
+      hitEnemy = true;
+    }
+  }
+  if (!shot.returning && (wall || hitEnemy || shot.remaining <= 1e-8)) {
+    shot.returning = true;
+  } else if (shot.returning && Math.hypot(shot.a.x - shot.x, shot.a.z - shot.z) < 1e-5) {
+    alive = false;
+  }
+  if (alive && shot.mesh) {
+    shot.mesh.position.set(shot.x, 1.8, shot.z);
+    shot.mesh.rotation.y = Math.atan2(shot.dx, shot.dz);
+    updateExtraChain(shot);
+  }
+  if (!alive) {
+    removeMesh(shot.chain);
+    removeMesh(shot.mesh);
+  }
+  return alive;
+}
+
 function collisionDamagePreview(e) {
   if (kenpachiBankaiActive(e)) return 110;
   return (
@@ -5933,7 +6010,7 @@ function useShambles(e) {
           touch: !0,
           last: t,
         });
-  hurt(e, a, 70);
+  hurt(e, a, 74);
   for (const e of [-1, 1]) beam(a.x - 2, a.z - 2 * e, a.x + 2, a.z + 2 * e, 12975103, 0.4, 0.35);
   (fx("ring", e.x, e.z, 2, 4775423, 0.4), (e.busy = t + 0.3));
 }
@@ -6042,17 +6119,35 @@ function updateTrioObjects(e) {
         Math.hypot(a.x - e.x, a.z - e.z) <= 2 * R &&
         ((a.projectionStacks = (a.projectionStacks || 0) + 1),
         removeMesh(e.mesh),
-        heal(a, 22),
+        heal(a, 17),
         fx("ring", a.x, a.z, 2, 4303615, 0.3),
         1)
       );
     })));
+  const destroyBlueShot = (orb, ox, oz, list) =>
+    list.filter((s) => {
+      const owner = s.a || s.owner;
+      if (!owner || owner === orb.owner) return true;
+      const sr = s.bleachKind === "getsuga" ? 5 : (s.r ?? (s.width || 0.4) / 2);
+      if (segmentDistance(s.x, s.z, ox, oz, orb.x, orb.z) <= 0.7 * R + sr) {
+        removeMesh(s.mesh);
+        removeMesh(s.chain);
+        return false;
+      }
+      return true;
+    });
   for (const a of blueOrbs) {
     const o = a.x,
       n = a.z;
     ((a.angle += (TRIO_CONFIG.blueSpeed / TRIO_CONFIG.blueRadius) * e),
       (a.x = a.owner.x + TRIO_CONFIG.blueRadius * Math.cos(a.angle)),
       (a.z = a.owner.z + TRIO_CONFIG.blueRadius * Math.sin(a.angle)));
+    shots = destroyBlueShot(a, o, n, shots);
+    extraShots = destroyBlueShot(a, o, n, extraShots);
+    iceBalls = destroyBlueShot(a, o, n, iceBalls);
+    iceBirds = destroyBlueShot(a, o, n, iceBirds);
+    newcomerMissiles = destroyBlueShot(a, o, n, newcomerMissiles);
+    higurumaGavels = destroyBlueShot(a, o, n, higurumaGavels);
     for (const e of opmProjectileActors())
       if (e !== a.owner && e.alive) {
         const s = segmentDistance(e.x, e.z, o, n, a.x, a.z) <= 0.7 * R + actorRadius(e),
@@ -6401,7 +6496,11 @@ function emperorProjectile(e, a) {
     4388570,
   );
   const o = shots[shots.length - 1];
-  if (((o.emperorType = "NIKA_LIGHTNING"), headless || !world)) return;
+  o.emperorType = "NIKA_LIGHTNING";
+  o.homingTarget = a;
+  o.homingTurn = 1.1;
+  o.until = t + 10;
+  if (headless || !world) return;
   removeMesh(o.mesh);
   const n = new THREE.Group(),
     s = [
@@ -7395,7 +7494,7 @@ function shatterIce(e, a = !1) {
     o.owner.alive &&
       e.alive &&
       ("age" === o.kind || a) &&
-      withDamageOrigin(o.owner, o.specialSource, () => hurt(o.owner, e, a ? 80 : 90, "skill", 0, {statsSkill:o.kind === "age" ? "ICE_AGE" : "ICE_BALL"})),
+      withDamageOrigin(o.owner, o.specialSource, () => hurt(o.owner, e, 90, "skill", 0, {statsSkill:o.kind === "age" ? "ICE_AGE" : "ICE_BALL"})),
     fx("ring", e.x, e.z, 1.6 * actorRadius(e), 11859711, 0.4),
     !headless && world)
   ) {
@@ -7614,8 +7713,8 @@ function updateKuzanObjects(e) {
         a.mesh && (a.mesh.position.set(a.x, 1.4, a.z), (a.mesh.rotation.y += 5 * e)),
         !(
           !opmPhasing(o) && segmentDistance(o.x, o.z, s, i, a.x, a.z) <= actorRadius(o) + 0.9 &&
-          (reflectAlchemyShot(a,o,s,i,80,.9,50,"special") ||
-            (withDamageOrigin(a.owner, !0, () => hurt(a.owner, o, 80, "skill", 0, {statsSkill:"ICE_BALL"})),
+          (reflectAlchemyShot(a,o,s,i,90,.9,50,"special") ||
+            (withDamageOrigin(a.owner, !0, () => hurt(a.owner, o, 90, "skill", 0, {statsSkill:"ICE_BALL"})),
           freezeActor(a.owner, o, "ball"),
           removeMesh(a.mesh),
           1))
@@ -8468,9 +8567,19 @@ function useMagmaSkill(actor, target) {
   executeSkillVariant(actor, target, randomMagmaSkill(), MAGMA_NAMES, true);
 }
 
+function isTargetBurning(target) {
+  return !!(
+    target?.magmaBurns?.length ||
+    target?.burns?.length ||
+    (target?.royBurn?.remaining > 0) ||
+    (target?.teachBurn?.until > t)
+  );
+}
+
 function queueMagmaHit(e, a, o, n, s, i = null, banner = "MEIGO") {
+  const bonus = (banner === "DAI_FUNKA" || banner === "MEIGO") && isTargetBurning(a) ? 30 : 0;
   const r = damageQueue.length;
-  (hurt(e, a, o),
+  (hurt(e, a, o + bonus),
     damageQueue.length > r &&
       Object.assign(damageQueue[damageQueue.length - 1], {
         magmaCap: i,
@@ -8510,7 +8619,7 @@ function magmaShot(e, a, o = !1, n = null) {
     o ? 45 : 30,
     s * (o ? 1 : 1.38),
     2 * BASE_ARENA_DIAGONAL,
-    o ? 70 : 120,
+    o ? 70 : 100,
     16730902,
   );
   const i = shots[shots.length - 1];
@@ -8541,7 +8650,7 @@ function useMeigo(e, a, o) {
   n &&
     (dash(e, n, 24, 62.5, 2.3 * actorRadius(e), 0, 0.3),
     (e.dash.extraType = "magma"),
-    (e.dash.onHit = (a) => queueMagmaHit(e, a, 120, 3, 10)));
+    (e.dash.onHit = (a) => queueMagmaHit(e, a, 100, 3, 10)));
 }
 
 function useRyuseiKazan(e, a) {
@@ -8751,7 +8860,7 @@ function useAmaNoMurakumo(e) {
     if (!o || 3 === a.count) return ((e.lightSwordRush = null), void updateLightSword(e));
     ((a.stage = "dash"),
       a.count++,
-      dash(e, { x: o.x, z: o.z }, 15, 62.5, 2 * actorRadius(e), 0, 0.5, !1, next),
+      dash(e, { x: o.x, z: o.z }, 15, 62.5, 2 * actorRadius(e), 0, 0.35, !1, next),
       (e.dash.extraType = "lightSword"),
       (e.dash.onHit = (o) => {
         (a.hits.has(o)
@@ -8847,8 +8956,13 @@ function rikaActive(e) {
   return !!e.rikaUntil && e.rikaUntil > t + 1e-8;
 }
 
+function naoyaMpLocked(actor) {
+  return actor?.d?.id === "naoya" && (actor.projectionStacks || 0) >= 10;
+}
+
 function gainResource(actor, resource, amount, showRecovery = false) {
   const recipient = amount > 0 ? higurumaConfiscator(actor) || actor : actor;
+  if (resource === "mp" && amount > 0 && naoyaMpLocked(recipient)) return;
   const before = recipient[resource];
   recipient[resource] = Math.min(opmResourceMax(recipient, resource), before + amount);
   if (resource === "mp" && recipient.mp > before && (showRecovery || recipient !== actor))
@@ -9407,7 +9521,7 @@ function applyQueuedDamage() {
       o > 0 && e.guyNightHit && damageQueue.push({a:e.a,b:e.a,n:0,guyRecoil:true}),
        o > 0 && e.zipHandHit && e.zipHandHit(),
        o > 0 && e.arrivederciStop && stopArrivederciTarget(e.b),
-      o > 0 && e.teachGrab && startTeachGrab(e.teachGrab, e.b),
+      o > 0 && e.teachGrab && (mpGain(e.teachGrab, 25, true), startTeachGrab(e.teachGrab, e.b)),
       o > 0 &&
         e.magmaBurn &&
         (e.magmaCap && e.magmaCap.set(e.b, (e.magmaCap.get(e.b) || 0) + 1),
@@ -9543,7 +9657,7 @@ function usePurgatoryOnigiri(e, a, o) {
     return;
   }
   ((e.busy = t + EXTRA_DEFAULTS.trailDuration),
-    fireFan(e, o, [-15, 0, 15], 70, 0.8 * R, 70, 4386168),
+    fireFan(e, o, [-15, 0, 15], 70, 0.8 * R, 80, 4386168, !1, new Map(), 2),
     extraSignal(e, "PURGATORY_ONIGIRI", "launch"));
 }
 
@@ -9776,6 +9890,43 @@ function useStoneFlail(e, a, o) {
     extraSignal(e, "STONE_FLAIL", "throw"));
 }
 
+function useStoneDualChain(e) {
+  hold(e, 1);
+  e.busy = t + 1.3;
+  schedule(e, 1, () => {
+    const target = nearest(e);
+    if (!target) return;
+    const base = Math.atan2(target.z - e.z, target.x - e.x);
+    const halfSpread = (7.5 * Math.PI) / 180;
+    const specs = [
+      { weapon: "axe", angle: base - halfSpread, width: 3, damage: 80 },
+      { weapon: "flail", angle: base + halfSpread, width: 4, damage: 100 },
+    ];
+    for (const spec of specs) {
+      const s = {
+        a: e,
+        x: e.x,
+        z: e.z,
+        dx: Math.cos(spec.angle),
+        dz: Math.sin(spec.angle),
+        remaining: 20,
+        width: spec.width,
+        damage: spec.damage,
+        speed: 75,
+        returnSpeed: 100,
+        hit: new Set(),
+        kind: "dualChain",
+        weapon: spec.weapon,
+        returning: false,
+        mesh: null,
+      };
+      extraShots.push(s);
+      makeExtraShotMesh(s);
+    }
+    extraSignal(e, "STONE_DUAL_CHAIN", "throw");
+  });
+}
+
 function useStoneWhirlwind(e) {
   ((e.busy = t + 1.9),
     (e.extraReduce = { until: t + 1.9, value: 0.4, banner: "STONE_WHIRLWIND" }),
@@ -9783,7 +9934,7 @@ function useStoneWhirlwind(e) {
     schedule(e, 0.4, () => extraSignal(e, "STONE_WHIRLWIND", "spinStart")));
   for (let a = 0; a < 4; a++)
     schedule(e, 0.4 + 0.3 * a, () => {
-      (circleAttack(e, 15, 45, 13087871), extraSignal(e, "STONE_WHIRLWIND", "hit", { index: a }));
+      (circleAttack(e, 6, 45, 13087871), extraSignal(e, "STONE_WHIRLWIND", "hit", { index: a }));
     });
   schedule(e, 1.9, () => {
     const impact = { x: e.x, z: e.z };
@@ -9887,7 +10038,7 @@ function castSkill(e, a) {
   if (arrivederciStopped(e)) return false;
   if(!a && e?.d.skillType==="PAIN_CHOICE"){e.painPending??=(Math.random()<.6?"SHINRA_TENSEI":"BANSHO_TENIN");if(e.painPending==="SHINRA_TENSEI" && t<(e.shinraReady||0))return false;}
   if (e?.guyTransformUntil > t) return false;
-  if (!a && e && tengenFestivalActive(e)) return !1;
+  if (!a && e && (tengenFestivalActive(e) || naoyaMpLocked(e))) return !1;
   if (bitesMovement || ballFrozen(e)) return !1;
   if (hollowPurpleReady(e)) return castHollowPurple(e);
   if (timeStop || !e || !e.alive || e.busy > t + 1e-8 || e.dash) return !1;
@@ -9945,9 +10096,15 @@ function castSkill(e, a) {
       a &&
       (s = 2 * e.hp <= e.maxHp && !e.bitesUsed ? "BITES_THE_DUST" : "SHEER_HEART_ATTACK"),
     "DIVINE_DOG" === s && (s = randomMegumiSummon()),
+    !n && "GUM_GUM_GATLING" === s && (s = Math.random() < 0.5 ? "GUM_GUM_GATLING" : "GUM_GUM_BAZOOKA"),
+    !n && "STONE_FLAIL" === s && (s = Math.random() < 0.5 ? "STONE_FLAIL" : "STONE_DUAL_CHAIN"),
     n && ((e.teachCopied = null), (e.copiedType = s)),
     (e.castName =
       {
+        GUM_GUM_GATLING: "고무고무 개틀링건",
+        GUM_GUM_BAZOOKA: "고무고무 바주카포",
+        STONE_FLAIL: "바위의 호흡 · 천면 부수기",
+        STONE_DUAL_CHAIN: "사문암 쌍극",
         ZIP_AMBUSH:"지퍼 기습", ARI_RUSH:"아리아리 러쉬", ARRIVEDERCI:"아리베데르치", MUDA_RUSH:"더 월드 · 무다무다 러쉬", DIO_THE_WORLD:"더 월드 · 시간정지", SHINRA_TENSEI:"신라천정", BANSHO_TENIN:"만상천인", RAIKIRI:"뇌절", LIGHTNING_CLONE:"뇌둔 그림자 분신",
         REZE_SHOT: "원거리 폭발",
         REZE_DASH: "폭발 돌진",
@@ -10255,7 +10412,7 @@ function updatePowerObjects() {
       return false;
     }
     if (t > p.born + 0.15 && Math.hypot(p.a.x - p.x, p.a.z - p.z) <= actorRadius(p.a) + 1) {
-      heal(p.a, p.a.maxHp * 0.06);
+      heal(p.a, p.a.maxHp * 0.045);
       playVoiceAsset("POWER_HEAL", p.a);
       fx("ring", p.x, p.z, 1.5, 0xdc2648, 0.3);
       removeMesh(p.mesh);
@@ -10948,7 +11105,7 @@ function akiMark(a, b) {
       schedule(a, 0.35, () => {
         if (b.alive) {
           const before = damageQueue.length;
-          hurt(a, b, 400, "curse", 0, {statsSkill:"AKI_CURSE"});
+          hurt(a, b, 360, "curse", 0, {statsSkill:"AKI_CURSE"});
           if (damageQueue.length > before)
             damageQueue[damageQueue.length - 1].akiFoxHit = () => akiCurseFlames(b);
         }
@@ -11218,6 +11375,32 @@ function useSusanoo(e, a, o) {
 function useGumGumGatling(e, a, o) {
   e.busy = t + 1.05;
   for (let a = 0; a < 5; a++) schedule(e, 0.15 + 0.16 * a, () => punch(e, 15, 30, 2.6));
+}
+
+function useGumGumBazooka(e) {
+  hold(e, 1);
+  e.busy = t + 1.3;
+  schedule(e, 1, () => {
+    const target = nearest(e);
+    if (!target) return;
+    const dir = unit(target.x - e.x, target.z - e.z);
+    const reach = wallDistance(e, dir, 25);
+    const ex = e.x + dir.x * reach;
+    const ez = e.z + dir.z * reach;
+    for (const enemy of opmProjectileActors()) {
+      if (enemy !== e && enemy.alive && segmentDistance(enemy.x, enemy.z, e.x, e.z, ex, ez) <= 3 + actorRadius(enemy)) {
+        withAlchemyHitMode("melee", () => hurt(e, enemy, 110, "skill", 0, { statsSkill: "GUM_GUM_BAZOOKA" }));
+      }
+    }
+    if (headless || !world) return;
+    const px = -dir.z, pz = dir.x;
+    for (const side of [-1.5, 1.5]) {
+      const f = makePunchModel(3, reach, 16759960);
+      posePunchModel(f, { x: e.x + px * side, z: e.z + pz * side }, dir, reach, 1.3);
+      world.add(f);
+      effects.push({ mesh: f, life: 0.3, total: 0.3, kind: "punch" });
+    }
+  });
 }
 
 function useGearThirdGiantPistol(e, a, o) {
@@ -11567,6 +11750,7 @@ function updateExtraShots(e) {
   extraShots = extraShots.filter((a) =>
     withDamageOrigin(a.a, a.specialSource, () => {
       if (a.kind === "flail") return advanceStoneFlail(a, e);
+      if (a.kind === "dualChain") return advanceStoneDualChain(a, e);
       if (!a.a.alive) return (removeMesh(a.chain), removeMesh(a.mesh), !1);
       if ("flail" === a.kind && a.returning) {
         const e = unit(a.a.x - a.x, a.a.z - a.z);
@@ -12214,7 +12398,7 @@ function advanceProjectiles(e) {
         )
           return (removeMesh(a.mesh), !1);
         const o = unit(a.homingTarget.x - a.x, a.homingTarget.z - a.z);
-        ((a.homingTurn ? (() => { const current=Math.atan2(a.dz,a.dx),desired=Math.atan2(o.z,o.x),delta=Math.atan2(Math.sin(desired-current),Math.cos(desired-current)),angle=current+Math.max(-a.homingTurn*e,Math.min(a.homingTurn*e,delta));a.dx=Math.cos(angle);a.dz=Math.sin(angle); })() : (a.dx=o.x,a.dz=o.z)), a.mesh && (a.mesh.rotation.y = a.opmMissile ? Math.atan2(o.x,o.z) : a.mesh.rotation.y + 24 * e));
+        ((a.homingTurn ? (() => { const current=Math.atan2(a.dz,a.dx),desired=Math.atan2(o.z,o.x),delta=Math.atan2(Math.sin(desired-current),Math.cos(desired-current)),angle=current+Math.max(-a.homingTurn*e,Math.min(a.homingTurn*e,delta));a.dx=Math.cos(angle);a.dz=Math.sin(angle); })() : (a.dx=o.x,a.dz=o.z)), a.mesh && (a.mesh.rotation.y = (a.opmMissile || a.emperorType === "NIKA_LIGHTNING") ? Math.atan2(a.dx,a.dz) : a.mesh.rotation.y + 24 * e));
       }
       const o = a.x,
         n = a.z,
@@ -12608,7 +12792,7 @@ function renderProfileSkills(character) {
   return `<div class="profile-detail-skills">${[false,true].map(special => {
     const group = skills.filter(skill => skill.special === special);
     return `<section class="profile-skill"><h3>${special ? "SP · 스페셜 스킬" : "MP · 일반 스킬"}</h3>
-      <dl>${group.map(({type,name}) => `<dt>${name}</dt><dd>${skillDescription(type)}</dd>`).join("")}</dl>
+      <dl>${group.map(({type,name}) => `<dt>${name}</dt><dd>${formatSkillDescription(skillDescription(type))}</dd>`).join("")}</dl>
     </section>`;
   }).join("")}</div>`;
 }
@@ -18320,8 +18504,20 @@ function renderResultPortraits(fighters, hud) {
 function makeExtraShotMesh(e) {
   if (headless || !world) return;
   const a = new THREE.Group();
-  if (e.kind === "flail") {
-    a.add(stoneFlailModel((0.45 * R * 3) / 1.345));
+  if (e.kind === "flail" || e.kind === "dualChain") {
+    if (e.kind === "dualChain" && e.weapon === "axe") {
+      const axe = new THREE.Group();
+      const iron = celMaterial({ color: 0x5c6670, metalness: 0.72, roughness: 0.28 });
+      const edge = celMaterial({ color: 0xd5dfe8, metalness: 0.85, roughness: 0.16 });
+      const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 2.2, 8), iron);
+      handle.rotation.x = Math.PI / 2;
+      const blade = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.18, 1.1), edge);
+      blade.position.set(0, 0, 0.65);
+      axe.add(handle, blade);
+      a.add(axe);
+    } else {
+      a.add(stoneFlailModel((0.45 * R * 3) / 1.345));
+    }
     e.chain = new THREE.Line(
       new THREE.BufferGeometry(),
       new THREE.LineBasicMaterial({ color: 0x727b85 }),
@@ -21356,7 +21552,7 @@ function fighterHudState(actor) {
       return [Math.max(0,Math.min(100,value/max*100))+"%", (Number.isInteger(max)?Math.floor(value):Math.floor((value+1e-8)*10)/10)+"/"+max];
     });
     const skills = names.map((name,index)=>{
-      const locked = index ? pendingTimeStop && ["THE_WORLD","DIO_THE_WORLD"].includes(actor.d.specialType) : tengenFestivalActive(actor) || (actor.painPending==="SHINRA_TENSEI" && t<actor.shinraReady);
+      const locked = index ? pendingTimeStop && ["THE_WORLD","DIO_THE_WORLD"].includes(actor.d.specialType) : tengenFestivalActive(actor) || naoyaMpLocked(actor) || (actor.painPending==="SHINRA_TENSEI" && t<actor.shinraReady);
       const enough = index ? actor.sp>=opmResourceMax(actor,"sp") : actor.mp>=actor.d.maxMp;
       return [name,!!(running && !cinema.ending && !blocked && (rareThreshold ? rareAvailable : !locked && enough))];
     });
@@ -21971,7 +22167,7 @@ function runTrioTests() {
       "사스케 SP 120",
     ),
       check(
-        "1100/20/120/40/65,1200/70/150/48/45,1100/80/150/45/35" ===
+        "1100/20/120/40/65,1200/70/150/48/45,1100/74/150/45/35" ===
           ["naoya", "gojo", "law"].map((id) => CHARACTER_DATABASE.find((character) => character.id === id))
             .map((e) => [e.maxHp, e.maxMp, e.maxSp, e.baseDamage, e.speed].join("/"))
             .join(","),
@@ -21994,14 +22190,14 @@ function runTrioTests() {
         0 === projectionClones.length &&
           6 === speedOf(a) &&
           50 === collisionDamage(a) &&
-          9922 === a.hp,
-        "소유자 수집 HP22·속도6·피해10 증가",
+          9917 === a.hp,
+        "소유자 수집 HP17·속도6·피해10 증가",
       ),
       projectionClones.push({ owner: a, x: a.x, z: a.z, mesh: null }),
       updateTrioObjects(0),
       settle(),
       check(
-        9944 === a.hp &&
+        9934 === a.hp &&
           2 === a.projectionStacks &&
           12 === speedOf(a) &&
           60 === collisionDamage(a) &&
@@ -22173,7 +22369,7 @@ function runTrioTests() {
       d = o.x;
     (check(castSkill(a, !1), "샴블즈 발동"),
       settle(),
-      check(a.x === d && o.x === h && 9930 === o.hp, "샴블즈 좌표 교환·피해100 1회"),
+      check(a.x === d && o.x === h && 9926 === o.hp, "샴블즈 좌표 교환·피해74 1회"),
       ([a, o] = setup(["law", "tanjiro"])),
       (a.sp = 150),
       check(castSkill(a, !0), "룸 발동"));
@@ -23725,7 +23921,7 @@ function runKuzanTests() {
     try {
       const e = CHARACTER_DATABASE.find((e) => "kuzan" === e.id);
       (check(
-        "1250/40/50/100/155" === [e.maxHp, e.speed, e.baseDamage, e.maxMp, e.maxSp].join("/"),
+        "1250/40/50/100/140" === [e.maxHp, e.speed, e.baseDamage, e.maxMp, e.maxSp].join("/"),
         "Kuzan stats and25th roster",
       ),
         ([o, n] = setup()),
@@ -23845,8 +24041,8 @@ function runKuzanTests() {
         updateKuzanObjects(0),
         settle(),
         check(
-          !iceBalls.length && n.hp === n.maxHp - 80 && ballFrozen(n),
-          "Iceball80 and5sec freeze",
+          !iceBalls.length && n.hp === n.maxHp - 90 && ballFrozen(n),
+          "Iceball90 and5sec freeze",
         ),
         (n.mp = n.d.maxMp),
         (n.sp = n.d.maxSp),
@@ -23862,7 +24058,7 @@ function runKuzanTests() {
         updateKuzanObjects(0),
         settle(),
         check(
-          !n.iceFreeze && n.hp === n.maxHp - 80,
+          !n.iceFreeze && n.hp === n.maxHp - 90,
           "Ball naturally ends5sec without extra damage",
         ));
       for (const e of [!1, !0]) {
@@ -23874,8 +24070,8 @@ function runKuzanTests() {
           : (hurt(o, n, 50, "collision"), hurt(n, o, 50, "collision")),
           settle(),
           check(
-            o.hp === a && n.hp === s - 130 && !n.iceFreeze,
-            "Owner collision immunity + basic50 + shatter80 order=" + e,
+            o.hp === a && n.hp === s - 140 && !n.iceFreeze,
+            "Owner collision immunity + basic50 + shatter90 order=" + e,
           ));
       }
       [o, n] = setup(["kuzan", "tanjiro", "zenitsu"]);
@@ -23990,8 +24186,8 @@ function runBorsalinoTests() {
         "Borsalino stats",
       ),
         check(
-          155 === CHARACTER_DATABASE.find((e) => "kuzan" === e.id).maxSp,
-          "Kuzan SP155",
+          140 === CHARACTER_DATABASE.find((e) => "kuzan" === e.id).maxSp,
+          "Kuzan SP140",
         ),
         ([o, n] = setup()),
         (o.mp = 100),
@@ -24307,22 +24503,22 @@ function runBorsalinoTests() {
       let y = o.hp;
       (hurt(n, o, 100),
         settle(),
-        check(0.5 === reduction(o) && o.hp === y - 50, "Sword dash halves incoming skill damage"),
+        check(0.35 === reduction(o) && o.hp === y - 65, "Sword dash reduces incoming skill damage by 35%"),
         (y = o.hp),
         hurt(n, o, 100, "collision"),
         settle(),
-        check(o.hp === y - 50, "Sword dash halves incoming basic collision damage"),
+        check(o.hp === y - 65, "Sword dash reduces incoming basic collision damage by 35%"),
         advanceExtraDash(o, 0.15),
         settle(),
         check(
-          0.5 === reduction(o) && 2 === o.lightSwordRush.count,
-          "Second sword dash retains50percent protection",
+          0.35 === reduction(o) && 2 === o.lightSwordRush.count,
+          "Second sword dash retains35percent protection",
         ),
         advanceExtraDash(o, 0.15),
         settle(),
         check(
-          0.5 === reduction(o) && 3 === o.lightSwordRush.count,
-          "Third sword dash retains50percent protection",
+          0.35 === reduction(o) && 3 === o.lightSwordRush.count,
+          "Third sword dash retains35percent protection",
         ),
         advanceExtraDash(o, 0.15),
         settle(),
@@ -24376,8 +24572,8 @@ function runBorsalinoTests() {
         hurt(n, o, 100),
         settle(),
         check(
-          0.5 === reduction(o) && o.hp === y - 50,
-          "Sword50percent protection remains after mirror80percent expires",
+          0.35 === reduction(o) && o.hp === y - 65,
+          "Sword35percent protection remains after mirror80percent expires",
         ));
     } finally {
       Math.random = a;
@@ -24520,7 +24716,9 @@ function runLegacyRegressionTests() {
     for (const e of actors) ((e.d = { ...e.d, speed: 0 }), (e.x = 10 * e.slot), (e.z = 0));
     e.mp = e.d.maxMp;
     const s = o.hp;
-    castSkill(e, !1);
+    const origRand = Math.random;
+    Math.random = () => 0;
+    try { castSkill(e, !1); } finally { Math.random = origRand; }
     for (let e = 0; e < 150; e++) step(STEP, !1);
     (check(o.hp === s - 150, "개틀링건 30 피해 × 5"), (e.sp = e.d.maxSp), castSkill(e, !0));
     for (let e = 0; e < 180; e++) step(STEP, !1);
@@ -24704,7 +24902,7 @@ function runCharacterRegressionTests() {
   try {
     let [e, o] = setup();
     (check(
-      "1300/60/180,1300/74/130,1000/80/155,1200/100/120" ===
+      "1300/60/160,1300/74/130,1000/80/155,1200/100/120" ===
         ["yuji", "todo", "megumi", "yuta"].map((id) => CHARACTER_DATABASE.find((character) => character.id === id))
           .map((e) => [e.maxHp, e.maxMp, e.maxSp].join("/"))
           .join(","),
@@ -25062,15 +25260,15 @@ function runExtraRegressionTests() {
       (o.x = 1),
       castProjectileBranch(e),
       check(
-        3 === extraShots.length && extraShots.every((e) => 70 === e.damage && 70 === e.remaining),
+        3 === extraShots.length && extraShots.every((e) => 80 === e.damage && 70 === e.remaining),
         "조로 3검기 수치",
       ),
       updateExtraShots(STEP),
       settle(),
-      check(9790 === o.hp, "조로 3검기 총 210"),
+      check(9840 === o.hp, "조로 3검기 최대 160"),
       updateExtraShots(STEP),
       settle(),
-      check(9790 === o.hp, "관통 검기 중복 없음"),
+      check(9840 === o.hp, "관통 검기 중복 없음"),
       ([e, o] = setup("zoro")),
       (o.x = 8),
       cast(e, !0),
@@ -25168,11 +25366,11 @@ function runExtraRegressionTests() {
       check(9805 === o.hp, "월광난무 3회 총 195 상한"),
       ([e, o] = setup("gyomei")),
       (o.x = 8),
-      cast(e, !1),
+      castProjectileBranch(e),
       advance(2),
       check(9760 === o.hp && 0 === extraShots.length, "철구 왕복 100 + 80·충격파 60·회수"),
       ([e, o] = setup("gyomei")),
-      (o.x = 8),
+      (o.x = 5),
       cast(e, !0),
       check(0.4 === reduction(e), "교메이 준비 40% 보호"),
       advance(1.9),
@@ -25461,6 +25659,7 @@ const MOVEMENT_SCALE = 1.6,
     CRESCENT_SLASH: useCrescentSlash,
     MOONLIGHT_BARRAGE: useMoonlightBarrage,
     STONE_FLAIL: useStoneFlail,
+    STONE_DUAL_CHAIN: useStoneDualChain,
     STONE_WHIRLWIND: useStoneWhirlwind,
     BLACK_FLASH: useBlackFlash,
     MALEVOLENT_SHRINE: useMalevolentShrine,
@@ -25488,6 +25687,7 @@ const MOVEMENT_SCALE = 1.6,
     AMATERASU: useAmaterasu,
     SUSANOO: useSusanoo,
     GUM_GUM_GATLING: useGumGumGatling,
+    GUM_GUM_BAZOOKA: useGumGumBazooka,
     GEAR_THIRD_GIANT_PISTOL: useGearThirdGiantPistol,
     DESTRUCTIVE_DEATH_AIR_TYPE: useDestructiveDeathAirType,
     COMPASS_NEEDLE_DISORDER: useCompassNeedleDisorder,
@@ -25654,7 +25854,7 @@ const jjkIds = ["yuji", "todo", "megumi", "yuta"],
       skillType: "GUM_GUM_GATLING",
       specialType: "GEAR_THIRD_GIANT_PISTOL",
       role: "고체력 · 장거리 타격형",
-      skill: "고무고무 개틀링건",
+      skill: "고무고무 개틀링건 / 고무고무 바주카포",
       special: "기어 3 · 거인의 총",
       desc: "전방으로 길이 15의 주먹을 5회 내질러, 적중할 때마다 30의 피해를 줍니다.",
       spDesc: "전방으로 길이 30의 거대한 주먹을 두 번 내질러, 적중할 때마다 100의 피해를 줍니다.",
@@ -25727,7 +25927,7 @@ const jjkIds = ["yuji", "todo", "megumi", "yuta"],
       color: 13390698,
       maxHp: 1300,
       maxMp: 60,
-      maxSp: 180,
+      maxSp: 160,
       skillType: "BLACK_FLASH",
       specialType: "MALEVOLENT_SHRINE",
       role: "충돌 강화 · 검기 회복형",
@@ -25910,7 +26110,7 @@ const jjkIds = ["yuji", "todo", "megumi", "yuta"],
       maxSp: 170,
       skillType: "STONE_FLAIL",
       specialType: "STONE_WHIRLWIND",
-      skill: "바위의 호흡 · 천면 부수기",
+      skill: "바위의 호흡 · 천면 부수기 / 사문암 쌍극",
       special: "바위의 호흡 · 암구의 살갗",
       desc: "은빛 광택과 가시가 있는 커다란 철퇴를 전방으로 던집니다. 벽에 도달하면 반경 12에 40 피해의 충격파를 일으키고 0.5초간 멈춘 뒤, 속력 100으로 자신의 현재 위치를 향해 회수합니다. 철퇴에 부딪힌 상대는 진행 방향과 충돌 각도에 따라 튕겨나며, 날아갈 때 80, 돌아올 때 60의 피해를 받습니다.",
       spDesc:
@@ -25966,7 +26166,7 @@ const jjkIds = ["yuji", "todo", "megumi", "yuta"],
       short: "로",
       color: 15451468,
       maxHp: 1100,
-      maxMp: 80,
+      maxMp: 74,
       maxSp: 150,
       baseDamage: 45,
       speed: 35,
@@ -26022,12 +26222,12 @@ const jjkIds = ["yuji", "todo", "megumi", "yuta"],
     },
     {
       id: "kuzan",
-      name: "쿠잔",
+      name: "쿠잔(아오키지)",
       short: "쿠잔",
       color: 8510967,
       maxHp: 1250,
       maxMp: 100,
-      maxSp: 155,
+      maxSp: 140,
       baseDamage: 50,
       speed: 40,
       radius: 1.2,
@@ -26067,7 +26267,7 @@ const jjkIds = ["yuji", "todo", "megumi", "yuta"],
       color: 16733225,
       maxHp: 1250,
       maxMp: 83,
-      maxSp: 155,
+      maxSp: 145,
       baseDamage: 52,
       speed: 35,
       radius: 1.2,
@@ -27730,7 +27930,7 @@ function updateSandPrisons(spikes = true) {
     actor.z = prison.z;
     if (spikes && prison.burial && !prison.spiked && t >= prison.spikeAt - 1e-8) {
       prison.spiked = true;
-      withDamageOrigin(prison.owner, true, () => hurt(prison.owner, actor, 70, "special"), SAND_SHADOW_NAMES.GAARA_BURIAL);
+      withDamageOrigin(prison.owner, true, () => hurt(prison.owner, actor, 90, "special"), SAND_SHADOW_NAMES.GAARA_BURIAL);
     }
   }
 }
@@ -27739,7 +27939,7 @@ function sandCollision(owner, target, x, z, freshContact) {
   if (freshContact && (owner.d.id === "gaara" || owner.copiesSandPiles)) addSandPile(owner, x, z);
   if (target.sandPrison?.owner !== owner || !target.sandPrison.burial || target.sandPrison.until <= t) return false;
   dropSandPrison(target);
-  withDamageOrigin(owner, true, () => hurt(owner, target, 120, "special"), SAND_SHADOW_NAMES.GAARA_BURIAL);
+  withDamageOrigin(owner, true, () => hurt(owner, target, 60, "special"), SAND_SHADOW_NAMES.GAARA_BURIAL);
   return true;
 }
 
@@ -27769,9 +27969,11 @@ function launchGaaraSkill(owner, target, type) {
     return;
   }
   const angle = Math.atan2(heading.z, heading.x);
+  const castHits = new Map();
   for (let i = 0; i < 6; i++) {
     const radians = angle + i * Math.PI / 3;
-    sandShadowShot(owner, type, { x: Math.cos(radians), z: Math.sin(radians) });
+    const shot = sandShadowShot(owner, type, { x: Math.cos(radians), z: Math.sin(radians) });
+    shot.castHits = castHits;
   }
 }
 
@@ -27800,6 +28002,11 @@ function startNaraStitching(owner) {
 
 function sandShadowImpact(shot, target) {
   const { a: owner, sandShadowType: type } = shot;
+  if (type === "GAARA_SHOWER" && shot.castHits) {
+    const hits = shot.castHits.get(target) || 0;
+    if (hits >= 3) return;
+    shot.castHits.set(target, hits + 1);
+  }
   const prisonHit = type === "GAARA_COFFIN" || type === "GAARA_BURIAL";
   const before = damageQueue.length;
   hurt(owner, target, shot.damage, shot.specialSource ? "special" : "skill", 0, {statsSkill:type});
@@ -27812,7 +28019,7 @@ function sandShadowImpact(shot, target) {
     cancelSandShadowMotion(target);
     target.sandPrison = {
       owner, burial, x: target.x, z: target.z,
-      until: t + (burial ? 2 : 1.5), spikeAt: t + 1,
+      until: t + (burial ? 3 : 1.5), spikeAt: t + 1,
     };
     if (!shot.piles.length) return;
     const castPiles = new Set(shot.piles);
@@ -31780,7 +31987,7 @@ function useDioTheWorld(actor) {
     const direction = unit(target.x - actor.x, target.z - actor.z);
     const distance = Math.max(0, Math.hypot(target.x - actor.x, target.z - actor.z) - actorRadius(actor) - actorRadius(target) - 0.05);
     actor.dx = direction.x; actor.dz = direction.z;
-    timeStop = {a:actor, dio:true, roller:Math.random() < 0.2, elapsed:0, index:0,
+    timeStop = {a:actor, dio:true, roller:Math.random() < 0.5, elapsed:0, index:0,
       start:{x:actor.x,z:actor.z}, end:{x:actor.x + direction.x * distance,z:actor.z + direction.z * distance},
       v:direction, target, damage:new Map()};
     extraVisual(actor, "timeWave", 0.6);
@@ -32522,6 +32729,7 @@ const PRACTICE_VARIANTS={
  aki_gun_fiend:["AKI_RAPID_FIRE","AKI_BARRAGE","AKI_AIMED_SHOT"],
  saitama:["NORMAL_PUNCH","CONSECUTIVE_PUNCHES","SERIOUS_PUNCH"],genos:["INCINERATION","MACHINEGUN_BLOW","INCINERATION_UPGRADE"],tatsumaki:["PSYCHIC_THROW","PSYCHIC_SPEED","PSYCHOKINESIS"],silver_fang:["BANG_ASSAULT","BANG_WALL_ART","BANG_GUARD"],child_emperor:["ROBOT_ARMS","OCTOPUS_TANK","BRAVE_GIANT","DELTA_SCALE_SABER","MILLENNIUM_EMPEROR_NOVA"],metal_bat:["BAT_SLAM","BAT_BARRAGE","BAT_DRAGON"],
  tanjiro:['WATER_SLASH','BURNING_BONES','HINOKAMI_ENBU'],zenitsu:['THUNDERCLAP_FLASH','THUNDER_GOD','THUNDERCLAP_SIXFOLD'],
+ luffy:['GUM_GUM_GATLING','GUM_GUM_BAZOOKA','GEAR_THIRD_GIANT_PISTOL'],gyomei:['STONE_FLAIL','STONE_DUAL_CHAIN','STONE_WHIRLWIND'],
  naruto:['RASENGAN_AURA','SAGE_RASENSHURIKEN','KURAMA_RASENGAN'],sasuke:['CHIDORI_AURA','SUSANOO','AMATERASU'],
  akaza:['DESTRUCTIVE_DEATH_AIR_TYPE','COMPASS_NEEDLE_DISORDER','BLUE_SILVER_CHAOTIC_AFTERGLOW'],
  megumi:['DIVINE_DOG','NUE','RABBIT_ESCAPE','MAHORAGA'],gojo:['CURSED_BLUE','CURSED_RED','HOLLOW_PURPLE'],
@@ -32536,7 +32744,7 @@ const PRACTICE_VARIANTS={
  ichigo:['GETSUGA','ICHIGO_SHUNPO','TENSA_ZANGETSU','BLACK_GETSUGA'],byakuya:['SENBONZAKURA','BYAKUYA_SHUNPO','SENBONZAKURA_KAGEYOSHI'],
  aizen:['KYOKA_SUIGETSU','SOKATSUI','KUROHITSUGI'],toshiro:['RYOJIN_HYOHEKI','TENSO_JURIN','RYUSENKA'],bucciarati:['ZIP_AMBUSH','ARI_RUSH','ARRIVEDERCI']
 };
-const PRACTICE_LABELS={...AKI_GUN_NAMES,AKI_FOX:'여우의 악마',AKI_FUTURE:'미래의 악마',REZE_SHOT:'원거리 폭발',REZE_DASH:'폭발 돌진',WATER_SLASH:'물의 호흡',RASENGAN_AURA:'나선환',CHIDORI_AURA:'치도리',DIVINE_DOG:'옥견',HOLLOW_PURPLE:'허식 무라사키',SUSANOO:'스사노오',KILLER_QUEEN_RUSH:'킬러퀸 · 러시',FIRST_BOMB:'제1의 폭탄',SHADOW_SMASH:'다크 섀도',BLACK_ANKH:'블랙 앙크',LOTUS_ICE:'연잎 얼음',SCATTERING_LOTUSES:'흩날리는 연꽃',MORNING_PEACOCK:'아침공작',DAYTIME_TIGER:'점심 호랑이',EVENING_ELEPHANT:'저녁 코끼리',NIGHT_GUY:'밤 가이',SHINRA_TENSEI:'신라천정',BANSHO_TENIN:'만상천인',RAIKIRI:'뇌절',LIGHTNING_CLONE:'뇌둔 그림자 분신',ZIP_AMBUSH:'지퍼 기습',ARI_RUSH:'아리아리 러쉬',ARRIVEDERCI:'아리베데르치'};
+const PRACTICE_LABELS={...AKI_GUN_NAMES,GUM_GUM_GATLING:'고무고무 개틀링건',GUM_GUM_BAZOOKA:'고무고무 바주카포',STONE_FLAIL:'바위의 호흡 · 천면 부수기',STONE_DUAL_CHAIN:'사문암 쌍극',AKI_FOX:'여우의 악마',AKI_FUTURE:'미래의 악마',REZE_SHOT:'원거리 폭발',REZE_DASH:'폭발 돌진',WATER_SLASH:'물의 호흡',RASENGAN_AURA:'나선환',CHIDORI_AURA:'치도리',DIVINE_DOG:'옥견',HOLLOW_PURPLE:'허식 무라사키',SUSANOO:'스사노오',KILLER_QUEEN_RUSH:'킬러퀸 · 러시',FIRST_BOMB:'제1의 폭탄',SHADOW_SMASH:'다크 섀도',BLACK_ANKH:'블랙 앙크',LOTUS_ICE:'연잎 얼음',SCATTERING_LOTUSES:'흩날리는 연꽃',MORNING_PEACOCK:'아침공작',DAYTIME_TIGER:'점심 호랑이',EVENING_ELEPHANT:'저녁 코끼리',NIGHT_GUY:'밤 가이',SHINRA_TENSEI:'신라천정',BANSHO_TENIN:'만상천인',RAIKIRI:'뇌절',LIGHTNING_CLONE:'뇌둔 그림자 분신',ZIP_AMBUSH:'지퍼 기습',ARI_RUSH:'아리아리 러쉬',ARRIVEDERCI:'아리베데르치'};
 Object.assign(PRACTICE_VARIANTS,{
   "edward": [
     "EDWARD_GROUND",
@@ -32728,6 +32936,7 @@ const SKILL_DESCRIPTIONS = Object.freeze({
 
   // 몽키 D. 루피
   GUM_GUM_GATLING: "전방으로 주먹을 다섯 번 뻗습니다. 한 번 맞을 때마다 30 피해를 주며 대상당 최대 150 피해입니다.",
+  GUM_GUM_BAZOOKA: "1초간 제자리에서 준비 후 상대를 재조준해 두 주먹을 동시에 뻗습니다. 폭 6, 거리 25 범위의 적에게 110 피해를 줍니다.",
   GEAR_THIRD_GIANT_PISTOL: "전방으로 거대한 주먹을 두 번 뻗습니다. 한 번 맞을 때마다 110 피해를 주며 대상당 최대 220 피해입니다.",
 
   // 아카자
@@ -32766,7 +32975,7 @@ const SKILL_DESCRIPTIONS = Object.freeze({
   IDLE_DEATH_GAMBLE: "0.6초 뒤 대박 시 6초간 초당 HP 50 회복, 속도·충돌 피해 +20, MP·SP 획득 3.3배. 실패 시 HP 100 회복·MP 충전.",
 
   // 롤로노아 조로
-  PURGATORY_ONIGIRI: "세 갈래 검기로 각각 70 피해를 주거나, 길게 돌진하며 전방을 베어 대상당 100 피해를 줍니다. 돌진 중 받는 피해가 20% 감소합니다.",
+  PURGATORY_ONIGIRI: "세 갈래 검기로 검기당 80, 대상당 최대 160 피해를 주거나, 길게 돌진하며 전방을 베어 대상당 100 피해를 줍니다. 돌진 중 받는 피해가 20% 감소합니다.",
   ASURA: "0.5초 준비 후 적을 추적하며 돌진해 전방을 벱니다. 대상당 180 피해를 한 번 주고 돌진 중 받는 피해가 40% 감소합니다.",
 
   // 바쿠고 카츠키
@@ -32783,26 +32992,27 @@ const SKILL_DESCRIPTIONS = Object.freeze({
 
   // 히메지마 교메이
   STONE_FLAIL: "철퇴를 던져 나갈 때 100, 돌아올 때 80, 충격파로 60 피해를 줍니다. 대상당 최대 240 피해입니다.",
-  STONE_WHIRLWIND: "1.9초간 피해를 40% 덜 받으며 이동해 충격파를 네 번 일으킵니다. 회당 45 피해, 멈춰서 마지막 80 피해를 줘 대상당 최대 260입니다.",
+  STONE_DUAL_CHAIN: "1초간 제자리에서 준비 후 상대를 재조준해 사슬로 연결된 도끼와 철퇴를 15도 간격으로 거리 20까지 동시에 날렸다 빠르게 회수합니다. 벽이나 적에 닿으면 즉시 회수하며 도끼 80, 철퇴 100으로 대상당 최대 180 피해를 줍니다. 투사체 제거 기술에 닿으면 사라집니다.",
+  STONE_WHIRLWIND: "1.9초간 피해를 40% 덜 받으며 이동해 반경 6의 충격파를 네 번 일으킵니다. 회당 45 피해, 멈춰서 마지막 80 피해를 줘 대상당 최대 260입니다.",
 
   // 젠인 나오야
-  PROJECTION_SORCERY: "경기장에 분신을 만듭니다. 닿아서 모은 분신 하나마다 HP를 22 회복하며 충돌 피해가 10씩 증가합니다.",
+  PROJECTION_SORCERY: "경기장에 분신을 만듭니다. 닿아서 모은 분신 하나마다 HP를 17 회복하며 충돌 피해가 10씩 증가합니다. 10회 누적 시 스페셜 스킬을 1회 사용하기 전까지 MP가 회복되지 않으며 일반 스킬을 사용할 수 없습니다.",
   PROJECTION_BARRAGE: "모은 분신을 소모하고 벽에 반사되며 여덟 번 돌진합니다. 돌진당 80, 대상당 최대 640 피해를 줍니다.",
 
   // 고죠 사토루
-  CURSED_BLUE: "4.5초간 주변을 도는 창을 생성합니다. 창에 부딪힌 적에게 충돌당 60 피해를 줍니다.",
+  CURSED_BLUE: "4.5초간 주변을 도는 창을 생성합니다. 창에 부딪힌 적에게 충돌당 60 피해를 주며, 상대방의 투사체와 부딪히면 투사체를 제거합니다.",
   CURSED_RED: "1초간 무적으로 준비한 뒤 전방에 붉은 빔을 쏩니다. 경로상의 적에게 대상당 150 피해를 한 번 줍니다.",
   HOLLOW_PURPLE: "MP 70 이상·SP 70~100에서 일반 또는 스페셜 입력 시 발동합니다. 두 자원을 모두 써 거대한 구체를 날려 대상당 250 피해를 줍니다.",
 
   // 트라팔가 로
-  SHAMBLES: "무작위 상대 한 명과 위치를 맞바꾸고, 자리를 바꾼 그 상대에게 X자 검기로 70 피해를 줍니다.",
+  SHAMBLES: "무작위 상대 한 명과 위치를 맞바꾸고, 자리를 바꾼 그 상대에게 X자 검기로 74 피해를 줍니다.",
   ROOM: "상대가 있던 곳에 6초간 룸을 펼칩니다. 벽에 부딪힐 때마다 갇힌 적은 10 피해를 받고, 로는 HP를 10 회복합니다.",
 
   // 사황 루피
   RED_ROC: "니카 변신 전 사용합니다. 0.15초 준비 후 불꽃 주먹을 길게 뻗어 적에게 100 피해를 줍니다.",
   BOUND_MAN: "HP 50% 초과 시 6초간 변신합니다. 이동 속도 +20, 충돌 피해 +15, 받는 피해 20% 감소. 0.5초 뒤부터 적을 조준해 다섯 번 돌진합니다.",
   GEAR_FIFTH: "HP 50% 이하에서 전투 종료까지 니카로 변신합니다. HP를 300 회복하고 받는 피해가 10% 줄며, 기술이 번개와 기간트로 바뀝니다.",
-  NIKA_LIGHTNING: "니카 상태에서 적을 향해 번개를 멀리 던집니다. 처음 맞은 적에게 100 피해를 줍니다.",
+  NIKA_LIGHTNING: "니카 상태에서 적을 약하게 추적하는 번개를 멀리 던집니다. 처음 맞은 적에게 100 피해를 줍니다.",
   NIKA_GIGANT: "니카 상태에서 5초간 몸집이 2.5배로 커집니다. 이때 기본 충돌 피해가 95가 됩니다.",
 
   // 키라 요시카게
@@ -32811,24 +33021,24 @@ const SKILL_DESCRIPTIONS = Object.freeze({
   SHEER_HEART_ATTACK: "최대 5초간 적을 쫓는 폭탄을 풉니다. 폭발 범위에 든 적에게 대상당 130 피해를 한 번 줍니다.",
   BITES_THE_DUST: "HP가 50% 이하일 때 한 번 사용합니다. 내 HP와 MP를 최대 10초 전으로 되돌리고, 3초간 모두를 경기장 모서리로 옮깁니다.",
 
-  // 쿠잔
+  // 쿠잔(아오키지)
   ICE_AGE: "5초간 얼음 장판을 펼쳐 진입한 적을 2초간 얼립니다. 얼음이 깨질 때 90 피해를 줍니다.",
   PHEASANT_BEAK: "얼음 새를 날려 적중 시 80 피해를 줍니다. 새가 사라진 곳에 5초간 빙벽이 남아, 벽에 부딪힐 때마다 40 피해를 줍니다.",
-  ICE_BALL: "유도 얼음탄으로 80 피해를 주고 대상을 5초간 가둡니다. 쿠잔이 부딪혀 얼음을 깨면 80 피해를 더해 최대 160입니다.",
+  ICE_BALL: "유도 얼음탄으로 90 피해를 주고 대상을 5초간 가둡니다. 쿠잔이 부딪혀 얼음을 깨면 90 피해를 더해 최대 180입니다.",
 
   // 볼사리노 (키자루)
   YASAKANI_MAGATAMA: "전방으로 여러 갈래의 빛 탄환을 쏩니다. 발당 30, 대상당 최대 120 피해를 줍니다.",
   YATA_MIRROR: "벽에 반사되는 빛을 쏩니다. 첫 적중에 100 피해를 주고 그 위치로 이동하며, 1초간 받는 피해가 80% 감소합니다.",
-  AMA_NO_MURAKUMO: "0.5초 준비 후 빛의 검으로 세 번 돌진합니다. 대상별 첫 적중은 200 피해, 이후는 현재 충돌 피해를 주며 돌진 중 피해를 50% 덜 받습니다.",
+  AMA_NO_MURAKUMO: "0.5초 준비 후 빛의 검으로 세 번 돌진합니다. 대상별 첫 적중은 200 피해, 이후는 현재 충돌 피해를 주며 돌진 중 피해를 35% 덜 받습니다.",
 
   // 사카즈키 (아카이누)
-  DAI_FUNKA: "마그마 주먹을 날려 120 피해를 줍니다. 이어 5초간 초당 5의 화상을 입혀 대상당 최대 145 피해를 줍니다.",
-  MEIGO: "마그마를 두르고 돌진해 120 피해를 주고 3초간 초당 10의 화상을 입힙니다. 최대 150 피해이며 돌진 중 받는 피해가 30% 감소합니다.",
+  DAI_FUNKA: "마그마 주먹을 날려 100 피해를 줍니다. 화상 상태의 적에게는 추가 피해 30을 더 입히며, 5초간 초당 5의 화상을 입힙니다.",
+  MEIGO: "마그마를 두르고 돌진해 100 피해를 주고 3초간 초당 10의 화상을 입힙니다. 화상 상태의 적에게는 추가 피해 30을 더 입히며 돌진 중 받는 피해가 30% 감소합니다.",
   RYUSEI_KAZAN: "마그마탄을 세 차례 퍼뜨립니다. 발당 70 피해와 4초간 초당 5의 화상을 입히며, 대상당 최대 세 발이 맞아 총 270 피해를 줍니다.",
 
   // 마샬 D. 티치
   TEACH_BLACK_HOLE: "검은 불꽃이 도착한 곳에 5초간 장판을 펼쳐 적을 끌어당깁니다. 처음 닿은 적은 5초간 초당 18, 최대 90 피해를 받습니다.",
-  KUROUZU: "적에게 돌진해 50 피해를 주고 1초간 붙잡아 던집니다. 벽 충돌 시 50 피해를 더해 최대 100, 부딪힌 다른 적은 50 피해를 받습니다.",
+  KUROUZU: "적에게 돌진해 50 피해를 주고 즉시 MP를 25 회복한 뒤 1초간 붙잡아 던집니다. 벽 충돌 시 50 피해를 더해 최대 100, 부딪힌 다른 적은 50 피해를 받습니다.",
   GURASHI: "1초간 뛰어오른 뒤 착지해 경기장에 충격파를 일으킵니다. 착지점에 가까울수록 커져 100~250 피해를 한 번 줍니다.",
 
   // 렌고쿠 쿄주로
@@ -32880,7 +33090,7 @@ const SKILL_DESCRIPTIONS = Object.freeze({
   // 하야카와 아키
   AKI_FOX: "여우를 불러 적을 물어 145 피해를 한 번 주고 0.5초간 붙잡습니다.",
   AKI_FUTURE: "8초 안에 받는 직접 공격을 두 번까지 피합니다. 회피할 때마다 공격자 뒤에서 60 피해로 반격해 대상당 최대 120 피해를 줍니다.",
-  AKI_CURSE: "못 첫 명중 15, 접근 베기 45로 저주를 새깁니다. 3회 누적 시 1초 뒤 적을 0.35초간 멈춘 뒤 400 피해를 줍니다.",
+  AKI_CURSE: "못 첫 명중 15, 접근 베기 45로 저주를 새깁니다. 3회 누적 시 1초 뒤 적을 0.35초간 멈춘 뒤 360 피해를 줍니다.",
 
   // 총의 마인 아키
   AKI_RAPID_FIRE: "0.3초간 멈춘 뒤 권총을 쏩니다. 처음 맞은 적에게 75 피해를 주며, 사격은 구조물에 막힙니다.",
@@ -32888,7 +33098,7 @@ const SKILL_DESCRIPTIONS = Object.freeze({
   AKI_AIMED_SHOT: "길게 후퇴하고 0.75초간 멈춰 조준합니다. 첫 적중은 180, 머리 명중은 360 피해를 주며 구조물에 막힙니다.",
 
   // 파워
-  POWER_WEAPON: "망치는 5초간 충돌 피해 +50, 낫은 돌진해 대상당 80, 창은 두 발씩 세 번 쏴 발당 40 피해. 핏자국을 밟으면 최대 HP의 6% 회복.",
+  POWER_WEAPON: "망치는 5초간 충돌 피해 +50, 낫은 돌진해 대상당 80, 창은 두 발씩 세 번 쏴 발당 40 피해. 핏자국을 밟으면 최대 HP의 4.5% 회복.",
   POWER_BLOOD: "핏자국을 모아 적이 향하는 벽에 5초간 덫을 놓습니다. 벽에 부딪힌 적에게 100에 핏자국당 40을 더해 최대 260 피해를 줍니다.",
 
   // 레제
@@ -32955,8 +33165,8 @@ const SKILL_DESCRIPTIONS = Object.freeze({
   MILLENNIUM_EMPEROR_NOVA: "탑승 중 0.3초간 무적 상태로 준비한 뒤 벽까지 닿는 빔을 쏩니다. 맞은 적에게 160 피해를 한 번 줍니다.",
 
   // 금속 배트
-  BAT_SLAM: "돌진해 첫 적에게 50 피해를 주고 옆으로 날립니다. 2초 안에 벽에 부딪히면 50 피해가 추가돼 최대 100 피해입니다.",
-  BAT_BARRAGE: "6초간 배트를 휘둘러 기본 충돌 피해가 20 증가합니다. 기백은 중첩당 충돌 피해 +2, 속도 +2, 받는 피해 4% 감소를 부여합니다.",
+  BAT_SLAM: "돌진해 첫 적에게 50 피해를 주고 옆으로 날립니다. 2초 안에 벽에 부딪히면 50 피해가 추가돼 최대 100 피해입니다. 패시브 기백은 실제 받은 피해 200마다 최대 5회 중첩되며 중첩당 충돌 피해 +2, 이동 속도 +2, 받는 피해 4% 감소를 부여합니다.",
+  BAT_BARRAGE: "6초간 배트를 휘둘러 기본 충돌 피해가 20 증가합니다. 기백은 실제 받은 피해 200마다 최대 5회 중첩되며 중첩당 충돌 피해 +2, 이동 속도 +2, 받는 피해 4% 감소를 부여합니다.",
   BAT_DRAGON: "추적 돌진으로 첫 적을 2초간 붙잡아 열 번 때립니다. 타격당 15~24, 총 150에 기백당 18을 더해 최대 240 피해를 줍니다.",
 
   // 에드워드 엘릭
@@ -32981,7 +33191,7 @@ const SKILL_DESCRIPTIONS = Object.freeze({
 
   // 디오 브란도
   MUDA_RUSH: "0.5초 준비 후 적에게 접근해 여덟 번 연속 공격합니다. 주먹 한 번에 23, 대상당 최대 184 피해를 줍니다.",
-  DIO_THE_WORLD: "0.5초 준비 후 시간을 4초간 멈춥니다. 연타 또는 로드롤러로 회당 24씩 9회, 최대 216 피해를 모아 정지가 끝날 때 적용합니다.",
+  DIO_THE_WORLD: "0.5초 준비 후 시간을 4초간 멈춥니다. 50% 확률로 로드롤러 또는 연타로 회당 24씩 9회, 최대 216 피해를 모아 정지가 끝날 때 적용합니다.",
 
   // 부챠라티
   ZIP_AMBUSH: "0.5초간 지퍼에 들어가 0.5초 뒤 적의 뒤에 나타납니다. 이동 중에는 무적이며, 나올 때 내지른 주먹으로 110 피해를 줍니다.",
@@ -33005,8 +33215,8 @@ const SKILL_DESCRIPTIONS = Object.freeze({
 
   // 가아라
   GAARA_COFFIN: "유도탄으로 50 피해를 주고 적을 1.5초간 가둡니다. 바닥에 쌓아 둔 모래 하나당 15 피해를 더해 대상당 최대 170 피해입니다.",
-  GAARA_SHOWER: "여섯 방향에 모래탄을 쏩니다. 발당 65 피해를 주며, 빗나간 탄은 바닥에 쌓여 사박궤의 피해를 높입니다.",
-  GAARA_BURIAL: "유도탄으로 100 피해를 주고 2초간 가둡니다. 1초 뒤 가시로 70 피해, 직접 충돌해 감옥을 깨면 120 피해를 더해 최대 290입니다.",
+  GAARA_SHOWER: "여섯 방향에 모래탄을 쏩니다. 발당 65, 대상당 최대 195 피해를 주며 빗나간 탄은 바닥에 쌓여 사박궤의 피해를 높입니다.",
+  GAARA_BURIAL: "유도탄으로 100 피해를 주고 3초간 가둡니다. 1초 뒤 가시로 90 피해, 직접 충돌해 감옥을 깨면 60 피해를 더해 최대 250입니다.",
 
   // 무토우 유우기
   DUEL_BLACK_MAGICIAN: "1.5초간 카드를 낸 뒤 5초간 마법진을 펼칩니다. 닿은 적을 5초간 따라가며 초당 20, 대상당 최대 100 피해를 줍니다.",
@@ -33065,6 +33275,51 @@ const SKILL_DESCRIPTIONS = Object.freeze({
   MINA_KERAUNOS: "제자리에서 0.9초간 충전하며 처음 0.82초는 적을 추적합니다. 포격 중심은 245, 가장자리는 155 피해를 대상당 한 번 줍니다.",
 });
 
+function formatSkillDescription(text) {
+  if (!text) return "";
+  let out = String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const tokens = [];
+  const stash = (html) => {
+    const idx = tokens.length;
+    tokens.push(html);
+    return `\u0001${idx}\u0002`;
+  };
+  const dmgSpan = (numStr) => {
+    const val = parseFloat(numStr);
+    const cls = val >= 300 ? "desc-dmg desc-dmg-300" : val >= 200 ? "desc-dmg desc-dmg-200" : "desc-dmg";
+    return stash(`<strong class="${cls}">${numStr}</strong>`);
+  };
+  const dmgExpr = (expr) => expr.replace(/\d+(?:\.\d+)?/g, (n) => dmgSpan(n));
+  // 1. Lifesteal / 흡혈 (다홍색 볼드)
+  out = out.replace(
+    /\d+(?:\.\d+)?%\s*흡혈|준 피해의\s*\d+(?:\.\d+)?%만큼\s*HP를?\s*회복/g,
+    (m) => stash(`<strong class="desc-vamp">${m}</strong>`),
+  );
+  // 2. Healing / 회복 (초록색 볼드)
+  out = out.replace(
+    /(최대\s*HP의\s*)(\d+(?:\.\d+)?%)(?=\s*(?:를|을)?\s*회복)/g,
+    (_, p, n) => p + stash(`<strong class="desc-heal">${n}</strong>`),
+  );
+  out = out.replace(
+    /((?:초당\s*)?HP(?:를|을)?\s*|매초\s*HP와\s*MP를\s*|받은 피해를\s*최대\s*)(\d+(?:\.\d+)?)(?=(?:을|를|씩|까지)?\s*(?:회복|과\s*MP))/g,
+    (_, p, n) => p + stash(`<strong class="desc-heal">${n}</strong>`),
+  );
+  // 3. Damage numbers (볼드, >=200 노랑, >=300 빨강)
+  out = out.replace(
+    /(\d+(?:\.\d+)?(?:~\d+(?:\.\d+)?)?)(\s*(?:의\s*)?피해)/g,
+    (_, n, s) => dmgExpr(n) + s,
+  );
+  out = out.replace(
+    /((?:충돌\s*피해|피해)(?:가|는|\s*\+|\s*))\s*(\d+(?:\.\d+)?(?:~\d+(?:\.\d+)?)?)(?!\s*(?:%|초|회|번|발|개|마리|배|명|중첩|도|m|MP|SP|HP))/g,
+    (_, p, n) => p + dmgExpr(n),
+  );
+  out = out.replace(
+    /((?:최대|총|회당|발당|타격당|돌진당|충돌당|접촉당|적중당|칼날당|개당|팔당|바늘당|차례당|단계당|직접 타격|풍압|중심은?|가장자리는?|첫 적중은?|머리 명중은?|마무리|가시로|가시|도끼|철퇴|기백당|핏자국당|모래 하나당|직격|폭발|검기당|나갈 때|돌아올 때|충격파로|첫 명중|접근 베기|착지|기본 상태는|괴수 8호 상태는|또는)\s*)(\d+(?:\.\d+)?(?:~\d+(?:\.\d+)?)?)(?!\s*(?:%|초|회|번|발|개|마리|배|명|중첩|도|m|MP|SP|HP|호|으로))/g,
+    (_, p, n) => p + dmgExpr(n),
+  );
+  return out.replace(/\u0001(\d+)\u0002/g, (_, i) => tokens[Number(i)]);
+}
+
 function skillDescription(type) {
   return SKILL_DESCRIPTIONS[type] ?? "";
 }
@@ -33075,7 +33330,7 @@ function renderPracticeDamageInfo(){
  const type=practiceSelectedType;
  box.classList.toggle('hidden',!type);
  $('practiceDamageName').textContent=type?practiceName(type,CHARACTER_DATABASE[practiceIndex]):'';
-  $('practiceDamageText').textContent=type?skillDescription(type):'';
+  $('practiceDamageText').innerHTML=type?formatSkillDescription(skillDescription(type)):'';
 }
 
 
@@ -33985,6 +34240,7 @@ function animeFlightType(shot, fallback) {
   if (shot.lightType === "radial") return "YASAKANI_MAGATAMA";
   if (shot.zipHand) return "ARI_RUSH";
   if (shot.kind === "flail") return "STONE_FLAIL";
+  if (shot.kind === "dualChain") return "STONE_DUAL_CHAIN";
   if (shot.bleachKind === "getsuga") return shot.damageLabel === "검붉은 월아천충" ? "BLACK_GETSUGA" : "GETSUGA";
   if (shot.bleachKind === "kageBlade") return "SENBONZAKURA_KAGEYOSHI";
   if (shot.bleachKind === "sokatsui") return "SOKATSUI";
