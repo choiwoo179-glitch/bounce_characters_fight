@@ -5532,7 +5532,7 @@ function advanceStoneDualChain(shot, dt) {
         return false;
       }
       shot.hit.add(enemy);
-      hurt(shot.a, enemy, shot.damage, "skill", 0, { statsSkill: "STONE_DUAL_CHAIN" });
+      hurt(shot.a, enemy, shot.damage, "skill", 0, { type:"STONE_DUAL_CHAIN", statsSkill:"STONE_DUAL_CHAIN", series:shot.visualSeries, final:true });
       hitEnemy = true;
     }
   }
@@ -5544,7 +5544,10 @@ function advanceStoneDualChain(shot, dt) {
   if (alive && shot.mesh) {
     shot.mesh.position.set(shot.x, 1.8, shot.z);
     shot.mesh.rotation.y = Math.atan2(shot.dx, shot.dz);
-    updateExtraChain(shot);
+    const weapon = shot.mesh.children[0];
+    if (shot.weapon === "axe") weapon.rotation.y += dt*(shot.returning ? -15 : 12);
+    else weapon.rotation.x += dt*(shot.returning ? 19 : 15);
+    updateStoneDualLinks(shot);
   }
   if (!alive) {
     removeMesh(shot.chain);
@@ -9419,7 +9422,7 @@ function wallDistance(e, a, o) {
   );
 }
 
-function punch(e, a, o, n, s = 16759960, i = null, r = 0.3, hitMode = "melee") {
+function punch(e, a, o, n, s = 16759960, i = null, r = 0.3, hitMode = "melee", presentation = null) {
   const l = nearest(e);
   if (!l) return;
   const c = i || unit(l.x - e.x, l.z - e.z),
@@ -9432,7 +9435,12 @@ function punch(e, a, o, n, s = 16759960, i = null, r = 0.3, hitMode = "melee") {
           a !== e && a.alive && segmentDistance(a.x, a.z, e.x, e.z, d, u) <= n / 2 + actorRadius(a),
       )
       .sort((a, o) => Math.hypot(a.x - e.x, a.z - e.z) - Math.hypot(o.x - e.x, o.z - e.z));
-  if ((m[0] && withAlchemyHitMode(hitMode,()=>hurt(e,m[0],o)), headless || !world)) return;
+  if (m[0]) withAlchemyHitMode(hitMode,()=>hurt(e,m[0],o,"skill",0,presentation?.impact));
+  if (headless || !world) return;
+  if (presentation) {
+    luffyElasticPunch(e,presentation.type,c,h,n,[presentation.side]);
+    return;
+  }
   if (animeSkillOf(e) === "DELAWARE_SMASH") animeSonicBoom(e.x+c.x*h*.15,e.z+c.z*h*.15,c,0xe2faff,2.0);
   const f = makePunchModel(n, h, s);
   return (
@@ -9898,6 +9906,7 @@ function useStoneDualChain(e) {
     if (!target) return;
     const base = Math.atan2(target.z - e.z, target.x - e.x);
     const halfSpread = (7.5 * Math.PI) / 180;
+    const series = {};
     const specs = [
       { weapon: "axe", angle: base - halfSpread, width: 3, damage: 80 },
       { weapon: "flail", angle: base + halfSpread, width: 4, damage: 100 },
@@ -9917,6 +9926,8 @@ function useStoneDualChain(e) {
         hit: new Set(),
         kind: "dualChain",
         weapon: spec.weapon,
+        visualSeries: series,
+        height:1.8,
         returning: false,
         mesh: null,
       };
@@ -11374,11 +11385,17 @@ function useSusanoo(e, a, o) {
 
 function useGumGumGatling(e, a, o) {
   e.busy = t + 1.05;
-  for (let a = 0; a < 5; a++) schedule(e, 0.15 + 0.16 * a, () => punch(e, 15, 30, 2.6));
+  const type = "GUM_GUM_GATLING";
+  for (let index=0; index<5; index++) schedule(e,.15+.16*index,() =>
+    punch(e,15,30,2.6,undefined,null,undefined,"melee",{
+      type, side:index%2 ? -1 : 1, impact:{type,noStop:true},
+    }));
 }
 
 function useGumGumBazooka(e) {
+  const type = "GUM_GUM_BAZOOKA";
   hold(e, 1);
+  luffyPunchWindup(e,type,1,2.5);
   e.busy = t + 1.3;
   schedule(e, 1, () => {
     const target = nearest(e);
@@ -11389,23 +11406,21 @@ function useGumGumBazooka(e) {
     const ez = e.z + dir.z * reach;
     for (const enemy of opmProjectileActors()) {
       if (enemy !== e && enemy.alive && segmentDistance(enemy.x, enemy.z, e.x, e.z, ex, ez) <= 3 + actorRadius(enemy)) {
-        withAlchemyHitMode("melee", () => hurt(e, enemy, 110, "skill", 0, { statsSkill: "GUM_GUM_BAZOOKA" }));
+        withAlchemyHitMode("melee", () => hurt(e, enemy, 110, "skill", 0, { type, statsSkill:type, final:true }));
       }
     }
-    if (headless || !world) return;
-    const px = -dir.z, pz = dir.x;
-    for (const side of [-1.5, 1.5]) {
-      const f = makePunchModel(3, reach, 16759960);
-      posePunchModel(f, { x: e.x + px * side, z: e.z + pz * side }, dir, reach, 1.3);
-      world.add(f);
-      effects.push({ mesh: f, life: 0.3, total: 0.3, kind: "punch" });
-    }
+    luffyElasticPunch(e,type,dir,reach,3,[-1,1]);
   });
 }
 
 function useGearThirdGiantPistol(e, a, o) {
   e.busy = t + 1.3;
-  for (let a = 0; a < 2; a++) schedule(e, 0.35 + 0.55 * a, () => punch(e, 30, 110, 6));
+  const type = "GEAR_THIRD_GIANT_PISTOL", series = {};
+  luffyPunchWindup(e,type,.35,4);
+  for (let index=0; index<2; index++) schedule(e,.35+.55*index,() =>
+    punch(e,30,110,6,undefined,null,undefined,"melee",{
+      type, side:index ? -1 : 1, impact:{type,series,final:index===1},
+    }));
 }
 
 function useDestructiveDeathAirType(e, a, o) {
@@ -18506,19 +18521,11 @@ function makeExtraShotMesh(e) {
   const a = new THREE.Group();
   if (e.kind === "flail" || e.kind === "dualChain") {
     if (e.kind === "dualChain" && e.weapon === "axe") {
-      const axe = new THREE.Group();
-      const iron = celMaterial({ color: 0x5c6670, metalness: 0.72, roughness: 0.28 });
-      const edge = celMaterial({ color: 0xd5dfe8, metalness: 0.85, roughness: 0.16 });
-      const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 2.2, 8), iron);
-      handle.rotation.x = Math.PI / 2;
-      const blade = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.18, 1.1), edge);
-      blade.position.set(0, 0, 0.65);
-      axe.add(handle, blade);
-      a.add(axe);
+      a.add(stoneDualAxeModel());
     } else {
       a.add(stoneFlailModel((0.45 * R * 3) / 1.345));
     }
-    e.chain = new THREE.Line(
+    e.chain = e.kind === "dualChain" ? makeStoneDualLinks() : new THREE.Line(
       new THREE.BufferGeometry(),
       new THREE.LineBasicMaterial({ color: 0x727b85 }),
     );
@@ -18549,7 +18556,7 @@ function makeExtraShotMesh(e) {
       ),
     );
   e.mesh = a;
-  a.position.set(e.x, e.kind === "flail" ? 1.8 : 1.3, e.z);
+  a.position.set(e.x, e.height ?? (e.kind === "flail" ? 1.8 : 1.3), e.z);
   world.add(a);
 }
 
@@ -33982,6 +33989,7 @@ const ANIME_FLIGHT_STYLES = Object.freeze({
   BUGGY_FESTIVAL: [0xffa25e,.34,.26],
   BUGGY_BALL: [0xff6551,.23,.20],
   STONE_FLAIL: [0xd6d5c4,.64,.27],
+  STONE_DUAL_CHAIN: [0xc7bb8f,.72,.27,1.08],
   ARI_RUSH: [0x80c6ff,.49,.24],
   ARRIVEDERCI: [0x80c6ff,.49,.24],
   EDWARD_CANNON: [0xffd6a0,.80,.30,2.0],
@@ -34065,7 +34073,7 @@ for (const [form, skills] of Object.entries({
   flame:["DAI_FUNKA","RYUSEI_KAZAN","SOKATSUI","DESTRUCTIVE_DEATH_AIR_TYPE","REZE_SHOT","DUEL_MAGICIAN_GIRL"],
   crystal:["PHEASANT_BEAK","ICE_BALL"],
   sand:["GAARA_COFFIN","GAARA_SHOWER","GAARA_BURIAL"],
-  wind:["SMASH_KICK","DAYTIME_TIGER","PSYCHIC_THROW","HIGURUMA_GAVEL_VOLLEY","STONE_FLAIL","EDWARD_CANNON"],
+  wind:["SMASH_KICK","DAYTIME_TIGER","PSYCHIC_THROW","HIGURUMA_GAVEL_VOLLEY","STONE_FLAIL","STONE_DUAL_CHAIN","EDWARD_CANNON"],
 })) for (const type of skills) ANIME_TRAIL_FORMS.set(ANIME_FLIGHT_STYLES[type],form);
 const animeSilhouetteCache = new WeakMap();
 const animeGeometryCache = new Map();
@@ -34196,6 +34204,163 @@ function animeTrailSegment(from, to, style, returning=false, appearance=null) {
   animeEffect(mesh,life,"trail",animate);
 }
 
+const LUFFY_PUNCH_VFX = Object.freeze({
+  GUM_GUM_GATLING: { life:.23, height:1.55, radius:.80, spacing:.63, ghosts:1, size:.87 },
+  GUM_GUM_BAZOOKA: { life:.36, height:1.6, radius:1.55, spacing:1.35, ghosts:2, size:1 },
+  GEAR_THIRD_GIANT_PISTOL: { life:.43, height:2.35, radius:2.30, spacing:.75, ghosts:2, size:1.02 },
+});
+
+function luffyPunchWindup(actor, type, duration, width) {
+  if (headless || !world) return;
+  const appearance = animeVfxAppearance(actor,type);
+  const group = new THREE.Group();
+  group.name = "luffy-punch-windup";
+  const sides = type === "GUM_GUM_BAZOOKA" ? [-1,1] : [1];
+  const fists = sides.map(side => {
+    const model = makePunchModel(width,1,0xf6af74);
+    group.add(model);
+    return { side, model };
+  });
+  const animate = progress => {
+    const enemy = nearest(actor);
+    const dir = enemy ? unit(enemy.x-actor.x,enemy.z-actor.z) : unit(actor.dx,actor.dz);
+    const preload = 1 - (1-progress)**2;
+    group.visible = actor.alive;
+    for (const { side, model } of fists) {
+      const offset = side*(1.30+.25*preload);
+      const origin = { x:actor.x-dir.z*offset-dir.x*.9, z:actor.z+dir.x*offset-dir.z*.9 };
+      posePunchModel(model,origin,dir,.6+.35*preload,1.4+.45*preload);
+      const [, fist] = model.children;
+      fist.material.color.setHex(animeMixColor(0xf6af74,appearance.accent,preload*.25));
+      fist.scale.set(.56+.34*preload,.56+.29*preload,.57+.18*preload);
+    }
+  };
+  animate(0);
+  animeEffect(group,duration,"luffy-windup",animate);
+}
+
+function luffyElasticPunch(actor, type, direction, reach, width, sides) {
+  if (headless || !world || reach < .06) return;
+  const style = LUFFY_PUNCH_VFX[type];
+  const appearance = animeVfxAppearance(actor,type);
+  const group = new THREE.Group();
+  group.name = "luffy-elastic-punch:"+type;
+  const start = {x:actor.x,z:actor.z};
+  const normal = {x:-direction.z,z:direction.x};
+  const trailStyle = [appearance.color,width*.38,style.life*.62];
+  for (const side of sides) {
+    const lateral = style.spacing*side;
+    const origin = {x:start.x+normal.x*lateral,z:start.z+normal.z*lateral};
+    const model = makePunchModel(width*style.size,reach,0xf7ac74);
+    group.add(model);
+    const [arm,fist] = model.children;
+    if (side < 0) fist.children.at(-1).position.x *= -1;
+    // Smear silhouettes use a shared mesh and follow the fist's reach.
+    const echoes = Array.from({length:style.ghosts},() => {
+      const mesh = new THREE.Mesh(animeSharedGeometry("luffy-fist-smear",()=>new THREE.IcosahedronGeometry(1,0)),
+        new THREE.MeshBasicMaterial({color:appearance.accent,transparent:true,opacity:.18,depthWrite:false}));
+      mesh.rotation.y = Math.atan2(direction.x,direction.z);
+      group.add(mesh);
+      return mesh;
+    });
+    const point = distance => ({x:origin.x+direction.x*distance,y:style.height+.07,z:origin.z+direction.z*distance});
+    animeTrailSegment(point(reach*.09),point(reach*.95),trailStyle,false,appearance);
+    model.userData.animate = progress => {
+      const extension = Math.min(1,progress/.22);
+      const recoil = Math.max(0,(progress-.38)/.62);
+      const distance = Math.max(.10,(1-(1-extension)**3)*(1-recoil**1.5));
+      const squash = Math.max(0,1-Math.abs(progress-.26)/.13);
+      const stretch = Math.sin(extension*Math.PI)*(1-squash);
+      posePunchModel(model,origin,direction,reach*distance,style.height);
+      fist.scale.set(1-.26*stretch+.12*squash,1-.17*stretch+.08*squash,1+.56*stretch-.29*squash);
+      arm.userData.akiCustomOpacity = .81*(1-recoil)**.74;
+      model.visible = progress<.97;
+      echoes.forEach((echo,i) => {
+        const gap=(i+1)*width*.69;
+        const ghostPoint=point(Math.max(0,reach*distance-gap));
+        echo.position.set(ghostPoint.x,ghostPoint.y,ghostPoint.z);
+        echo.scale.set(width*.27,width*.25,width*(.51+i*.11));
+        echo.visible=progress<.82 && reach*distance>gap+width*.5;
+        echo.userData.akiCustomOpacity=(.20-i*.055)*Math.sin(Math.PI*extension*.54)*(1-progress)**1.2;
+      });
+    };
+  }
+  // The quick jabs keep a readable rhythm without a full ring on every strike.
+  if (type !== "GUM_GUM_GATLING" || sides[0] < 0) {
+    animeSonicBoom(start.x+direction.x*reach*.16,start.z+direction.z*reach*.16,
+      direction,appearance.accent,style.radius,style.height,appearance.strength);
+  }
+  const animate = progress => {
+    for (const part of group.children) part.userData.animate?.(progress);
+  };
+  animate(0);
+  animeEffect(group,style.life,"luffy-punch",animate);
+}
+
+function stoneDualAxeModel() {
+  const axe = new THREE.Group();
+  axe.name = "stone-dual-chain-axe";
+  const iron = celMaterial({color:0x68736d,metalness:.53,roughness:.43});
+  const grip = celMaterial({color:0x443b32,roughness:.85});
+  const edge = celMaterial({color:0xccd8cc,metalness:.52,roughness:.38});
+  const handle = new THREE.Mesh(new THREE.CylinderGeometry(.11,.14,2.6,8),grip);
+  handle.rotation.x = Math.PI/2;
+  axe.add(handle);
+  const socket = new THREE.Mesh(new THREE.BoxGeometry(.42,.32,.55),iron);
+  socket.position.z = .75;
+  axe.add(socket);
+  const outline = new THREE.Shape();
+  outline.moveTo(.1,.43);
+  outline.lineTo(.92,.32);
+  outline.quadraticCurveTo(1.60,.62,1.38,1.73);
+  outline.quadraticCurveTo(.76,1.46,.14,1.04);
+  outline.closePath();
+  const blade = new THREE.Mesh(new THREE.ExtrudeGeometry(outline,{
+    depth:.12,bevelEnabled:true,bevelSegments:1,steps:1,bevelSize:.05,bevelThickness:.05,curveSegments:6,
+  }),[iron,edge]);
+  blade.rotation.x = Math.PI/2;
+  blade.position.y = .06;
+  axe.add(blade);
+  return axe;
+}
+
+function makeStoneDualLinks() {
+  const maxLinks = mobileGraphics() || gfx.level===0 ? 14 : 22;
+  const link = new THREE.InstancedMesh(
+    animeSharedGeometry("stone-dual-chain-link",()=>new THREE.TorusGeometry(1,.19,4,8)),
+    celMaterial({color:0x8c988f,metalness:.46,roughness:.46}),maxLinks);
+  link.name = "stone-dual-chain-links";
+  link.userData.capacity = maxLinks;
+  link.count = 0;
+  link.frustumCulled = false;
+  link.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  return link;
+}
+
+const stoneLinkPose = new THREE.Object3D();
+function updateStoneDualLinks(shot) {
+  const chain = shot.chain;
+  if (!chain) return;
+  const startX=shot.a.x, startZ=shot.a.z;
+  const dx=shot.x-startX, dz=shot.z-startZ, distance=Math.hypot(dx,dz);
+  const count=Math.min(chain.userData.capacity,Math.ceil(distance/.64));
+  chain.count=count;
+  const heading=Math.atan2(dx,dz);
+  for(let index=0;index<count;index++){
+    const part=(index+.5)/count;
+    const arch=Math.sin(Math.PI*part);
+    const flex=arch*Math.sin(t*14-part*8)*(shot.returning?.42:.19);
+    stoneLinkPose.position.set(startX+dx*part+Math.cos(heading)*flex,1.3+.5*part+.35*arch,startZ+dz*part-Math.sin(heading)*flex);
+    stoneLinkPose.rotation.set(0,heading,0,"YXZ");
+    stoneLinkPose.rotateZ(index%2 ? Math.PI/2 : 0);
+    stoneLinkPose.rotateX(Math.PI/2);
+    stoneLinkPose.scale.set(.13,distance/count*.46,.13);
+    stoneLinkPose.updateMatrix();
+    chain.setMatrixAt(index,stoneLinkPose.matrix);
+  }
+  chain.instanceMatrix.needsUpdate = true;
+}
+
 // Track actual simulation coordinates even if the original projectile mesh is removed on impact.
 function animeFlightPoint(shot) {
   return {x:shot.x,y:shot.height ?? (shot.mesh?.position.y > .1 ? shot.mesh.position.y : 1.3),z:shot.z};
@@ -34205,6 +34370,11 @@ function animeFlightSample(shot, type, point=animeFlightPoint(shot), force=false
   if (!style || headless || !world || !Number.isFinite(point.x+point.y+point.z)) return;
   point={x:point.x,y:point.y,z:point.z};
   const vfx=animeVfxAppearance(shot.a||shot.owner,type,style[0]);
+  if (type === "STONE_DUAL_CHAIN" && shot.weapon === "axe") {
+    vfx.color=0xc3d2af;
+    vfx.accent=0xe6efda;
+    vfx.strength=.92;
+  }
   let trail=shot.animePath;
   if (!trail) {
     trail=shot.animePath={point,at:t,type};
@@ -34573,6 +34743,10 @@ for(const [color,accent,strength,skills] of [
   [0x687ca4,0xe3efff,1.04,"GETSUGA ICHIGO_SHUNPO"],
   [0xdd4966,0x786478,1.09,"BLACK_GETSUGA"],
   [0xe4aa63,0xffecd0,1.17,"SERIOUS_PUNCH"],
+  [0xf5a052,0xffede0,.91,"GUM_GUM_GATLING"],
+  [0xef9d32,0xffe8ae,1.06,"GUM_GUM_BAZOOKA"],
+  [0xf5af50,0xffe0bc,1.16,"GEAR_THIRD_GIANT_PISTOL"],
+  [0xcbb68a,0xf2e7c5,1.02,"STONE_DUAL_CHAIN"],
   [0x74bff1,0xe4faff,1.02,"CURSED_BLUE"],
   [0xf05d72,0xffc6c9,1.08,"CURSED_RED"],
   [0xac79e9,0xe8d5ff,1.18,"HOLLOW_PURPLE"],
@@ -34649,10 +34823,10 @@ for (const [index,skills] of [
   [4,"PURGATORY_ONIGIRI ASURA GETSUGA BLACK_GETSUGA ICHIGO_SHUNPO TENSA_ZANGETSU KENPACHI_TWO_HANDED_SLASH KENPACHI_NOZARASHI KENPACHI_BANKAI RENJI_HIKOTSU RENJI_ZABIMARU RENJI_BANKAI BEAST_FANG_SLASH BEAST_SPATIAL_RAMPAGE SENBONZAKURA BYAKUYA_SHUNPO SENBONZAKURA_KAGEYOSHI EDWARD_BLADE HIGURUMA_DEATH_PENALTY CHAINSAW_RUSH SHARK_RIDER"],
   [5,"CRESCENT_SLASH MOONLIGHT_BARRAGE"],
   [6,"ICE_AGE PHEASANT_BEAK ICE_BALL RYOJIN_HYOHEKI TENSO_JURIN RYUSENKA LOTUS_ICE SCATTERING_LOTUSES FROZEN_WATER_LILY_BODHISATTVA HEAVEN_ICE_WALL"],
-  [7,"NORMAL_PUNCH CONSECUTIVE_PUNCHES SERIOUS_PUNCH GUM_GUM_GATLING GEAR_THIRD_GIANT_PISTOL BOUND_MAN NIKA_GIGANT DESTRUCTIVE_DEATH_AIR_TYPE COMPASS_NEEDLE_DISORDER BLUE_SILVER_CHAOTIC_AFTERGLOW ORA_RUSH THE_WORLD MUDA_RUSH DIO_THE_WORLD SANJI_MUTTON SANJI_PARTY ALPHONSE_SHOULDER ALPHONSE_COMBO BAT_SLAM BAT_BARRAGE BAT_DRAGON STONE_FLAIL STONE_WHIRLWIND HIGURUMA_GAVEL_GIANT HIGURUMA_GAVEL_VOLLEY SHUTTER_RUSH ARI_RUSH ARRIVEDERCI"],
+  [7,"NORMAL_PUNCH CONSECUTIVE_PUNCHES SERIOUS_PUNCH GUM_GUM_GATLING GUM_GUM_BAZOOKA GEAR_THIRD_GIANT_PISTOL BOUND_MAN NIKA_GIGANT DESTRUCTIVE_DEATH_AIR_TYPE COMPASS_NEEDLE_DISORDER BLUE_SILVER_CHAOTIC_AFTERGLOW ORA_RUSH THE_WORLD MUDA_RUSH DIO_THE_WORLD SANJI_MUTTON SANJI_PARTY ALPHONSE_SHOULDER ALPHONSE_COMBO BAT_SLAM BAT_BARRAGE BAT_DRAGON STONE_FLAIL STONE_WHIRLWIND HIGURUMA_GAVEL_GIANT HIGURUMA_GAVEL_VOLLEY SHUTTER_RUSH ARI_RUSH ARRIVEDERCI"],
   [8,"EXPLOSION_DRIVE HOWITZER_IMPACT REZE_SHOT REZE_DASH REZE_BOMB BUGGY_BALL ROAR CONSTANT_RESONANT_SLASHES STRING_PERFORMANCE ROY_INFERNO FIRST_BOMB SHEER_HEART_ATTACK BITES_THE_DUST INCINERATION INCINERATION_UPGRADE EDWARD_CANNON"],
   [9,"AMATERASU TEACH_BLACK_HOLE KUROUZU SHADOW_SMASH BLACK_ANKH BLACK_ANKH_BALDUR KUROHITSUGI KYOKA_SUIGETSU AKI_CURSE NARA_STITCHING KAMUI"],
-  [10,"SCAR_ARM SCAR_GROUND SCAR_CHAIN GURASHI EDWARD_GROUND GAARA_BURIAL CHIBAKU_TENSEI"],
+  [10,"STONE_DUAL_CHAIN SCAR_ARM SCAR_GROUND SCAR_CHAIN GURASHI EDWARD_GROUND GAARA_BURIAL CHIBAKU_TENSEI"],
   [11,"URYU_SPRENGER URYU_REGEN URYU_ANTITHESIS DUEL_BLUE_EYES DUEL_XYZ DUEL_ULTIMATE DUEL_MAGICIAN_GIRL RASENGAN_AURA SAGE_RASENSHURIKEN KURAMA_RASENGAN CURSED_BLUE"],
   [12,"SMASH_KICK DELAWARE_SMASH DETROIT_120 MORNING_PEACOCK DAYTIME_TIGER EVENING_ELEPHANT SHINRA_TENSEI PSYCHIC_THROW PSYCHOKINESIS MACHINEGUN_BLOW DELTA_SCALE_SABER BANG_GUARD PROJECTION_BARRAGE"],
   [13,"YASAKANI_MAGATAMA AMA_NO_MURAKUMO MAHORAGA MILLENNIUM_EMPEROR_NOVA"],
@@ -34978,7 +35152,7 @@ function animeRenderOnlineInk(arena,blend) {
 
 // Stage 4: confirmed-hit timing, separated from damage and movement.
 const CINEMA_HEAVY_SKILLS=new Set("MINA_KERAUNOS KAFKA_KAIJU SERIOUS_PUNCH HOLLOW_PURPLE NIGHT_GUY RENGOKU HOWITZER_IMPACT SANJI_IFRIT REZE_BOMB PSYCHOKINESIS KUROHITSUGI".split(" "));
-const CINEMA_STRONG_SKILLS=new Set("MILIO_PHANTOM KIKORU_NUMBERS ASURA HINOKAMI_ENBU INCINERATION_UPGRADE MILLENNIUM_EMPEROR_NOVA RYUSENKA RENJI_BANKAI EDWARD_CANNON SCAR_CHAIN NIKA_GIGANT DETROIT_120 AMA_NO_MURAKUMO SANJI_DIABLE CHIBAKU_TENSEI GURASHI URYU_ANTITHESIS".split(" "));
+const CINEMA_STRONG_SKILLS=new Set("MILIO_PHANTOM KIKORU_NUMBERS ASURA HINOKAMI_ENBU INCINERATION_UPGRADE MILLENNIUM_EMPEROR_NOVA RYUSENKA RENJI_BANKAI EDWARD_CANNON SCAR_CHAIN NIKA_GIGANT GEAR_THIRD_GIANT_PISTOL DETROIT_120 AMA_NO_MURAKUMO SANJI_DIABLE CHIBAKU_TENSEI GURASHI URYU_ANTITHESIS".split(" "));
 const CINEMA_LIGHT_FINISHERS=new Set("HOSHINA_NUMBERS THUNDERCLAP_SIXFOLD PROJECTION_BARRAGE BUGGY_FESTIVAL FIERCE_WINGS_BARRAGE".split(" "));
 const CINEMA_FINISH_ONLY=new Set([...CINEMA_LIGHT_FINISHERS,"HINOKAMI_ENBU","RYUSENKA","RENJI_BANKAI"]);
 const CINEMA_PASSIVE_KINDS=new Set(["royBurn","magmaBurn","teachBurn","bleachDot","duelDot","burn","roomWall"]);
@@ -35012,6 +35186,7 @@ function cinemaHitDuration(hit, damage, type=cinemaHitSkill(hit)) {
     if (hit.cinemaFinal || damage>=100) return damage>=220?.075:.05;
     return 0;
   }
+  if (type==="GUM_GUM_BAZOOKA" || type==="STONE_DUAL_CHAIN") return .05;
   // Preserve the existing ordinary powerful-hit and rush-finisher behavior.
   if (hit.damageKind==="collision"||hit.damageKind==="summon"||
       (!hit.cinemaFinal&&damage<120))return 0;
