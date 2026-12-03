@@ -3587,12 +3587,14 @@ body.battle-theme.practice-mode #arena {
           <button type="button" id="practiceMode">연습 모드</button>
         </div>
           <div class="home-version" aria-label="버전 정보">
-            <span>최종 수정 <time datetime="2026-12-01">2026.12.01</time></span>
+            <span>최종 수정 <time datetime="2026-12-03">2026.12.03</time></span>
             <span>캐릭터 <span id="homeCharacterCount"></span>명</span>
             <button type="button" id="openPatchNotes" class="patch-notes-btn">패치 노트</button>
           </div>
           <template id="patchNotesTemplate">
-                <strong>최신 패치 · 신규 일반 스킬 2종 · 스킬 설명 강조 · 밸런스 조정</strong>
+                <strong>최신 패치 · 신규 캐릭터 「폴로 마르코」 참전</strong>
+                <p>원피스의 폴로 마르코가 추가되었습니다. 스킬·스페셜 사용 시 10초간 초당 HP 5 회복과 이동 속도 +9 효과(중첩 불가·갱신)를 얻습니다. 일반 스킬 [봉황인]·[청염안]과 스페셜 스킬 [학의 발톱]을 푸른 불꽃 불사조 연출과 함께 구현했습니다.</p>
+                <strong>이전 패치 · 신규 일반 스킬 2종 · 스킬 설명 강조 · 밸런스 조정</strong>
                 <p>몽키 D. 루피의 일반 스킬 [고무고무 바주카포]와 히메지마 교메이의 일반 스킬 [사문암 쌍극]을 추가했습니다(기존 일반 스킬과 각 50% 확률). 스킬 설명에서 피해량(200 이상 노랑, 300 이상 빨강), 회복량(초록), 흡혈(다홍)을 색상 볼드로 강조합니다.</p>
                 <p>고죠 창 투사체 제거, 티치 쿠로우즈 적중 시 MP 25 회복, 나오야 10중첩 시 스페셜 사용 전까지 MP 회복·일반기 제한, 사카즈키 화상 대상 추가 피해 +30, 사황 루피 니카 번개 약추적 등 18명 이상의 밸런스와 스킬 설명을 조정했습니다.</p>
                 <strong>이전 패치 · 모드 선택과 파워 아이템</strong>
@@ -3787,6 +3789,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
 </script><script type="application/json" id="voice-data">
 {
+  "MARCO_PHOENIX_BRAND": "./assets/sfx/marco-phoenix-brand.mp3",
+  "MARCO_BLUE_FLAME": "./assets/sfx/marco-blue-flame.mp3",
+  "MARCO_CRANE_TALON": "./assets/sfx/marco-crane-talon.mp3",
   "MILIO_AMBUSH": "./assets/sfx/mirio-phase-ambush.mp3",
   "MILIO_PHASE": "./assets/sfx/mirio-phase-dash.mp3",
   "MILIO_PHANTOM": "./assets/sfx/mirio-phantom-menace.mp3",
@@ -4030,6 +4035,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 }
 </script><script type="application/json" id="skill-image-data">
 {
+  "MARCO_PHOENIX_BRAND": "./assets/skill-banners/marco-phoenix-brand.webp",
+  "MARCO_BLUE_FLAME": "./assets/skill-banners/marco-blue-flame.webp",
+  "MARCO_CRANE_TALON": "./assets/skill-banners/marco-crane-talon.webp",
   "MILIO_AMBUSH": "./assets/skill-banners/mirio-phase-ambush.webp",
   "MILIO_PHASE": "./assets/skill-banners/mirio-phase-dash.webp",
   "MILIO_PHANTOM": "./assets/skill-banners/mirio-phantom-menace.webp",
@@ -9148,7 +9156,8 @@ function speedOf(e) {
     (e.jackpotUntil > t + 1e-8 ? HAKARI_CONFIG.speedBonus : 0) +
     6 * (e.projectionStacks || 0) +
     (tengenFestivalActive(e) ? 15 : 0) + 2*metalStacks(e) +
-    (defenseActive(e,"kaijuUntil") ? 13 : 0);
+    (defenseActive(e,"kaijuUntil") ? 13 : 0) +
+    (defenseActive(e,"marcoBuffUntil") ? 9 : 0);
   const movementSpeed=Math.max(0, (e.dash ? e.dash.speed : a) + iceSpeedOffset(e)) *
     (e.slow > t ? 0.8 : 1) * (e.bankaiUntil>t?1.25:1) *
     (kenpachiBankaiActive(e) ? 1.2 : 1) * (opmPhasing(e)?1.5:1) * (bleachSnowSlow(e)?.75:1);
@@ -12403,6 +12412,7 @@ function advanceProjectiles(e) {
   shots = shots.filter((a) =>
     withDamageOrigin(a.a, a.specialSource, () => {
       if (a.duelShot) return advanceDuelShot(a, e);
+      if (a.marcoFlame) return advanceMarcoFlameShot(a, e);
       if (a.sandShadowType) return advanceSandShadowShot(a, e);
       if (a.bleachKind) return advanceBleachShot(a,e);
       if (a.zipHand) return advanceZipHand(a, e);
@@ -21316,6 +21326,7 @@ const HUD_STATUS_NAMES = Object.freeze({
   LOTUS_ICE: "연잎 얼음",
   SCATTERING_LOTUSES: "흩날리는 연꽃",
   MAHORAGA: "마허라",
+  MARCO_PHOENIX_BRAND: "불사조 재생 · 초당 HP +5 · 속도 +9",
   ITEM_SHIELD: "보호막 · 피해 50% 감소",
   ITEM_BOOTS: "속력 강화 · 이동 속도 +30",
 });
@@ -21385,6 +21396,7 @@ function fighterStatusEffects(actor) {
   timed(actor.uryuAntithesis?.until, "URYU_ANTITHESIS");
   timed(actor.milioPhaseUntil,"MILIO_PHASE");
   timed(actor.kaijuUntil,"KAFKA_KAIJU");
+  timed(actor.marcoBuffUntil,"MARCO_PHOENIX_BRAND");
   timed(actor.hoshinaGuardUntil,"HOSHINA_COUNTER");
   if (actor.kaijuRegen) add("KAFKA_REGEN",actor.kaijuRegen.remaining);
   timed(actor.renjiShikai?.until, "RENJI_ZABIMARU");
@@ -25503,6 +25515,7 @@ const MOVEMENT_SCALE = 1.6,
   RESOURCE_MAX_KEYS = Object.freeze({ mp: "maxMp", sp: "maxSp" }),
   SKILL_HANDLERS = Object.freeze({
     MILIO_AMBUSH:milioAmbush, MILIO_PHASE:milioPhase, MILIO_PHANTOM:milioPhantom,
+  MARCO_PHOENIX_BRAND:marcoPhoenixBrand, MARCO_BLUE_FLAME:marcoBlueFlame, MARCO_CRANE_TALON:marcoCraneTalon,
     KAFKA_PUNCH:kafkaPunch, KAFKA_REGEN:kafkaRegen, KAFKA_KAIJU:kafkaKaiju,
     KIKORU_SWEEP:kikoruSweep, KIKORU_DROP:(actor,target)=>kikoruLeap(actor,target),
     KIKORU_NUMBERS:(actor,target)=>kikoruLeap(actor,target,true),
@@ -27214,7 +27227,8 @@ function bleachSegmentRect(x,z,ex,ez,f,pad=0){const ux=f.nz,uz=-f.nx;let ax=(x-f
 function bleachWalls(){return actors.flatMap(a=>(a.bleachFields||[]).filter(f=>a.alive&&f.kind==='wall'&&t<f.until).map(f=>({a,f})));}
 function resolveBleachWalls(b,old={x:b.x,z:b.z}){for(const {a,f}of bleachWalls()){if(b===a||!bleachLive(b)||!bleachSegmentRect(old.x,old.z,b.x,b.z,f,actorRadius(b)))continue;const normal=(old.x-f.x)*f.nx+(old.z-f.z)*f.nz,side=Math.sign(normal)||-1,lat=(b.x-f.x)*f.nz-(b.z-f.z)*f.nx,r=actorRadius(b);b.x=f.x+Math.max(-6.5-r,Math.min(6.5+r,lat))*f.nz+f.nx*side*(.75+r+.025);b.z=f.z-Math.max(-6.5-r,Math.min(6.5+r,lat))*f.nx+f.nz*side*(.75+r+.025);const dot=b.dx*f.nx+b.dz*f.nz;if(dot*side<0){b.dx-=2*dot*f.nx;b.dz-=2*dot*f.nz;}const last=f.contacts?.get(b)??-99;if(t-last>=.3-1e-8){const first=!f.hits.has(b),stun=first?.3:.2;f.hits.add(b);(f.contacts??=new Map()).set(b,t);hurt(a,b,first?80:15, "skill", 0, {statsSkill:"RYOJIN_HYOHEKI"});b.rootUntil=Math.max(b.rootUntil||0,t+stun);b.bleachLockUntil=Math.max(b.bleachLockUntil||0,t+stun);}bleachClamp(b);}}
 function bleachBlockShots(list,dt){const walls=bleachWalls();return list.filter(s=>{if(!s.a)return true;const length=Math.min(s.remaining??Infinity,(s.speed||0)*dt);if(walls.some(({a,f})=>a!==s.a&&bleachSegmentRect(s.x,s.z,s.x+(s.dx||0)*length,s.z+(s.dz||0)*length,f,s.bleachKind==='getsuga'?5:(s.r??(s.width||.2)/2)))){wallDeflection(s,length);
-if(s.sandShadowType==="GAARA_SHOWER" && s.a.alive)addSandPile(s.a,s.x+s.dx*length,s.z+s.dz*length);removeMesh(s.mesh);removeMesh(s.chain);return false;}return true;});}
+if(s.sandShadowType==="GAARA_SHOWER" && s.a.alive)addSandPile(s.a,s.x+s.dx*length,s.z+s.dz*length);
+if(s.marcoFlame && s.a.alive)spawnMarcoFlameZone(s.a,s.x+s.dx*length,s.z+s.dz*length);removeMesh(s.mesh);removeMesh(s.chain);return false;}return true;});}
 function advanceBleachShot(s,dt){if(s.bleachKind==='kageBlade')return advanceKageBlade(s,dt);if(!s.a.alive||t>s.until)return removeMesh(s.mesh),false;const ox=s.x,oz=s.z;if(s.bleachKind==='sokatsui'){const target=nearest(s.a);if(target){const current=Math.atan2(s.dz,s.dx),desired=Math.atan2(target.z-s.z,target.x-s.x),delta=Math.atan2(Math.sin(desired-current),Math.cos(desired-current)),angle=current+Math.max(-.85*dt,Math.min(.85*dt,delta));s.dx=Math.cos(angle);s.dz=Math.sin(angle);}}if(s.bleachKind==='petal'&&t<s.homeUntil&&s.target?.alive){const current=Math.atan2(s.dz,s.dx),desired=Math.atan2(s.target.z-s.z,s.target.x-s.x),diff=Math.atan2(Math.sin(desired-current),Math.cos(desired-current)),turn=Math.max(-4*dt,Math.min(4*dt,diff))+Math.sin(t*12+s.phase)*dt*.8;s.dx=Math.cos(current+turn);s.dz=Math.sin(current+turn);}const n=Math.min(s.remaining,s.speed*dt);s.x+=s.dx*n;s.z+=s.dz*n;s.remaining-=n;let impact=false;for(const b of opmProjectileActors()){if(b===s.a||!bleachLive(b)||s.hit?.has(b))continue;const dist=segmentDistance(b.x,b.z,ox,oz,s.x,s.z),r=s.bleachKind==='getsuga'?5:s.r;if(dist>r+actorRadius(b))continue;
 const lateral=Math.abs((b.x-ox)*-s.dz+(b.z-oz)*s.dx);
 const impactDamage=s.bleachKind==='getsuga'?(lateral<=2.5?s.damage:s.edge):s.bleachKind==='petal'?34:125;
@@ -27502,7 +27516,7 @@ Object.assign(OPM_NAMES,{
 
 const rosterPixelPortraits = consumeAssetData("roster-pixel-portraits");
 const officialPortraits = consumeAssetData("official-portrait-data");
-for (const id of ["milio","kafka","kafka_kaiju","kikoru","hoshina","mina"])
+for (const id of ["milio","kafka","kafka_kaiju","kikoru","hoshina","mina","marco"])
   officialPortraits[id] = "./assets/portraits/"+id+".webp";
 
 let last = 0,
@@ -29365,6 +29379,11 @@ function updateNewcomerFields() {
       removeMesh(field.mesh);
       return false;
     }
+    if (type === "MARCO_BLUE_FLAME" && field.mesh) {
+      field.mesh.rotation.y = t * 2.2;
+      const pulse = .94 + .08 * Math.sin(t * 14);
+      field.mesh.scale.set(pulse, 1, pulse);
+    }
     for (const target of actors) {
       if (!duelTarget(owner, target)) continue;
       if (type === "BUGGY_BALL") {
@@ -29373,6 +29392,13 @@ function updateNewcomerFields() {
         field.hit.add(target);
         const hit = newcomerHit(owner, target, type, BUGGY_BALL_DAMAGE, "ranged");
         if (hit) hit.buggyBlastHits = field.blastHits;
+        continue;
+      }
+      if (type === "MARCO_BLUE_FLAME") {
+        if (field.hit.has(target) ||
+            Math.hypot(target.x-field.x, target.z-field.z) > field.radius+actorRadius(target)) continue;
+        field.hit.add(target);
+        defenseHit(owner, target, type, 60, "ranged");
         continue;
       }
       const inside = field.vertices.every((start, i) => {
@@ -30154,8 +30180,12 @@ const DEFENSE_SKILLS = {
   MINA_CANNON:["대형 괴수포","0.4초간 상대를 조준선으로 추적한 뒤 발사 순간의 직선으로 135 피해를 줍니다."],
   MINA_RETREAT:["후퇴 사격","뒤로 거리 6을 이동하면서 탄속 110·판정 반경 0.82의 탄환을 세 발 쏩니다. 발당 55 피해, 대상당 최대 165입니다."],
   MINA_KERAUNOS:["케라우노스","제자리에서 0.9초간 포격을 준비하며 첫 0.82초 동안 상대를 추적합니다. 넓은 사격선의 중심은 245, 가장자리는 155 피해를 주며 대상당 한 번 적용됩니다."],
+  MARCO_PHOENIX_BRAND:["봉황인","0.5초간 준비 후 상대를 재조준해 거리 15를 돌진한 뒤 전방 80도·반경 6 범위에 푸른 불꽃 충격파를 날려 88 피해를 줍니다. 스킬 사용 시 10초간 초당 HP 5 회복과 이동 속도 +9 효과를 얻습니다(중첩 불가·지속 시간 갱신)."],
+  MARCO_BLUE_FLAME:["청염안","1초간 준비 후 상대를 약하게 유도하는 푸른 불꽃을 거리 24까지 날려 적중 시 100 피해를 줍니다. 빗나가거나 벽·구조물에 닿으면 그 자리에 3초간 반경 3의 푸른 불꽃을 남겨 닿은 적에게 60 피해를 줍니다."],
+  MARCO_CRANE_TALON:["학의 발톱","1초간 준비 후 불사조의 날개를 펼치고 상대를 약하게 추적하며 거리 25를 고속 돌진해 충돌한 적에게 180 피해를 줍니다. 스킬 사용 시 10초간 초당 HP 5 회복과 이동 속도 +9 효과를 얻습니다(중첩 불가·지속 시간 갱신)."],
 };
 const DEFENSE_ROSTER = [
+  {id:"marco", name:"폴로 마르코", short:"마르코", anime:"원피스", battleType:"밸런스형", role:"푸른 불꽃 · 재생 · 비상 돌진", color:0x1bdcff, maxHp:1120, maxMp:100, maxSp:90, speed:37.8, baseDamage:46, types:["MARCO_PHOENIX_BRAND","MARCO_BLUE_FLAME","MARCO_CRANE_TALON"]},
   {id:"milio", name:"토오가타 밀리오", short:"밀리오", anime:"나의 히어로 아카데미아", battleType:"변칙형", role:"지하 기습 · 관통", color:0xffb851, maxHp:1120, maxMp:82, maxSp:125, speed:40, baseDamage:45, types:["MILIO_AMBUSH","MILIO_PHASE","MILIO_PHANTOM"]},
   {id:"kafka", name:"히비노 카프카", short:"카프카", anime:"괴수 8호", battleType:"내구형", role:"재생 · 괴수화 · 돌진", color:0x26ddcf, maxHp:1340, maxMp:95, maxSp:140, speed:34, baseDamage:52, types:["KAFKA_PUNCH","KAFKA_REGEN","KAFKA_KAIJU"]},
   {id:"kikoru", name:"시노미야 키코루", short:"키코루", anime:"괴수 8호", battleType:"밸런스형", role:"도끼 · 착지 충격파", color:0xb7df6e, maxHp:1250, maxMp:79, maxSp:122, speed:38, baseDamage:48, types:["KIKORU_SWEEP","KIKORU_DROP","KIKORU_NUMBERS"]},
@@ -30247,6 +30277,336 @@ function defenseMotionHeight(actor) {
   if (!motion) return 0;
   const progress=Math.min(1,Math.max(0,(t-motion.from)/(motion.until-motion.from)));
   return Math.sin(Math.PI*progress)*(motion.kind==="underground"?-2.75:motion.kind==="jump"?4.8:1.15);
+}
+
+function marcoActivatePassive(actor) {
+  if (actor.d.id !== "marco") return;
+  actor.marcoBuffUntil = t + 10;
+  actor.marcoRegen = { next: t + 1, remaining: 10 };
+  if (!headless && world) {
+    fx("ring", actor.x, actor.z, 2.2, 0x22ebff, .32);
+    particleBurst(actor.x, 1.1, actor.z, 0xffe054, 6, .95);
+  }
+}
+
+function marcoChargeVfx(actor, duration, special) {
+  if (headless || !world) return;
+  const group = new THREE.Group();
+  group.name = special ? "marco-crane-charge" : "marco-phoenix-charge";
+  const ring = duelPart(group, new THREE.RingGeometry(1.15, 1.85, 28), 0x1ee8ff, 0, .14, 0, .68);
+  ring.rotation.x = -Math.PI / 2;
+  const inner = duelPart(group, new THREE.RingGeometry(.65, 1.12, 24), 0xffe054, 0, .16, 0, .74);
+  inner.rotation.x = -Math.PI / 2;
+  const plumes = [];
+  const count = mobileGraphics() ? 4 : 7;
+  for (let i = 0; i < count; i++) {
+    const ang = (i / count) * Math.PI * 2;
+    const cone = duelPart(group, new THREE.ConeGeometry(.22, special ? 1.45 : .95, 4), i % 2 ? 0x1ce8ff : 0xffdf54, Math.cos(ang) * 1.35, .6, Math.sin(ang) * 1.35, .72);
+    cone.userData.ang = ang;
+    plumes.push(cone);
+  }
+  animeEffect(group, duration, "marco-charge", p => {
+    group.position.set(actor.x, 0, actor.z);
+    group.rotation.y = p * (special ? 7.5 : 5);
+    const pulse = .85 + .35 * Math.sin(p * Math.PI);
+    ring.scale.setScalar(pulse * (special ? 1.25 : 1));
+    inner.scale.setScalar(.7 + .45 * p);
+    const fade = p < .85 ? 1 : (1 - p) / .15;
+    ring.userData.akiCustomOpacity = .68 * fade;
+    inner.userData.akiCustomOpacity = .74 * fade;
+    for (const cone of plumes) {
+      const r = (special ? 1.55 : 1.25) * (1 - p * .35);
+      cone.position.set(Math.cos(cone.userData.ang) * r, .35 + p * (special ? 1.15 : .65), Math.sin(cone.userData.ang) * r);
+      cone.userData.akiCustomOpacity = .72 * fade;
+    }
+  });
+}
+
+function marcoPhoenixBrandVfx(actor, direction, radius) {
+  if (headless || !world) return;
+  const group = new THREE.Group();
+  group.name = "marco-phoenix-brand-shockwave";
+  group.position.set(actor.x, 1.15, actor.z);
+  const heading = Math.atan2(direction.x, direction.z);
+  group.rotation.y = heading;
+  const halfAngle = (40 * Math.PI) / 180;
+  const layers = [];
+  // Spiraling cyan + cobalt + golden-yellow 80-degree fan shockwave arcs
+  for (const [rFrac, thick, tint, opacity, yOff] of [
+    [1.0, 1.65, 0x1694ff, .42, -.08],
+    [.94, 1.35, 0x1cecff, .82, 0],
+    [.80, .72, 0xffe04a, .92, .06],
+    [.62, .42, 0xfff5c2, .88, .10],
+  ]) {
+    const pts = [], idx = [];
+    for (let i = 0; i <= 20; i++) {
+      const u = i / 20;
+      const a = (2 * u - 1) * halfAngle;
+      const taper = Math.sin(Math.PI * u) ** .85;
+      const swirl = Math.sin(u * Math.PI * 3) * .28;
+      const outerR = radius * rFrac + swirl;
+      const innerR = Math.max(.2, outerR - thick * taper);
+      pts.push(Math.sin(a) * outerR, yOff, Math.cos(a) * outerR);
+      pts.push(Math.sin(a) * innerR, yOff, Math.cos(a) * innerR);
+      if (i) idx.push(2 * i - 2, 2 * i - 1, 2 * i, 2 * i, 2 * i - 1, 2 * i + 1);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
+    geo.setIndex(idx);
+    const mesh = duelPart(group, geo, tint, 0, 0, 0, opacity);
+    layers.push({ mesh, opacity });
+  }
+  // Central swirling phoenix vortex core (matching video 1 00:02-00:03)
+  const vortex = new THREE.Group();
+  vortex.position.set(0, .05, 1.5);
+  group.add(vortex);
+  const vOuter = duelPart(vortex, new THREE.TorusGeometry(1.15, .22, 6, 20), 0x1eeaff, 0, 0, 0, .82);
+  const vInner = duelPart(vortex, new THREE.TorusGeometry(.72, .16, 6, 18), 0xffdd48, 0, 0, 0, .90);
+  vOuter.rotation.x = Math.PI / 2;
+  vInner.rotation.x = Math.PI / 2;
+  layers.push({ mesh: vOuter, opacity: .82 }, { mesh: vInner, opacity: .90 });
+  animeEffect(group, .36, "marco-phoenix-brand", p => {
+    const expand = 1 - (1 - Math.min(1, p / .42)) ** 3;
+    group.scale.set(.35 + .72 * expand, 1, .30 + .76 * expand);
+    vortex.rotation.y = p * 9.5;
+    vortex.position.z = 1.2 + p * (radius * .55);
+    const fade = (1 - p) ** 1.45;
+    for (const { mesh, opacity } of layers) mesh.userData.akiCustomOpacity = opacity * fade;
+  });
+  animeSonicBoom(actor.x + direction.x * 1.4, actor.z + direction.z * 1.4, direction, 0x1ce8ff, 1.35, 1.15);
+  particleBurst(actor.x + direction.x * 2.8, 1.1, actor.z + direction.z * 2.8, 0x1cecff, mobileGraphics() ? 8 : 14, 2.2);
+  particleBurst(actor.x + direction.x * 2.4, 1.2, actor.z + direction.z * 2.4, 0xffdf54, mobileGraphics() ? 5 : 9, 1.8);
+}
+
+function marcoPhoenixBrand(actor, target) {
+  marcoActivatePassive(actor);
+  hold(actor, .5);
+  actor.marcoWingsUntil = t + 1.1;
+  marcoChargeVfx(actor, .5, false);
+  schedule(actor, .5, () => {
+    const victim = nearest(actor) || target;
+    if (!victim?.alive) return;
+    const aim = unit(victim.x - actor.x, victim.z - actor.z);
+    defenseFacing(actor, aim);
+    actor.marcoWingsUntil = Math.max(actor.marcoWingsUntil || 0, t + .55);
+    defenseDash(actor, victim, 15, {
+      type: "MARCO_PHOENIX_BRAND",
+      speed: 52,
+      onEnd: () => {
+        const heading = { x: actor.dx, z: actor.dz };
+        marcoPhoenixBrandVfx(actor, heading, 6);
+        for (const other of actors) {
+          if (other !== actor && oraHits(actor, other, heading, 6, 40)) {
+            defenseHit(actor, other, "MARCO_PHOENIX_BRAND", 88);
+          }
+        }
+      },
+    });
+  });
+}
+
+function marcoBlueFlameChargeVfx(actor, duration) {
+  if (headless || !world) return;
+  const group = new THREE.Group();
+  group.name = "marco-blue-flame-charge";
+  const core = duelPart(group, new THREE.SphereGeometry(.55, 14, 10), 0xffe454, 0, 1.3, 1.55, .90);
+  const shell = duelPart(group, new THREE.SphereGeometry(.92, 14, 10), 0x1be8ff, 0, 1.3, 1.55, .58);
+  const ring = duelPart(group, new THREE.TorusGeometry(1.15, .11, 6, 20), 0x26f0ff, 0, 1.3, 1.55, .74);
+  animeEffect(group, duration, "marco-blue-charge", p => {
+    const enemy = nearest(actor);
+    const dir = enemy ? unit(enemy.x - actor.x, enemy.z - actor.z) : { x: actor.dx, z: actor.dz };
+    defenseFacing(actor, dir);
+    group.position.set(actor.x, 0, actor.z);
+    group.rotation.y = Math.atan2(dir.x, dir.z);
+    const grow = .38 + .82 * Math.sin(p * Math.PI * .5);
+    core.scale.setScalar(grow);
+    shell.scale.setScalar(grow * (1 + .12 * Math.sin(p * 26)));
+    ring.rotation.set(p * 8, p * 5, 0);
+    ring.scale.setScalar(grow * 1.05);
+    const fade = p < .9 ? 1 : (1 - p) / .1;
+    core.userData.akiCustomOpacity = .90 * fade;
+    shell.userData.akiCustomOpacity = .58 * fade;
+    ring.userData.akiCustomOpacity = .74 * fade;
+  });
+}
+
+function marcoBlueFlameMesh() {
+  const g = new THREE.Group();
+  g.name = "marco-blue-flame-orb";
+  duelPart(g, new THREE.SphereGeometry(.72, 14, 10), 0xffe454, 0, 0, 0, .94);
+  duelPart(g, new THREE.SphereGeometry(1.12, 14, 10), 0x1ae8ff, 0, 0, 0, .62);
+  const tail = duelPart(g, new THREE.ConeGeometry(.95, 2.8, 8), 0x149cff, 0, 0, -1.4, .54);
+  tail.rotation.x = -Math.PI / 2;
+  const goldTail = duelPart(g, new THREE.ConeGeometry(.55, 2.0, 6), 0xffdd48, 0, 0, -1.1, .78);
+  goldTail.rotation.x = -Math.PI / 2;
+  const swirl = duelPart(g, new THREE.TorusGeometry(1.05, .14, 6, 18), 0x26f2ff, 0, 0, .1, .76);
+  swirl.rotation.x = Math.PI / 3;
+  g.userData.swirl = swirl;
+  return g;
+}
+
+function marcoFlameZoneVisual(x, z, radius) {
+  if (headless || !world) return null;
+  const g = new THREE.Group();
+  g.name = "marco-blue-flame-zone";
+  g.position.set(x, .08, z);
+  const disc = duelPart(g, new THREE.CircleGeometry(radius, 32), 0x1498ff, 0, 0, 0, .28);
+  disc.rotation.x = -Math.PI / 2;
+  const ring = duelPart(g, new THREE.RingGeometry(radius - .42, radius, 32), 0x22eeff, 0, .03, 0, .82);
+  ring.rotation.x = -Math.PI / 2;
+  const inner = duelPart(g, new THREE.RingGeometry(radius * .48, radius * .66, 24), 0xffe04e, 0, .05, 0, .74);
+  inner.rotation.x = -Math.PI / 2;
+  const count = mobileGraphics() ? 5 : 8;
+  for (let i = 0; i < count; i++) {
+    const ang = (i / count) * Math.PI * 2;
+    const r = radius * (.45 + (i % 2) * .35);
+    duelPart(g, new THREE.ConeGeometry(.34, 1.05 + (i % 2) * .35, 5), i % 2 ? 0x1ee8ff : 0xffdf54, Math.cos(ang) * r, .52, Math.sin(ang) * r, .68);
+  }
+  world.add(g);
+  return g;
+}
+
+function spawnMarcoFlameZone(owner, x, z) {
+  const cx = clampAlchemy(x, W, .6);
+  const cz = clampAlchemy(z, H, .6);
+  const field = {
+    owner, x: cx, z: cz, type: "MARCO_BLUE_FLAME",
+    until: t + 3, radius: 3, hit: new Set(),
+    mesh: marcoFlameZoneVisual(cx, cz, 3),
+  };
+  newcomerFields.push(field);
+  if (!headless && world) {
+    fx("ring", cx, cz, 3, 0x1ce8ff, .35);
+    particleBurst(cx, .7, cz, 0xffe054, mobileGraphics() ? 6 : 11, 1.5);
+  }
+}
+
+function advanceMarcoFlameShot(shot, dt) {
+  if (!shot.a.alive) { removeMesh(shot.mesh); return false; }
+  if (!shot.homingTarget?.alive) shot.homingTarget = nearest(shot.a);
+  if (shot.homingTarget?.alive) {
+    const toTarget = unit(shot.homingTarget.x - shot.x, shot.homingTarget.z - shot.z);
+    const cur = Math.atan2(shot.dz, shot.dx);
+    const want = Math.atan2(toTarget.z, toTarget.x);
+    const delta = Math.atan2(Math.sin(want - cur), Math.cos(want - cur));
+    const next = cur + Math.max(-shot.homingTurn * dt, Math.min(shot.homingTurn * dt, delta));
+    shot.dx = Math.cos(next);
+    shot.dz = Math.sin(next);
+  }
+  const ox = shot.x, oz = shot.z;
+  const move = Math.min(shot.remaining, shot.speed * dt);
+  const obstacle = alchemyObstacle(shot.a, { x: ox, z: oz }, { x: shot.dx, z: shot.dz }, move, false, true, true);
+  const stepDist = obstacle ? obstacle.distance : move;
+  shot.x += shot.dx * stepDist;
+  shot.z += shot.dz * stepDist;
+  shot.remaining -= stepDist;
+  const victim = opmProjectileActors()
+    .filter(e => e !== shot.a && e.alive && segmentDistance(e.x, e.z, ox, oz, shot.x, shot.z) <= actorRadius(e) + shot.r)
+    .sort((a, b) => Math.hypot(a.x - ox, a.z - oz) - Math.hypot(b.x - ox, b.z - oz))[0];
+  if (victim) {
+    if (reflectAlchemyShot(shot, victim, ox, oz, shot.damage, shot.r, shot.speed, "ranged")) return false;
+    defenseHit(shot.a, victim, "MARCO_BLUE_FLAME", 100, "ranged");
+    if (!headless && world) {
+      particleBurst(victim.x, 1.25, victim.z, 0x1ee8ff, 12, 1.5);
+      particleBurst(victim.x, 1.3, victim.z, 0xffe054, 7, 1.1);
+    }
+    removeMesh(shot.mesh);
+    return false;
+  }
+  const hitWall = Math.abs(shot.x) > W / 2 - shot.r || Math.abs(shot.z) > H / 2 - shot.r;
+  if (obstacle || hitWall || shot.remaining <= 1e-8) {
+    spawnMarcoFlameZone(shot.a, shot.x, shot.z);
+    removeMesh(shot.mesh);
+    return false;
+  }
+  if (shot.mesh) {
+    shot.mesh.position.set(shot.x, 1.32, shot.z);
+    shot.mesh.rotation.y = Math.atan2(shot.dx, shot.dz);
+    if (shot.mesh.userData.swirl) shot.mesh.userData.swirl.rotation.z += 12 * dt;
+  }
+  return true;
+}
+
+function marcoBlueFlame(actor, target) {
+  marcoActivatePassive(actor);
+  hold(actor, 1.0);
+  actor.marcoWingsUntil = t + 1.2;
+  marcoBlueFlameChargeVfx(actor, 1.0);
+  schedule(actor, 1.0, () => {
+    const victim = nearest(actor) || target;
+    if (!victim?.alive) return;
+    const aim = unit(victim.x - actor.x, victim.z - actor.z);
+    defenseFacing(actor, aim);
+    const shot = {
+      a: actor, marcoFlame: true, animeSkill: "MARCO_BLUE_FLAME", damageLabel: "청염안",
+      x: actor.x, z: actor.z, dx: aim.x, dz: aim.z,
+      r: 1.35, speed: 44, remaining: 24, damage: 100,
+      homingTarget: victim, homingTurn: 1.35, specialSource: false,
+      mesh: null,
+    };
+    if (!headless && world) {
+      shot.mesh = marcoBlueFlameMesh();
+      shot.mesh.position.set(shot.x, 1.32, shot.z);
+      shot.mesh.rotation.y = Math.atan2(aim.x, aim.z);
+      world.add(shot.mesh);
+      animeSonicBoom(actor.x + aim.x * 1.4, actor.z + aim.z * 1.4, aim, 0x1ce8ff, 1.25, 1.32);
+    }
+    shots.push(shot);
+  });
+}
+
+function marcoCraneTalonImpactVfx(actor, target, direction) {
+  if (headless || !world) return;
+  const group = new THREE.Group();
+  group.name = "marco-crane-talon-slash";
+  group.position.set(target.x, 1.35, target.z);
+  group.rotation.y = Math.atan2(direction.x, direction.z);
+  const claws = [];
+  for (let i = -1; i <= 1; i++) {
+    const slash = duelPart(group, new THREE.BoxGeometry(.22, .12, 4.4), i === 0 ? 0xffe454 : 0x22eeff, i * .58, i * .16, 0, .92);
+    slash.rotation.z = .35 + i * .12;
+    claws.push(slash);
+  }
+  const ring = duelPart(group, new THREE.RingGeometry(1.6, 2.35, 28), 0x1ee8ff, 0, -.2, 0, .78);
+  ring.rotation.x = -Math.PI / 2;
+  animeEffect(group, .28, "marco-crane-impact", p => {
+    const scale = .65 + .65 * Math.sin(p * Math.PI * .5);
+    group.scale.set(scale, 1, .55 + .85 * p);
+    const fade = (1 - p) ** 1.4;
+    for (const c of claws) c.userData.akiCustomOpacity = .92 * fade;
+    ring.userData.akiCustomOpacity = .78 * fade;
+  });
+  particleBurst(target.x, 1.3, target.z, 0x1ee8ff, mobileGraphics() ? 10 : 18, 2.4);
+  particleBurst(target.x, 1.4, target.z, 0xffe054, mobileGraphics() ? 6 : 12, 1.9);
+}
+
+function marcoCraneTalon(actor, target) {
+  marcoActivatePassive(actor);
+  hold(actor, 1.0);
+  actor.marcoWingsUntil = t + 2.0;
+  actor.marcoTalonUntil = t + 2.0;
+  marcoChargeVfx(actor, 1.0, true);
+  schedule(actor, 1.0, () => {
+    const victim = nearest(actor) || target;
+    if (!victim?.alive) return;
+    const aim = unit(victim.x - actor.x, victim.z - actor.z);
+    defenseFacing(actor, aim);
+    actor.marcoWingsUntil = Math.max(actor.marcoWingsUntil || 0, t + .6);
+    actor.marcoTalonUntil = Math.max(actor.marcoTalonUntil || 0, t + .6);
+    defenseDash(actor, victim, 25, {
+      type: "MARCO_CRANE_TALON",
+      target: victim,
+      speed: 68,
+      final: true,
+      onHit: hitTarget => {
+        const entry = defenseHit(actor, hitTarget, "MARCO_CRANE_TALON", 180, "melee", { final: true });
+        if (entry) {
+          const dir = { x: actor.dx, z: actor.dz };
+          entry.onConfirmedHit = () => marcoCraneTalonImpactVfx(actor, hitTarget, dir);
+        }
+      },
+    });
+  });
 }
 
 function milioAmbush(actor,target) {
@@ -30342,12 +30702,24 @@ function kafkaRegen(actor) {
 function updateKafkaRegen() {
   for (const actor of actors) {
     const regen=actor.kaijuRegen;
-    if (!actor.alive || !regen || t+1e-8<regen.next) continue;
-    if (!headless && world) particleBurst(actor.x,1.1,actor.z,0x73ebbe,7,.85);
-    heal(actor,8);
-    gainResource(actor,"mp",4,true);
-    regen.next+=1;
-    if (!--regen.remaining) actor.kaijuRegen=null;
+    if (actor.alive && regen && t+1e-8>=regen.next) {
+      if (!headless && world) particleBurst(actor.x,1.1,actor.z,0x73ebbe,7,.85);
+      heal(actor,8);
+      gainResource(actor,"mp",4,true);
+      regen.next+=1;
+      if (!--regen.remaining) actor.kaijuRegen=null;
+    }
+    const marco=actor.marcoRegen;
+    if (!actor.alive) { actor.marcoRegen=null; continue; }
+    if (marco && t+1e-8>=marco.next) {
+      if (!headless && world) {
+        particleBurst(actor.x,1.15,actor.z,0x24eeff,5,.72);
+        particleBurst(actor.x,1.2,actor.z,0xffde54,3,.52);
+      }
+      heal(actor,5);
+      marco.next+=1;
+      if (!--marco.remaining) actor.marcoRegen=null;
+    }
   }
 }
 
@@ -30357,10 +30729,10 @@ function defenseFacing(actor,direction) {
 }
 
 function defenseDash(actor,point,distance,options) {
-  const {type,target,damage=0,reduce=0,onEnd,onHit,series,final=false} = options;
+  const {type,target,damage=0,reduce=0,speed=47,onEnd,onHit,series,final=false} = options;
   const special=DEFENSE_SPECIALS.has(type);
   withDamageOrigin(actor,special,()=>{
-    dash(actor,point,distance,47,2.8,0,reduce,false,onEnd);
+    dash(actor,point,distance,speed,2.8,0,reduce,false,onEnd);
     actor.dash.extraType="defense";
     actor.dash.defenseTarget=target;
     actor.dash.onHit=target=>{
@@ -31021,6 +31393,74 @@ function defenseAvatar(actor,root,appearance,sphere) {
     for (let i=0;i<5;i++) defenseBox(avatar,0xffe9a1,(i-2)*.078,-.61,.90,.025,.14,.022);
     return;
   }
+  if (id==="marco") {
+    // Blond pineapple spiky crown tuft
+    for (let i=0;i<7;i++) {
+      const ang=(i/7)*Math.PI*2, tilt=.42+(i%2)*.18;
+      const spike=duelPart(avatar,new THREE.ConeGeometry(.15,.54,5),i%2?0xffdf52:0xeec02a,Math.cos(ang)*.22,1.18,Math.sin(ang)*.22);
+      spike.rotation.set(Math.sin(ang)*tilt,0,-Math.cos(ang)*tilt);
+    }
+    // Thin rectangular glasses
+    for (const side of [-1,1]) {
+      defenseBox(avatar,0x452226,side*.29,.18,1.02,.32,.14,.04);
+      duelPart(avatar,new THREE.BoxGeometry(.25,.09,.03),0xd8f5ff,side*.29,.18,1.03,.42);
+    }
+    defenseBox(avatar,0x452226,0,.19,1.03,.14,.03,.03);
+    // Open purple coat lapels + Whitebeard navy cross-crescent chest tattoo + cyan waist sash
+    for (const side of [-1,1]) {
+      const lapel=defenseBox(avatar,0x942ea8,side*.46,-.56,.78,.28,.64,.14);
+      lapel.rotation.z=-side*.18;
+    }
+    defenseBox(avatar,0x1a3466,0,-.56,.95,.09,.36,.04);
+    defenseBox(avatar,0x1a3466,0,-.54,.95,.46,.085,.04);
+    defenseBox(avatar,0x24a8d4,0,-.87,.72,1.12,.14,.52);
+    // Animated blue-gold phoenix wings (flared on skills & special)
+    const wings=new THREE.Group();
+    wings.name="marco-phoenix-wings";
+    for (const side of [-1,1]) {
+      const wing=new THREE.Group();
+      wing.position.set(side*.65,.12,-.42);
+      wing.userData.side=side;
+      for (let i=0;i<6;i++) {
+        const u=i/5, len=1.55+u*1.15, span=side*(.55+u*1.75), y=.38-u*.58;
+        const outer=duelPart(wing,new THREE.ConeGeometry(.24*(1-u*.22),len,4),i%2?0x19e8ff:0x1492ff,span,y,-.18-u*.22,.78);
+        outer.rotation.set(-.18,0,-side*(1.05+u*.34));
+        outer.scale.set(1,1,.32);
+        const core=duelPart(wing,new THREE.ConeGeometry(.12*(1-u*.2),len*.72,4),0xffde54,span*.92,y+.05,-.14-u*.18,.88);
+        core.rotation.copy(outer.rotation);
+        core.scale.set(1,1,.28);
+      }
+      wings.add(wing);
+    }
+    wings.visible=false;
+    root.add(wings);
+    actor.marcoWings=wings;
+    // Glowing cyan crane talons (extended forward during Crane Talon)
+    const talons=new THREE.Group();
+    talons.name="marco-crane-talons";
+    talons.position.set(0,-.15,1.25);
+    for (let i=-1;i<=1;i++) {
+      const claw=duelPart(talons,new THREE.ConeGeometry(.14,1.15,5),0x2bf4ff,i*.38,0,.22,.88);
+      claw.rotation.set(Math.PI/2-.18,i*.16,0);
+      const tip=duelPart(talons,new THREE.ConeGeometry(.07,.45,4),0xf4ffff,i*.42,-.08,.75,.95);
+      tip.rotation.copy(claw.rotation);
+    }
+    talons.visible=false;
+    root.add(talons);
+    actor.marcoTalons=talons;
+    // Subtle close-body phoenix flame aura while 10s passive buff is active
+    const aura=new THREE.Group();
+    aura.name="marco-regen-aura";
+    for (let i=0;i<6;i++) {
+      const ang=(i/6)*Math.PI*2;
+      const wisp=duelPart(aura,new THREE.ConeGeometry(.13,.48,4),i%2?0x24eeff:0xffe066,Math.cos(ang)*1.22,-.15,Math.sin(ang)*1.22,.52);
+      wisp.userData.ang=ang;
+    }
+    aura.visible=false;
+    root.add(aura);
+    actor.marcoRegenAura=aura;
+    return;
+  }
 
   for (const side of [-1,1]) {
     defenseOval(avatar,0xc3c9bc,side*.71,-.51,.42,.38,.18,.34).rotation.z=-side*.24;
@@ -31139,6 +31579,28 @@ function updateDefenseAvatar(actor) {
 
   if (actor.kaijuAvatar) actor.kaijuAvatar.visible=kaiju;
   if (actor.kaijuFist) actor.kaijuFist.visible=defenseActive(actor,"kaijuFistUntil");
+  if (actor.marcoWings) {
+    const winged=defenseActive(actor,"marcoWingsUntil");
+    actor.marcoWings.visible=winged;
+    if (winged) {
+      const flap=Math.sin(t*18)*.26;
+      for (const wing of actor.marcoWings.children) {
+        wing.rotation.y=-wing.userData.side*(.22+flap);
+        wing.rotation.z=wing.userData.side*flap*.45;
+      }
+    }
+  }
+  if (actor.marcoTalons) actor.marcoTalons.visible=defenseActive(actor,"marcoTalonUntil");
+  if (actor.marcoRegenAura) {
+    const active=defenseActive(actor,"marcoBuffUntil");
+    actor.marcoRegenAura.visible=active;
+    if (active) {
+      actor.marcoRegenAura.rotation.y=t*2.4;
+      for (const wisp of actor.marcoRegenAura.children) {
+        wisp.position.y=-.18+Math.sin(t*7+wisp.userData.ang*2)*.24;
+      }
+    }
+  }
   if (actor.defenseAxe) {
     const lift=actor.defenseMotion?.kind==="jump"?defenseMotionHeight(actor)/4.8:0;
     const sweep=Math.max(0,Math.min(1,((actor.axeSweepUntil??0)-t)/.23));
@@ -31184,7 +31646,7 @@ const STARTING_MP_PERCENT = Object.freeze({
   saitama: 10, genos: 40, tatsumaki: 10, silver_fang: 30, child_emperor: 40, metal_bat: 10,
   edward: 40, alphonse: 20, roy: 30, scar: 30,
   yuugi: 30, kaiba: 30,
-  milio:30, kafka:25, kikoru:35, hoshina:30, mina:40,
+  milio:30, kafka:25, kikoru:35, hoshina:30, mina:40, marco:30,
 });
 
 let rosterGrouping = "type";
@@ -31193,6 +31655,7 @@ const sharedTextures = new WeakSet(),
   disposedResources = new WeakSet();
 
 const AVATAR_STYLES = {
+  marco:{skin:0xecc19c,hair:0xf0c93b,tip:0xffe875,cut:"spiky",coat:0x892b9b,pattern:"open",accent:0x22a6d4,collar:0xa138b5},
   milio:{skin:0xecc4a2,hair:0xf0b860,tip:0xffe6a0,cut:"spiky",coat:0xf0f3f2,pattern:"zip",accent:0x258793,collar:0xbd403b},
   kafka:{skin:0xd6a386,hair:0x25262c,tip:0x495057,cut:"spiky",coat:0x252930,pattern:"zip",accent:0x667052,collar:0x353b3a},
   kikoru:{skin:0xefd1aa,hair:0xe0b65a,tip:0xffe498,cut:"swept",coat:0x303331,pattern:"zip",accent:0x9eac5f,collar:0x434742},
@@ -33280,6 +33743,11 @@ const SKILL_DESCRIPTIONS = Object.freeze({
   MINA_CANNON: "0.4초간 조준선으로 적을 추적한 뒤 직선으로 포격합니다. 사격선에 든 적에게 135 피해를 줍니다.",
   MINA_RETREAT: "뒤로 빠진 뒤 적을 다시 조준하며 탄환 세 발을 쏩니다. 발당 50, 대상당 최대 150 피해를 줍니다.",
   MINA_KERAUNOS: "제자리에서 0.9초간 충전하며 처음 0.82초는 적을 추적합니다. 포격 중심은 245, 가장자리는 155 피해를 대상당 한 번 줍니다.",
+
+  // 폴로 마르코
+  MARCO_PHOENIX_BRAND: "0.5초간 정지 후 상대를 재조준해 거리 15를 돌진한 뒤, 전방 80도·반경 6 부채꼴 범위에 푸른 불꽃 충격파를 날려 88 피해를 줍니다. 스킬 사용 시 10초간 초당 HP 5를 회복하고 이동 속도가 9 증가합니다(중첩 불가·재사용 시 갱신).",
+  MARCO_BLUE_FLAME: "1초간 정지 후 상대를 약하게 유도하는 푸른 불꽃을 거리 24까지 날려 적중 시 100 피해를 줍니다. 빗나가거나 벽·구조물에 부딪히면 그 위치에 3초간 반경 3의 푸른 불꽃을 남겨 닿은 적에게 60 피해를 줍니다. 스킬 사용 시 10초간 초당 HP 5를 회복하고 이동 속도가 9 증가합니다.",
+  MARCO_CRANE_TALON: "1초간 정지 후 불사조 날개를 펼쳐 상대를 약하게 추적하며 거리 25를 고속 돌진해 학의 발톱으로 차며 충돌 시 180 피해를 줍니다. 스킬 사용 시 10초간 초당 HP 5를 회복하고 이동 속도가 9 증가합니다(중첩 불가·재사용 시 갱신).",
 });
 
 function formatSkillDescription(text) {
@@ -33949,6 +34417,7 @@ function updateOpmMachineVisual(actor) {
 
 // Stage 1: visual-only, skill-specific shock rings, mesh trails and silhouettes.
 const ANIME_FLIGHT_STYLES = Object.freeze({
+  MARCO_BLUE_FLAME:[0x1de8ff,.85,.34,1.25],
   MINA_RETREAT:[0xff5776,.52,.23,.68],
   SMASH_KICK: [0xbceaff,.27,.24,1.15],
   DAYTIME_TIGER: [0xd5f7ff,1.1,.30,2.0],
@@ -34001,6 +34470,8 @@ const ANIME_FLIGHT_STYLES = Object.freeze({
 });
 
 const ANIME_DASH_STYLES = Object.freeze({
+  MARCO_PHOENIX_BRAND:[0x1ce8ff,true,true],
+  MARCO_CRANE_TALON:[0x14e8ff,true,true],
   MILIO_PHANTOM:[0xffcf52,true,true],
   KAFKA_PUNCH:[0x46d8c9,true,true],
   KAFKA_KAIJU:[0x41efd4,true,true],
@@ -34070,7 +34541,7 @@ const ANIME_TELEPORT_COLORS = Object.freeze({
 const ANIME_TRAIL_FORMS = new Map();
 for (const [form, skills] of Object.entries({
   spiral:["SAGE_RASENSHURIKEN","KURAMA_RASENGAN","CURSED_BLUE","CURSED_RED","HOLLOW_PURPLE"],
-  flame:["DAI_FUNKA","RYUSEI_KAZAN","SOKATSUI","DESTRUCTIVE_DEATH_AIR_TYPE","REZE_SHOT","DUEL_MAGICIAN_GIRL"],
+  flame:["MARCO_BLUE_FLAME","DAI_FUNKA","RYUSEI_KAZAN","SOKATSUI","DESTRUCTIVE_DEATH_AIR_TYPE","REZE_SHOT","DUEL_MAGICIAN_GIRL"],
   crystal:["PHEASANT_BEAK","ICE_BALL"],
   sand:["GAARA_COFFIN","GAARA_SHOWER","GAARA_BURIAL"],
   wind:["SMASH_KICK","DAYTIME_TIGER","PSYCHIC_THROW","HIGURUMA_GAVEL_VOLLEY","STONE_FLAIL","STONE_DUAL_CHAIN","EDWARD_CANNON"],
@@ -34674,6 +35145,7 @@ function animeBlendRemoteStretch(actor,blend) {
 
 // Stage 5: character visual identity. No profile value is used by combat physics.
 const ANIME_VFX_PROFILES = Object.freeze({
+  marco:[0x1ce8ff,0xffe066,1.08],
   milio:[0xffca40,0xfff3c1,1.02], kafka:[0x35cdbc,0xbafff0,1.10],
   kikoru:[0xd2dd55,0xffe96c,1.02], hoshina:[0xa663e8,0xecbaff,.97], mina:[0xeb526e,0xffdfc0,1.05],
   tanjiro:[0xef5938,0xa5eaff,1.00], zenitsu:[0xffd243,0xd8f8ff,1.08],
@@ -34714,6 +35186,8 @@ const ANIME_VFX_PROFILES = Object.freeze({
 });
 const ANIME_VFX_SKILLS = new Map();
 for(const [color,accent,strength,skills] of [
+  [0x1ee8ff,0xffe066,1.06,"MARCO_PHOENIX_BRAND MARCO_BLUE_FLAME"],
+  [0x14e4ff,0xffe870,1.14,"MARCO_CRANE_TALON"],
   [0xffc843,0xffefad,1.02,"MILIO_AMBUSH MILIO_PHASE MILIO_PHANTOM"],
   [0x37cebf,0xc0fff4,1.12,"KAFKA_PUNCH KAFKA_KAIJU"],
   [0xaacf73,0xffe17c,1.02,"KIKORU_SWEEP KIKORU_DROP"],
@@ -34818,7 +35292,7 @@ for (const [index,skills] of [
   [10,"KIKORU_DROP"],[0,"KIKORU_NUMBERS"],[8,"MINA_CANNON MINA_RETREAT MINA_KERAUNOS"],
   [0,"THUNDERCLAP_FLASH THUNDERCLAP_SIXFOLD THUNDER_GOD RAIKIRI LIGHTNING_CLONE CHIDORI_AURA NIKA_LIGHTNING NUE"],
   [1,"BURNING_BONES HINOKAMI_ENBU UNKNOWING_FIRE RISING_SCORCHING_SUN RENGOKU SANJI_DIABLE RED_ROC DAI_FUNKA MEIGO RYUSEI_KAZAN FLASHFIRE_FIST ROY_PRECISION ROY_CHAIN"],
-  [2,"SANJI_IFRIT SOKATSUI FLASHFREEZE_HEATWAVE"],
+  [2,"MARCO_PHOENIX_BRAND MARCO_BLUE_FLAME MARCO_CRANE_TALON SANJI_IFRIT SOKATSUI FLASHFREEZE_HEATWAVE"],
   [3,"WATER_SLASH STRIKING_TIDE RIPPLE_THRUST DEAD_CALM BANG_ASSAULT BANG_WALL_ART"],
   [4,"PURGATORY_ONIGIRI ASURA GETSUGA BLACK_GETSUGA ICHIGO_SHUNPO TENSA_ZANGETSU KENPACHI_TWO_HANDED_SLASH KENPACHI_NOZARASHI KENPACHI_BANKAI RENJI_HIKOTSU RENJI_ZABIMARU RENJI_BANKAI BEAST_FANG_SLASH BEAST_SPATIAL_RAMPAGE SENBONZAKURA BYAKUYA_SHUNPO SENBONZAKURA_KAGEYOSHI EDWARD_BLADE HIGURUMA_DEATH_PENALTY CHAINSAW_RUSH SHARK_RIDER"],
   [5,"CRESCENT_SLASH MOONLIGHT_BARRAGE"],
@@ -34853,7 +35327,7 @@ const ANIME_INK_FALLBACK = Object.freeze({
   teach:9, tokoyami:9, aizen:9, scar:10, edward:10, gaara:10, pain:10,
   uryu:11, yuugi:9, kaiba:11, naruto:11, gojo:9, borsalino:13,
   izuku:12, dark_deku:12, guy:12, tatsumaki:12, naoya:12, child_emperor:12,
-  hawks:14, power:14, megumi:0, shikamaru:9,
+  hawks:14, power:14, megumi:0, shikamaru:9, marco:2,
 });
 const animeInkLabelCache = new WeakMap();
 const animeInkRecentHits = new WeakMap();
@@ -35152,7 +35626,7 @@ function animeRenderOnlineInk(arena,blend) {
 
 // Stage 4: confirmed-hit timing, separated from damage and movement.
 const CINEMA_HEAVY_SKILLS=new Set("MINA_KERAUNOS KAFKA_KAIJU SERIOUS_PUNCH HOLLOW_PURPLE NIGHT_GUY RENGOKU HOWITZER_IMPACT SANJI_IFRIT REZE_BOMB PSYCHOKINESIS KUROHITSUGI".split(" "));
-const CINEMA_STRONG_SKILLS=new Set("MILIO_PHANTOM KIKORU_NUMBERS ASURA HINOKAMI_ENBU INCINERATION_UPGRADE MILLENNIUM_EMPEROR_NOVA RYUSENKA RENJI_BANKAI EDWARD_CANNON SCAR_CHAIN NIKA_GIGANT GEAR_THIRD_GIANT_PISTOL DETROIT_120 AMA_NO_MURAKUMO SANJI_DIABLE CHIBAKU_TENSEI GURASHI URYU_ANTITHESIS".split(" "));
+const CINEMA_STRONG_SKILLS=new Set("MARCO_CRANE_TALON MILIO_PHANTOM KIKORU_NUMBERS ASURA HINOKAMI_ENBU INCINERATION_UPGRADE MILLENNIUM_EMPEROR_NOVA RYUSENKA RENJI_BANKAI EDWARD_CANNON SCAR_CHAIN NIKA_GIGANT GEAR_THIRD_GIANT_PISTOL DETROIT_120 AMA_NO_MURAKUMO SANJI_DIABLE CHIBAKU_TENSEI GURASHI URYU_ANTITHESIS".split(" "));
 const CINEMA_LIGHT_FINISHERS=new Set("HOSHINA_NUMBERS THUNDERCLAP_SIXFOLD PROJECTION_BARRAGE BUGGY_FESTIVAL FIERCE_WINGS_BARRAGE".split(" "));
 const CINEMA_FINISH_ONLY=new Set([...CINEMA_LIGHT_FINISHERS,"HINOKAMI_ENBU","RYUSENKA","RENJI_BANKAI"]);
 const CINEMA_PASSIVE_KINDS=new Set(["royBurn","magmaBurn","teachBurn","bleachDot","duelDot","burn","roomWall"]);
