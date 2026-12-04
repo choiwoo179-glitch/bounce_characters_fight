@@ -21327,7 +21327,7 @@ const HUD_STATUS_NAMES = Object.freeze({
   LOTUS_ICE: "연잎 얼음",
   SCATTERING_LOTUSES: "흩날리는 연꽃",
   MAHORAGA: "마허라",
-  MARCO_PHOENIX_BRAND: "불사조 재생 · 초당 HP +5 · 속도 +9",
+  MARCO_PHOENIX_BRAND: "불사조 재생 · 초당 HP +7 · 속도 +9",
   ITEM_SHIELD: "보호막 · 피해 50% 감소",
   ITEM_BOOTS: "속력 강화 · 이동 속도 +30",
 });
@@ -29385,6 +29385,11 @@ function updateNewcomerFields() {
       const pulse = .94 + .08 * Math.sin(t * 14);
       field.mesh.scale.set(pulse, 1, pulse);
     }
+    if (type === "MARCO_BLUE_FLAME" && !field.ownerHealed &&
+        Math.hypot(owner.x - field.x, owner.z - field.z) <= field.radius + actorRadius(owner)) {
+      field.ownerHealed = true;
+      heal(owner, 50);
+    }
     for (const target of actors) {
       if (!duelTarget(owner, target)) continue;
       if (type === "BUGGY_BALL") {
@@ -29399,7 +29404,7 @@ function updateNewcomerFields() {
         if (field.hit.has(target) ||
             Math.hypot(target.x-field.x, target.z-field.z) > field.radius+actorRadius(target)) continue;
         field.hit.add(target);
-        defenseHit(owner, target, type, 60, "ranged");
+        defenseHit(owner, target, type, 70, "ranged");
         continue;
       }
       const inside = field.vertices.every((start, i) => {
@@ -30181,12 +30186,12 @@ const DEFENSE_SKILLS = {
   MINA_CANNON:["대형 괴수포","0.4초간 상대를 조준선으로 추적한 뒤 발사 순간의 직선으로 135 피해를 줍니다."],
   MINA_RETREAT:["후퇴 사격","뒤로 거리 6을 이동하면서 탄속 110·판정 반경 0.82의 탄환을 세 발 쏩니다. 발당 55 피해, 대상당 최대 165입니다."],
   MINA_KERAUNOS:["케라우노스","제자리에서 0.9초간 포격을 준비하며 첫 0.82초 동안 상대를 추적합니다. 넓은 사격선의 중심은 245, 가장자리는 155 피해를 주며 대상당 한 번 적용됩니다."],
-  MARCO_PHOENIX_BRAND:["봉황인","0.5초간 준비 후 상대를 재조준해 거리 15를 돌진한 뒤 전방 80도·반경 6 범위에 푸른 불꽃 충격파를 날려 88 피해를 줍니다. 스킬 사용 시 10초간 초당 HP 5 회복과 이동 속도 +9 효과를 얻습니다(중첩 불가·지속 시간 갱신)."],
-  MARCO_BLUE_FLAME:["청염안","1초간 준비 후 상대를 약하게 유도하는 푸른 불꽃을 거리 24까지 날려 적중 시 100 피해를 줍니다. 빗나가거나 벽·구조물에 닿으면 그 자리에 3초간 반경 3의 푸른 불꽃을 남겨 닿은 적에게 60 피해를 줍니다."],
-  MARCO_CRANE_TALON:["학의 발톱","1초간 준비 후 불사조의 날개를 펼치고 상대를 약하게 추적하며 거리 25를 고속 돌진해 충돌한 적에게 180 피해를 줍니다. 스킬 사용 시 10초간 초당 HP 5 회복과 이동 속도 +9 효과를 얻습니다(중첩 불가·지속 시간 갱신)."],
+  MARCO_PHOENIX_BRAND:["봉황인","0.5초 준비 후 적에게 돌진하고, 종료 시 가까운 적을 재조준해 충격파로 95 피해를 줍니다. 사용 시 7초간 초당 HP 7 회복·속도 +9."],
+  MARCO_BLUE_FLAME:["청염안","1초 준비 후 유도탄으로 100 피해. 벽·사거리 끝에 4초간 불꽃을 남겨 적 1회 70 피해·자신 1회 HP 50 회복. 사용 시 7초간 초당 HP 7 회복·속도 +9."],
+  MARCO_CRANE_TALON:["학의 발톱","1초 준비 후 불사조 날개를 펼쳐 적을 약하게 추적하며 길게 돌진해 180 피해를 줍니다. 사용 시 7초간 초당 HP 7 회복·속도 +9."],
 };
 const DEFENSE_ROSTER = [
-  {id:"marco", name:"폴로 마르코", short:"마르코", anime:"원피스", battleType:"밸런스형", role:"푸른 불꽃 · 재생 · 비상 돌진", color:0x1bdcff, maxHp:1120, maxMp:100, maxSp:90, speed:37.8, baseDamage:46, types:["MARCO_PHOENIX_BRAND","MARCO_BLUE_FLAME","MARCO_CRANE_TALON"]},
+  {id:"marco", name:"폴로 마르코", short:"마르코", anime:"원피스", battleType:"밸런스형", role:"푸른 불꽃 · 재생 · 비상 돌진", color:0x1bdcff, maxHp:1130, maxMp:90, maxSp:90, speed:37.8, baseDamage:46, types:["MARCO_PHOENIX_BRAND","MARCO_BLUE_FLAME","MARCO_CRANE_TALON"]},
   {id:"milio", name:"토오가타 밀리오", short:"밀리오", anime:"나의 히어로 아카데미아", battleType:"변칙형", role:"지하 기습 · 관통", color:0xffb851, maxHp:1120, maxMp:82, maxSp:125, speed:40, baseDamage:45, types:["MILIO_AMBUSH","MILIO_PHASE","MILIO_PHANTOM"]},
   {id:"kafka", name:"히비노 카프카", short:"카프카", anime:"괴수 8호", battleType:"내구형", role:"재생 · 괴수화 · 돌진", color:0x26ddcf, maxHp:1340, maxMp:95, maxSp:140, speed:34, baseDamage:52, types:["KAFKA_PUNCH","KAFKA_REGEN","KAFKA_KAIJU"]},
   {id:"kikoru", name:"시노미야 키코루", short:"키코루", anime:"괴수 8호", battleType:"밸런스형", role:"도끼 · 착지 충격파", color:0xb7df6e, maxHp:1250, maxMp:79, maxSp:122, speed:38, baseDamage:48, types:["KIKORU_SWEEP","KIKORU_DROP","KIKORU_NUMBERS"]},
@@ -30282,8 +30287,8 @@ function defenseMotionHeight(actor) {
 
 function marcoActivatePassive(actor) {
   if (actor.d.id !== "marco") return;
-  actor.marcoBuffUntil = t + 10;
-  actor.marcoRegen = { next: t + 1, remaining: 10 };
+  actor.marcoBuffUntil = t + 7;
+  actor.marcoRegen = { next: t + 1, remaining: 7 };
   if (!headless && world) {
     fx("ring", actor.x, actor.z, 2.2, 0x22ebff, .32);
     particleBurst(actor.x, 1.1, actor.z, 0xffe054, 6, .95);
@@ -30394,11 +30399,15 @@ function marcoPhoenixBrand(actor, target) {
       type: "MARCO_PHOENIX_BRAND",
       speed: 52,
       onEnd: () => {
-        const heading = { x: actor.dx, z: actor.dz };
+        const current = nearest(actor);
+        const heading = current
+          ? unit(current.x - actor.x, current.z - actor.z)
+          : { x: actor.dx, z: actor.dz };
+        defenseFacing(actor, heading);
         marcoPhoenixBrandVfx(actor, heading, 6);
         for (const other of actors) {
           if (other !== actor && oraHits(actor, other, heading, 6, 40)) {
-            defenseHit(actor, other, "MARCO_PHOENIX_BRAND", 88);
+            defenseHit(actor, other, "MARCO_PHOENIX_BRAND", 95);
           }
         }
       },
@@ -30472,12 +30481,12 @@ function spawnMarcoFlameZone(owner, x, z) {
   const cz = clampAlchemy(z, H, .6);
   const field = {
     owner, x: cx, z: cz, type: "MARCO_BLUE_FLAME",
-    until: t + 3, radius: 3, hit: new Set(),
-    mesh: marcoFlameZoneVisual(cx, cz, 3),
+    until: t + 4, radius: 4.5, hit: new Set(), ownerHealed: false,
+    mesh: marcoFlameZoneVisual(cx, cz, 4.5),
   };
   newcomerFields.push(field);
   if (!headless && world) {
-    fx("ring", cx, cz, 3, 0x1ce8ff, .35);
+    fx("ring", cx, cz, 4.5, 0x1ce8ff, .35);
     particleBurst(cx, .7, cz, 0xffe054, mobileGraphics() ? 6 : 11, 1.5);
   }
 }
@@ -30717,7 +30726,7 @@ function updateKafkaRegen() {
         particleBurst(actor.x,1.15,actor.z,0x24eeff,5,.72);
         particleBurst(actor.x,1.2,actor.z,0xffde54,3,.52);
       }
-      heal(actor,5);
+      heal(actor,7);
       marco.next+=1;
       if (!--marco.remaining) actor.marcoRegen=null;
     }
@@ -33777,9 +33786,9 @@ const SKILL_DESCRIPTIONS = Object.freeze({
   MINA_KERAUNOS: "제자리에서 0.9초간 충전하며 처음 0.82초는 적을 추적합니다. 포격 중심은 245, 가장자리는 155 피해를 대상당 한 번 줍니다.",
 
   // 폴로 마르코
-  MARCO_PHOENIX_BRAND: "0.5초간 정지 후 상대를 재조준해 거리 15를 돌진한 뒤, 전방 80도·반경 6 부채꼴 범위에 푸른 불꽃 충격파를 날려 88 피해를 줍니다. 스킬 사용 시 10초간 초당 HP 5를 회복하고 이동 속도가 9 증가합니다(중첩 불가·재사용 시 갱신).",
-  MARCO_BLUE_FLAME: "1초간 정지 후 상대를 약하게 유도하는 푸른 불꽃을 거리 24까지 날려 적중 시 100 피해를 줍니다. 빗나가거나 벽·구조물에 부딪히면 그 위치에 3초간 반경 3의 푸른 불꽃을 남겨 닿은 적에게 60 피해를 줍니다. 스킬 사용 시 10초간 초당 HP 5를 회복하고 이동 속도가 9 증가합니다.",
-  MARCO_CRANE_TALON: "1초간 정지 후 불사조 날개를 펼쳐 상대를 약하게 추적하며 거리 25를 고속 돌진해 학의 발톱으로 차며 충돌 시 180 피해를 줍니다. 스킬 사용 시 10초간 초당 HP 5를 회복하고 이동 속도가 9 증가합니다(중첩 불가·재사용 시 갱신).",
+  MARCO_PHOENIX_BRAND: "0.5초 준비 후 적에게 돌진하고, 종료 시 가까운 적을 재조준해 충격파로 95 피해를 줍니다. 사용 시 7초간 초당 HP 7 회복·속도 +9.",
+  MARCO_BLUE_FLAME: "1초 준비 후 유도탄으로 100 피해. 벽·사거리 끝에 4초간 불꽃을 남겨 적 1회 70 피해·자신 1회 HP 50 회복. 사용 시 7초간 초당 HP 7 회복·속도 +9.",
+  MARCO_CRANE_TALON: "1초 준비 후 불사조 날개를 펼쳐 적을 약하게 추적하며 길게 돌진해 180 피해를 줍니다. 사용 시 7초간 초당 HP 7 회복·속도 +9.",
 });
 
 function formatSkillDescription(text) {
