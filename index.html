@@ -33267,6 +33267,495 @@ function pveHit(owner, target, type, amount, mode = "ranged", opts = {}) {
   }
   return entry;
 }
+// --- Shared High-Craft Three.js PvE VFX Helpers (BCF 1~5차 기준) ---
+function pveWaterRippleTexture() {
+  return pveCachedTex("pveWaterRipple", 256, 256, (ctx, w, h) => {
+    const cx = w * 0.5, cy = h * 0.5;
+    ctx.clearRect(0, 0, w, h);
+    const bg = ctx.createRadialGradient(cx, cy, 8, cx, cy, w * 0.49);
+    bg.addColorStop(0, "rgba(180,255,252,0.52)");
+    bg.addColorStop(0.45, "rgba(42,235,226,0.36)");
+    bg.addColorStop(0.82, "rgba(18,168,188,0.22)");
+    bg.addColorStop(1, "rgba(18,168,188,0)");
+    ctx.fillStyle = bg;
+    ctx.beginPath(); ctx.arc(cx, cy, w * 0.49, 0, Math.PI * 2); ctx.fill();
+    for (let r = 24; r <= 114; r += 22) {
+      ctx.strokeStyle = `rgba(215,255,255,${0.48 - r / 300})`;
+      ctx.lineWidth = r > 90 ? 3.2 : 2.1;
+      ctx.beginPath();
+      for (let i = 0; i <= 48; i++) {
+        const a = (i / 48) * Math.PI * 2;
+        const wob = r + Math.sin(a * 5 + r) * 3.5 + Math.cos(a * 3) * 2.2;
+        const x = cx + Math.cos(a) * wob, y = cy + Math.sin(a) * wob;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.closePath(); ctx.stroke();
+    }
+    for (let i = 0; i < 24; i++) {
+      const a = i * 2.39996, d = 16 + (i / 24) * 96;
+      const bx = cx + Math.cos(a) * d, by = cy + Math.sin(a) * d, br = 2.5 + (i % 4) * 1.4;
+      ctx.fillStyle = "rgba(235,255,255,0.55)";
+      ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill();
+    }
+  });
+}
+function pveAccretionTexture() {
+  return pveCachedTex("pveAccretion", 512, 512, (ctx, w, h) => {
+    const cx = w * 0.5, cy = h * 0.5;
+    ctx.clearRect(0, 0, w, h);
+    const g = ctx.createRadialGradient(cx, cy, w * 0.11, cx, cy, w * 0.5);
+    g.addColorStop(0.0, "rgba(0,0,0,0)");
+    g.addColorStop(0.16, "rgba(255,248,218,0.96)");
+    g.addColorStop(0.24, "rgba(255,198,94,0.88)");
+    g.addColorStop(0.42, "rgba(198,88,255,0.68)");
+    g.addColorStop(0.68, "rgba(92,38,185,0.34)");
+    g.addColorStop(0.90, "rgba(40,16,96,0.12)");
+    g.addColorStop(1.0, "rgba(0,0,0,0)");
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(cx, cy, w * 0.5, 0, Math.PI * 2); ctx.fill();
+    // Spiraling superheated plasma filaments
+    for (let arm = 0; arm < 14; arm++) {
+      const baseA = (arm / 14) * Math.PI * 2;
+      ctx.beginPath();
+      for (let s = 0; s <= 40; s++) {
+        const u = s / 40;
+        const r = w * (0.14 + u * 0.34);
+        const a = baseA + u * 3.1 + Math.sin(u * 9 + arm) * 0.14;
+        const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+        if (s === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = arm % 3 === 0 ? "rgba(255,236,162,0.58)" : arm % 2 === 0 ? "rgba(222,124,255,0.48)" : "rgba(130,86,255,0.36)";
+      ctx.lineWidth = arm % 3 === 0 ? 4.2 : 2.6;
+      ctx.stroke();
+    }
+    // Bright inner photon ring
+    ctx.strokeStyle = "rgba(255,252,238,0.95)";
+    ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(cx, cy, w * 0.155, 0, Math.PI * 2); ctx.stroke();
+  });
+}
+function pveEclipseSealTexture() {
+  return pveCachedTex("pveEclipseSeal", 256, 256, (ctx, w, h) => {
+    const cx = w * 0.5, cy = h * 0.5;
+    ctx.clearRect(0, 0, w, h);
+    const bg = ctx.createRadialGradient(cx, cy, 12, cx, cy, w * 0.49);
+    bg.addColorStop(0.0, "rgba(18,2,8,0.82)");
+    bg.addColorStop(0.45, "rgba(110,8,28,0.52)");
+    bg.addColorStop(0.84, "rgba(238,32,68,0.42)");
+    bg.addColorStop(1.0, "rgba(238,32,68,0)");
+    ctx.fillStyle = bg;
+    ctx.beginPath(); ctx.arc(cx, cy, w * 0.49, 0, Math.PI * 2); ctx.fill();
+    // Eclipsed moon corona ring
+    ctx.strokeStyle = "rgba(255,96,124,0.92)";
+    ctx.lineWidth = 4.5;
+    ctx.beginPath(); ctx.arc(cx, cy, w * 0.43, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = "rgba(255,204,214,0.85)";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cx, cy, w * 0.36, 0, Math.PI * 2); ctx.stroke();
+    // 12 radial crimson slash ticks
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      ctx.strokeStyle = i % 3 === 0 ? "rgba(255,214,224,0.85)" : "rgba(255,58,92,0.72)";
+      ctx.lineWidth = i % 3 === 0 ? 3 : 1.8;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * w * 0.34, cy + Math.sin(a) * w * 0.34);
+      ctx.lineTo(cx + Math.cos(a) * w * 0.45, cy + Math.sin(a) * w * 0.45);
+      ctx.stroke();
+    }
+  });
+}
+function pveDropletGeo() {
+  return animeSharedGeometry("pve-water-droplet", () => {
+    const pts = [new THREE.Vector2(0.005, -0.24), new THREE.Vector2(0.14, -0.14), new THREE.Vector2(0.16, 0.02), new THREE.Vector2(0.08, 0.22), new THREE.Vector2(0.005, 0.34)];
+    return new THREE.LatheGeometry(pts, 8);
+  });
+}
+function pveWaterSpray(x, y, z, count = 6, spread = 1.6, upSpeed = 4.2, color = 0x58f8ee) {
+  if (headless || !world) return;
+  const mobile = mobileGraphics();
+  const n = mobile ? Math.max(3, Math.ceil(count * 0.55)) : count;
+  const group = new THREE.Group();
+  group.name = "pve-water-spray";
+  group.position.set(x, y, z);
+  const geo = pveDropletGeo();
+  const drops = [];
+  for (let i = 0; i < n; i++) {
+    const ang = (i / n) * Math.PI * 2 + Math.random() * 0.7;
+    const spd = spread * (0.55 + Math.random() * 0.95);
+    const vy = upSpeed * (0.65 + Math.random() * 0.65);
+    const s = 0.55 + Math.random() * 0.85;
+    const mat = new THREE.MeshBasicMaterial({ color: i % 3 === 0 ? 0xdcffff : color, transparent: true, opacity: 0.88, depthWrite: false, blending: THREE.AdditiveBlending });
+    const m = new THREE.Mesh(geo, mat);
+    m.scale.setScalar(s);
+    group.add(m);
+    drops.push({ m, vx: Math.cos(ang) * spd, vz: Math.sin(ang) * spd, vy, s });
+  }
+  const life = 0.44;
+  animeEffect(group, life, "pve-water", p => {
+    const tt = p * life;
+    for (const d of drops) {
+      const py = d.vy * tt - 6.8 * tt * tt;
+      d.m.position.set(d.vx * tt, Math.max(-y + 0.08, py), d.vz * tt);
+      const curVy = d.vy - 13.6 * tt;
+      d.m.rotation.set(Math.atan2(Math.hypot(d.vx, d.vz), curVy), Math.atan2(d.vx, d.vz), 0);
+      d.m.scale.set(d.s * (1 - p * 0.35), d.s * (1.1 + Math.abs(curVy) * 0.08), d.s * (1 - p * 0.35));
+      d.m.userData.akiCustomOpacity = 0.88 * (1 - p) ** 1.25;
+      d.m.material.opacity = d.m.userData.akiCustomOpacity;
+    }
+  });
+}
+function pveWaterSplashBurst(x, z, radius = 4.5, dropCount = 22, heightScale = 1.0, color = 0x3ef6eb) {
+  if (headless || !world) return;
+  const mobile = mobileGraphics();
+  const group = new THREE.Group();
+  group.name = "pve-water-crown-splash";
+  group.position.set(x, 0.08, z);
+  const arcCount = mobile ? 6 : Math.min(14, Math.max(8, Math.round(radius * 2.1)));
+  const arcs = [];
+  for (let i = 0; i < arcCount; i++) {
+    const a = (i / arcCount) * Math.PI * 2 + (i % 2) * 0.14;
+    const h = (1.6 + (i % 3) * 0.55) * heightScale;
+    const reach = radius * (0.65 + (i % 2) * 0.25);
+    const pts = [
+      new THREE.Vector3(Math.cos(a) * radius * 0.16, 0.06, Math.sin(a) * radius * 0.16),
+      new THREE.Vector3(Math.cos(a) * reach * 0.55, h, Math.sin(a) * reach * 0.55),
+      new THREE.Vector3(Math.cos(a) * reach, h * 0.48, Math.sin(a) * reach),
+    ];
+    const m = new THREE.Mesh(
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 10, 0.15 * heightScale, 5, false),
+      new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? color : 0xb8ffff, transparent: true, opacity: 0.78, depthWrite: false, blending: THREE.AdditiveBlending }),
+    );
+    group.add(m);
+    arcs.push({ m, op: i % 2 === 0 ? 0.78 : 0.64 });
+  }
+  const ripples = [0, 1].map(idx => {
+    const rMesh = new THREE.Mesh(
+      new THREE.RingGeometry(0.76, 1.0, 32),
+      new THREE.MeshBasicMaterial({ color: idx === 0 ? 0xc8ffff : color, transparent: true, opacity: idx === 0 ? 0.85 : 0.65, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }),
+    );
+    rMesh.rotation.x = -Math.PI / 2;
+    rMesh.position.y = 0.05 + idx * 0.03;
+    group.add(rMesh);
+    return { m: rMesh, idx, op: idx === 0 ? 0.85 : 0.65 };
+  });
+  animeEffect(group, 0.56, "pve-water", p => {
+    const expand = 0.42 + 0.78 * (1 - (1 - p) ** 2.4);
+    const arcY = Math.sin(Math.min(1, p * 1.15) * Math.PI * 0.68);
+    for (const a of arcs) {
+      a.m.scale.set(expand, Math.max(0.15, arcY * (1 - p * 0.35)), expand);
+      const op = a.op * (1 - p) ** 1.35;
+      a.m.userData.akiCustomOpacity = op;
+      a.m.material.opacity = op;
+    }
+    for (const r of ripples) {
+      const rp = Math.max(0, Math.min(1, (p - r.idx * 0.12) / 0.88));
+      r.m.scale.setScalar(radius * (0.28 + rp * 0.92));
+      const op = r.op * (1 - rp) ** 1.3;
+      r.m.userData.akiCustomOpacity = op;
+      r.m.material.opacity = op;
+    }
+  });
+  pveWaterSpray(x, 0.65, z, dropCount, radius * 1.15, 5.8 * heightScale, color);
+}
+function pveObsidianCrackDecal(x, z, radius = 4.2, rays = 6, life = 3.8, fanDir = null, fanHalfAngle = Math.PI) {
+  if (headless || !world) return;
+  const mobile = mobileGraphics();
+  const count = mobile ? Math.max(3, Math.ceil(rays * 0.65)) : rays;
+  const rand = animeInkRandom(Math.round((t + 1) * 971 + x * 173 + z * 239));
+  const group = new THREE.Group();
+  group.name = "pve-obsidian-crack-decal";
+  group.position.set(x, 0.042, z);
+  const trenchVerts = [], bevelVerts = [], magmaVerts = [], hotVerts = [];
+  const pushTri = (arr, a, b, c, y) => { arr.push(a[0], y, a[1], b[0], y, b[1], c[0], y, c[1]); };
+  const addSeg = (ax, az, bx, bz, w0, w1) => {
+    const dx = bx - ax, dz = bz - az, len = Math.hypot(dx, dz) || 1;
+    const nx = -dz / len, nz = dx / len;
+    const aL = [ax + nx * w0, az + nz * w0], aR = [ax - nx * w0, az - nz * w0];
+    const bL = [bx + nx * w1, bz + nz * w1], bR = [bx - nx * w1, bz - nz * w1];
+    pushTri(trenchVerts, aL, aR, bL, 0.004); pushTri(trenchVerts, aR, bR, bL, 0.004);
+    const eL = [ax + nx * w0 * 1.65, az + nz * w0 * 1.65], eR = [bx + nx * w1 * 1.65, bz + nz * w1 * 1.65];
+    pushTri(bevelVerts, aL, eL, bL, 0.002); pushTri(bevelVerts, eL, eR, bL, 0.002);
+    const m0 = w0 * 0.48, m1 = w1 * 0.42;
+    const maL = [ax + nx * m0, az + nz * m0], maR = [ax - nx * m0, az - nz * m0];
+    const mbL = [bx + nx * m1, bz + nz * m1], mbR = [bx - nx * m1, bz - nz * m1];
+    pushTri(magmaVerts, maL, maR, mbL, 0.011); pushTri(magmaVerts, maR, mbR, mbL, 0.011);
+    const h0 = w0 * 0.19, h1 = w1 * 0.16;
+    const haL = [ax + nx * h0, az + nz * h0], haR = [ax - nx * h0, az - nz * h0];
+    const hbL = [bx + nx * h1, bz + nz * h1], hbR = [bx - nx * h1, bz - nz * h1];
+    pushTri(hotVerts, haL, haR, hbL, 0.016); pushTri(hotVerts, haR, hbR, hbL, 0.016);
+  };
+  const baseAng = fanDir ? Math.atan2(fanDir.z, fanDir.x) : 0;
+  for (let i = 0; i < count; i++) {
+    const ang = fanDir
+      ? baseAng + (count === 1 ? 0 : ((i / (count - 1)) * 2 - 1) * fanHalfAngle) + (rand() - 0.5) * 0.1
+      : (i / count) * Math.PI * 2 + (rand() - 0.5) * 0.34;
+    const reach = radius * (0.76 + rand() * 0.28);
+    let px = 0, pz = 0;
+    const segs = 5;
+    for (let s = 1; s <= segs; s++) {
+      const u = s / segs;
+      const side = (rand() - 0.5) * radius * (0.12 + 0.08 * u);
+      const nx = Math.cos(ang) * reach * u - Math.sin(ang) * side;
+      const nz = Math.sin(ang) * reach * u + Math.cos(ang) * side;
+      const w0 = (0.24 + radius * 0.018) * (1 - (s - 1) / segs * 0.72);
+      const w1 = (0.24 + radius * 0.018) * (1 - u * 0.85);
+      addSeg(px, pz, nx, nz, w0, w1);
+      if (s === 2 || s === 4) {
+        const bAng = ang + (rand() < 0.5 ? -1 : 1) * (0.45 + rand() * 0.35);
+        const bLen = reach * (0.22 + rand() * 0.16);
+        const bx = nx + Math.cos(bAng) * bLen, bz = nz + Math.sin(bAng) * bLen;
+        addSeg(nx, nz, bx, bz, w1 * 0.72, 0.025);
+      }
+      px = nx; pz = nz;
+    }
+  }
+  const makeLayer = (verts, color, opacity, additive) => {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(verts, 3));
+    const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity, side: THREE.DoubleSide, depthWrite: false, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending });
+    const mesh = new THREE.Mesh(geo, mat);
+    group.add(mesh);
+    return { mesh, opacity, additive };
+  };
+  const layers = [
+    makeLayer(trenchVerts, 0x150f19, 0.92, false),
+    makeLayer(bevelVerts, 0x4b3f52, 0.78, false),
+    makeLayer(magmaVerts, 0xff5a12, 0.88, true),
+    makeLayer(hotVerts, 0xffdf72, 0.94, true),
+  ];
+  animeEffect(group, life, "pve-crack", p => {
+    const open = Math.min(1, p / 0.06);
+    group.scale.setScalar(0.35 + 0.65 * (1 - (1 - open) ** 3));
+    const cool = p < 0.65 ? 1 - p * 0.35 : (1 - p) / 0.35 * 0.77;
+    const hotCool = Math.max(0, 1 - p * 1.45);
+    layers[0].mesh.userData.akiCustomOpacity = layers[0].opacity * (p < 0.72 ? 1 : (1 - p) / 0.28);
+    layers[1].mesh.userData.akiCustomOpacity = layers[1].opacity * (p < 0.72 ? 1 : (1 - p) / 0.28);
+    layers[2].mesh.userData.akiCustomOpacity = layers[2].opacity * cool;
+    layers[3].mesh.userData.akiCustomOpacity = layers[3].opacity * hotCool;
+    for (const l of layers) l.mesh.material.opacity = l.mesh.userData.akiCustomOpacity;
+  });
+}
+function pveRealisticLightning(from, to, opts = {}) {
+  if (headless || !world) return;
+  const { branches = 3, width = 0.22, life = 0.32, coreColor = 0xf4ffff, glowColor = 0x3ce8ff, segments = 10, jitter = 0.75 } = opts;
+  const mobile = mobileGraphics();
+  const brCount = mobile ? Math.max(1, Math.floor(branches * 0.6)) : branches;
+  const group = new THREE.Group();
+  group.name = "pve-realistic-lightning";
+  const seedBase = Math.round((t + 1) * 1009 + from.x * 131 + to.z * 257);
+  const buildFrame = seed => {
+    const rand = animeInkRandom(seed);
+    const coreVerts = [], glowVerts = [];
+    const dx = to.x - from.x, dy = to.y - from.y, dz = to.z - from.z;
+    const len = Math.hypot(dx, dy, dz) || 1;
+    // Perpendicular basis for 3D jagged lightning
+    const up = Math.abs(dy / len) > 0.85 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
+    const dirV = new THREE.Vector3(dx / len, dy / len, dz / len);
+    const right = new THREE.Vector3().crossVectors(dirV, up).normalize();
+    const fwd = new THREE.Vector3().crossVectors(right, dirV).normalize();
+    const pushSeg = (pA, pB, w0, w1) => {
+      animeInkStrip(glowVerts, [pA, pB], [w0, w1], 2.9);
+      animeInkStrip(coreVerts, [pA, pB], [w0, w1], 0.95, 0.02);
+    };
+    const mainPts = [[from.x, from.y, from.z]];
+    for (let i = 1; i < segments; i++) {
+      const u = i / segments;
+      const amp = jitter * Math.sin(u * Math.PI) * Math.min(1.6, len * 0.14);
+      const o1 = (rand() - 0.5) * 2 * amp, o2 = (rand() - 0.5) * 2 * amp;
+      mainPts.push([
+        from.x + dx * u + right.x * o1 + fwd.x * o2,
+        from.y + dy * u + right.y * o1 + fwd.y * o2,
+        from.z + dz * u + right.z * o1 + fwd.z * o2,
+      ]);
+    }
+    mainPts.push([to.x, to.y, to.z]);
+    for (let i = 0; i < mainPts.length - 1; i++) {
+      const w0 = width * (1 - (i / segments) * 0.35), w1 = width * (1 - ((i + 1) / segments) * 0.35);
+      pushSeg(mainPts[i], mainPts[i + 1], w0, w1);
+    }
+    for (let b = 0; b < brCount; b++) {
+      const idx = 1 + Math.floor(rand() * Math.max(1, segments - 2));
+      let cur = mainPts[idx];
+      const bDir = dirV.clone().multiplyScalar(0.55 + rand() * 0.4)
+        .addScaledVector(right, (rand() - 0.5) * 1.4)
+        .addScaledVector(fwd, (rand() - 0.5) * 1.4).normalize();
+      const bLen = len * (0.20 + rand() * 0.24);
+      let bw = width * 0.55;
+      for (let s = 1; s <= 4; s++) {
+        const stepLen = bLen / 4;
+        const nxt = [
+          cur[0] + bDir.x * stepLen + (rand() - 0.5) * 0.45,
+          Math.max(0.08, cur[1] + bDir.y * stepLen + (rand() - 0.5) * 0.35),
+          cur[2] + bDir.z * stepLen + (rand() - 0.5) * 0.45,
+        ];
+        pushSeg(cur, nxt, bw, bw * 0.58);
+        cur = nxt; bw *= 0.58;
+      }
+    }
+    return { coreVerts, glowVerts };
+  };
+  const frames = [0, 1, 2].map(f => {
+    const { coreVerts, glowVerts } = buildFrame(seedBase + f * 317);
+    const sub = new THREE.Group();
+    const gGeo = new THREE.BufferGeometry(); gGeo.setAttribute("position", new THREE.Float32BufferAttribute(glowVerts, 3));
+    const cGeo = new THREE.BufferGeometry(); cGeo.setAttribute("position", new THREE.Float32BufferAttribute(coreVerts, 3));
+    const gMesh = duelPart(sub, gGeo, glowColor, 0, 0, 0, 0.54); gMesh.material.blending = THREE.AdditiveBlending;
+    const cMesh = duelPart(sub, cGeo, coreColor, 0, 0, 0, 0.96); cMesh.material.blending = THREE.AdditiveBlending;
+    sub.visible = f === 0;
+    group.add(sub);
+    return { sub, gMesh, cMesh };
+  });
+  animeEffect(group, life, "pve-lightning", p => {
+    const active = Math.floor(p * 7) % frames.length;
+    const flicker = p < 0.22 ? 1 : (1 - p) ** 1.25 * (0.72 + 0.28 * Math.abs(Math.sin(p * 34)));
+    frames.forEach((fr, idx) => {
+      fr.sub.visible = idx === active;
+      fr.gMesh.userData.akiCustomOpacity = 0.54 * flicker;
+      fr.cMesh.userData.akiCustomOpacity = 0.96 * flicker;
+    });
+  });
+}
+function pveGroundLightningSpread(x, z, radius = 4.2) {
+  if (headless || !world) return;
+  const mobile = mobileGraphics();
+  const rays = mobile ? 4 : 6;
+  for (let i = 0; i < rays; i++) {
+    const a = (i / rays) * Math.PI * 2 + Math.random() * 0.45;
+    const r = radius * (0.72 + Math.random() * 0.32);
+    pveRealisticLightning(
+      { x, y: 0.22, z },
+      { x: x + Math.cos(a) * r, y: 0.08, z: z + Math.sin(a) * r },
+      { branches: 2, width: 0.14, life: 0.34, segments: 6, jitter: 0.55 },
+    );
+  }
+  const scorch = new THREE.Mesh(
+    new THREE.CircleGeometry(radius * 0.58, 20),
+    new THREE.MeshBasicMaterial({ color: 0x101824, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false }),
+  );
+  scorch.rotation.x = -Math.PI / 2;
+  scorch.position.set(x, 0.04, z);
+  animeEffect(scorch, 2.2, "pve-crack", p => {
+    scorch.userData.akiCustomOpacity = 0.55 * (1 - p) ** 1.3;
+    scorch.material.opacity = scorch.userData.akiCustomOpacity;
+  });
+}
+function pveReaperBladeWave(origin, dir, radius = 7.2, halfAngle = Math.PI * 0.42, opts = {}) {
+  if (headless || !world) return;
+  const { thickness = 1.95, tilt = 0.18, y = 1.28, life = 0.28, dirSign = 1, color = 0xd80e34, hot = 0xff3b5c, edgeColor = 0xffebf0 } = opts;
+  const group = new THREE.Group();
+  group.name = "pve-reaper-blade-wave";
+  group.position.set(origin.x, y, origin.z);
+  const heading = Math.atan2(dir.x, dir.z);
+  const blade = new THREE.Group();
+  blade.rotation.z = tilt * dirSign;
+  group.add(blade);
+  const specs = [
+    { w: thickness * 1.34, tint: 0x180208, op: 0.84, dy: -0.06, add: false, jag: 0.22 },
+    { w: thickness * 1.02, tint: color, op: 0.86, dy: 0.0, add: true, jag: 0.18 },
+    { w: thickness * 0.52, tint: hot, op: 0.92, dy: 0.035, add: true, jag: 0.1 },
+    { w: thickness * 0.18, tint: edgeColor, op: 0.96, dy: 0.068, add: true, jag: 0.04 },
+  ];
+  const layers = [];
+  for (const sp of specs) {
+    const pts = [], idx = [];
+    const segs = 28;
+    for (let i = 0; i <= segs; i++) {
+      const u = i / segs;
+      const a = (2 * u - 1) * halfAngle;
+      const taper = Math.sin(Math.PI * u) ** 1.05;
+      const serration = Math.sin(u * Math.PI * 7) * sp.jag * taper;
+      const outerR = radius + Math.sin(u * Math.PI) * 0.42;
+      const innerR = Math.max(0.35, outerR - sp.w * taper - serration);
+      pts.push(Math.sin(a) * outerR, sp.dy, Math.cos(a) * outerR);
+      pts.push(Math.sin(a) * innerR, sp.dy * 0.7, Math.cos(a) * innerR);
+      if (i) idx.push(2 * i - 2, 2 * i - 1, 2 * i, 2 * i, 2 * i - 1, 2 * i + 1);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
+    geo.setIndex(idx);
+    const mat = new THREE.MeshBasicMaterial({ color: sp.tint, transparent: true, opacity: sp.op, side: THREE.DoubleSide, depthWrite: false, blending: sp.add ? THREE.AdditiveBlending : THREE.NormalBlending });
+    const mesh = new THREE.Mesh(geo, mat);
+    blade.add(mesh);
+    layers.push({ mesh, op: sp.op });
+  }
+  animeEffect(group, life, "pve-reaper-slash", p => {
+    const ext = 1 - (1 - Math.min(1, p / 0.42)) ** 3;
+    group.rotation.y = heading + dirSign * (-0.52 + 0.96 * ext);
+    group.scale.set(0.68 + 0.42 * ext, 1, 0.72 + 0.36 * ext);
+    const fade = (1 - p) ** 1.45;
+    for (const l of layers) {
+      l.mesh.userData.akiCustomOpacity = l.op * fade;
+      l.mesh.material.opacity = l.op * fade;
+    }
+  });
+}
+function pveBlackHoleMesh(radius = 5.0, isPhase2 = false) {
+  const g = new THREE.Group();
+  g.name = "pve-realistic-black-hole";
+  const mobile = mobileGraphics();
+  const accTex = pveAccretionTexture();
+  // Floor spacetime distortion vortex
+  const floorDisk = new THREE.Mesh(
+    new THREE.CircleGeometry(radius, 40),
+    new THREE.MeshBasicMaterial({ map: accTex || null, color: isPhase2 ? 0xd888ff : 0x9b5eff, transparent: true, opacity: 0.46, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }),
+  );
+  floorDisk.rotation.x = -Math.PI / 2;
+  floorDisk.position.y = 0.06;
+  const wellEdge = new THREE.Mesh(
+    new THREE.RingGeometry(radius - 0.34, radius, 40),
+    new THREE.MeshBasicMaterial({ color: isPhase2 ? 0xffe082 : 0xc874ff, transparent: true, opacity: 0.72, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }),
+  );
+  wellEdge.rotation.x = -Math.PI / 2; wellEdge.position.y = 0.09;
+  // Core singularity assembly (elevated center)
+  const coreGrp = new THREE.Group();
+  coreGrp.position.y = 1.55;
+  const horizonR = isPhase2 ? 1.25 : 1.05;
+  // Pitch-black Event Horizon sphere
+  const horizon = new THREE.Mesh(new THREE.SphereGeometry(horizonR, 24, 18), new THREE.MeshBasicMaterial({ color: 0x020105 }));
+  // Razor-thin inner photon sphere rim
+  const photonRing = new THREE.Mesh(
+    new THREE.TorusGeometry(horizonR * 1.08, 0.055, 8, 40),
+    new THREE.MeshBasicMaterial({ color: 0xfff5d6, transparent: true, opacity: 0.96, blending: THREE.AdditiveBlending, depthWrite: false }),
+  );
+  photonRing.rotation.x = Math.PI * 0.18;
+  // Upper & lower gravitational lensing arches (light bent over & under the shadow)
+  const lensTop = new THREE.Mesh(
+    new THREE.TorusGeometry(horizonR * 1.38, 0.14, 8, 36, Math.PI),
+    new THREE.MeshBasicMaterial({ color: 0xffd278, transparent: true, opacity: 0.78, blending: THREE.AdditiveBlending, depthWrite: false }),
+  );
+  const lensBot = new THREE.Mesh(
+    new THREE.TorusGeometry(horizonR * 1.34, 0.11, 8, 36, Math.PI),
+    new THREE.MeshBasicMaterial({ color: 0xc26eff, transparent: true, opacity: 0.66, blending: THREE.AdditiveBlending, depthWrite: false }),
+  );
+  lensBot.rotation.z = Math.PI;
+  const lensGrp = new THREE.Group();
+  lensGrp.add(lensTop, lensBot);
+  // Tilted swirling accretion disk (2 layers for volumetric glow)
+  const accMain = new THREE.Mesh(
+    new THREE.RingGeometry(horizonR * 1.04, horizonR * 3.15, 48),
+    new THREE.MeshBasicMaterial({ map: accTex || null, color: 0xffffff, transparent: true, opacity: 0.92, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }),
+  );
+  accMain.rotation.x = -Math.PI * 0.42; accMain.rotation.y = 0.22;
+  const accOuter = new THREE.Mesh(
+    new THREE.RingGeometry(horizonR * 1.4, horizonR * 3.85, 40),
+    new THREE.MeshBasicMaterial({ map: accTex || null, color: isPhase2 ? 0xffc65c : 0xb862ff, transparent: true, opacity: 0.48, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }),
+  );
+  accOuter.rotation.x = -Math.PI * 0.42; accOuter.rotation.y = 0.22;
+  // Spiraling infalling starlight particles
+  const pCount = mobile ? 10 : 18;
+  const particles = [];
+  const pGeo = animeSharedGeometry("pve-bh-mote", () => new THREE.OctahedronGeometry(0.11, 0));
+  for (let i = 0; i < pCount; i++) {
+    const pm = new THREE.Mesh(pGeo, new THREE.MeshBasicMaterial({ color: i % 3 === 0 ? 0xffe89c : 0xd88cff, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false }));
+    coreGrp.add(pm);
+    particles.push({ m: pm, phase: i / pCount, ang0: (i * 2.39996) % (Math.PI * 2), tilt: ((i % 5) - 2) * 0.26 });
+  }
+  coreGrp.add(horizon, photonRing, lensGrp, accMain, accOuter);
+  g.add(floorDisk, wellEdge, coreGrp);
+  g.userData.bh = { floorDisk, wellEdge, coreGrp, horizon, photonRing, lensGrp, accMain, accOuter, particles, radius };
+  return g;
+}
+
 function checkPveBossHpTriggers(actor) {
   if (!actor?.alive || !actor.d?.isPveBoss || actor.hp > actor.maxHp * 0.5) return;
   // Stage 1 Slime King: 50% HP -> split 2 mini slimes for 4s (20 dmg each, max 80)
@@ -33275,6 +33764,7 @@ function checkPveBossHpTriggers(actor) {
     note("BOSS · 슬라임 킹 점액 분열!");
     const cap = new Map();
     const baseA = Math.atan2(actor.dz, actor.dx);
+    if (!headless && world) pveWaterSplashBurst(actor.x, actor.z, 3.6, 16, 0.85, 0x3ef6eb);
     for (const side of [-1, 1]) {
       const a = baseA + side * 0.9;
       const sx = clampAlchemy(actor.x + Math.cos(a) * 2.2, W, 0.8);
@@ -33287,9 +33777,9 @@ function checkPveBossHpTriggers(actor) {
         mesh.add(new THREE.Mesh(new THREE.OctahedronGeometry(0.25, 0), new THREE.MeshBasicMaterial({ color: 0xc2ffff })));
         mesh.position.set(sx, 0.62, sz);
         world.add(mesh);
-        fx("ring", sx, sz, 2.2, 0x35f2e6, .35);
+        pveWaterSpray(sx, 0.7, sz, 7, 1.8, 3.6, 0x62fff5);
       }
-      pveEntities.push({ kind: "miniSlime", owner: actor, x: sx, z: sz, dx: Math.cos(a), dz: Math.sin(a), speed: 34, r: 0.78, until: t + 4.0, cap, lastHit: new Map(), mesh });
+      pveEntities.push({ kind: "miniSlime", owner: actor, x: sx, z: sz, dx: Math.cos(a), dz: Math.sin(a), speed: 34, r: 0.78, until: t + 4.0, cap, lastHit: new Map(), mesh, sprayAt: t });
     }
   }
   // Stage 5 Astral Overlord: 50% HP -> 0.8s invuln shockwave knockback + Phase 2 Awakening
@@ -33304,17 +33794,26 @@ function checkPveBossHpTriggers(actor) {
       other.z = clampAlchemy(other.z + push.z * 5.5, H, actorRadius(other));
     }
     if (!headless && world) {
-      fx("ring", actor.x, actor.z, 7.5, 0xd478ff, .6);
-      fx("ring", actor.x, actor.z, 5.2, 0xffe072, .45);
-      particleBurst(actor.x, 1.8, actor.z, 0xd270ff, 28, 3.2);
-      if (typeof document !== "undefined" && $("arena")) {
-        const fl = document.createElement("div");
-        fl.className = "pve-phase2-flash";
-        fl.setAttribute("aria-hidden", "true");
-        $("arena").append(fl);
-        fl.addEventListener("animationend", () => fl.remove(), { once: true });
-        setTimeout(() => fl.remove(), 950);
-      }
+      // In-arena 3D cosmic awakening dome + expanding starlight shockwave (no full-screen CSS flash)
+      const dome = new THREE.Group();
+      dome.position.set(actor.x, 1.4, actor.z);
+      const shell = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), new THREE.MeshBasicMaterial({ color: 0xc864ff, transparent: true, opacity: 0.42, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+      const halo1 = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.08, 8, 36), new THREE.MeshBasicMaterial({ color: 0xffe48a, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false }));
+      halo1.rotation.x = Math.PI / 2;
+      const halo2 = new THREE.Mesh(new THREE.TorusGeometry(1.05, 0.06, 8, 36), new THREE.MeshBasicMaterial({ color: 0xd88cff, transparent: true, opacity: 0.84, blending: THREE.AdditiveBlending, depthWrite: false }));
+      halo2.rotation.set(Math.PI / 3, 0.5, 0);
+      dome.add(shell, halo1, halo2);
+      animeEffect(dome, 0.78, "astral-p2", p => {
+        const sc = 1.2 + 7.2 * (1 - (1 - p) ** 2.6);
+        dome.scale.setScalar(sc);
+        halo1.rotation.z = p * 4.5; halo2.rotation.y = -p * 5.2;
+        const fade = (1 - p) ** 1.3;
+        shell.userData.akiCustomOpacity = 0.42 * fade; shell.material.opacity = shell.userData.akiCustomOpacity;
+        halo1.userData.akiCustomOpacity = 0.92 * fade; halo1.material.opacity = halo1.userData.akiCustomOpacity;
+        halo2.userData.akiCustomOpacity = 0.84 * fade; halo2.material.opacity = halo2.userData.akiCustomOpacity;
+      });
+      particleBurst(actor.x, 1.8, actor.z, 0xd87eff, 26, 3.4);
+      particleBurst(actor.x, 1.8, actor.z, 0xffe48a, 16, 2.8);
     }
   }
 }
@@ -33328,18 +33827,35 @@ function pveSlimeBouncePress(actor, target) {
   const landX = clampAlchemy(victim ? victim.x : actor.x + actor.dx * 8, W, actorRadius(actor));
   const landZ = clampAlchemy(victim ? victim.z : actor.z + actor.dz * 8, H, actorRadius(actor));
   if (!headless && world) {
-    const warn = new THREE.Mesh(
-      new THREE.RingGeometry(3.8, 4.5, 32),
-      new THREE.MeshBasicMaterial({ color: 0x3ef6eb, transparent: true, opacity: 0.72, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }),
-    );
-    warn.rotation.x = -Math.PI / 2;
-    warn.position.set(landX, 0.1, landZ);
-    animeEffect(warn, 0.9, "slime-warn", p => { warn.scale.setScalar(0.5 + 0.5 * p); warn.material.opacity = 0.72 * (1 - p * 0.35); });
+    // Windup water spray around crouching Slime King + rotating aquatic landing reticle
+    pveWaterSpray(actor.x, 0.8, actor.z, 8, 1.9, 3.4, 0x56f8ee);
+    const warnGrp = new THREE.Group();
+    warnGrp.position.set(landX, 0.08, landZ);
+    const outerR = new THREE.Mesh(new THREE.RingGeometry(4.15, 4.5, 36), new THREE.MeshBasicMaterial({ color: 0x3ef6eb, transparent: true, opacity: 0.78, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+    outerR.rotation.x = -Math.PI / 2;
+    const innerDisc = new THREE.Mesh(new THREE.CircleGeometry(4.4, 32), new THREE.MeshBasicMaterial({ map: pveWaterRippleTexture() || null, color: 0x3ef6eb, transparent: true, opacity: 0.28, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+    innerDisc.rotation.x = -Math.PI / 2; innerDisc.position.y = -0.02;
+    const shrinkR = new THREE.Mesh(new THREE.RingGeometry(0.88, 1.0, 28), new THREE.MeshBasicMaterial({ color: 0xd8ffff, transparent: true, opacity: 0.85, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+    shrinkR.rotation.x = -Math.PI / 2; shrinkR.position.y = 0.02;
+    warnGrp.add(outerR, innerDisc, shrinkR);
+    animeEffect(warnGrp, 0.92, "slime-warn", p => {
+      innerDisc.rotation.z = p * 2.6;
+      shrinkR.scale.setScalar(4.45 * (1 - p * 0.78));
+      const f = p < 0.88 ? 1 : (1 - p) / 0.12;
+      outerR.userData.akiCustomOpacity = 0.78 * f; outerR.material.opacity = outerR.userData.akiCustomOpacity;
+      innerDisc.userData.akiCustomOpacity = 0.28 * f; innerDisc.material.opacity = innerDisc.userData.akiCustomOpacity;
+      shrinkR.userData.akiCustomOpacity = 0.85 * f; shrinkR.material.opacity = shrinkR.userData.akiCustomOpacity;
+    });
   }
   schedule(actor, 0.6, () => {
     if (!actor.alive) return;
     actor.pveSquash = -0.22;
     const sx = actor.x, sz = actor.z;
+    const jumpDir = unit(landX - sx, landZ - sz);
+    if (!headless && world) {
+      animeSonicBoom(sx, sz, jumpDir, 0x3ef6eb, 1.55, 1.2, 1.05);
+      pveWaterSpray(sx, 0.9, sz, 10, 2.2, 4.4, 0x62fff5);
+    }
     const steps = 18;
     for (let i = 1; i <= steps; i++) {
       schedule(actor, (i / steps) * 0.32, () => {
@@ -33348,6 +33864,10 @@ function pveSlimeBouncePress(actor, target) {
         actor.x = sx + (landX - sx) * u;
         actor.z = sz + (landZ - sz) * u;
         actor.pveHoverHeight = Math.sin(u * Math.PI) * 4.2;
+        if (!headless && world && (i === 5 || i === 10 || i === 14)) {
+          animeGhost(actor, actor.x, actor.z, 0x3ef6eb, 0.24, 0.34);
+          pveWaterSpray(actor.x, 1.1 + actor.pveHoverHeight, actor.z, 4, 1.2, 2.0, 0x82ffff);
+        }
         if (i === steps) {
           actor.pveHoverHeight = 0;
           actor.pveSquash = 0.32;
@@ -33358,8 +33878,7 @@ function pveSlimeBouncePress(actor, target) {
             }
           }
           if (!headless && world) {
-            fx("ring", landX, landZ, 4.8, 0x32f2e4, .45);
-            particleBurst(landX, 0.9, landZ, 0x4ef6eb, 18, 2.4);
+            pveWaterSplashBurst(landX, landZ, 4.7, 24, 1.05, 0x36f4e8);
           }
         }
       });
@@ -33370,20 +33889,27 @@ function pveSlimeBarrage(actor, target) {
   const victim = nearest(actor) || target;
   const aim = victim ? unit(victim.x - actor.x, victim.z - actor.z) : { x: actor.dx, z: actor.dz };
   const baseA = Math.atan2(aim.z, aim.x);
+  if (!headless && world) {
+    animeSonicBoom(actor.x + aim.x * 1.1, actor.z + aim.z * 1.1, aim, 0x3ef6eb, 1.2, 1.25, 0.95);
+    pveWaterSpray(actor.x + aim.x * 0.8, 1.2, actor.z + aim.z * 0.8, 9, 2.1, 3.6, 0x62fff5);
+  }
   for (const offset of [-0.28, 0, 0.28]) {
     const a = baseA + offset;
     const dir = { x: Math.cos(a), z: Math.sin(a) };
     const shot = {
       a: actor, pveKind: "slimeGlob", animeSkill: "PVE_SLIME_BARRAGE", damageLabel: "점액 탄막",
       x: actor.x, z: actor.z, dx: dir.x, dz: dir.z, r: 0.72, speed: 46, remaining: 26, damage: 35,
-      specialSource: false, mesh: null,
+      specialSource: false, mesh: null, sprayAt: t,
     };
     if (!headless && world) {
       const m = new THREE.Group();
-      const pts = [new THREE.Vector2(0.01, -0.6), new THREE.Vector2(0.45, -0.25), new THREE.Vector2(0.52, 0.15), new THREE.Vector2(0.28, 0.55), new THREE.Vector2(0.01, 0.72)];
-      const drop = new THREE.Mesh(new THREE.LatheGeometry(pts, 14), new THREE.MeshPhongMaterial({ color: 0x2df2e6, emissive: 0x0b6c76, transparent: true, opacity: 0.86 }));
+      const pts = [new THREE.Vector2(0.01, -0.68), new THREE.Vector2(0.46, -0.22), new THREE.Vector2(0.54, 0.16), new THREE.Vector2(0.30, 0.56), new THREE.Vector2(0.01, 0.78)];
+      const drop = new THREE.Mesh(new THREE.LatheGeometry(pts, 14), new THREE.MeshPhongMaterial({ color: 0x2ef4e8, emissive: 0x0c7884, shininess: 95, transparent: true, opacity: 0.86 }));
       drop.rotation.x = Math.PI / 2;
-      m.add(drop);
+      const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 0), new THREE.MeshBasicMaterial({ color: 0xdcffff, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending }));
+      const wake = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.06, 6, 16), new THREE.MeshBasicMaterial({ color: 0x9effff, transparent: true, opacity: 0.74, blending: THREE.AdditiveBlending, depthWrite: false }));
+      wake.position.z = -0.25;
+      m.add(drop, core, wake);
       shot.mesh = m;
       m.position.set(shot.x, 1.25, shot.z);
       m.rotation.y = Math.atan2(dir.x, dir.z);
@@ -33395,7 +33921,24 @@ function pveSlimeBarrage(actor, target) {
 function pveSlimeKingSplash(actor) {
   hold(actor, 0.8);
   actor.pveSquash = -0.24;
-  if (!headless && world) fx("ring", actor.x, actor.z, 4.6, 0x3ef6eb, .75);
+  if (!headless && world) {
+    // Swelling water vortex gathering around Slime King
+    const charge = new THREE.Group();
+    charge.position.set(actor.x, 0.12, actor.z);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(4.6, 5.1, 36), new THREE.MeshBasicMaterial({ color: 0x48f8ee, transparent: true, opacity: 0.76, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+    ring.rotation.x = -Math.PI / 2;
+    const swirl = new THREE.Mesh(new THREE.CircleGeometry(5.0, 32), new THREE.MeshBasicMaterial({ map: pveWaterRippleTexture() || null, color: 0x48f8ee, transparent: true, opacity: 0.34, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+    swirl.rotation.x = -Math.PI / 2;
+    charge.add(ring, swirl);
+    animeEffect(charge, 0.8, "slime-charge", p => {
+      swirl.rotation.z = -p * 4.2;
+      const sc = 1.15 - p * 0.42;
+      ring.scale.setScalar(sc);
+      ring.userData.akiCustomOpacity = 0.76 * (0.5 + 0.5 * p);
+      ring.material.opacity = ring.userData.akiCustomOpacity;
+    });
+    pveWaterSpray(actor.x, 1.0, actor.z, 12, 2.4, 4.5, 0x72fff6);
+  }
   schedule(actor, 0.8, () => {
     if (!actor.alive) return;
     actor.pveSquash = 0.34;
@@ -33408,26 +33951,29 @@ function pveSlimeKingSplash(actor) {
     }
     let mesh = null;
     if (!headless && world) {
+      pveWaterSplashBurst(ox, oz, 5.8, 32, 1.35, 0x36f4e8);
       mesh = new THREE.Group();
       mesh.position.set(ox, 0.08, oz);
       const puddle = new THREE.Mesh(
-        new THREE.CircleGeometry(5.6, 36),
-        new THREE.MeshBasicMaterial({ color: 0x26ece0, transparent: true, opacity: 0.42, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }),
+        new THREE.CircleGeometry(5.6, 40),
+        new THREE.MeshBasicMaterial({ map: pveWaterRippleTexture() || null, color: 0x32f2e6, transparent: true, opacity: 0.56, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }),
       );
       puddle.rotation.x = -Math.PI / 2;
       mesh.add(puddle);
-      for (let i = 0; i < 6; i++) {
-        const a = (i / 6) * Math.PI * 2;
-        const wave = new THREE.Mesh(new THREE.TorusGeometry(2.8, 0.14, 6, 20, Math.PI * 0.55), new THREE.MeshBasicMaterial({ color: 0x7afff6, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false }));
-        wave.rotation.set(Math.PI / 2, 0, a);
-        wave.position.y = 0.08;
-        mesh.add(wave);
+      const bubbles = [];
+      const bGeo = animeSharedGeometry("pve-puddle-bubble", () => new THREE.SphereGeometry(0.26, 10, 8));
+      const bCount = mobileGraphics() ? 6 : 10;
+      for (let i = 0; i < bCount; i++) {
+        const a = (i / bCount) * Math.PI * 2, d = 1.2 + (i % 3) * 1.45;
+        const bm = new THREE.Mesh(bGeo, new THREE.MeshBasicMaterial({ color: i % 2 ? 0xd8ffff : 0x48f6ec, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false }));
+        bm.position.set(Math.cos(a) * d, 0.16, Math.sin(a) * d);
+        mesh.add(bm);
+        bubbles.push({ m: bm, phase: i * 0.75 });
       }
+      mesh.userData.bubbles = bubbles;
       world.add(mesh);
-      fx("ring", ox, oz, 6.2, 0x4ef6ee, .5);
-      particleBurst(ox, 1.1, oz, 0x4ef6ee, 24, 2.8);
     }
-    pveEntities.push({ kind: "slimePuddle", owner: actor, x: ox, z: oz, r: 5.6, until: t + 3.0, hit: new Set(), mesh });
+    pveEntities.push({ kind: "slimePuddle", owner: actor, x: ox, z: oz, r: 5.6, until: t + 3.0, hit: new Set(), mesh, sprayAt: t });
   });
 }
 
@@ -33443,46 +33989,79 @@ function pveGolemRockPillar(actor, target) {
   ];
   for (const sp of spots) {
     if (!headless && world) {
-      const wRing = new THREE.Mesh(new THREE.RingGeometry(1.5, 2.1, 24), new THREE.MeshBasicMaterial({ color: 0xff821c, transparent: true, opacity: 0.82, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+      // Pre-eruption magma fissure warning + rising lava embers
+      pveObsidianCrackDecal(sp.x, sp.z, 2.35, 5, 0.65);
+      const wRing = new THREE.Mesh(new THREE.RingGeometry(1.55, 2.05, 24), new THREE.MeshBasicMaterial({ color: 0xff821c, transparent: true, opacity: 0.84, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
       wRing.rotation.x = -Math.PI / 2; wRing.position.set(sp.x, 0.1, sp.z);
-      animeEffect(wRing, 0.5, "golem-warn", p => { wRing.scale.setScalar(0.6 + 0.5 * p); });
+      animeEffect(wRing, 0.5, "golem-warn", p => { wRing.scale.setScalar(0.55 + 0.5 * p); wRing.userData.akiCustomOpacity = 0.84 * (1 - p * 0.25); });
+      particleBurst(sp.x, 0.35, sp.z, 0xff8a1c, 7, 1.4);
     }
     schedule(actor, 0.5, () => {
       if (!actor.alive) return;
       let mesh = null;
       if (!headless && world) {
+        // Persistent radial obsidian-magma ground fracture decal around pillar base
+        pveObsidianCrackDecal(sp.x, sp.z, 3.6, 7, 4.3);
         mesh = new THREE.Group();
         const lavaTex = pveGolemLavaTexture();
-        const mat = celMaterial({ color: 0x2d2730, map: lavaTex || null, roughness: 0.72 });
-        const main = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.75, 4.2, 7), mat);
-        main.position.y = 2.1;
-        const cap = new THREE.Mesh(new THREE.ConeGeometry(1.42, 1.15, 7), mat);
-        cap.position.y = 4.65;
-        const glow = new THREE.Mesh(new THREE.RingGeometry(1.4, 2.2, 24), new THREE.MeshBasicMaterial({ color: 0xff8c1c, transparent: true, opacity: 0.75, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+        const mat = celMaterial({ color: 0x28212c, map: lavaTex || null, roughness: 0.72, metalness: 0.18 });
+        const main = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.65, 4.3, 7), mat);
+        main.position.y = 2.15;
+        const cap = new THREE.Mesh(new THREE.ConeGeometry(1.22, 1.25, 7), mat);
+        cap.position.y = 4.85;
+        mesh.add(main, cap);
+        // 3 angled surrounding basalt shards
+        for (let s = 0; s < 3; s++) {
+          const sa = (s / 3) * Math.PI * 2 + 0.4;
+          const shard = new THREE.Mesh(new THREE.ConeGeometry(0.62, 2.4, 5), mat);
+          shard.position.set(Math.cos(sa) * 1.15, 1.05, Math.sin(sa) * 1.15);
+          shard.rotation.set(Math.sin(sa) * 0.34, sa, -Math.cos(sa) * 0.34);
+          mesh.add(shard);
+        }
+        const glow = new THREE.Mesh(new THREE.RingGeometry(1.3, 2.15, 24), new THREE.MeshBasicMaterial({ color: 0xff8c1c, transparent: true, opacity: 0.78, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
         glow.rotation.x = -Math.PI / 2; glow.position.y = 0.08;
-        mesh.add(main, cap, glow);
-        mesh.position.set(sp.x, 0, sp.z);
+        mesh.add(glow);
+        mesh.position.set(sp.x, -4.2, sp.z);
         world.add(mesh);
-        particleBurst(sp.x, 1.2, sp.z, 0xff8a1c, 12, 2.0);
+        particleBurst(sp.x, 1.4, sp.z, 0xff8a1c, 16, 2.5);
+        particleBurst(sp.x, 1.1, sp.z, 0x3b3142, 10, 2.2);
       }
-      pveEntities.push({ kind: "obsidianPillar", owner: actor, x: sp.x, z: sp.z, r: 1.75, until: t + 4.0, hit: new Set(), mesh });
+      pveEntities.push({ kind: "obsidianPillar", owner: actor, x: sp.x, z: sp.z, r: 1.75, bornAt: t, until: t + 4.0, hit: new Set(), mesh });
     });
   }
 }
 function pveGolemRollingCrash(actor, target) {
   hold(actor, 0.6);
+  if (!headless && world) {
+    pveObsidianCrackDecal(actor.x, actor.z, 2.8, 5, 1.4);
+    particleBurst(actor.x, 1.1, actor.z, 0xff8c22, 12, 2.0);
+  }
   schedule(actor, 0.6, () => {
     if (!actor.alive) return;
     const victim = nearest(actor) || target;
     const aim = victim ? unit(victim.x - actor.x, victim.z - actor.z) : { x: actor.dx, z: actor.dz };
     defenseFacing(actor, aim);
     const hitSet = new Set();
+    // Leave burning ground crack footprints along dash trajectory
+    for (const delay of [0.09, 0.19, 0.29]) {
+      schedule(actor, delay, () => {
+        if (!actor.alive || !actor.dash) return;
+        if (!headless && world) {
+          pveObsidianCrackDecal(actor.x, actor.z, 2.2, 4, 2.4);
+          particleBurst(actor.x, 0.5, actor.z, 0xff7818, 6, 1.5);
+        }
+      });
+    }
     defenseDash(actor, victim, 18, {
       type: "PVE_GOLEM_ROLLING_CRASH", speed: 56,
       onHit: other => {
         if (hitSet.has(other)) return;
         hitSet.add(other);
         pveHit(actor, other, "PVE_GOLEM_ROLLING_CRASH", 95, "melee");
+        if (!headless && world) {
+          pveObsidianCrackDecal(other.x, other.z, 3.8, 7, 3.6);
+          particleBurst(other.x, 1.2, other.z, 0xff9224, 16, 2.5);
+        }
       },
       onEnd: () => {
         if (Math.abs(actor.x) > W / 2 - actorRadius(actor) - 1.2 || Math.abs(actor.z) > H / 2 - actorRadius(actor) - 1.2) {
@@ -33492,8 +34071,10 @@ function pveGolemRollingCrash(actor, target) {
             }
           }
           if (!headless && world) {
-            fx("ring", actor.x, actor.z, 5.2, 0xff7a1a, .45);
-            particleBurst(actor.x, 1.2, actor.z, 0xff9224, 18, 2.6);
+            pveObsidianCrackDecal(actor.x, actor.z, 5.4, 9, 4.2);
+            fx("ring", actor.x, actor.z, 5.4, 0xff7a1a, .48);
+            particleBurst(actor.x, 1.2, actor.z, 0xff9224, 24, 3.0);
+            particleBurst(actor.x, 1.0, actor.z, 0x3b3142, 12, 2.6);
           }
         }
       },
@@ -33502,7 +34083,26 @@ function pveGolemRollingCrash(actor, target) {
 }
 function pveGolemTectonicShatter(actor, target) {
   hold(actor, 1.0);
-  if (!headless && world) fx("ring", actor.x, actor.z, 4.2, 0xff7c18, .9);
+  const preVictim = nearest(actor) || target;
+  const preAim = preVictim ? unit(preVictim.x - actor.x, preVictim.z - actor.z) : { x: actor.dx, z: actor.dz };
+  if (!headless && world) {
+    fx("ring", actor.x, actor.z, 4.4, 0xff7c18, .92);
+    particleBurst(actor.x, 1.5, actor.z, 0xff9828, 14, 2.2);
+    // Faint volcanic ground telegraph across 120° cone
+    const tel = new THREE.Mesh(
+      new THREE.CircleGeometry(16, 28, -Math.PI / 3 + Math.PI / 2, (2 * Math.PI) / 3),
+      new THREE.MeshBasicMaterial({ color: 0xff6a14, transparent: true, opacity: 0.16, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }),
+    );
+    tel.rotation.x = -Math.PI / 2;
+    const tg = new THREE.Group();
+    tg.position.set(actor.x, 0.07, actor.z);
+    tg.rotation.y = Math.atan2(preAim.x, preAim.z);
+    tg.add(tel);
+    animeEffect(tg, 0.96, "golem-warn", p => {
+      tel.userData.akiCustomOpacity = (0.12 + 0.16 * p) * (p < 0.9 ? 1 : (1 - p) / 0.1);
+      tel.material.opacity = tel.userData.akiCustomOpacity;
+    });
+  }
   schedule(actor, 1.0, () => {
     if (!actor.alive) return;
     const victim = nearest(actor) || target;
@@ -33520,22 +34120,38 @@ function pveGolemTectonicShatter(actor, target) {
       }
     }
     if (!headless && world) {
-      const g = new THREE.Group();
-      g.position.set(ox, 0.12, oz);
-      g.rotation.y = Math.atan2(aim.x, aim.z);
-      const fan = new THREE.Mesh(
-        new THREE.CircleGeometry(16, 28, -Math.PI / 3 + Math.PI / 2, (2 * Math.PI) / 3),
-        new THREE.MeshBasicMaterial({ color: 0xff6a14, transparent: true, opacity: 0.44, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }),
-      );
-      fan.rotation.x = -Math.PI / 2;
-      g.add(fan);
-      for (let i = -2; i <= 2; i++) {
-        const a = i * 0.42;
-        const pts = [new THREE.Vector3(0, 0.1, 0), new THREE.Vector3(Math.sin(a) * 6, 0.25, Math.cos(a) * 6), new THREE.Vector3(Math.sin(a) * 15.5, 0.15, Math.cos(a) * 15.5)];
-        g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 12, 0.24, 5, false), new THREE.MeshBasicMaterial({ color: 0xffe066, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false })));
+      // 7-ray branching obsidian-magma fissure decal across 120° fan persisting 4.4s
+      pveObsidianCrackDecal(ox, oz, 15.8, 7, 4.4, aim, Math.PI / 3);
+      pveObsidianCrackDecal(ox, oz, 4.4, 6, 4.0);
+      // Sequential erupting jagged obsidian spikes along fan
+      const lavaTex = pveGolemLavaTexture();
+      const sMat = celMaterial({ color: 0x261f2a, map: lavaTex || null, roughness: 0.72 });
+      const baseA = Math.atan2(aim.z, aim.x);
+      const spikeGrp = new THREE.Group();
+      const spikes = [];
+      const rowCount = mobileGraphics() ? 2 : 3;
+      for (let r = 0; r < rowCount; r++) {
+        const dist = 4.2 + r * 4.5;
+        const perRow = r + 3;
+        for (let k = 0; k < perRow; k++) {
+          const a = baseA + ((k / (perRow - 1)) * 2 - 1) * (Math.PI / 3.2);
+          const sp = new THREE.Mesh(new THREE.ConeGeometry(0.58 + r * 0.12, 2.2 + r * 0.55, 5), sMat);
+          sp.position.set(ox + Math.cos(a) * dist, -1.6, oz + Math.sin(a) * dist);
+          sp.rotation.set((Math.random() - 0.5) * 0.35, a, (Math.random() - 0.5) * 0.35);
+          spikeGrp.add(sp);
+          spikes.push({ m: sp, delay: r * 0.14, h: 1.1 + r * 0.25 });
+        }
       }
-      animeEffect(g, 0.55, "golem-shatter", p => { const f = (1 - p) ** 1.3; g.scale.set(1, 1 + p * 0.4, 0.35 + Math.min(1, p * 3.5) * 0.65); g.children.forEach(c => { if (c.material) c.material.opacity *= f > 0 ? 0.94 : 0; }); });
-      particleBurst(ox + aim.x * 5, 1.4, oz + aim.z * 5, 0xff881c, 24, 3.0);
+      animeEffect(spikeGrp, 0.85, "golem-shatter", p => {
+        for (const s of spikes) {
+          const lp = Math.max(0, Math.min(1, (p - s.delay) / (1 - s.delay)));
+          const rise = lp < 0.28 ? lp / 0.28 : lp < 0.7 ? 1 : (1 - lp) / 0.3;
+          s.m.position.y = -1.6 + (1.6 + s.h) * rise;
+        }
+      });
+      animeSonicBoom(ox + aim.x * 2, oz + aim.z * 2, aim, 0xff7c18, 2.4, 1.35, 1.25);
+      particleBurst(ox + aim.x * 5, 1.5, oz + aim.z * 5, 0xff881c, 26, 3.4);
+      particleBurst(ox + aim.x * 10, 1.3, oz + aim.z * 10, 0xffcf54, 18, 3.0);
     }
   });
 }
@@ -33543,13 +34159,24 @@ function pveGolemTectonicShatter(actor, target) {
 // Stage 3: Volt Wyvern
 function pveWyvernLightningDive(actor, target) {
   hold(actor, 0.4);
+  if (!headless && world) {
+    // Pre-dive crackling wing arcs
+    for (const s of [-1, 1]) {
+      pveRealisticLightning(
+        { x: actor.x + s * 1.4, y: 1.7, z: actor.z },
+        { x: actor.x + s * 0.2, y: 0.4, z: actor.z + s * 1.2 },
+        { branches: 2, width: 0.14, life: 0.38, segments: 6, jitter: 0.5 },
+      );
+    }
+  }
   const counts = new Map();
   const series = {};
   const runDash = idx => {
     if (!actor.alive) return;
     const victim = nearest(actor) || target;
     if (!victim?.alive) return;
-    const aim = unit(victim.x - actor.x, victim.z - actor.z);
+    const sx = actor.x, sz = actor.z;
+    const aim = unit(victim.x - sx, victim.z - sz);
     defenseFacing(actor, aim);
     defenseDash(actor, victim, 15, {
       type: "PVE_WYVERN_LIGHTNING_DIVE", target: victim, speed: 68, series,
@@ -33558,9 +34185,17 @@ function pveWyvernLightningDive(actor, target) {
         if (c >= 2) return;
         counts.set(other, c + 1);
         pveHit(actor, other, "PVE_WYVERN_LIGHTNING_DIVE", 65, "melee", { final: c === 1, series });
-        if (!headless && world) particleBurst(other.x, 1.4, other.z, 0x5ceeff, 12, 2.2);
+        if (!headless && world) {
+          pveRealisticLightning({ x: other.x - aim.x * 2.2, y: 1.8, z: other.z - aim.z * 2.2 }, { x: other.x, y: 1.1, z: other.z }, { branches: 2, width: 0.18, life: 0.24, segments: 6 });
+          particleBurst(other.x, 1.4, other.z, 0x5ceeff, 14, 2.4);
+        }
       },
       onEnd: () => {
+        if (!headless && world) {
+          // Real multi-branch lightning bolt connecting dive origin to endpoint
+          pveRealisticLightning({ x: sx, y: 1.45, z: sz }, { x: actor.x, y: 1.35, z: actor.z }, { branches: 4, width: 0.22, life: 0.30, segments: 10, jitter: 0.85 });
+          pveGroundLightningSpread(actor.x, actor.z, 2.8);
+        }
         if (idx === 0) {
           hold(actor, 0.08);
           schedule(actor, 0.08, () => runDash(1));
@@ -33573,18 +34208,28 @@ function pveWyvernLightningDive(actor, target) {
 function pveWyvernChainOrb(actor, target) {
   const victim = nearest(actor) || target;
   const aim = victim ? unit(victim.x - actor.x, victim.z - actor.z) : { x: actor.dx, z: actor.dz };
+  if (!headless && world) {
+    animeSonicBoom(actor.x + aim.x * 1.2, actor.z + aim.z * 1.2, aim, 0x4eeeff, 1.35, 1.4, 1.05);
+    pveRealisticLightning({ x: actor.x, y: 1.45, z: actor.z }, { x: actor.x + aim.x * 2.8, y: 1.45, z: actor.z + aim.z * 2.8 }, { branches: 2, width: 0.14, life: 0.2, segments: 5, jitter: 0.45 });
+  }
   const shot = {
     a: actor, pveKind: "chainOrb", animeSkill: "PVE_WYVERN_CHAIN_ORB", damageLabel: "체인 오브",
     x: actor.x, z: actor.z, dx: aim.x, dz: aim.z, r: 1.05, speed: 46, remaining: 42,
-    bouncesLeft: 1, homingTarget: victim, homingTurn: 1.35, damage: 85, specialSource: false, mesh: null,
+    bouncesLeft: 1, homingTarget: victim, homingTurn: 1.35, damage: 85, specialSource: false, mesh: null, arcAt: t,
   };
   if (!headless && world) {
     const g = new THREE.Group();
-    g.add(new THREE.Mesh(new THREE.SphereGeometry(0.68, 14, 10), new THREE.MeshBasicMaterial({ color: 0xe6ffff })));
-    g.add(new THREE.Mesh(new THREE.SphereGeometry(1.02, 14, 10), new THREE.MeshBasicMaterial({ color: 0x3ce8ff, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false })));
-    const arc = new THREE.Mesh(new THREE.TorusGeometry(1.08, 0.08, 6, 20), new THREE.MeshBasicMaterial({ color: 0x9ef8ff, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false }));
-    arc.rotation.x = Math.PI / 3;
-    g.add(arc);
+    g.add(new THREE.Mesh(new THREE.SphereGeometry(0.58, 16, 12), new THREE.MeshBasicMaterial({ color: 0xf4ffff })));
+    g.add(new THREE.Mesh(new THREE.SphereGeometry(0.98, 16, 12), new THREE.MeshBasicMaterial({ color: 0x3ce8ff, transparent: true, opacity: 0.48, blending: THREE.AdditiveBlending, depthWrite: false })));
+    const ringMat = new THREE.MeshBasicMaterial({ color: 0xaefaff, transparent: true, opacity: 0.88, blending: THREE.AdditiveBlending, depthWrite: false });
+    const arc1 = new THREE.Mesh(new THREE.TorusGeometry(1.06, 0.065, 6, 24), ringMat);
+    arc1.rotation.x = Math.PI / 3;
+    const arc2 = new THREE.Mesh(new THREE.TorusGeometry(0.92, 0.055, 6, 22), ringMat);
+    arc2.rotation.y = Math.PI / 2.5;
+    const arc3 = new THREE.Mesh(new THREE.TorusGeometry(1.18, 0.045, 6, 24), new THREE.MeshBasicMaterial({ color: 0xffe46b, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false }));
+    arc3.rotation.set(Math.PI / 4, Math.PI / 4, 0);
+    g.add(arc1, arc2, arc3);
+    g.userData.rings = [arc1, arc2, arc3];
     shot.mesh = g;
     g.position.set(shot.x, 1.4, shot.z);
     world.add(g);
@@ -33594,6 +34239,22 @@ function pveWyvernChainOrb(actor, target) {
 function pveWyvernThunderStorm(actor, target) {
   hold(actor, 0.8);
   actor.pveHoverHeight = 2.6;
+  if (!headless && world) {
+    // Storm cloud vortex ring around hovering Volt Wyvern
+    const storm = new THREE.Group();
+    storm.position.set(actor.x, 3.6, actor.z);
+    const cloud = new THREE.Mesh(new THREE.TorusGeometry(2.6, 0.38, 8, 28), new THREE.MeshBasicMaterial({ color: 0x264866, transparent: true, opacity: 0.62, depthWrite: false }));
+    cloud.rotation.x = Math.PI / 2;
+    const chargeR = new THREE.Mesh(new THREE.TorusGeometry(2.7, 0.1, 6, 28), new THREE.MeshBasicMaterial({ color: 0x58f0ff, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }));
+    chargeR.rotation.x = Math.PI / 2;
+    storm.add(cloud, chargeR);
+    animeEffect(storm, 0.82, "wyvern-storm", p => {
+      storm.rotation.y = p * 5.2;
+      const f = p < 0.85 ? 1 : (1 - p) / 0.15;
+      cloud.userData.akiCustomOpacity = 0.62 * f; cloud.material.opacity = cloud.userData.akiCustomOpacity;
+      chargeR.userData.akiCustomOpacity = 0.9 * f; chargeR.material.opacity = chargeR.userData.akiCustomOpacity;
+    });
+  }
   schedule(actor, 0.8, () => {
     actor.pveHoverHeight = 0;
     if (!actor.alive) return;
@@ -33607,9 +34268,11 @@ function pveWyvernThunderStorm(actor, target) {
     ];
     for (const sp of spots) {
       if (!headless && world) {
-        const ring = new THREE.Mesh(new THREE.RingGeometry(3.4, 4.0, 28), new THREE.MeshBasicMaterial({ color: 0x58f0ff, transparent: true, opacity: 0.85, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+        const ring = new THREE.Mesh(new THREE.RingGeometry(3.45, 4.0, 32), new THREE.MeshBasicMaterial({ color: 0x58f0ff, transparent: true, opacity: 0.85, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
         ring.rotation.x = -Math.PI / 2; ring.position.set(sp.x, 0.12, sp.z);
-        animeEffect(ring, 0.5, "wyvern-warn", p => { ring.scale.setScalar(0.75 + 0.25 * Math.sin(p * Math.PI * 3)); });
+        animeEffect(ring, 0.5, "wyvern-warn", p => { ring.scale.setScalar(0.82 + 0.18 * Math.sin(p * Math.PI * 4)); ring.userData.akiCustomOpacity = 0.85 * (1 - p * 0.25); });
+        // Descending pre-strike leader ionization arc
+        pveRealisticLightning({ x: sp.x + (Math.random() - 0.5) * 1.4, y: 15, z: sp.z + (Math.random() - 0.5) * 1.4 }, { x: sp.x, y: 2.2, z: sp.z }, { branches: 2, width: 0.08, life: 0.45, segments: 8, jitter: 0.9, glowColor: 0x3298ff });
       }
       schedule(actor, 0.5, () => {
         if (!actor.alive) return;
@@ -33625,12 +34288,15 @@ function pveWyvernThunderStorm(actor, target) {
           }
         }
         if (!headless && world) {
-          const pts = [];
-          for (let i = 0; i <= 8; i++) pts.push(new THREE.Vector3(sp.x + (i % 2 ? 0.55 : -0.55) * (i > 0 && i < 8 ? 1 : 0), 12 - i * 1.5, sp.z + (i % 3 ? -0.45 : 0.45) * (i > 0 && i < 8 ? 1 : 0)));
-          const bolt = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, 0.32, 6, false), new THREE.MeshBasicMaterial({ color: 0x9cf9ff, transparent: true, opacity: 0.96, blending: THREE.AdditiveBlending, depthWrite: false }));
-          animeEffect(bolt, 0.32, "wyvern-bolt", p => { bolt.material.opacity = (1 - p) ** 1.4; });
-          fx("ring", sp.x, sp.z, 4.4, 0x54ecff, .38);
-          particleBurst(sp.x, 1.0, sp.z, 0x7cf5ff, 14, 2.4);
+          // Towering multi-branch sky-to-ground lightning bolt + radial ground discharge + scorch
+          pveRealisticLightning(
+            { x: sp.x + (Math.random() - 0.5) * 2.2, y: 19, z: sp.z + (Math.random() - 0.5) * 2.2 },
+            { x: sp.x, y: 0.15, z: sp.z },
+            { branches: 5, width: 0.34, life: 0.38, segments: 12, jitter: 1.25 },
+          );
+          pveGroundLightningSpread(sp.x, sp.z, 4.1);
+          fx("ring", sp.x, sp.z, 4.5, 0x54ecff, .36);
+          particleBurst(sp.x, 1.0, sp.z, 0x9cf9ff, 16, 2.8);
         }
       });
     }
@@ -33640,12 +34306,26 @@ function pveWyvernThunderStorm(actor, target) {
 // Stage 4: Crimson Reaper
 function pveReaperScythe(actor, target) {
   hold(actor, 0.45);
+  const preVictim = nearest(actor) || target;
+  const preAim = preVictim ? unit(preVictim.x - actor.x, preVictim.z - actor.z) : { x: actor.dx, z: actor.dz };
+  if (!headless && world) {
+    // Ominous crimson draw + subtle 140° threat arc telegraph
+    const sweep = (140 * Math.PI) / 180;
+    const arc = new THREE.Mesh(
+      new THREE.RingGeometry(6.55, 7.05, 28, 1, -sweep / 2, sweep),
+      new THREE.MeshBasicMaterial({ color: 0xd81438, transparent: true, opacity: 0.58, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }),
+    );
+    arc.rotation.set(-Math.PI / 2, 0, -Math.atan2(preAim.z, preAim.x));
+    arc.position.set(actor.x, 0.1, actor.z);
+    animeEffect(arc, 0.44, "reaper-warn", p => { arc.userData.akiCustomOpacity = (0.35 + 0.42 * p) * (1 - p * 0.2); arc.material.opacity = arc.userData.akiCustomOpacity; });
+    particleBurst(actor.x, 1.3, actor.z, 0xb80c2c, 10, 1.6);
+  }
   schedule(actor, 0.45, () => {
     if (!actor.alive) return;
     const victim = nearest(actor) || target;
     const aim = victim ? unit(victim.x - actor.x, victim.z - actor.z) : { x: actor.dx, z: actor.dz };
     defenseFacing(actor, aim);
-    actor.pveSwingUntil = t + 0.32;
+    actor.pveSwingUntil = t + 0.34;
     const ox = actor.x, oz = actor.z;
     for (const other of actors) {
       if (other === actor || !other.alive) continue;
@@ -33657,8 +34337,11 @@ function pveReaperScythe(actor, target) {
       }
     }
     if (!headless && world) {
-      defenseCrescent(actor, aim, 7.2, Math.PI * 0.78, 1.4, 0xe81e42, 0xffccd6, false, "PVE_REAPER_SCYTHE");
-      particleBurst(ox + aim.x * 3.5, 1.35, oz + aim.z * 3.5, 0xf2244a, 16, 2.4);
+      // Double-stacked menacing 4-layer scythe crescent blade wave
+      pveReaperBladeWave({ x: ox, z: oz }, aim, 7.25, Math.PI * 0.40, { thickness: 2.15, tilt: 0.16, y: 1.32, life: 0.30, dirSign: 1 });
+      pveReaperBladeWave({ x: ox, z: oz }, aim, 6.25, Math.PI * 0.36, { thickness: 1.35, tilt: -0.14, y: 1.05, life: 0.24, dirSign: 1, color: 0x9c0622, hot: 0xff284e });
+      animeSonicBoom(ox + aim.x * 1.4, oz + aim.z * 1.4, aim, 0xe81e42, 1.5, 1.3, 1.1);
+      particleBurst(ox + aim.x * 3.8, 1.35, oz + aim.z * 3.8, 0xf2244a, 20, 2.8);
     }
   });
 }
@@ -33666,7 +34349,17 @@ function pveReaperShadowLeap(actor, target) {
   hold(actor, 0.4);
   actor.pveInvulnUntil = t + 0.4;
   actor.pveShadowVanishUntil = t + 0.4;
-  if (!headless && world) particleBurst(actor.x, 1.2, actor.z, 0x920e28, 16, 2.0);
+  if (!headless && world) {
+    // Collapsing dark shadow vortex on vanish (no running stretch per BCF teleport rule)
+    animeGhost(actor, actor.x, actor.z, 0x7a0a22, 0.36, 0.5);
+    const vtx = new THREE.Mesh(
+      new THREE.RingGeometry(0.4, 2.2, 24),
+      new THREE.MeshBasicMaterial({ color: 0x8c0c26, transparent: true, opacity: 0.78, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }),
+    );
+    vtx.rotation.x = -Math.PI / 2; vtx.position.set(actor.x, 0.15, actor.z);
+    animeEffect(vtx, 0.38, "reaper-vanish", p => { vtx.scale.setScalar(1.2 - p * 1.05); vtx.rotation.z = p * 5; vtx.userData.akiCustomOpacity = 0.78 * (1 - p); });
+    particleBurst(actor.x, 1.2, actor.z, 0x920e28, 16, 2.2);
+  }
   schedule(actor, 0.4, () => {
     if (!actor.alive) return;
     const victim = nearest(actor) || target;
@@ -33680,8 +34373,24 @@ function pveReaperShadowLeap(actor, target) {
     pveHit(actor, victim, "PVE_REAPER_SHADOW_LEAP", 90, "melee");
     victim.rootUntil = Math.max(victim.rootUntil || 0, t + 0.6);
     if (!headless && world) {
-      fx("ring", victim.x, victim.z, 3.6, 0xf2244a, .4);
-      defenseCrescent(actor, aim, 4.8, Math.PI * 0.55, 1.3, 0xd41438, 0xffd0d8, false, "PVE_REAPER_SHADOW_LEAP");
+      // Crossed X menacing scythe ambush cleave + dark chain snare ring around rooted target
+      pveReaperBladeWave({ x: behindX, z: behindZ }, aim, 5.1, Math.PI * 0.34, { thickness: 1.7, tilt: 0.34, y: 1.38, life: 0.25, dirSign: 1 });
+      pveReaperBladeWave({ x: behindX, z: behindZ }, aim, 4.7, Math.PI * 0.32, { thickness: 1.4, tilt: -0.34, y: 1.15, life: 0.25, dirSign: -1, color: 0xb00a28 });
+      const snare = new THREE.Group();
+      snare.position.set(victim.x, 0.9, victim.z);
+      const chain1 = new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.08, 6, 24), new THREE.MeshBasicMaterial({ color: 0x2a0612, transparent: true, opacity: 0.88, depthWrite: false }));
+      chain1.rotation.x = Math.PI / 2.2;
+      const chain2 = new THREE.Mesh(new THREE.TorusGeometry(1.62, 0.05, 6, 24), new THREE.MeshBasicMaterial({ color: 0xff2c52, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }));
+      chain2.rotation.set(Math.PI / 2.6, 0.4, 0);
+      snare.add(chain1, chain2);
+      animeEffect(snare, 0.6, "reaper-snare", p => {
+        if (victim.alive) snare.position.set(victim.x, 0.9, victim.z);
+        snare.rotation.y = p * 5.5;
+        const f = p < 0.75 ? 1 : (1 - p) / 0.25;
+        chain1.userData.akiCustomOpacity = 0.88 * f; chain1.material.opacity = chain1.userData.akiCustomOpacity;
+        chain2.userData.akiCustomOpacity = 0.90 * f; chain2.material.opacity = chain2.userData.akiCustomOpacity;
+      });
+      particleBurst(victim.x, 1.3, victim.z, 0xf2244a, 18, 2.4);
     }
   });
 }
@@ -33692,20 +34401,33 @@ function pveReaperBloodEclipse(actor, target) {
   const cz = clampAlchemy(victim ? victim.z : actor.z, H, 3.0);
   if (!headless && world) {
     const dom = new THREE.Group();
-    dom.position.set(cx, 0.1, cz);
-    const disc = new THREE.Mesh(new THREE.CircleGeometry(6.0, 36), new THREE.MeshBasicMaterial({ color: 0x8f0b24, transparent: true, opacity: 0.36, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
-    disc.rotation.x = -Math.PI / 2;
-    const ring = new THREE.Mesh(new THREE.RingGeometry(5.55, 6.0, 36), new THREE.MeshBasicMaterial({ color: 0xff3658, transparent: true, opacity: 0.9, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
-    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.04;
-    dom.add(disc, ring);
-    animeEffect(dom, 1.45, "reaper-eclipse", p => { const f = p < 0.75 ? 1 : (1 - p) / 0.25; disc.material.opacity = 0.36 * f; ring.material.opacity = 0.9 * f; ring.rotation.z = p * 3.5; });
+    dom.position.set(cx, 0.08, cz);
+    const seal = new THREE.Mesh(
+      new THREE.CircleGeometry(6.0, 40),
+      new THREE.MeshBasicMaterial({ map: pveEclipseSealTexture() || null, color: 0xffffff, transparent: true, opacity: 0.84, side: THREE.DoubleSide, depthWrite: false }),
+    );
+    seal.rotation.x = -Math.PI / 2;
+    const outerRing = new THREE.Mesh(new THREE.RingGeometry(5.65, 6.08, 40), new THREE.MeshBasicMaterial({ color: 0xff3256, transparent: true, opacity: 0.92, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+    outerRing.rotation.x = -Math.PI / 2; outerRing.position.y = 0.04;
+    const innerRing = new THREE.Mesh(new THREE.RingGeometry(3.2, 3.42, 32), new THREE.MeshBasicMaterial({ color: 0xffbcc8, transparent: true, opacity: 0.72, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+    innerRing.rotation.x = -Math.PI / 2; innerRing.position.y = 0.05;
+    dom.add(seal, outerRing, innerRing);
+    animeEffect(dom, 1.55, "reaper-eclipse", p => {
+      const f = p < 0.78 ? 1 : (1 - p) / 0.22;
+      seal.rotation.z = p * 1.4;
+      outerRing.rotation.z = -p * 3.8;
+      innerRing.rotation.z = p * 5.2;
+      seal.userData.akiCustomOpacity = 0.84 * f; seal.material.opacity = seal.userData.akiCustomOpacity;
+      outerRing.userData.akiCustomOpacity = 0.92 * f; outerRing.material.opacity = outerRing.userData.akiCustomOpacity;
+      innerRing.userData.akiCustomOpacity = 0.72 * f; innerRing.material.opacity = innerRing.userData.akiCustomOpacity;
+    });
   }
   const hitCap = new Map();
   const series = {};
   for (let i = 0; i < 3; i++) {
     schedule(actor, 0.9 + i * 0.16, () => {
       if (!actor.alive) return;
-      actor.pveSwingUntil = t + 0.25;
+      actor.pveSwingUntil = t + 0.28;
       for (const other of actors) {
         if (other === actor || !other.alive) continue;
         if (Math.hypot(other.x - cx, other.z - cz) <= 6.0 + actorRadius(other)) {
@@ -33718,11 +34440,24 @@ function pveReaperBloodEclipse(actor, target) {
         }
       }
       if (!headless && world) {
-        const sl = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.16, 11.4), new THREE.MeshBasicMaterial({ color: i === 2 ? 0xffd0da : 0xff264a, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false }));
-        sl.position.set(cx, 1.45, cz);
-        sl.rotation.y = (i * Math.PI) / 3 + 0.35;
-        animeEffect(sl, 0.3, "reaper-cross", p => { sl.material.opacity = 0.92 * (1 - p); sl.scale.set(1 + p * 1.2, 1, 1); });
-        particleBurst(cx, 1.4, cz, 0xff2c4e, 14, 2.5);
+        // Replace bare bars with towering, menacing 3D crescent scythe waves tearing across the eclipse seal
+        const ang = (i * Math.PI) / 3 + 0.35;
+        const d1 = { x: Math.cos(ang), z: Math.sin(ang) };
+        const d2 = { x: -d1.x, z: -d1.z };
+        const dirSign = i % 2 === 0 ? 1 : -1;
+        pveReaperBladeWave({ x: cx - d1.x * 1.4, z: cz - d1.z * 1.4 }, d1, 6.4, Math.PI * 0.44, {
+          thickness: i === 2 ? 2.4 : 1.9, tilt: 0.28 * dirSign, y: 1.35 + i * 0.12, life: 0.30, dirSign,
+          color: i === 2 ? 0xff1c46 : 0xd80e34, hot: i === 2 ? 0xffa6b8 : 0xff3b5c,
+        });
+        pveReaperBladeWave({ x: cx - d2.x * 1.4, z: cz - d2.z * 1.4 }, d2, 6.2, Math.PI * 0.42, {
+          thickness: i === 2 ? 2.2 : 1.7, tilt: -0.28 * dirSign, y: 1.2, life: 0.28, dirSign: -dirSign,
+          color: 0xa40624, hot: 0xff3b5c,
+        });
+        if (i === 2) {
+          fx("ring", cx, cz, 6.4, 0xff284e, .44);
+          particleBurst(cx, 1.5, cz, 0xffd0da, 16, 3.0);
+        }
+        particleBurst(cx, 1.4, cz, 0xff2448, 18, 2.8);
       }
     });
   }
@@ -33735,6 +34470,13 @@ function pveAstralVoidLance(actor, target) {
   const count = p2 ? 6 : 4;
   const maxTotal = p2 ? 180 : 140;
   const cap = new Map();
+  if (!headless && world) {
+    // Summoning constellation ring behind Astral Overlord during 0.5s windup
+    const halo = new THREE.Mesh(new THREE.RingGeometry(2.1, 2.55, 32), new THREE.MeshBasicMaterial({ color: p2 ? 0xffe48a : 0xd478ff, transparent: true, opacity: 0.82, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+    halo.position.set(actor.x, 1.75, actor.z);
+    halo.rotation.x = Math.PI / 2;
+    animeEffect(halo, 0.52, "astral-warn", p => { halo.position.set(actor.x, 1.75, actor.z); halo.rotation.z = p * 4.5; halo.scale.setScalar(0.65 + 0.45 * p); halo.userData.akiCustomOpacity = 0.82 * (1 - p * 0.3); });
+  }
   for (let i = 0; i < count; i++) {
     schedule(actor, 0.5 + i * 0.11, () => {
       if (!actor.alive) return;
@@ -33750,12 +34492,17 @@ function pveAstralVoidLance(actor, target) {
         damage: 40, cap, capMax: maxTotal, homingTarget: victim, homingTurn: 1.3, specialSource: false, mesh: null,
       };
       if (!headless && world) {
+        animeSonicBoom(actor.x + dir.x * 1.1, actor.z + dir.z * 1.1, dir, p2 ? 0xffe48a : 0xd878ff, 0.95, 1.5, 0.9);
         const g = new THREE.Group();
-        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.8, 6), new THREE.MeshBasicMaterial({ color: 0xf4c85a }));
+        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.08, 2.0, 6), new THREE.MeshBasicMaterial({ color: 0xf4c85a }));
         shaft.rotation.x = Math.PI / 2;
-        const tip = new THREE.Mesh(new THREE.ConeGeometry(0.28, 1.15, 4), new THREE.MeshBasicMaterial({ color: 0xe672ff, transparent: true, opacity: 0.94, blending: THREE.AdditiveBlending }));
-        tip.rotation.x = Math.PI / 2; tip.position.z = 1.2;
-        g.add(shaft, tip);
+        const guard = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 0), new THREE.MeshBasicMaterial({ color: 0xffe48a }));
+        guard.position.z = 0.55; guard.scale.set(1.4, 0.7, 0.8);
+        const tip = new THREE.Mesh(new THREE.ConeGeometry(0.26, 1.35, 4), new THREE.MeshBasicMaterial({ color: 0xe672ff, transparent: true, opacity: 0.94, blending: THREE.AdditiveBlending }));
+        tip.rotation.x = Math.PI / 2; tip.position.z = 1.25;
+        const tipCore = new THREE.Mesh(new THREE.ConeGeometry(0.11, 1.15, 4), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.96, blending: THREE.AdditiveBlending }));
+        tipCore.rotation.x = Math.PI / 2; tipCore.position.z = 1.25;
+        g.add(shaft, guard, tip, tipCore);
         shot.mesh = g;
         g.position.set(shot.x, 1.5, shot.z);
         g.rotation.y = Math.atan2(dir.x, dir.z);
@@ -33773,28 +34520,29 @@ function pveAstralGravityCollapse(actor, target) {
   const gx = clampAlchemy(victim ? victim.x : actor.x + actor.dx * 8, W, rad * 0.6);
   const gz = clampAlchemy(victim ? victim.z : actor.z + actor.dz * 8, H, rad * 0.6);
   if (!headless && world) {
-    const warn = new THREE.Mesh(new THREE.RingGeometry(rad - 0.55, rad, 36), new THREE.MeshBasicMaterial({ color: 0xc268ff, transparent: true, opacity: 0.82, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
-    warn.rotation.x = -Math.PI / 2; warn.position.set(gx, 0.1, gz);
-    animeEffect(warn, 0.7, "astral-warn", p => { warn.scale.setScalar(0.55 + 0.45 * p); });
+    // Inward-collapsing gravitational lensing telegraph
+    const wg = new THREE.Group();
+    wg.position.set(gx, 0.1, gz);
+    const outer = new THREE.Mesh(new THREE.RingGeometry(rad - 0.38, rad, 40), new THREE.MeshBasicMaterial({ color: 0xc268ff, transparent: true, opacity: 0.82, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+    outer.rotation.x = -Math.PI / 2;
+    const collapse = new THREE.Mesh(new THREE.RingGeometry(0.86, 1.0, 32), new THREE.MeshBasicMaterial({ color: 0xffe48a, transparent: true, opacity: 0.86, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+    collapse.rotation.x = -Math.PI / 2; collapse.position.y = 0.03;
+    wg.add(outer, collapse);
+    animeEffect(wg, 0.7, "astral-warn", p => {
+      collapse.scale.setScalar(rad * (1.05 - p * 0.88));
+      outer.userData.akiCustomOpacity = 0.82 * (0.6 + 0.4 * p);
+      collapse.userData.akiCustomOpacity = 0.86 * (1 - p * 0.2);
+    });
   }
   schedule(actor, 0.7, () => {
     if (!actor.alive) return;
     let mesh = null;
     if (!headless && world) {
-      mesh = new THREE.Group();
-      mesh.position.set(gx, 0.12, gz);
-      const disc = new THREE.Mesh(new THREE.CircleGeometry(rad, 36), new THREE.MeshBasicMaterial({ color: 0x3b126b, transparent: true, opacity: 0.48, side: THREE.DoubleSide, depthWrite: false }));
-      disc.rotation.x = -Math.PI / 2;
-      const ring = new THREE.Mesh(new THREE.RingGeometry(rad - 0.4, rad, 36), new THREE.MeshBasicMaterial({ color: 0xd47eff, transparent: true, opacity: 0.9, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
-      ring.rotation.x = -Math.PI / 2; ring.position.y = 0.04;
-      const hole = new THREE.Mesh(new THREE.SphereGeometry(0.95, 16, 12), new THREE.MeshBasicMaterial({ color: 0x090414 }));
-      hole.position.y = 1.1;
-      const halo = new THREE.Mesh(new THREE.TorusGeometry(1.35, 0.1, 8, 24), new THREE.MeshBasicMaterial({ color: 0xffe07a, transparent: true, opacity: 0.88, blending: THREE.AdditiveBlending, depthWrite: false }));
-      halo.position.y = 1.1; halo.rotation.x = Math.PI / 2.4;
-      mesh.add(disc, ring, hole, halo);
+      mesh = pveBlackHoleMesh(rad, p2);
+      mesh.position.set(gx, 0.04, gz);
       world.add(mesh);
     }
-    pveEntities.push({ kind: "gravityWell", owner: actor, x: gx, z: gz, r: rad, damage: dmg, until: t + 2.5, mesh });
+    pveEntities.push({ kind: "gravityWell", owner: actor, x: gx, z: gz, r: rad, damage: dmg, bornAt: t, until: t + 2.5, mesh });
   });
 }
 function pveAstralSupernovaBeam(owner, origin, dir, dmg, isFinal) {
@@ -33813,25 +34561,74 @@ function pveAstralSupernovaBeam(owner, origin, dir, dmg, isFinal) {
     g.position.set(origin.x, 1.5, origin.z);
     g.rotation.y = Math.atan2(dir.x, dir.z);
     const layers = [];
-    for (const [r, col, op] of [[2.45, 0xa848ff, 0.32], [1.62, 0xffd254, 0.68], [0.72, 0xffffff, 0.98]]) {
-      const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 14, 1, true), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+    for (const [r, col, op] of [[2.55, 0xa848ff, 0.28], [1.68, 0xffd254, 0.66], [0.76, 0xffffff, 0.96]]) {
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.85, r, len, 14, 1, true), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
       m.rotation.x = Math.PI / 2; m.position.z = len * 0.5;
       g.add(m); layers.push({ m, op });
     }
-    animeEffect(g, 0.52, "astral-beam", p => { const f = (1 - p) ** 1.3; for (const { m, op } of layers) { m.scale.set(1 - p * 0.22, 1, 1 - p * 0.22); m.material.opacity = op * f; } });
+    // Helical cosmic plasma streamers coiling around each supernova beam
+    const streamers = new THREE.Group();
+    g.add(streamers);
+    const sCount = mobileGraphics() ? 2 : 4;
+    for (let i = 0; i < sCount; i++) {
+      const verts = [], idx = [];
+      for (let j = 0; j <= 16; j++) {
+        const u = j / 16, ang = (i * Math.PI * 2) / sCount + u * 4.2;
+        const r = 1.75 + 0.42 * Math.sin(u * 14 + i);
+        const crest = 0.24 + 0.28 * Math.sin(Math.PI * u) ** 0.7;
+        verts.push(Math.cos(ang) * r, Math.sin(ang) * r, u * len, Math.cos(ang + 0.25) * (r - crest), Math.sin(ang + 0.25) * (r - crest), u * len);
+        if (j) idx.push(2 * j - 2, 2 * j - 1, 2 * j, 2 * j, 2 * j - 1, 2 * j + 1);
+      }
+      const sGeo = new THREE.BufferGeometry();
+      sGeo.setAttribute("position", new THREE.Float32BufferAttribute(verts, 3));
+      sGeo.setIndex(idx);
+      const op = i % 2 ? 0.56 : 0.72;
+      const sm = new THREE.Mesh(sGeo, new THREE.MeshBasicMaterial({ color: i % 2 ? 0xd270ff : 0xffe48a, transparent: true, opacity: op, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+      streamers.add(sm);
+      layers.push({ m: sm, op });
+    }
+    const muzzle = new THREE.Mesh(new THREE.SphereGeometry(2.1, 14, 10), new THREE.MeshBasicMaterial({ color: 0xfff4cc, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false }));
+    g.add(muzzle); layers.push({ m: muzzle, op: 0.85 });
+    animeSonicBoom(origin.x + dir.x * 1.4, origin.z + dir.z * 1.4, dir, 0xffe072, 2.2, 1.5, 1.2);
+    animeEffect(g, 0.56, "astral-beam", p => {
+      const f = (1 - p) ** 1.3;
+      streamers.rotation.z = p * 6.2;
+      for (const { m, op } of layers) {
+        if (m !== muzzle) m.scale.set(1 - p * 0.24, 1, 1 - p * 0.24);
+        else m.scale.setScalar(1 + p * 0.6);
+        m.userData.akiCustomOpacity = op * f;
+        m.material.opacity = op * f;
+      }
+    });
     spawnSinsBeamCss(origin, dir, len, 1.5, 4.8, "pve-supernova-css", 540);
   }
 }
 function pveAstralSupernova(actor) {
   hold(actor, 1.2);
   if (!headless && world) {
-    fx("ring", actor.x, actor.z, 5.8, 0xd878ff, 1.1);
-    fx("ring", actor.x, actor.z, 3.6, 0xffe072, 1.1);
+    // Critical stellar core compression + 4-way (P2: 8-way) celestial sightlines
+    const core = new THREE.Group();
+    core.position.set(actor.x, 1.75, actor.z);
+    const orb = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 12), new THREE.MeshBasicMaterial({ color: 0xffe89c, transparent: true, opacity: 0.82, blending: THREE.AdditiveBlending, depthWrite: false }));
+    const halo = new THREE.Mesh(new THREE.TorusGeometry(2.8, 0.08, 8, 36), new THREE.MeshBasicMaterial({ color: 0xd878ff, transparent: true, opacity: 0.86, blending: THREE.AdditiveBlending, depthWrite: false }));
+    halo.rotation.x = Math.PI / 2;
+    core.add(orb, halo);
+    animeEffect(core, 1.2, "astral-charge", p => {
+      const pinch = p < 0.85 ? 0.5 + 1.45 * p : 1.95 * (1 - (p - 0.85) / 0.15 * 0.7);
+      orb.scale.setScalar(pinch);
+      halo.scale.setScalar(1.3 - p * 0.95);
+      halo.rotation.z = p * 7.5;
+    });
+    const angles = actor.pvePhase2 ? [0, 1, 2, 3, 4, 5, 6, 7].map(k => (k * Math.PI) / 4) : [0, 1, 2, 3].map(k => (k * Math.PI) / 2);
+    for (let i = 0; i < angles.length; i++) {
+      const d = { x: Math.cos(angles[i]), z: Math.sin(angles[i]) };
+      const reach = boundedTravel({ x: actor.x, z: actor.z }, d, Math.hypot(W, H), 0);
+      defenseLine({ x: actor.x, z: actor.z }, d, reach, 2.1, 0.14, 1.18, i % 2 ? 0xd478ff : 0xffe072);
+    }
   }
   schedule(actor, 1.2, () => {
     if (!actor.alive) return;
     const origin = { x: actor.x, z: actor.z };
-    const hitOnce = new Set();
     const fireCross = (angleOffset, dmg, isFinal) => {
       const dirs = [0, 1, 2, 3].map(k => {
         const a = angleOffset + (k * Math.PI) / 2;
@@ -33867,6 +34664,18 @@ function advancePveShot(shot, dt) {
   const move = Math.min(shot.remaining, shot.speed * dt);
   shot.x += shot.dx * move; shot.z += shot.dz * move;
   shot.remaining -= move;
+  // BCF Stage 1 flight mesh trail + boss-specific flying particle accents
+  if (!headless && world && ANIME_FLIGHT_STYLES[shot.animeSkill]) {
+    animeTrailSegment({ x: ox, y: 1.38, z: oz }, { x: shot.x, y: 1.38, z: shot.z }, ANIME_FLIGHT_STYLES[shot.animeSkill], false, animeVfxAppearance(owner, shot.animeSkill));
+    if (shot.pveKind === "slimeGlob" && t - (shot.sprayAt || 0) >= 0.08) {
+      shot.sprayAt = t;
+      pveWaterSpray(shot.x, 1.2, shot.z, 3, 1.1, 2.2, 0x72fff6);
+    } else if (shot.pveKind === "chainOrb" && t - (shot.arcAt || 0) >= 0.09) {
+      shot.arcAt = t;
+      const ra = Math.random() * Math.PI * 2;
+      pveRealisticLightning({ x: shot.x, y: 1.4, z: shot.z }, { x: shot.x + Math.cos(ra) * 1.9, y: 1.4 + (Math.random() - 0.5) * 1.2, z: shot.z + Math.sin(ra) * 1.9 }, { branches: 1, width: 0.10, life: 0.12, segments: 4, jitter: 0.4 });
+    }
+  }
   // Wall bounce for Volt Wyvern Chain Orb (1 bounce allowed)
   if (shot.pveKind === "chainOrb" && shot.bouncesLeft > 0) {
     let bounced = false;
@@ -33874,7 +34683,11 @@ function advancePveShot(shot, dt) {
     if (Math.abs(shot.z) > H / 2 - shot.r) { shot.z = clampAlchemy(shot.z, H, shot.r); shot.dz = -shot.dz; bounced = true; }
     if (bounced) {
       shot.bouncesLeft--;
-      if (!headless && world) particleBurst(shot.x, 1.4, shot.z, 0x54ecff, 10, 1.8);
+      if (!headless && world) {
+        pveGroundLightningSpread(shot.x, shot.z, 3.2);
+        animeSonicBoom(shot.x, shot.z, { x: shot.dx, z: shot.dz }, 0x4eeeff, 1.45, 1.4, 1.1);
+        particleBurst(shot.x, 1.4, shot.z, 0x8ef8ff, 14, 2.2);
+      }
     }
   }
   const victim = opmProjectileActors()
@@ -33884,8 +34697,13 @@ function advancePveShot(shot, dt) {
     if (shot.pveKind === "slimeGlob") {
       pveHit(owner, victim, "PVE_SLIME_BARRAGE", shot.damage, "ranged");
       victim.pveSlimeSlowUntil = Math.max(victim.pveSlimeSlowUntil || 0, t + 2.0);
+      if (!headless && world) pveWaterSpray(victim.x, 1.2, victim.z, 12, 2.4, 4.2, 0x52f8ee);
     } else if (shot.pveKind === "chainOrb") {
       pveHit(owner, victim, "PVE_WYVERN_CHAIN_ORB", shot.damage, "ranged");
+      if (!headless && world) {
+        pveGroundLightningSpread(victim.x, victim.z, 3.0);
+        particleBurst(victim.x, 1.35, victim.z, 0x8ef8ff, 14, 2.2);
+      }
     } else if (shot.pveKind === "voidLance") {
       const prev = shot.cap.get(victim) || 0;
       const dealt = Math.min(shot.damage, shot.capMax - prev);
@@ -33893,16 +34711,21 @@ function advancePveShot(shot, dt) {
         shot.cap.set(victim, prev + dealt);
         pveHit(owner, victim, "PVE_ASTRAL_VOID_LANCE", dealt, "ranged");
       }
+      if (!headless && world) particleBurst(victim.x, 1.35, victim.z, 0xd878ff, 12, 2.2);
     }
-    if (!headless && world) particleBurst(victim.x, 1.35, victim.z, owner.d.color, 10, 1.8);
     removeMesh(shot.mesh);
     return false;
   }
   const expired = shot.remaining <= 1e-8 || Math.abs(shot.x) > W / 2 || Math.abs(shot.z) > H / 2;
   if (expired) { removeMesh(shot.mesh); return false; }
   if (shot.mesh) {
-    shot.mesh.position.set(shot.x, 1.35, shot.z);
+    shot.mesh.position.set(shot.x, 1.38, shot.z);
     shot.mesh.rotation.y = Math.atan2(shot.dx, shot.dz);
+    if (shot.mesh.userData?.rings) {
+      shot.mesh.userData.rings[0].rotation.z += dt * 11;
+      shot.mesh.userData.rings[1].rotation.x += dt * 9;
+      shot.mesh.userData.rings[2].rotation.y -= dt * 13;
+    }
   }
   return true;
 }
@@ -33911,7 +34734,10 @@ function updatePveSystems(dt) {
   pveEntities = pveEntities.filter(ent => {
     if (!ent.owner?.alive) { ent.flash?.remove(); removeMesh(ent.mesh); return false; }
     if (ent.kind === "miniSlime") {
-      if (ent.until <= t + 1e-8) { removeMesh(ent.mesh); return false; }
+      if (ent.until <= t + 1e-8) {
+        if (!headless && world) pveWaterSpray(ent.x, 0.6, ent.z, 8, 1.8, 3.2, 0x52f8ee);
+        removeMesh(ent.mesh); return false;
+      }
       ent.x += ent.dx * ent.speed * dt;
       ent.z += ent.dz * ent.speed * dt;
       const limX = W / 2 - ent.r, limZ = H / 2 - ent.r;
@@ -33936,6 +34762,10 @@ function updatePveSystems(dt) {
           }
         }
       }
+      if (!headless && world && t - (ent.sprayAt || 0) >= 0.24) {
+        ent.sprayAt = t;
+        pveWaterSpray(ent.x, 0.55, ent.z, 3, 1.1, 2.2, 0x62fff5);
+      }
       if (ent.mesh) ent.mesh.position.set(ent.x, 0.62 + Math.abs(Math.sin(t * 9)) * 0.22, ent.z);
       return true;
     }
@@ -33946,13 +34776,35 @@ function updatePveSystems(dt) {
         if (Math.hypot(other.x - ent.x, other.z - ent.z) <= ent.r + actorRadius(other)) {
           ent.hit.add(other);
           pveHit(ent.owner, other, "PVE_SLIME_KING_SPLASH", 50, "ranged");
+          if (!headless && world) pveWaterSpray(other.x, 0.7, other.z, 10, 2.2, 4.0, 0x56f8ee);
         }
       }
-      if (ent.mesh) ent.mesh.rotation.y = t * 1.4;
+      if (!headless && world && t - (ent.sprayAt || 0) >= 0.22) {
+        ent.sprayAt = t;
+        const a = Math.random() * Math.PI * 2, d = 0.8 + Math.random() * (ent.r - 1.0);
+        pveWaterSpray(ent.x + Math.cos(a) * d, 0.2, ent.z + Math.sin(a) * d, 3, 1.2, 3.0, 0x76fff6);
+      }
+      if (ent.mesh) {
+        ent.mesh.rotation.y = t * 1.1;
+        if (ent.mesh.userData?.bubbles) {
+          for (const b of ent.mesh.userData.bubbles) {
+            const ph = (t * 2.2 + b.phase) % 1;
+            b.m.position.y = 0.1 + ph * 0.85;
+            b.m.scale.setScalar(0.45 + Math.sin(ph * Math.PI) * 0.85);
+          }
+        }
+      }
       return true;
     }
     if (ent.kind === "obsidianPillar") {
-      if (ent.until <= t + 1e-8) { removeMesh(ent.mesh); return false; }
+      if (ent.until <= t + 1e-8) {
+        if (!headless && world) particleBurst(ent.x, 1.4, ent.z, 0x4b3f52, 10, 2.0);
+        removeMesh(ent.mesh); return false;
+      }
+      if (ent.mesh && ent.bornAt != null) {
+        const rise = Math.min(1, (t - ent.bornAt) / 0.16);
+        ent.mesh.position.y = -4.2 * (1 - rise) ** 3;
+      }
       for (const other of actors) {
         if (other === ent.owner || !other.alive || opmPhasing(other) || milioPhasing(other)) continue;
         const dist = Math.hypot(other.x - ent.x, other.z - ent.z);
@@ -33981,7 +34833,24 @@ function updatePveSystems(dt) {
           other.z = clampAlchemy(other.z + pull.z * 16 * dt, H, actorRadius(other));
         }
       }
-      if (ent.mesh) ent.mesh.rotation.y = -t * 3.2;
+      if (ent.mesh?.userData?.bh) {
+        const bh = ent.mesh.userData.bh;
+        const rem = Math.max(0, ent.until - t);
+        const pinch = rem < 0.16 ? 0.35 + (rem / 0.16) * 0.65 : 1 + 0.05 * Math.sin(t * 7);
+        bh.coreGrp.scale.setScalar(pinch);
+        bh.floorDisk.rotation.z = t * 2.4;
+        bh.accMain.rotation.z = t * 4.8;
+        bh.accOuter.rotation.z = -t * 2.8;
+        bh.photonRing.rotation.z = -t * 3.6;
+        bh.lensGrp.rotation.y = t * 0.9;
+        for (const pt of bh.particles) {
+          const u = (pt.phase + t * 0.95) % 1;
+          const r = bh.radius * (1 - u) * 0.95 + 0.55;
+          const a = pt.ang0 + u * 6.5;
+          pt.m.position.set(Math.cos(a) * r, Math.sin(a * 2) * pt.tilt * r * 0.35, Math.sin(a) * r);
+          pt.m.scale.setScalar(0.35 + (1 - u) * 0.95);
+        }
+      }
       if (ent.until <= t + 1e-8) {
         for (const other of actors) {
           if (other === ent.owner || !other.alive) continue;
@@ -33990,8 +34859,22 @@ function updatePveSystems(dt) {
           }
         }
         if (!headless && world) {
-          fx("ring", ent.x, ent.z, ent.r + 0.8, 0xd47eff, .48);
-          particleBurst(ent.x, 1.4, ent.z, 0xd882ff, 22, 2.8);
+          // Black-hole collapse implosion -> gravitational shockwave burst
+          const blast = new THREE.Group();
+          blast.position.set(ent.x, 1.5, ent.z);
+          const wave = new THREE.Mesh(new THREE.TorusGeometry(1, 0.16, 10, 36), new THREE.MeshBasicMaterial({ color: 0xd882ff, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false }));
+          wave.rotation.x = Math.PI / 2;
+          const core = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffe48a, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false }));
+          blast.add(wave, core);
+          animeEffect(blast, 0.52, "astral-collapse", p => {
+            wave.scale.setScalar(0.8 + ent.r * 1.15 * (1 - (1 - p) ** 2.4));
+            core.scale.setScalar(0.5 + 2.8 * (1 - (1 - p) ** 2));
+            const f = (1 - p) ** 1.35;
+            wave.userData.akiCustomOpacity = 0.92 * f; wave.material.opacity = wave.userData.akiCustomOpacity;
+            core.userData.akiCustomOpacity = 0.72 * f; core.material.opacity = core.userData.akiCustomOpacity;
+          });
+          particleBurst(ent.x, 1.4, ent.z, 0xd882ff, 24, 3.2);
+          particleBurst(ent.x, 1.4, ent.z, 0xffe48a, 14, 2.6);
         }
         removeMesh(ent.mesh);
         return false;
@@ -38536,6 +39419,9 @@ function updateOpmMachineVisual(actor) {
 // Stage 1: visual-only, skill-specific shock rings, mesh trails and silhouettes.
 const ANIME_FLIGHT_STYLES = Object.freeze({
   MELIODAS_FULL_COUNTER:[0xa84dff,1.15,.36,1.4],
+  PVE_SLIME_BARRAGE:[0x34f2e8,.56,.26,.95],
+  PVE_WYVERN_CHAIN_ORB:[0x4eeeff,.74,.30,1.15],
+  PVE_ASTRAL_VOID_LANCE:[0xd878ff,.62,.30,1.25],
   KING_INCREASE:[0x4ee8ff,.30,.20],
   KING_TRUE_CHASTIEFOL:[0xffe66b,1.25,.38,1.8],
   MERLIN_PERFECT_CUBE:[0xb95cff,.68,.30],
@@ -38594,6 +39480,8 @@ const ANIME_FLIGHT_STYLES = Object.freeze({
 
 const ANIME_DASH_STYLES = Object.freeze({
   MELIODAS_SHINTEN:[0x7e2ae8,true,true],
+  PVE_GOLEM_ROLLING_CRASH:[0xff7e1c,false,true],
+  PVE_WYVERN_LIGHTNING_DIVE:[0x4ceeff,true,true],
   BAN_FOX_HUNT:[0xe83b56,true,true],
   ESCANOR_RHITTA_RELEASE:[0xffb838,false,true],
   ESCANOR_THE_ONE:[0xff961c,true,true],
@@ -38663,13 +39551,13 @@ const ANIME_TELEPORT_COLORS = Object.freeze({
   ICHIGO_SHUNPO:0x292338, BYAKUYA_SHUNPO:0xfba8d5, YATA_MIRROR:0xffd96b,
   KAMUI:0x9caaff, SHAMBLES:0x62c7ff, BOOGIE_WOOGIE:0xf6dfba,
   BOOGIE_BLACK_FLASH:0xff4248, ZIP_AMBUSH:0xc6e5ff, ARRIVEDERCI:0xc6e5ff,
-  KYOKA_SUIGETSU:0x30243f,
+  KYOKA_SUIGETSU:0x30243f, PVE_REAPER_SHADOW_LEAP:0x8c0e28,
 });
 const ANIME_TRAIL_FORMS = new Map();
 for (const [form, skills] of Object.entries({
-  spiral:["SAGE_RASENSHURIKEN","KURAMA_RASENGAN","CURSED_BLUE","CURSED_RED","HOLLOW_PURPLE"],
+  spiral:["SAGE_RASENSHURIKEN","KURAMA_RASENGAN","CURSED_BLUE","CURSED_RED","HOLLOW_PURPLE","PVE_WYVERN_CHAIN_ORB"],
   flame:["ESCANOR_CRUEL_SUN","MARCO_BLUE_FLAME","DAI_FUNKA","RYUSEI_KAZAN","SOKATSUI","DESTRUCTIVE_DEATH_AIR_TYPE","REZE_SHOT","DUEL_MAGICIAN_GIRL"],
-  crystal:["PHEASANT_BEAK","ICE_BALL"],
+  crystal:["PHEASANT_BEAK","ICE_BALL","PVE_ASTRAL_VOID_LANCE"],
   sand:["GAARA_COFFIN","GAARA_SHOWER","GAARA_BURIAL"],
   wind:["SMASH_KICK","DAYTIME_TIGER","PSYCHIC_THROW","HIGURUMA_GAVEL_VOLLEY","STONE_FLAIL","STONE_DUAL_CHAIN","EDWARD_CANNON"],
 })) for (const type of skills) ANIME_TRAIL_FORMS.set(ANIME_FLIGHT_STYLES[type],form);
@@ -39273,6 +40161,9 @@ function animeBlendRemoteStretch(actor,blend) {
 // Stage 5: character visual identity. No profile value is used by combat physics.
 const ANIME_VFX_PROFILES = Object.freeze({
   meliodas:[0x9e4bff,0xead4ff,1.10], ban:[0xea3c56,0xffccd5,1.06],
+  pve_slime_king:[0x2ef0e4,0xd6ffff,1.00], pve_obsidian_golem:[0xff7a1a,0xffe08a,1.12],
+  pve_volt_wyvern:[0x4aeaff,0xebffff,1.10], pve_crimson_reaper:[0xe41c40,0xffd0da,1.14],
+  pve_astral_overlord:[0xc664ff,0xffe48c,1.18],
   king:[0x4ee6b8,0xfff08a,1.06], merlin:[0xb85cff,0xe4d4ff,1.02],
   escanor:[0xffaa26,0xfff2a6,1.16],
   marco:[0x1ce8ff,0xffe066,1.08],
@@ -39317,6 +40208,11 @@ const ANIME_VFX_PROFILES = Object.freeze({
 const ANIME_VFX_SKILLS = new Map();
 for(const [color,accent,strength,skills] of [
   [0xa44dff,0xefd9ff,1.12,"MELIODAS_FULL_COUNTER MELIODAS_CLONE MELIODAS_SHINTEN"],
+  [0x2ef0e4,0xd8ffff,1.02,"PVE_SLIME_BOUNCE_PRESS PVE_SLIME_BARRAGE PVE_SLIME_KING_SPLASH"],
+  [0xff7a1a,0xffe08a,1.14,"PVE_GOLEM_ROCK_PILLAR PVE_GOLEM_ROLLING_CRASH PVE_GOLEM_TECTONIC_SHATTER"],
+  [0x4aeaff,0xebffff,1.12,"PVE_WYVERN_LIGHTNING_DIVE PVE_WYVERN_CHAIN_ORB PVE_WYVERN_THUNDER_STORM"],
+  [0xe41c40,0xffd0da,1.14,"PVE_REAPER_SCYTHE PVE_REAPER_SHADOW_LEAP PVE_REAPER_BLOOD_ECLIPSE"],
+  [0xc664ff,0xffe48c,1.18,"PVE_ASTRAL_VOID_LANCE PVE_ASTRAL_GRAVITY_COLLAPSE PVE_ASTRAL_SUPERNOVA"],
   [0xeb3b56,0xffcdd6,1.06,"BAN_FOX_HUNT BAN_ASSAULT_HUNT BAN_HUNTER_FEST"],
   [0x4ae8ff,0xd6fbff,1.04,"KING_INCREASE"],
   [0xffe04a,0xfff7c2,1.14,"KING_SUNFLOWER KING_TRUE_CHASTIEFOL"],
@@ -39429,22 +40325,22 @@ for (const [index,skills] of [
   [0,"THUNDERCLAP_FLASH THUNDERCLAP_SIXFOLD THUNDER_GOD RAIKIRI LIGHTNING_CLONE CHIDORI_AURA NIKA_LIGHTNING NUE"],
   [1,"ESCANOR_CRUEL_SUN ESCANOR_RHITTA_RELEASE ESCANOR_THE_ONE BURNING_BONES HINOKAMI_ENBU UNKNOWING_FIRE RISING_SCORCHING_SUN RENGOKU SANJI_DIABLE RED_ROC DAI_FUNKA MEIGO RYUSEI_KAZAN FLASHFIRE_FIST ROY_PRECISION ROY_CHAIN"],
   [2,"MARCO_PHOENIX_BRAND MARCO_BLUE_FLAME MARCO_CRANE_TALON SANJI_IFRIT SOKATSUI FLASHFREEZE_HEATWAVE"],
-  [3,"WATER_SLASH STRIKING_TIDE RIPPLE_THRUST DEAD_CALM BANG_ASSAULT BANG_WALL_ART"],
+  [3,"WATER_SLASH STRIKING_TIDE RIPPLE_THRUST DEAD_CALM BANG_ASSAULT BANG_WALL_ART PVE_SLIME_BOUNCE_PRESS PVE_SLIME_BARRAGE PVE_SLIME_KING_SPLASH"],
   [4,"PURGATORY_ONIGIRI ASURA GETSUGA BLACK_GETSUGA ICHIGO_SHUNPO TENSA_ZANGETSU KENPACHI_TWO_HANDED_SLASH KENPACHI_NOZARASHI KENPACHI_BANKAI RENJI_HIKOTSU RENJI_ZABIMARU RENJI_BANKAI BEAST_FANG_SLASH BEAST_SPATIAL_RAMPAGE SENBONZAKURA BYAKUYA_SHUNPO SENBONZAKURA_KAGEYOSHI EDWARD_BLADE HIGURUMA_DEATH_PENALTY CHAINSAW_RUSH SHARK_RIDER"],
   [5,"CRESCENT_SLASH MOONLIGHT_BARRAGE"],
   [6,"ICE_AGE PHEASANT_BEAK ICE_BALL RYOJIN_HYOHEKI TENSO_JURIN RYUSENKA LOTUS_ICE SCATTERING_LOTUSES FROZEN_WATER_LILY_BODHISATTVA HEAVEN_ICE_WALL"],
   [7,"NORMAL_PUNCH CONSECUTIVE_PUNCHES SERIOUS_PUNCH GUM_GUM_GATLING GUM_GUM_BAZOOKA GEAR_THIRD_GIANT_PISTOL BOUND_MAN NIKA_GIGANT DESTRUCTIVE_DEATH_AIR_TYPE COMPASS_NEEDLE_DISORDER BLUE_SILVER_CHAOTIC_AFTERGLOW ORA_RUSH THE_WORLD MUDA_RUSH DIO_THE_WORLD SANJI_MUTTON SANJI_PARTY ALPHONSE_SHOULDER ALPHONSE_COMBO BAT_SLAM BAT_BARRAGE BAT_DRAGON STONE_FLAIL STONE_WHIRLWIND HIGURUMA_GAVEL_GIANT HIGURUMA_GAVEL_VOLLEY SHUTTER_RUSH ARI_RUSH ARRIVEDERCI"],
   [8,"EXPLOSION_DRIVE HOWITZER_IMPACT REZE_SHOT REZE_DASH REZE_BOMB BUGGY_BALL ROAR CONSTANT_RESONANT_SLASHES STRING_PERFORMANCE ROY_INFERNO FIRST_BOMB SHEER_HEART_ATTACK BITES_THE_DUST INCINERATION INCINERATION_UPGRADE EDWARD_CANNON"],
-  [9,"MELIODAS_FULL_COUNTER MELIODAS_CLONE MELIODAS_SHINTEN MERLIN_PERFECT_CUBE MERLIN_EXTERMINATE_RAY MERLIN_ABSOLUTE_CANCEL AMATERASU TEACH_BLACK_HOLE KUROUZU SHADOW_SMASH BLACK_ANKH BLACK_ANKH_BALDUR KUROHITSUGI KYOKA_SUIGETSU AKI_CURSE NARA_STITCHING KAMUI"],
-  [10,"STONE_DUAL_CHAIN SCAR_ARM SCAR_GROUND SCAR_CHAIN GURASHI EDWARD_GROUND GAARA_BURIAL CHIBAKU_TENSEI"],
+  [9,"MELIODAS_FULL_COUNTER MELIODAS_CLONE MELIODAS_SHINTEN MERLIN_PERFECT_CUBE MERLIN_EXTERMINATE_RAY MERLIN_ABSOLUTE_CANCEL AMATERASU TEACH_BLACK_HOLE KUROUZU SHADOW_SMASH BLACK_ANKH BLACK_ANKH_BALDUR KUROHITSUGI KYOKA_SUIGETSU AKI_CURSE NARA_STITCHING KAMUI PVE_ASTRAL_VOID_LANCE PVE_ASTRAL_GRAVITY_COLLAPSE PVE_ASTRAL_SUPERNOVA"],
+  [10,"STONE_DUAL_CHAIN SCAR_ARM SCAR_GROUND SCAR_CHAIN GURASHI EDWARD_GROUND GAARA_BURIAL CHIBAKU_TENSEI PVE_GOLEM_ROCK_PILLAR PVE_GOLEM_ROLLING_CRASH PVE_GOLEM_TECTONIC_SHATTER"],
   [11,"URYU_SPRENGER URYU_REGEN URYU_ANTITHESIS DUEL_BLUE_EYES DUEL_XYZ DUEL_ULTIMATE DUEL_MAGICIAN_GIRL RASENGAN_AURA SAGE_RASENSHURIKEN KURAMA_RASENGAN CURSED_BLUE"],
   [12,"SMASH_KICK DELAWARE_SMASH DETROIT_120 MORNING_PEACOCK DAYTIME_TIGER EVENING_ELEPHANT SHINRA_TENSEI PSYCHIC_THROW PSYCHOKINESIS MACHINEGUN_BLOW DELTA_SCALE_SABER BANG_GUARD PROJECTION_BARRAGE"],
   [13,"KING_SUNFLOWER KING_TRUE_CHASTIEFOL YASAKANI_MAGATAMA AMA_NO_MURAKUMO MAHORAGA MILLENNIUM_EMPEROR_NOVA"],
-  [14,"BAN_FOX_HUNT BAN_ASSAULT_HUNT BAN_HUNTER_FEST POWER_WEAPON POWER_BLOOD FIERCE_WINGS_SHOT FIERCE_WINGS_SWORD FIERCE_WINGS_BARRAGE BUGGY_ESCAPE BUGGY_FESTIVAL"],
+  [14,"BAN_FOX_HUNT BAN_ASSAULT_HUNT BAN_HUNTER_FEST POWER_WEAPON POWER_BLOOD FIERCE_WINGS_SHOT FIERCE_WINGS_SWORD FIERCE_WINGS_BARRAGE BUGGY_ESCAPE BUGGY_FESTIVAL PVE_REAPER_SCYTHE PVE_REAPER_SHADOW_LEAP PVE_REAPER_BLOOD_ECLIPSE"],
   [15,"BLACK_FLASH BOOGIE_BLACK_FLASH NIGHT_GUY MALEVOLENT_SHRINE DUEL_OSIRIS CURSED_RED"],
   [9,"HOLLOW_PURPLE DUEL_BLACK_MAGICIAN"],
   // The same drawing family retains each character's signature energy colors.
-  [16,"RAIKIRI LIGHTNING_CLONE CHIDORI_AURA NUE THUNDER_GOD"],
+  [16,"RAIKIRI LIGHTNING_CLONE CHIDORI_AURA NUE THUNDER_GOD PVE_WYVERN_LIGHTNING_DIVE PVE_WYVERN_CHAIN_ORB PVE_WYVERN_THUNDER_STORM"],
   [17,"ASURA PURGATORY_ONIGIRI"],
   [18,"KENPACHI_TWO_HANDED_SLASH KENPACHI_NOZARASHI KENPACHI_BANKAI AMA_NO_MURAKUMO"],
   [19,"KING_INCREASE GETSUGA ICHIGO_SHUNPO"],
