@@ -2243,24 +2243,287 @@ body.battle-theme:not(.practice-mode) #arena > canvas {
   animation: pveSupernovaCss 0.55s ease-out forwards;
 }
 @keyframes pveSupernovaCss {
-  0% { opacity: 0.25; filter: brightness(1.7) blur(1px); }
-  16% { opacity: 1; filter: brightness(1.4) blur(0.5px); }
+  0% { opacity: 0.25; filter: brightness(1.5) blur(1px); }
+  16% { opacity: 0.88; filter: brightness(1.25) blur(0.5px); }
   100% { opacity: 0; filter: brightness(1) blur(4px); }
 }
-#arena .pve-phase2-flash {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 3;
-  border-radius: inherit;
-  mix-blend-mode: screen;
-  background: radial-gradient(circle at 50% 48%, rgba(255, 240, 180, 0.92) 0%, rgba(182, 84, 255, 0.65) 38%, rgba(36, 14, 68, 0.2) 72%, transparent 100%);
-  animation: pvePhase2Flash 0.85s ease-out forwards;
+/* PvE Hardcore Mode Bar, Clear Badges, Badge Modal & Boss Intro */
+.pve-hardcore-bar {
+  margin: 16px auto 0;
+  padding: 12px 16px;
+  max-width: 720px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(255, 86, 108, 0.45);
+  background: linear-gradient(135deg, rgba(42, 12, 24, 0.92), rgba(16, 10, 26, 0.96));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  text-align: left;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.42);
 }
-@keyframes pvePhase2Flash {
-  0% { opacity: 0; transform: scale(0.92); }
-  20% { opacity: 0.82; transform: scale(1.03); }
-  100% { opacity: 0; transform: scale(1.1); }
+.pve-hardcore-bar.is-active {
+  border-color: #ff4466;
+  box-shadow: 0 0 22px rgba(255, 58, 92, 0.35), inset 0 1px rgba(255, 200, 140, 0.22);
+}
+.pve-hc-info strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.95rem;
+  color: #ffd88a;
+}
+.pve-hc-info p {
+  margin: 3px 0 0;
+  font-size: 0.78rem;
+  color: #d6c0cf;
+  line-height: 1.38;
+}
+.pve-hc-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  flex-shrink: 0;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #ff98aa;
+}
+.pve-hc-switch input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.pve-hc-track {
+  position: relative;
+  width: 48px;
+  height: 26px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1.5px solid rgba(255, 130, 152, 0.5);
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+.pve-hc-track::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: #f5f7ff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  transition: transform 0.18s ease, background 0.18s ease;
+}
+.pve-hc-switch input:checked + .pve-hc-track {
+  background: linear-gradient(90deg, #d81b44, #ff6c2c);
+  border-color: #ffd86b;
+}
+.pve-hc-switch input:checked + .pve-hc-track::after {
+  transform: translateX(22px);
+  background: #fff5cc;
+}
+.pve-stage-btn.is-hardcore {
+  border-color: color-mix(in srgb, #ff3e62 72%, var(--boss-accent, #ff8844));
+  box-shadow: 0 6px 20px rgba(180, 18, 52, 0.32), inset 0 1px rgba(255, 210, 130, 0.22);
+}
+.pve-clear-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 30px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.pve-clear-label {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #87a0c8;
+  letter-spacing: 0.03em;
+}
+.pve-clear-stack {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 4px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+}
+.pve-clear-stack.is-expandable {
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 216, 107, 0.35);
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+}
+.pve-clear-stack.is-expandable:hover {
+  transform: scale(1.06);
+  border-color: #ffd86b;
+  background: rgba(255, 216, 107, 0.16);
+}
+.pve-clear-chip {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid #52e8c8;
+  background: #0d1424;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+  flex-shrink: 0;
+}
+.pve-clear-chip + .pve-clear-chip {
+  margin-left: -9px;
+}
+.pve-clear-chip.is-hc {
+  border-color: #ffbe3b;
+  box-shadow: 0 0 8px rgba(255, 92, 118, 0.7);
+}
+.pve-clear-chip img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pve-clear-more {
+  margin-left: 4px;
+  font-size: 0.7rem;
+  font-weight: 900;
+  color: #ffd86b;
+}
+.pve-badge-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(6, 10, 20, 0.78);
+  backdrop-filter: blur(4px);
+}
+.pve-badge-modal.hidden {
+  display: none;
+}
+.pve-badge-dialog {
+  width: min(520px, 100%);
+  max-height: 78vh;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  border: 1.5px solid rgba(162, 198, 255, 0.35);
+  background: linear-gradient(165deg, rgba(20, 28, 48, 0.98), rgba(10, 14, 26, 0.99));
+  color: #f3f7ff;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
+}
+.pve-badge-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.pve-badge-head h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+.pve-badge-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+  gap: 8px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+.pve-badge-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.pve-badge-item.is-hc {
+  border-color: rgba(255, 186, 66, 0.55);
+  background: linear-gradient(135deg, rgba(64, 18, 34, 0.65), rgba(24, 16, 36, 0.72));
+}
+.pve-badge-item img {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #52e8c8;
+  flex-shrink: 0;
+}
+.pve-badge-item.is-hc img {
+  border-color: #ffbe3b;
+}
+.pve-badge-meta {
+  min-width: 0;
+  text-align: left;
+}
+.pve-badge-meta strong {
+  display: block;
+  font-size: 0.82rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pve-badge-meta span {
+  display: block;
+  font-size: 0.7rem;
+  color: #a9bee0;
+}
+.pve-badge-hc-tag {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: #d81b44;
+  color: #fff2c6;
+  font-size: 0.64rem;
+  font-weight: 900;
+}
+#arena .pve-boss-intro {
+  position: absolute;
+  left: 50%;
+  bottom: 14%;
+  transform: translateX(-50%);
+  z-index: 6;
+  pointer-events: none;
+  padding: 10px 22px;
+  border-radius: 12px;
+  border: 1.5px solid color-mix(in srgb, var(--boss-accent, #77aaff) 75%, #ffffff);
+  background: linear-gradient(135deg, rgba(12, 16, 30, 0.88), rgba(22, 14, 34, 0.86));
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+  text-align: center;
+  color: #f6f9ff;
+  animation: pveBossIntroAnim 1.2s ease forwards;
+}
+#arena .pve-boss-intro .pve-intro-stage {
+  font-size: 0.74rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  color: var(--boss-accent, #ffd86b);
+}
+#arena .pve-boss-intro .pve-intro-name {
+  font-size: clamp(1.2rem, 3vw, 1.7rem);
+  font-weight: 900;
+  margin-top: 2px;
+}
+#arena .pve-boss-intro .pve-intro-sub {
+  font-size: 0.78rem;
+  color: #c8d8f2;
+  margin-top: 2px;
+}
+@keyframes pveBossIntroAnim {
+  0% { opacity: 0; transform: translate(-50%, 14px) scale(0.94); }
+  14% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  82% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -8px) scale(0.98); }
 }
 
 .time-stopped #arena canvas {
@@ -3808,8 +4071,7 @@ body.battle-theme.practice-mode #arena {
   #arena .tanjiro-sweep-glint,
   .buggy-blast-flash,
   #arena .sins-beam-css,
-  #arena .escanor-day-flare,
-  #arena .pve-phase2-flash {
+  #arena .escanor-day-flare {
     display: none;
   }
   #arena .escanor-night-sheet {
@@ -3984,6 +4246,26 @@ body.battle-theme.practice-mode #arena {
           <button type="button" id="pveBack">← 모드 선택</button>
         </div>
         <div id="pveStageGrid" role="group" aria-labelledby="pveSelectionTitle"></div>
+        <div id="pveHardcoreBar" class="pve-hardcore-bar hidden">
+          <div class="pve-hc-info">
+            <strong>하드코어 모드 (STAGE 5 정복 해금)</strong>
+            <p>보스 HP +18%, 속도 +2.5, 충돌 +6, 스킬 피해 +12% 및 보스별 패턴 강화가 적용됩니다.</p>
+          </div>
+          <label class="pve-hc-switch" for="pveHardcoreToggle">
+            <input type="checkbox" id="pveHardcoreToggle" aria-label="하드코어 모드 활성화" />
+            <span class="pve-hc-track" aria-hidden="true"></span>
+            <span id="pveHardcoreLabel">OFF</span>
+          </label>
+        </div>
+        <div id="pveBadgeModal" class="pve-badge-modal hidden" role="dialog" aria-modal="true" aria-labelledby="pveBadgeModalTitle">
+          <div class="pve-badge-dialog">
+            <div class="pve-badge-head">
+              <h3 id="pveBadgeModalTitle">클리어 배지 목록</h3>
+              <button type="button" id="pveBadgeClose" class="quiet">닫기</button>
+            </div>
+            <div id="pveBadgeList" class="pve-badge-list"></div>
+          </div>
+        </div>
       </section>
       <section id="selection" class="hidden">
         <div class="select-top">
@@ -9403,7 +9685,7 @@ function collisionDamage(e, a = null) {
       (e.d.id === "guy" && e.guyGates ? 58 : e.d.baseDamage);
   o += higurumaCollisionBonus(e);
   o += 2*metalStacks(e)+(e.batBarrageUntil>t?20:0)+(defenseActive(e,"kaijuUntil")?15:0);
-  o += (defenseActive(e,"meliodasDemonUntil")?20:0) + (escanorDayBuff(e)?5:0) + (defenseActive(e,"escanorTheOneUntil")?20:0) + (e.pvePhase2?10:0);
+  o += (defenseActive(e,"meliodasDemonUntil")?20:0) + (escanorDayBuff(e)?5:0) + (defenseActive(e,"escanorTheOneUntil")?20:0) + (e.pvePhase2?10:0) + (e.pveHardcore?6:0);
   o += banFestDamageDelta(e);
   (e.powerHammerUntil > t && ((o += 50), (e.powerSwingAt = t)),
     (o += (e.doumaBuddhaUntil > t + 1e-8 ? 20 : 0) + 10 * (e.projectionStacks || 0)),
@@ -9549,6 +9831,7 @@ function speedOf(e) {
     (defenseActive(e, "pveSlimeSlowUntil") ? -10 : 0) +
     (defenseActive(e, "pveStaticUntil") ? 6 * (e.pveStaticStacks || 0) : 0) +
     (e.pvePhase2 ? 5 : 0) +
+    (e.pveHardcore ? 2.5 : 0) +
     banFestSpeedDelta(e);
   const movementSpeed=Math.max(0, (e.dash ? e.dash.speed : a) + iceSpeedOffset(e)) *
     (e.slow > t ? 0.8 : 1) * (e.bankaiUntil>t?1.25:1) *
@@ -9573,7 +9856,7 @@ function reduction(e) {
       defenseActive(e,"kaijuUntil") ? .25 : 0,
       defenseActive(e,"merlinCubeUntil") ? .25 : 0,
       defenseActive(e,"escanorTheOneUntil") ? .30 : 0,
-      e.d.id === "pve_obsidian_golem" ? .10 : 0,
+      e.d.id === "pve_obsidian_golem" ? (e.pveHardcore ? .15 : .10) : 0,
     ),
     o = Math.max(a, e.extraReduce && e.extraReduce.until > t + 1e-8 ? e.extraReduce.value : 0);
   return rikaActive(e) ? 1 - 0.8 * (1 - o) : o;
@@ -9943,7 +10226,7 @@ function applyQueuedDamage() {
         (flashHpLoss(e.b, a, e.b.hp),
         (e.skillHit || e.specialHit) && e.a !== e.b && triggerArenaShake(o)),
       e.lifesteal && o > 0 && heal(e.a, o * e.lifesteal, "drain"),
-      e.a?.d.id === "pve_crimson_reaper" && e.damageKind !== "collision" && o > 0 && heal(e.a, o * 0.15, "drain"),
+      e.a?.d.id === "pve_crimson_reaper" && e.damageKind !== "collision" && o > 0 && heal(e.a, o * (e.a.pveHardcore ? 0.20 : 0.15), "drain"),
       fx("hit", e.b.x, e.b.z, 0.7, e.a.d.color, 0.18),
       tone(110 + e.n, 0.025, 0.025),
       updateGuyTransforms(),
@@ -10492,6 +10775,7 @@ function castSkill(e, a) {
     s.endsWith('_CHOICE') && BLEACH_IDS.includes(e.d.id) && (s = e.d.id==='ichigo'&&e.bankaiUntil>t ? 'BLACK_GETSUGA' : ({ichigo:['GETSUGA','ICHIGO_SHUNPO'],byakuya:['SENBONZAKURA','BYAKUYA_SHUNPO'],aizen:['KYOKA_SUIGETSU','SOKATSUI'],toshiro:['RYOJIN_HYOHEKI','TENSO_JURIN']})[e.d.id][Math.random()<.5?0:1]),
     "KENPACHI_CHOICE" === s && (s = chooseKenpachiSkill()),
     s === "KAFKA_CHOICE" && (s = kafkaRegularSkill(e)),
+    e.d?.isPveBoss && !a && (s = pveChooseSkill(e, o, pveState)),
     OPM_CHOICES[s] && (s=randomOpmSkill(s)),
     "ZIP_CHOICE" === s && (s=Math.random()<.5?"ZIP_AMBUSH":"ARI_RUSH"),
     "PAIN_CHOICE" === s && (s=e.painPending|| (Math.random()<.6?"SHINRA_TENSEI":"BANSHO_TENIN"),e.painPending=null),
@@ -12254,7 +12538,7 @@ function checkWallBounce(e) {
     a && ninjaWallHit(e),
     a &&
       (e.shotoBoostAt !== t && (e.shotoBoost = false),
-      t - e.wallAt >= 0.25 - 1e-8 && (spGain(e, defenseActive(e, "merlinCubeUntil") ? 4.5 : 3), e.d.id === "pve_obsidian_golem" && spGain(e, 5), e.d.id === "pve_volt_wyvern" && ((e.pveStaticStacks = Math.min(2, (defenseActive(e, "pveStaticUntil") ? e.pveStaticStacks || 0 : 0) + 1)), (e.pveStaticUntil = t + 3)), (e.wallAt = t)),
+      t - e.wallAt >= 0.25 - 1e-8 && (spGain(e, defenseActive(e, "merlinCubeUntil") ? 4.5 : 3), e.d.id === "pve_obsidian_golem" && spGain(e, 5), e.d.id === "pve_volt_wyvern" && ((e.pveStaticStacks = Math.min(e.pveHardcore ? 3 : 2, (defenseActive(e, "pveStaticUntil") ? e.pveStaticStacks || 0 : 0) + 1)), (e.pveStaticUntil = t + 3)), (e.wallAt = t)),
       e.dash && ("teachThrow" === e.dash.extraType && (e.dash.teachWallHit = !0), endDash(e))),
     opmArenaContact && opmArenaWallHit(e),
     a
@@ -12440,6 +12724,7 @@ function powerItemActive(actor, key) {
 }
 
 function takePotion(actor, item) {
+  if (actor?.d?.isPveBoss) return;
   switch (item.type) {
     case "hp": heal(actor, .1 * actor.maxHp); break;
     case "mp": gainResource(actor, "mp", .1 * actor.d.maxMp, true); break;
@@ -12502,7 +12787,7 @@ function updatePowerItemVisuals() {
 
 function updatePowerItemPickups() {
   for (const actor of actors) {
-    if (!actor.alive || milioPhasing(actor) || kamuiHidden(actor)) continue;
+    if (!actor.alive || actor.d?.isPveBoss || milioPhasing(actor) || kamuiHidden(actor)) continue;
     const item = potions.find(item => Math.hypot(actor.x - item.x, actor.z - item.z) <= 0.7 * R + actorRadius(actor));
     if (item) takePotion(actor, item);
   }
@@ -12795,7 +13080,7 @@ function advanceActors(e) {
             : !headless && Math.random() < 0.45 && beam(o, n, a.x, a.z, a.d.color, 0.18, 0.35);
     }
     (checkWallBounce(a), a.dash && a.dash.remaining <= 1e-8 && endDash(a));
-    if (matchOptions.items !== "power") {
+    if (matchOptions.items !== "power" && !a.d?.isPveBoss) {
       const item = potions.find(item => Math.hypot(a.x - item.x, a.z - item.z) <= 0.7 * R + actorRadius(a));
       if (item) takePotion(a, item);
     }
@@ -12868,15 +13153,21 @@ function advanceProjectiles(e) {
 
 function updateAutomaticCasts(e) {
   if(practiceActive)return;
-  for (const a of actors)
-    (!a.projectileBusy ||
-      shots.some((e) => e.a === a) ||
-      extraShots.some((e) => e.a === a && "blueFlame" === e.kind) ||
-      ((a.busy = t), (a.projectileBusy = !1)),
-      e &&
-        a.alive &&
-        (!manual || (1 === mode && 1 === a.slot)) &&
-        (castHollowPurple(a) || castSkill(a, !0) || castSkill(a, !1)));
+  for (const a of actors) {
+    if (!a.projectileBusy || shots.some((e) => e.a === a) || extraShots.some((e) => e.a === a && "blueFlame" === e.kind)) {
+      /* keep busy state */
+    } else {
+      a.busy = t; a.projectileBusy = !1;
+    }
+    if (e && a.alive && (!manual || (1 === mode && 1 === a.slot))) {
+      if (a.d?.isPveBoss) {
+        if (pveBossShouldCast(a, true, pveState) && castSkill(a, !0)) continue;
+        if (pveBossShouldCast(a, false, pveState)) castSkill(a, !1);
+      } else {
+        castHollowPurple(a) || castSkill(a, !0) || castSkill(a, !1);
+      }
+    }
+  }
 }
 
 function addZone(e, a, o, n, s, i, r, l, c, h = "special", d = new Set(), u = 0, m = !1) {
@@ -13402,7 +13693,7 @@ function drawSelection() {
   const e = chosen.length,
     a = CHARACTER_DATABASE[selectionChoices[selectionSlot]];
   (($("selectTitle").textContent =
-    1 === mode ? (pveActive ? "1P PvE · STAGE " + pveStage + " · " + pveBossByStage().name + " 도전" : "챌린지 · 전사를 선택하세요") : "P" + (selectionSlot + 1) + " · 전사를 선택하세요"),
+    1 === mode ? (pveState.active ? "1P PvE" + (pveState.hardcore ? " [HARDCORE]" : "") + " · STAGE " + pveState.stage + " · " + pveBossByStage(pveState.stage).name + " 도전" : "챌린지 · 전사를 선택하세요") : "P" + (selectionSlot + 1) + " · 전사를 선택하세요"),
     ($("slots").innerHTML = chosen
       .map(
         (e, a) =>
@@ -13477,7 +13768,7 @@ function drawSelection() {
 }
 
 function startBattle(track = randomBattleTrack(), cancel, options = matchOptions) {
-  const indices = mode === 1 ? (pveActive ? [chosen[0]] : [chosen[0], opponents[stage - 1]]) : chosen;
+  const indices = mode === 1 ? (pveState.active ? [chosen[0]] : [chosen[0], opponents[stage - 1]]) : chosen;
   return withMatchResources(indices, track, () => {
     matchOptions = options;
     startBattleNow(track);
@@ -13492,12 +13783,14 @@ function startBattleNow(track) {
   manual = matchOptions.manual;
   setArenaSize(mode);
   const scale = CHALLENGE_STAGE_SCALING[Math.max(0, Math.min(CHALLENGE_STAGE_SCALING.length - 1, stage - 1))];
-  const pveBoss = pveActive ? pveBossByStage(pveStage) : null;
+  const pveBoss = pveState.active ? pveBossByStage(pveState.stage) : null;
+  const pveHc = pveState.active && pveState.hardcore && hasClearedPveStage5();
+  pveState.hardcore = pveHc;
   (resetState(
     randomizeStartingCorners(
       1 === mode
-        ? pveActive
-          ? [makeBattleActor(chosen[0], 0), makePveBossActor(pveStage, 1)]
+        ? pveState.active
+          ? [makeBattleActor(chosen[0], 0), makePveBossActor(pveState.stage, 1, pveHc, pveState)]
           : [makeBattleActor(chosen[0], 0), makeBattleActor(opponents[stage - 1], 1, scale.hp, scale.power)]
         : chosen.map((index, slot) => makeBattleActor(index, slot)),
     ),
@@ -13512,10 +13805,11 @@ function startBattleNow(track) {
     buildHud(),
     ($("battle").parentElement.scrollTop = 0),
     resize(),
+    pveState.active && 1 === mode && actors[1]?.d?.isPveBoss && startPveBossIntro(actors[1], pveState),
     note(
       1 === mode
-        ? pveActive
-          ? "PvE STAGE " + pveStage + " · " + pveBoss.name + " (" + pveBoss.difficulty + ") · " + pveBoss.passiveName
+        ? pveState.active
+          ? "PvE" + (pveHc ? " [HARDCORE]" : "") + " STAGE " + pveState.stage + " · " + pveBoss.name + " (" + pveBoss.difficulty + ") · " + pveBoss.passiveName
           : "상대 HP " + Math.round(100 * scale.hp) + "% · 피해 " + Math.round(100 * scale.power) + "% · 각 캐릭터의 시작 MP 적용"
         : "자동 이동 · 충돌로 MP / SP를 충전하세요",
     ));
@@ -21453,7 +21747,7 @@ function showMatchOptions(start, cancel) {
 }
 
 function localMatchSetup(slot) {
-  const indices = mode === 1 ? (pveActive ? [chosen[0]] : [chosen[0], opponents[stage - 1]]) : chosen;
+  const indices = mode === 1 ? (pveState.active ? [chosen[0]] : [chosen[0], opponents[stage - 1]]) : chosen;
   const track = randomBattleTrack();
   prepareMatchAssets(indices, track);
   const cancel = () => {
@@ -22200,13 +22494,18 @@ function finish() {
   const e = void 0,
     a = actors.filter((e) => e.alive)[0],
     o = 1 === mode && 0 === a?.slot;
+  const wasStage5Cleared = pveState.active && 1 === mode ? hasClearedPveStage5() : false;
+  if (pveState.active && 1 === mode && o && a?.d && !a.d.isPveBoss) {
+    recordPveClear(pveState.stage, a.d, t, !!pveState.hardcore);
+  }
+  const justUnlockedHc = pveState.active && 1 === mode && o && pveState.stage === 5 && !wasStage5Cleared;
   let n = a
     ? 1 === mode
-      ? pveActive
+      ? pveState.active
         ? o
-          ? 5 === pveStage
-            ? "PvE 보스 정복 완료!"
-            : "PvE STAGE " + pveStage + " CLEAR"
+          ? 5 === pveState.stage
+            ? (pveState.hardcore ? "PvE 하드코어 보스 정복 완료!" : justUnlockedHc ? "PvE 정복 완료! 하드코어 모드 해금!" : "PvE 보스 정복 완료!")
+            : "PvE" + (pveState.hardcore ? " [HC]" : "") + " STAGE " + pveState.stage + " CLEAR"
           : "PvE 도전 실패"
         : o
           ? 5 === stage
@@ -22218,9 +22517,9 @@ function finish() {
   if (publishOnlineResult(n, Math.floor(t) + "초 · " +
       (a ? "남은 HP " + Math.ceil(a.hp) + " / " + a.maxHp : "모든 전사가 동시에 쓰러졌습니다."))) return;
   const s = [];
-  if (pveActive && 1 === mode) {
-    if (o && pveStage < 5) {
-      s.push(["다음 몬스터 (STAGE " + (pveStage + 1) + ") →", () => { pveStage++; startBattle(); }, !0]);
+  if (pveState.active && 1 === mode) {
+    if (o && pveState.stage < 5) {
+      s.push(["다음 몬스터 (STAGE " + (pveState.stage + 1) + ") →", () => { pveState.stage++; startBattle(); }, !0]);
       s.push(["현재 보스 재대결", () => startBattle(), !1]);
     } else {
       s.push(["현재 보스 재대결", () => startBattle(), !0]);
@@ -22253,8 +22552,8 @@ function finish() {
       !0,
     ]);
   }
-  if (!a && !pveActive) s.splice(0, 1, [mode === 1 ? "현재 스테이지 재대결" : "재대결 (같은 조합)", () => startBattle(), !0]);
-  if (!pveActive && !(o && stage < 5)) s.push(["새 조합", startNewCombination, !1]);
+  if (!a && !pveState.active) s.splice(0, 1, [mode === 1 ? "현재 스테이지 재대결" : "재대결 (같은 조합)", () => startBattle(), !0]);
+  if (!pveState.active && !(o && stage < 5)) s.push(["새 조합", startNewCombination, !1]);
   s.push([
     "캐릭터 선택",
     () => {
@@ -22323,16 +22622,27 @@ function initUI() {
   }
   $("modes").querySelectorAll("[data-mode]").forEach(button => {
     button.onclick = () => {
-      pveActive = false;
+      pveState.active = false;
       mode = Number(button.dataset.mode);
       selection();
     };
   });
   if ($("pveMode")) $("pveMode").onclick = openPveSelection;
-  if ($("pveBack")) $("pveBack").onclick = () => { pveActive = false; modeMenu(); };
+  if ($("pveBack")) $("pveBack").onclick = () => { pveState.active = false; closePveBadgeModal(); modeMenu(); };
+  if ($("pveHardcoreToggle")) {
+    $("pveHardcoreToggle").onchange = e => {
+      pveState.hardcore = !!e.target.checked && hasClearedPveStage5();
+      savePveHardcorePref(pveState.hardcore);
+      renderPveStageGrid(pveState);
+    };
+  }
+  if ($("pveBadgeClose")) $("pveBadgeClose").onclick = closePveBadgeModal;
+  if ($("pveBadgeModal")) {
+    $("pveBadgeModal").onclick = e => { if (e.target === $("pveBadgeModal")) closePveBadgeModal(); };
+  }
   $("matchOptions").addEventListener("change", updateSkillModeHint);
   window.matchMedia?.("(any-pointer: coarse)").addEventListener?.("change", updateSkillModeHint);
-  (($("back").onclick = () => onlineSession ? closeOnlineRoom() : pveActive ? openPveSelection() : modeMenu()),
+  (($("back").onclick = () => onlineSession ? closeOnlineRoom() : pveState.active ? openPveSelection() : modeMenu()),
     ($("pause").onclick = togglePause),
     ($("exit").onclick = () => {
       if (onlineSession) return closeOnlineRoom();
@@ -22351,6 +22661,9 @@ function initUI() {
         ]));
     }),
     document.addEventListener("keydown", (e) => {
+      if ("Escape" === e.key && $("pveBadgeModal") && !$("pveBadgeModal").classList.contains("hidden")) {
+        return (e.preventDefault(), void closePveBadgeModal());
+      }
       if (!$("modal").classList.contains("hidden")) {
         if ("Tab" === e.key) {
           const targets = $("matchOptions").hidden ? [] : [...$("matchOptions").querySelectorAll("input:checked")];
@@ -32562,10 +32875,82 @@ function updateSinsSystems(dt) {
 // ============================================================
 // 1P PvE ORIGINAL BOSS SYSTEM (5 Non-Playable Monsters)
 // ============================================================
-let pveActive = false;
-let pveStage = 1;
-let pveEntities = [];
-BATTLE_STATE_FIELDS.push(["pveEntities", () => pveEntities, v => { pveEntities = v; }, () => []]);
+const PVE_RECORDS_KEY = "bcf_pve_records_v1";
+const PVE_HARDCORE_KEY = "bcf_pve_hardcore_v1";
+function createPveState() {
+  return {
+    active: false,
+    stage: 1,
+    hardcore: false,
+    entities: [],
+    seed: 0x5f3759df,
+    intro: null,
+  };
+}
+const pveState = createPveState();
+BATTLE_STATE_FIELDS.push(["pveEntities", () => pveState.entities, v => { pveState.entities = v; }, () => []]);
+BATTLE_STATE_FIELDS.push(["pveSeed", () => pveState.seed, v => { pveState.seed = v; }, () => 0x5f3759df]);
+BATTLE_STATE_FIELDS.push(["pveIntro", () => pveState.intro, v => { pveState.intro = v; }, () => null]);
+
+// Deterministic mulberry32 RNG strictly for PvE combat logic (separate from visual jitter)
+function pveRand(state = pveState) {
+  let s = ((state.seed | 0) + 0x6d2b79f5) | 0;
+  state.seed = s;
+  let u = Math.imul(s ^ (s >>> 15), 1 | s);
+  u = (u + Math.imul(u ^ (u >>> 7), 61 | u)) ^ u;
+  return ((u ^ (u >>> 14)) >>> 0) / 4294967296;
+}
+function pveSeedFor(stageNum, hardcore = false) {
+  return (((stageNum || 1) * 2654435761) ^ (hardcore ? 0x85ebca6b : 0x9e3779b9)) >>> 0;
+}
+
+// Persistent PvE Clear Records & Hardcore Mode Unlock (localStorage)
+function loadPveRecords() {
+  try {
+    const raw = localStorage.getItem(PVE_RECORDS_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch { return {}; }
+}
+function savePveRecords(records) {
+  try { localStorage.setItem(PVE_RECORDS_KEY, JSON.stringify(records)); } catch {}
+}
+function hasClearedPveStage5(records = loadPveRecords()) {
+  const list = records["5"];
+  return Array.isArray(list) && list.length > 0;
+}
+function loadPveHardcorePref() {
+  try { return hasClearedPveStage5() && localStorage.getItem(PVE_HARDCORE_KEY) === "1"; } catch { return false; }
+}
+function savePveHardcorePref(on) {
+  try { localStorage.setItem(PVE_HARDCORE_KEY, on ? "1" : "0"); } catch {}
+}
+function recordPveClear(stageNum, charData, clearSec, isHardcore = false) {
+  if (!charData?.id) return;
+  const records = loadPveRecords();
+  const key = String(stageNum);
+  const list = Array.isArray(records[key]) ? records[key] : [];
+  const sec = Math.max(1, Math.round(clearSec * 10) / 10);
+  const existing = list.find(r => r.charId === charData.id);
+  if (existing) {
+    existing.bestTime = Math.min(existing.bestTime || sec, sec);
+    existing.hardcore = !!(existing.hardcore || isHardcore);
+    existing.charName = charData.short || charData.name || existing.charName;
+    existing.clearedAt = Date.now();
+  } else {
+    list.push({
+      charId: charData.id,
+      charName: charData.short || charData.name || charData.id,
+      bestTime: sec,
+      hardcore: !!isHardcore,
+      clearedAt: Date.now(),
+    });
+  }
+  records[key] = list;
+  savePveRecords(records);
+}
+function pveHardcoreHp(boss) { return Math.round(boss.maxHp * 1.18); }
 
 const PVE_SKILLS = Object.freeze({
   PVE_SLIME_BOUNCE_PRESS: ["바운스 프레스", "0.6초 웅크림 후 상대 위치로 도약 착지해 반경 4.5에 75 피해를 줍니다."],
@@ -32591,6 +32976,7 @@ const PVE_MONSTERS = Object.freeze([
     name: "슬라임 킹", short: "슬라임 킹", anime: "BCF PvE",
     difficulty: "★☆☆☆☆ 입문", accentHex: "#26eedc",
     passiveName: "점액 분열 (HP 50% 이하 시 소형 슬라임 2기 소환)",
+    hcPassiveName: "하드코어: 분열 3기 · 점액 탄막 5발 · 장판 4초",
     trait: "분열·둔화 탄막·광역 도약 착지로 기본 패턴을 익히는 입문 보스",
     battleType: "변칙형", role: "분열 · 둔화 · 점액 장판", color: 0x22e8dc,
     maxHp: 1150, maxMp: 95, maxSp: 125, speed: 33, baseDamage: 38, radius: 1.2, sizeScale: 1.15,
@@ -32605,6 +32991,7 @@ const PVE_MONSTERS = Object.freeze([
     name: "옵시디언 골렘", short: "옵시디언 골렘", anime: "BCF PvE",
     difficulty: "★★☆☆☆ 보통", accentHex: "#ff8624",
     passiveName: "단단한 외피 (피해 10% 감소 · 벽 충돌 SP +5)",
+    hcPassiveName: "하드코어: 피해 감소 15% · 기둥 3개 · 충격파 확대",
     trait: "상시 피해 감소와 바위 기둥 지형 차단으로 압박하는 중장갑 보스",
     battleType: "내구형", role: "중장갑 · 지형 차단 · 지진파", color: 0xff7a1a,
     maxHp: 1450, maxMp: 90, maxSp: 130, speed: 31, baseDamage: 52, radius: 1.2, sizeScale: 1.25,
@@ -32619,6 +33006,7 @@ const PVE_MONSTERS = Object.freeze([
     name: "볼트 와이번", short: "볼트 와이번", anime: "BCF PvE",
     difficulty: "★★★☆☆ 어려움", accentHex: "#48e6ff",
     passiveName: "정전기 가속 (벽 반사 시 3초 속도 +6, 최대 2중첩)",
+    hcPassiveName: "하드코어: 정전기 3중첩 · 체인 오브 2회 반사 · 낙뢰 5발",
     trait: "고속 벽 반사 가속과 반사 전격 탄·4지점 낙뢰를 구사하는 기동 보스",
     battleType: "기동형", role: "초고속 · 벽 반사 탄 · 낙뢰", color: 0x40e4ff,
     maxHp: 1380, maxMp: 82, maxSp: 120, speed: 42, baseDamage: 46, radius: 1.2, sizeScale: 1.0,
@@ -32633,6 +33021,7 @@ const PVE_MONSTERS = Object.freeze([
     name: "크림슨 리퍼", short: "크림슨 리퍼", anime: "BCF PvE",
     difficulty: "★★★★☆ 매우 어려움", accentHex: "#f43358",
     passiveName: "수확 (스킬 피해 15% 흡혈)",
+    hcPassiveName: "하드코어: 흡혈 20% · 출혈 강화 · 블러드 이클립스 4연참",
     trait: "스킬 흡혈·무적 배후 기습·광역 출혈 참격으로 몰아붙이는 암살 보스",
     battleType: "밸런스형", role: "흡혈 · 배후 기습 · 연속 참격", color: 0xe62044,
     maxHp: 1520, maxMp: 78, maxSp: 118, speed: 40.5, baseDamage: 54, radius: 1.2, sizeScale: 1.05,
@@ -32647,6 +33036,7 @@ const PVE_MONSTERS = Object.freeze([
     name: "아스트랄 오버로드", short: "아스트랄 오버로드", anime: "BCF PvE",
     difficulty: "★★★★★ 최상", accentHex: "#c270ff",
     passiveName: "성좌 각성 (HP 50% 이하 2페이즈: 속도 +5·충돌 +10·전 스킬 강화)",
+    hcPassiveName: "하드코어: HP 60% 2페이즈 · 중력장 확대 · 1페이즈 X광선 추가",
     trait: "중력 붕괴와 십자·X자 슈퍼노바, 2페이즈 각성을 갖춘 최종 보스",
     battleType: "통제형", role: "2페이즈 · 중력장 · 슈퍼노바", color: 0xb660ff,
     maxHp: 1850, maxMp: 75, maxSp: 115, speed: 39, baseDamage: 56, radius: 1.2, sizeScale: 1.3,
@@ -32661,30 +33051,35 @@ const PVE_SPECIALS = new Set(PVE_MONSTERS.map(m => m.specialType));
 for (const m of PVE_MONSTERS) {
   OPM_CHOICES[m.skillType] = [m.types[0], m.types[1], 0.5];
 }
-function pveBossByStage(stageNum = pveStage) {
+function pveBossByStage(stageNum = pveState.stage) {
   return PVE_MONSTERS[Math.max(0, Math.min(PVE_MONSTERS.length - 1, stageNum - 1))];
 }
-function makePveBossActor(stageNum = pveStage, slot = 1) {
+function makePveBossActor(stageNum = pveState.stage, slot = 1, hardcore = false, state = pveState) {
   const boss = pveBossByStage(stageNum);
+  const hc = !!hardcore;
+  state.seed = pveSeedFor(stageNum, hc);
+  const hp = hc ? pveHardcoreHp(boss) : boss.maxHp;
   const spawn = [[-0.27 * W, -0.27 * W], [0.27 * W, 0.27 * W]][slot] || [0.27 * W, 0.27 * W];
   const ang = (0.83 * slot + 0.42) * Math.PI;
   return {
     d: boss, slot, x: spawn[0], z: spawn[1], dx: Math.cos(ang), dz: Math.sin(ang),
-    hp: boss.maxHp, maxHp: boss.maxHp, mp: boss.maxMp * 0.2, sp: 0, power: 1,
+    hp, maxHp: hp, mp: boss.maxMp * 0.2, sp: 0, power: 1,
     alive: true, wallAt: -99, busy: 0, buff: null, slow: 0, dash: null, castName: "",
     burns: [], magmaBurns: [], teachFlights: [], teachHoles: [],
     combatStats: { dealt: 0, taken: 0, healed: 0 }, mesh: null,
-    pveSplitUsed: false, pvePhase2: false, pveInvulnUntil: 0, pveStaticStacks: 0, pveStaticUntil: 0,
+    pveHardcore: hc, pveSplitUsed: false, pvePhase2: false, pveInvulnUntil: 0,
+    pveStaticStacks: 0, pveStaticUntil: 0, pveLastSkill: null, pveWaitSince: null,
   };
 }
-function clearPveActions() {
-  for (const e of pveEntities) {
+function clearPveActions(state = pveState) {
+  for (const e of state.entities) {
     e.flash?.remove();
     removeMesh(e.mesh);
   }
-  pveEntities = [];
+  state.entities = [];
+  state.intro = null;
   if (!headless && typeof document !== "undefined") {
-    document.querySelectorAll?.("#arena .pve-phase2-flash")?.forEach(el => el.remove());
+    document.querySelectorAll?.("#arena .pve-boss-intro")?.forEach(el => el.remove());
   }
   for (const a of actors) {
     a.pveSplitUsed = false;
@@ -32696,6 +33091,91 @@ function clearPveActions() {
     a.pveHoverHeight = 0;
     a.pveSquash = 0;
     a.pveSwingUntil = 0;
+    a.pveLastSkill = null;
+    a.pveWaitSince = null;
+  }
+}
+
+// --- Tactical Pattern Boss AI (readable trigger conditions with patience cap) ---
+function pveBossShouldCast(actor, special, state = pveState) {
+  if (!actor?.alive || !actor.d?.isPveBoss) return false;
+  const res = special ? "sp" : "mp";
+  if (actor[res] < opmResourceMax(actor, res)) return false;
+  if (actor.busy > t + 1e-8 || actor.dash || actor.defenseMotion) return false;
+  const victim = nearest(actor);
+  if (!victim?.alive) return false;
+  if (!special) return true; // Normal skills always pick tactical option in pveChooseSkill
+  const dist = Math.hypot(victim.x - actor.x, victim.z - actor.z);
+  const waited = actor.pveWaitSince != null ? t - actor.pveWaitSince : 0;
+  let ready = false;
+  const id = actor.d.id;
+  if (id === "pve_slime_king") ready = dist <= 6.8 || waited >= 3.0;
+  else if (id === "pve_obsidian_golem") ready = dist <= 14.5 || waited >= 2.8;
+  else if (id === "pve_volt_wyvern") ready = true; // Arena-wide storm
+  else if (id === "pve_crimson_reaper") ready = dist <= 8.2 || (victim.rootUntil || 0) > t || waited >= 2.6;
+  else if (id === "pve_astral_overlord") {
+    const onCross = Math.abs(victim.x - actor.x) <= 4.2 || Math.abs(victim.z - actor.z) <= 4.2;
+    const onDiag = (actor.pvePhase2 || actor.pveHardcore) && Math.abs(Math.abs(victim.x - actor.x) - Math.abs(victim.z - actor.z)) <= 4.2;
+    ready = onCross || onDiag || waited >= 2.8;
+  } else ready = true;
+  if (ready) { actor.pveWaitSince = null; return true; }
+  if (actor.pveWaitSince == null) actor.pveWaitSince = t;
+  return false;
+}
+function pveChooseSkill(actor, victim, state = pveState) {
+  const target = victim || nearest(actor);
+  const dist = target ? Math.hypot(target.x - actor.x, target.z - actor.z) : 8;
+  const id = actor.d.id;
+  let pick = actor.d.types[0];
+  if (id === "pve_slime_king") {
+    pick = dist >= 6.8 ? "PVE_SLIME_BOUNCE_PRESS" : "PVE_SLIME_BARRAGE";
+    if (actor.pveLastSkill === pick && dist >= 4.5 && dist <= 9.5) {
+      pick = pick === "PVE_SLIME_BOUNCE_PRESS" ? "PVE_SLIME_BARRAGE" : "PVE_SLIME_BOUNCE_PRESS";
+    }
+  } else if (id === "pve_obsidian_golem") {
+    const nearWall = target && (Math.abs(target.x) > W * 0.28 || Math.abs(target.z) > H * 0.28);
+    pick = (nearWall || dist >= 7.2) ? "PVE_GOLEM_ROLLING_CRASH" : "PVE_GOLEM_ROCK_PILLAR";
+  } else if (id === "pve_volt_wyvern") {
+    pick = dist >= 8.5 ? "PVE_WYVERN_CHAIN_ORB" : "PVE_WYVERN_LIGHTNING_DIVE";
+  } else if (id === "pve_crimson_reaper") {
+    const enemyFired = target && shots.some(s => s.a === target);
+    pick = (dist > 7.2 || enemyFired) ? "PVE_REAPER_SHADOW_LEAP" : "PVE_REAPER_SCYTHE";
+  } else if (id === "pve_astral_overlord") {
+    const nearCenter = target && Math.hypot(target.x, target.z) < 7.5;
+    pick = (dist < 7.5 || nearCenter) ? "PVE_ASTRAL_GRAVITY_COLLAPSE" : "PVE_ASTRAL_VOID_LANCE";
+  } else {
+    pick = pveRand(state) < 0.5 ? actor.d.types[0] : actor.d.types[1];
+  }
+  actor.pveLastSkill = pick;
+  return pick;
+}
+
+// --- 1.2s PvE Boss Entrance Cut (hold + camera focus + title banner + unique 3D flourish) ---
+function startPveBossIntro(boss, state = pveState) {
+  if (!boss?.alive || !boss.d?.isPveBoss) return;
+  if (headless) return;
+  for (const a of actors) hold(a, 1.2);
+  state.intro = { boss, startReal: cinema.real, duration: 1.2 };
+  if (typeof document !== "undefined" && $("arena")) {
+    document.querySelectorAll?.("#arena .pve-boss-intro")?.forEach(el => el.remove());
+    const banner = document.createElement("div");
+    banner.className = "pve-boss-intro";
+    banner.style.setProperty("--boss-accent", boss.pveHardcore ? "#ff4466" : boss.d.accentHex);
+    banner.innerHTML = `
+      <div class="pve-intro-stage">STAGE ${boss.d.stage}${boss.pveHardcore ? " · HARDCORE" : ""} · BOSS APPEARANCE</div>
+      <div class="pve-intro-name">${boss.d.name}</div>
+      <div class="pve-intro-sub">${boss.pveHardcore ? boss.d.hcPassiveName : boss.d.passiveName}</div>`;
+    $("arena").append(banner);
+    banner.addEventListener("animationend", () => banner.remove(), { once: true });
+    setTimeout(() => banner.remove(), 1350);
+  }
+  if (world) {
+    const id = boss.d.id;
+    if (id === "pve_slime_king") pveWaterSplashBurst(boss.x, boss.z, 4.4, 20, 1.0, 0x3ef6eb);
+    else if (id === "pve_obsidian_golem") { pveObsidianCrackDecal(boss.x, boss.z, 4.6, 7, 2.2); particleBurst(boss.x, 1.2, boss.z, 0xff8a1c, 16, 2.4); }
+    else if (id === "pve_volt_wyvern") { pveRealisticLightning({ x: boss.x, y: 17, z: boss.z }, { x: boss.x, y: 0.4, z: boss.z }, { branches: 4, width: 0.28, life: 0.48, segments: 10 }); pveGroundLightningSpread(boss.x, boss.z, 3.6); }
+    else if (id === "pve_crimson_reaper") { pveReaperBladeWave({ x: boss.x, z: boss.z }, { x: -boss.dx || 1, z: -boss.dz || 0 }, 5.6, Math.PI * 0.45, { thickness: 1.7, life: 0.36 }); }
+    else if (id === "pve_astral_overlord") { fx("ring", boss.x, boss.z, 6.2, 0xc864ff, 0.72); fx("ring", boss.x, boss.z, 4.0, 0xffe48a, 0.62); }
   }
 }
 
@@ -32711,6 +33191,7 @@ function pveCachedTex(key, w, h, drawFn) {
   drawFn(ctx, w, h);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
+  if (typeof sharedTextures !== "undefined") sharedTextures.add(tex);
   _pveTexCache.set(key, tex);
   return tex;
 }
@@ -32792,6 +33273,11 @@ function pveAstralVoidTexture() {
   });
 }
 
+// --- Shared Unit Geometry Cache Helper ---
+function pveUnitGeo(key, build) {
+  return animeSharedGeometry("pve:" + key, build);
+}
+
 // --- Bespoke Non-Spherical 3D Boss Sculptors ---
 function buildPveMonsterModel(actor, root) {
   const id = actor.d.id;
@@ -32799,6 +33285,31 @@ function buildPveMonsterModel(actor, root) {
   body.name = "pve-boss-" + id;
   root.add(body);
   actor.pveRig = body;
+
+  // Boss silhouette rim-light & contrast readability rig (stronger rim on dark bosses Golem / Reaper)
+  const rimCol = actor.pveHardcore ? 0xff4c6e : actor.d.color;
+  const isDarkBoss = id === "pve_obsidian_golem" || id === "pve_crimson_reaper";
+  const rimRing = new THREE.Mesh(
+    pveUnitGeo("ringRim", () => new THREE.RingGeometry(0.88, 1.0, 32)),
+    new THREE.MeshBasicMaterial({ color: rimCol, transparent: true, opacity: isDarkBoss ? 0.68 : 0.42, side: THREE.DoubleSide, depthWrite: false }),
+  );
+  rimRing.name = "pve-boss-rim-ring";
+  rimRing.rotation.x = -Math.PI / 2;
+  rimRing.position.y = -0.96;
+  rimRing.scale.setScalar(isDarkBoss ? 1.55 : 1.42);
+  const rimShell = new THREE.Mesh(
+    pveUnitGeo("torusRim", () => new THREE.TorusGeometry(1, 0.055, 8, 32)),
+    new THREE.MeshBasicMaterial({ color: isDarkBoss ? (id === "pve_obsidian_golem" ? 0xff9d3b : 0xff3b5c) : rimCol, transparent: true, opacity: isDarkBoss ? 0.56 : 0.32, depthWrite: false }),
+  );
+  rimShell.name = "pve-boss-rim-halo";
+  rimShell.position.y = 0.18;
+  rimShell.scale.setScalar(isDarkBoss ? 1.38 : 1.28);
+  root.add(rimRing, rimShell);
+  if (!mobileGraphics()) {
+    const rimLight = new THREE.PointLight(rimCol, isDarkBoss ? 2.6 : 1.4, 9.5);
+    rimLight.position.set(0, 1.9, -0.7);
+    root.add(rimLight);
+  }
 
   if (id === "pve_slime_king") {
     // Sculpted glossy translucent cyan teardrop-dome slime (LatheGeometry, NOT a plain sphere)
@@ -33176,11 +33687,12 @@ function buildPveMonsterModel(actor, root) {
     lances.add(lance);
   }
   body.add(lances);
-  // Phase 2 blazing supernova awakening halo (hidden until HP <= 50%)
+  // Phase 2 blazing supernova awakening halo (hidden until HP <= threshold)
   const p2Aura = new THREE.Mesh(
-    new THREE.SphereGeometry(1.55, 18, 14),
-    new THREE.MeshBasicMaterial({ color: 0xc864ff, transparent: true, opacity: 0.24, blending: THREE.AdditiveBlending, depthWrite: false }),
+    pveUnitGeo("sphere16", () => new THREE.SphereGeometry(1, 18, 14)),
+    new THREE.MeshBasicMaterial({ color: 0xc864ff, transparent: true, opacity: 0.16, depthWrite: false }),
   );
+  p2Aura.scale.setScalar(1.55);
   p2Aura.visible = false;
   body.add(p2Aura);
   body.userData = { rings, lances, p2Aura };
@@ -33247,13 +33759,14 @@ function updatePveMonsterVisuals(actor) {
   }
 }
 
-// --- PvE Damage Helper & Phase Triggers ---
+// --- PvE Damage Helper & Confirmed-Hit Visual Feedback ---
 function pveHit(owner, target, type, amount, mode = "ranged", opts = {}) {
   const name = PVE_SKILLS[type]?.[0] || owner.d.short;
   const special = PVE_SPECIALS.has(type);
+  const scaled = owner?.pveHardcore ? Math.round(amount * 1.12) : amount;
   const before = damageQueue.length;
   withDamageOrigin(owner, special, () => withAlchemyHitMode(mode, () => {
-    hurt(owner, target, amount, special ? "special" : "skill");
+    hurt(owner, target, scaled, special ? "special" : "skill");
   }), name, type);
   const entry = damageQueue.length > before ? damageQueue[damageQueue.length - 1] : null;
   if (entry) {
@@ -33264,6 +33777,24 @@ function pveHit(owner, target, type, amount, mode = "ranged", opts = {}) {
     if (opts.final) entry.cinemaFinal = true;
     if (opts.series) entry.cinemaSeries = opts.series;
     if (opts.bleed) entry.pveBleed = opts.bleed;
+    // Target-location hit visual fires ONLY when damage is actually confirmed (never on miss!)
+    const prevConfirm = entry.onConfirmedHit;
+    entry.onConfirmedHit = () => {
+      prevConfirm?.();
+      if (headless || !world || !target?.alive) return;
+      const bid = owner?.d?.id;
+      if (bid === "pve_slime_king") {
+        pveWaterSpray(target.x, 1.1, target.z, special ? 12 : 8, 2.2, 4.0, 0x52f8ee);
+      } else if (bid === "pve_obsidian_golem") {
+        particleBurst(target.x, 1.2, target.z, 0xff9224, special ? 14 : 9, 2.2);
+      } else if (bid === "pve_volt_wyvern") {
+        pveRealisticLightning({ x: target.x + 1.2, y: 2.0, z: target.z - 0.8 }, { x: target.x, y: 0.9, z: target.z }, { branches: 2, width: 0.14, life: 0.22, segments: 5 });
+      } else if (bid === "pve_crimson_reaper") {
+        particleBurst(target.x, 1.35, target.z, 0xf2244a, special ? 14 : 9, 2.2);
+      } else if (bid === "pve_astral_overlord") {
+        particleBurst(target.x, 1.4, target.z, special ? 0xffe48a : 0xd878ff, special ? 14 : 9, 2.2);
+      }
+    };
   }
   return entry;
 }
@@ -33384,11 +33915,11 @@ function pveWaterSpray(x, y, z, count = 6, spread = 1.6, upSpeed = 4.2, color = 
     const spd = spread * (0.55 + Math.random() * 0.95);
     const vy = upSpeed * (0.65 + Math.random() * 0.65);
     const s = 0.55 + Math.random() * 0.85;
-    const mat = new THREE.MeshBasicMaterial({ color: i % 3 === 0 ? 0xdcffff : color, transparent: true, opacity: 0.88, depthWrite: false, blending: THREE.AdditiveBlending });
+    const mat = new THREE.MeshBasicMaterial({ color: i % 3 === 0 ? 0xdcffff : color, transparent: true, opacity: i % 3 === 0 ? 0.86 : 0.62, depthWrite: false, blending: i % 3 === 0 ? THREE.AdditiveBlending : THREE.NormalBlending });
     const m = new THREE.Mesh(geo, mat);
     m.scale.setScalar(s);
     group.add(m);
-    drops.push({ m, vx: Math.cos(ang) * spd, vz: Math.sin(ang) * spd, vy, s });
+    drops.push({ m, vx: Math.cos(ang) * spd, vz: Math.sin(ang) * spd, vy, s, baseOp: i % 3 === 0 ? 0.86 : 0.62 });
   }
   const life = 0.44;
   animeEffect(group, life, "pve-water", p => {
@@ -33399,7 +33930,7 @@ function pveWaterSpray(x, y, z, count = 6, spread = 1.6, upSpeed = 4.2, color = 
       const curVy = d.vy - 13.6 * tt;
       d.m.rotation.set(Math.atan2(Math.hypot(d.vx, d.vz), curVy), Math.atan2(d.vx, d.vz), 0);
       d.m.scale.set(d.s * (1 - p * 0.35), d.s * (1.1 + Math.abs(curVy) * 0.08), d.s * (1 - p * 0.35));
-      d.m.userData.akiCustomOpacity = 0.88 * (1 - p) ** 1.25;
+      d.m.userData.akiCustomOpacity = d.baseOp * (1 - p) ** 1.25;
       d.m.material.opacity = d.m.userData.akiCustomOpacity;
     }
   });
@@ -33421,22 +33952,25 @@ function pveWaterSplashBurst(x, z, radius = 4.5, dropCount = 22, heightScale = 1
       new THREE.Vector3(Math.cos(a) * reach * 0.55, h, Math.sin(a) * reach * 0.55),
       new THREE.Vector3(Math.cos(a) * reach, h * 0.48, Math.sin(a) * reach),
     ];
+    const op = i % 2 === 0 ? 0.52 : 0.44;
     const m = new THREE.Mesh(
       new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 10, 0.15 * heightScale, 5, false),
-      new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? color : 0xb8ffff, transparent: true, opacity: 0.78, depthWrite: false, blending: THREE.AdditiveBlending }),
+      new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? color : 0xb8ffff, transparent: true, opacity: op, depthWrite: false, blending: i % 2 === 0 ? THREE.NormalBlending : THREE.AdditiveBlending }),
     );
     group.add(m);
-    arcs.push({ m, op: i % 2 === 0 ? 0.78 : 0.64 });
+    arcs.push({ m, op });
   }
+  const rippleGeo = pveUnitGeo("ringRipple", () => new THREE.RingGeometry(0.76, 1.0, 32));
   const ripples = [0, 1].map(idx => {
+    const op = idx === 0 ? 0.68 : 0.44;
     const rMesh = new THREE.Mesh(
-      new THREE.RingGeometry(0.76, 1.0, 32),
-      new THREE.MeshBasicMaterial({ color: idx === 0 ? 0xc8ffff : color, transparent: true, opacity: idx === 0 ? 0.85 : 0.65, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }),
+      rippleGeo,
+      new THREE.MeshBasicMaterial({ color: idx === 0 ? 0xc8ffff : color, transparent: true, opacity: op, side: THREE.DoubleSide, blending: idx === 0 ? THREE.AdditiveBlending : THREE.NormalBlending, depthWrite: false }),
     );
     rMesh.rotation.x = -Math.PI / 2;
     rMesh.position.y = 0.05 + idx * 0.03;
     group.add(rMesh);
-    return { m: rMesh, idx, op: idx === 0 ? 0.85 : 0.65 };
+    return { m: rMesh, idx, op };
   });
   animeEffect(group, 0.56, "pve-water", p => {
     const expand = 0.42 + 0.78 * (1 - (1 - p) ** 2.4);
@@ -33518,10 +34052,10 @@ function pveObsidianCrackDecal(x, z, radius = 4.2, rays = 6, life = 3.8, fanDir 
     return { mesh, opacity, additive };
   };
   const layers = [
-    makeLayer(trenchVerts, 0x150f19, 0.92, false),
-    makeLayer(bevelVerts, 0x4b3f52, 0.78, false),
-    makeLayer(magmaVerts, 0xff5a12, 0.88, true),
-    makeLayer(hotVerts, 0xffdf72, 0.94, true),
+    makeLayer(trenchVerts, 0x150f19, 0.90, false),
+    makeLayer(bevelVerts, 0x4b3f52, 0.72, false),
+    makeLayer(magmaVerts, 0xff5a12, 0.58, false),
+    makeLayer(hotVerts, 0xffdf72, 0.86, true),
   ];
   animeEffect(group, life, "pve-crack", p => {
     const open = Math.min(1, p / 0.06);
@@ -33599,8 +34133,8 @@ function pveRealisticLightning(from, to, opts = {}) {
     const sub = new THREE.Group();
     const gGeo = new THREE.BufferGeometry(); gGeo.setAttribute("position", new THREE.Float32BufferAttribute(glowVerts, 3));
     const cGeo = new THREE.BufferGeometry(); cGeo.setAttribute("position", new THREE.Float32BufferAttribute(coreVerts, 3));
-    const gMesh = duelPart(sub, gGeo, glowColor, 0, 0, 0, 0.54); gMesh.material.blending = THREE.AdditiveBlending;
-    const cMesh = duelPart(sub, cGeo, coreColor, 0, 0, 0, 0.96); cMesh.material.blending = THREE.AdditiveBlending;
+    const gMesh = duelPart(sub, gGeo, glowColor, 0, 0, 0, 0.34); gMesh.material.blending = THREE.NormalBlending;
+    const cMesh = duelPart(sub, cGeo, coreColor, 0, 0, 0, 0.94); cMesh.material.blending = THREE.AdditiveBlending;
     sub.visible = f === 0;
     group.add(sub);
     return { sub, gMesh, cMesh };
@@ -33610,8 +34144,8 @@ function pveRealisticLightning(from, to, opts = {}) {
     const flicker = p < 0.22 ? 1 : (1 - p) ** 1.25 * (0.72 + 0.28 * Math.abs(Math.sin(p * 34)));
     frames.forEach((fr, idx) => {
       fr.sub.visible = idx === active;
-      fr.gMesh.userData.akiCustomOpacity = 0.54 * flicker;
-      fr.cMesh.userData.akiCustomOpacity = 0.96 * flicker;
+      fr.gMesh.userData.akiCustomOpacity = 0.34 * flicker;
+      fr.cMesh.userData.akiCustomOpacity = 0.94 * flicker;
     });
   });
 }
@@ -33629,11 +34163,12 @@ function pveGroundLightningSpread(x, z, radius = 4.2) {
     );
   }
   const scorch = new THREE.Mesh(
-    new THREE.CircleGeometry(radius * 0.58, 20),
-    new THREE.MeshBasicMaterial({ color: 0x101824, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false }),
+    pveUnitGeo("circle20", () => new THREE.CircleGeometry(1, 20)),
+    new THREE.MeshBasicMaterial({ color: 0x101824, transparent: true, opacity: 0.52, side: THREE.DoubleSide, depthWrite: false }),
   );
   scorch.rotation.x = -Math.PI / 2;
   scorch.position.set(x, 0.04, z);
+  scorch.scale.setScalar(radius * 0.58);
   animeEffect(scorch, 2.2, "pve-crack", p => {
     scorch.userData.akiCustomOpacity = 0.55 * (1 - p) ** 1.3;
     scorch.material.opacity = scorch.userData.akiCustomOpacity;
@@ -33650,10 +34185,10 @@ function pveReaperBladeWave(origin, dir, radius = 7.2, halfAngle = Math.PI * 0.4
   blade.rotation.z = tilt * dirSign;
   group.add(blade);
   const specs = [
-    { w: thickness * 1.34, tint: 0x180208, op: 0.84, dy: -0.06, add: false, jag: 0.22 },
-    { w: thickness * 1.02, tint: color, op: 0.86, dy: 0.0, add: true, jag: 0.18 },
-    { w: thickness * 0.52, tint: hot, op: 0.92, dy: 0.035, add: true, jag: 0.1 },
-    { w: thickness * 0.18, tint: edgeColor, op: 0.96, dy: 0.068, add: true, jag: 0.04 },
+    { w: thickness * 1.34, tint: 0x180208, op: 0.80, dy: -0.06, add: false, jag: 0.22 },
+    { w: thickness * 1.02, tint: color, op: 0.68, dy: 0.0, add: false, jag: 0.18 },
+    { w: thickness * 0.52, tint: hot, op: 0.72, dy: 0.035, add: true, jag: 0.1 },
+    { w: thickness * 0.18, tint: edgeColor, op: 0.92, dy: 0.068, add: true, jag: 0.04 },
   ];
   const layers = [];
   for (const sp of specs) {
@@ -33696,51 +34231,60 @@ function pveBlackHoleMesh(radius = 5.0, isPhase2 = false) {
   const accTex = pveAccretionTexture();
   // Floor spacetime distortion vortex
   const floorDisk = new THREE.Mesh(
-    new THREE.CircleGeometry(radius, 40),
-    new THREE.MeshBasicMaterial({ map: accTex || null, color: isPhase2 ? 0xd888ff : 0x9b5eff, transparent: true, opacity: 0.46, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }),
+    pveUnitGeo("circle40", () => new THREE.CircleGeometry(1, 40)),
+    new THREE.MeshBasicMaterial({ map: accTex || null, color: isPhase2 ? 0xd888ff : 0x9b5eff, transparent: true, opacity: 0.36, side: THREE.DoubleSide, depthWrite: false }),
   );
   floorDisk.rotation.x = -Math.PI / 2;
   floorDisk.position.y = 0.06;
+  floorDisk.scale.setScalar(radius);
   const wellEdge = new THREE.Mesh(
-    new THREE.RingGeometry(radius - 0.34, radius, 40),
-    new THREE.MeshBasicMaterial({ color: isPhase2 ? 0xffe082 : 0xc874ff, transparent: true, opacity: 0.72, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }),
+    pveUnitGeo("ringWell", () => new THREE.RingGeometry(0.93, 1.0, 40)),
+    new THREE.MeshBasicMaterial({ color: isPhase2 ? 0xffe082 : 0xc874ff, transparent: true, opacity: 0.56, side: THREE.DoubleSide, depthWrite: false }),
   );
   wellEdge.rotation.x = -Math.PI / 2; wellEdge.position.y = 0.09;
+  wellEdge.scale.setScalar(radius);
   // Core singularity assembly (elevated center)
   const coreGrp = new THREE.Group();
   coreGrp.position.y = 1.55;
   const horizonR = isPhase2 ? 1.25 : 1.05;
-  // Pitch-black Event Horizon sphere
-  const horizon = new THREE.Mesh(new THREE.SphereGeometry(horizonR, 24, 18), new THREE.MeshBasicMaterial({ color: 0x020105 }));
-  // Razor-thin inner photon sphere rim
+  // Pitch-black Event Horizon sphere (cached unit sphere)
+  const horizon = new THREE.Mesh(pveUnitGeo("sphere24", () => new THREE.SphereGeometry(1, 24, 18)), new THREE.MeshBasicMaterial({ color: 0x020105 }));
+  horizon.scale.setScalar(horizonR);
+  // Razor-thin inner photon sphere rim (Additive core only)
   const photonRing = new THREE.Mesh(
-    new THREE.TorusGeometry(horizonR * 1.08, 0.055, 8, 40),
-    new THREE.MeshBasicMaterial({ color: 0xfff5d6, transparent: true, opacity: 0.96, blending: THREE.AdditiveBlending, depthWrite: false }),
+    pveUnitGeo("torusPhoton", () => new THREE.TorusGeometry(1, 0.05, 8, 40)),
+    new THREE.MeshBasicMaterial({ color: 0xfff5d6, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false }),
   );
   photonRing.rotation.x = Math.PI * 0.18;
-  // Upper & lower gravitational lensing arches (light bent over & under the shadow)
+  photonRing.scale.setScalar(horizonR * 1.08);
+  // Upper & lower gravitational lensing arches (softened glow to avoid whiteout)
+  const lensGeo = pveUnitGeo("torusLensArc", () => new THREE.TorusGeometry(1, 0.10, 8, 36, Math.PI));
   const lensTop = new THREE.Mesh(
-    new THREE.TorusGeometry(horizonR * 1.38, 0.14, 8, 36, Math.PI),
-    new THREE.MeshBasicMaterial({ color: 0xffd278, transparent: true, opacity: 0.78, blending: THREE.AdditiveBlending, depthWrite: false }),
+    lensGeo,
+    new THREE.MeshBasicMaterial({ color: 0xffd278, transparent: true, opacity: 0.52, blending: THREE.AdditiveBlending, depthWrite: false }),
   );
+  lensTop.scale.setScalar(horizonR * 1.38);
   const lensBot = new THREE.Mesh(
-    new THREE.TorusGeometry(horizonR * 1.34, 0.11, 8, 36, Math.PI),
-    new THREE.MeshBasicMaterial({ color: 0xc26eff, transparent: true, opacity: 0.66, blending: THREE.AdditiveBlending, depthWrite: false }),
+    lensGeo,
+    new THREE.MeshBasicMaterial({ color: 0xc26eff, transparent: true, opacity: 0.44, depthWrite: false }),
   );
   lensBot.rotation.z = Math.PI;
+  lensBot.scale.setScalar(horizonR * 1.34);
   const lensGrp = new THREE.Group();
   lensGrp.add(lensTop, lensBot);
-  // Tilted swirling accretion disk (2 layers for volumetric glow)
+  // Tilted swirling accretion disk (softened outer + crisp inner)
   const accMain = new THREE.Mesh(
-    new THREE.RingGeometry(horizonR * 1.04, horizonR * 3.15, 48),
-    new THREE.MeshBasicMaterial({ map: accTex || null, color: 0xffffff, transparent: true, opacity: 0.92, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }),
+    pveUnitGeo("ringAccMain", () => new THREE.RingGeometry(0.33, 1.0, 48)),
+    new THREE.MeshBasicMaterial({ map: accTex || null, color: 0xffffff, transparent: true, opacity: 0.78, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }),
   );
   accMain.rotation.x = -Math.PI * 0.42; accMain.rotation.y = 0.22;
+  accMain.scale.setScalar(horizonR * 3.15);
   const accOuter = new THREE.Mesh(
-    new THREE.RingGeometry(horizonR * 1.4, horizonR * 3.85, 40),
-    new THREE.MeshBasicMaterial({ map: accTex || null, color: isPhase2 ? 0xffc65c : 0xb862ff, transparent: true, opacity: 0.48, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }),
+    pveUnitGeo("ringAccOuter", () => new THREE.RingGeometry(0.36, 1.0, 40)),
+    new THREE.MeshBasicMaterial({ map: accTex || null, color: isPhase2 ? 0xffc65c : 0xb862ff, transparent: true, opacity: 0.30, side: THREE.DoubleSide, depthWrite: false }),
   );
   accOuter.rotation.x = -Math.PI * 0.42; accOuter.rotation.y = 0.22;
+  accOuter.scale.setScalar(horizonR * 3.85);
   // Spiraling infalling starlight particles
   const pCount = mobile ? 10 : 18;
   const particles = [];
@@ -33756,34 +34300,41 @@ function pveBlackHoleMesh(radius = 5.0, isPhase2 = false) {
   return g;
 }
 
-function checkPveBossHpTriggers(actor) {
-  if (!actor?.alive || !actor.d?.isPveBoss || actor.hp > actor.maxHp * 0.5) return;
-  // Stage 1 Slime King: 50% HP -> split 2 mini slimes for 4s (20 dmg each, max 80)
-  if (actor.d.id === "pve_slime_king" && !actor.pveSplitUsed) {
+function checkPveBossHpTriggers(actor, state = pveState) {
+  if (!actor?.alive || !actor.d?.isPveBoss) return;
+  const hc = !!actor.pveHardcore;
+  // Stage 1 Slime King: <=50% HP -> split 2 (HC: 3) mini slimes for 4s (20 dmg each, max 80)
+  if (actor.d.id === "pve_slime_king" && !actor.pveSplitUsed && actor.hp <= actor.maxHp * 0.5) {
     actor.pveSplitUsed = true;
     note("BOSS · 슬라임 킹 점액 분열!");
     const cap = new Map();
     const baseA = Math.atan2(actor.dz, actor.dx);
     if (!headless && world) pveWaterSplashBurst(actor.x, actor.z, 3.6, 16, 0.85, 0x3ef6eb);
-    for (const side of [-1, 1]) {
-      const a = baseA + side * 0.9;
+    const sides = hc ? [-1.1, 0, 1.1] : [-0.9, 0.9];
+    const miniGeo = pveUnitGeo("miniSlimeBody", () => {
+      const pts = [new THREE.Vector2(0.01, -0.52), new THREE.Vector2(0.65, -0.48), new THREE.Vector2(0.68, 0.05), new THREE.Vector2(0.42, 0.52), new THREE.Vector2(0.01, 0.62)];
+      return new THREE.LatheGeometry(pts, 18);
+    });
+    const coreGeo = pveUnitGeo("octa025", () => new THREE.OctahedronGeometry(0.25, 0));
+    for (const off of sides) {
+      const a = baseA + off;
       const sx = clampAlchemy(actor.x + Math.cos(a) * 2.2, W, 0.8);
       const sz = clampAlchemy(actor.z + Math.sin(a) * 2.2, H, 0.8);
       let mesh = null;
       if (!headless && world) {
         mesh = new THREE.Group();
-        const pts = [new THREE.Vector2(0.01, -0.52), new THREE.Vector2(0.65, -0.48), new THREE.Vector2(0.68, 0.05), new THREE.Vector2(0.42, 0.52), new THREE.Vector2(0.01, 0.62)];
-        mesh.add(new THREE.Mesh(new THREE.LatheGeometry(pts, 18), new THREE.MeshPhongMaterial({ color: 0x35f2e6, emissive: 0x0a5e66, transparent: true, opacity: 0.82 })));
-        mesh.add(new THREE.Mesh(new THREE.OctahedronGeometry(0.25, 0), new THREE.MeshBasicMaterial({ color: 0xc2ffff })));
+        mesh.add(new THREE.Mesh(miniGeo, new THREE.MeshPhongMaterial({ color: 0x35f2e6, emissive: 0x0a5e66, transparent: true, opacity: 0.82 })));
+        mesh.add(new THREE.Mesh(coreGeo, new THREE.MeshBasicMaterial({ color: 0xc2ffff })));
         mesh.position.set(sx, 0.62, sz);
         world.add(mesh);
         pveWaterSpray(sx, 0.7, sz, 7, 1.8, 3.6, 0x62fff5);
       }
-      pveEntities.push({ kind: "miniSlime", owner: actor, x: sx, z: sz, dx: Math.cos(a), dz: Math.sin(a), speed: 34, r: 0.78, until: t + 4.0, cap, lastHit: new Map(), mesh, sprayAt: t });
+      state.entities.push({ kind: "miniSlime", owner: actor, x: sx, z: sz, dx: Math.cos(a), dz: Math.sin(a), speed: hc ? 37 : 34, r: 0.78, until: t + 4.0, cap, lastHit: new Map(), mesh, sprayAt: t });
     }
   }
-  // Stage 5 Astral Overlord: 50% HP -> 0.8s invuln shockwave knockback + Phase 2 Awakening
-  if (actor.d.id === "pve_astral_overlord" && !actor.pvePhase2) {
+  // Stage 5 Astral Overlord: <=50% HP (HC: <=60% HP) -> 0.8s invuln shockwave knockback + Phase 2 Awakening
+  const p2Threshold = hc ? 0.60 : 0.50;
+  if (actor.d.id === "pve_astral_overlord" && !actor.pvePhase2 && actor.hp <= actor.maxHp * p2Threshold) {
     actor.pvePhase2 = true;
     actor.pveInvulnUntil = t + 0.8;
     note("BOSS · 아스트랄 오버로드 2페이즈 — 성좌 각성!");
@@ -33794,26 +34345,25 @@ function checkPveBossHpTriggers(actor) {
       other.z = clampAlchemy(other.z + push.z * 5.5, H, actorRadius(other));
     }
     if (!headless && world) {
-      // In-arena 3D cosmic awakening dome + expanding starlight shockwave (no full-screen CSS flash)
       const dome = new THREE.Group();
       dome.position.set(actor.x, 1.4, actor.z);
-      const shell = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), new THREE.MeshBasicMaterial({ color: 0xc864ff, transparent: true, opacity: 0.42, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
-      const halo1 = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.08, 8, 36), new THREE.MeshBasicMaterial({ color: 0xffe48a, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false }));
-      halo1.rotation.x = Math.PI / 2;
-      const halo2 = new THREE.Mesh(new THREE.TorusGeometry(1.05, 0.06, 8, 36), new THREE.MeshBasicMaterial({ color: 0xd88cff, transparent: true, opacity: 0.84, blending: THREE.AdditiveBlending, depthWrite: false }));
-      halo2.rotation.set(Math.PI / 3, 0.5, 0);
+      const shell = new THREE.Mesh(pveUnitGeo("sphere24", () => new THREE.SphereGeometry(1, 24, 18)), new THREE.MeshBasicMaterial({ color: 0xc864ff, transparent: true, opacity: 0.24, side: THREE.DoubleSide, depthWrite: false }));
+      const halo1 = new THREE.Mesh(pveUnitGeo("torusHalo", () => new THREE.TorusGeometry(1, 0.06, 8, 36)), new THREE.MeshBasicMaterial({ color: 0xffe48a, transparent: true, opacity: 0.78, blending: THREE.AdditiveBlending, depthWrite: false }));
+      halo1.rotation.x = Math.PI / 2; halo1.scale.setScalar(1.15);
+      const halo2 = new THREE.Mesh(pveUnitGeo("torusHalo", () => new THREE.TorusGeometry(1, 0.06, 8, 36)), new THREE.MeshBasicMaterial({ color: 0xd88cff, transparent: true, opacity: 0.58, depthWrite: false }));
+      halo2.rotation.set(Math.PI / 3, 0.5, 0); halo2.scale.setScalar(1.05);
       dome.add(shell, halo1, halo2);
       animeEffect(dome, 0.78, "astral-p2", p => {
         const sc = 1.2 + 7.2 * (1 - (1 - p) ** 2.6);
         dome.scale.setScalar(sc);
         halo1.rotation.z = p * 4.5; halo2.rotation.y = -p * 5.2;
         const fade = (1 - p) ** 1.3;
-        shell.userData.akiCustomOpacity = 0.42 * fade; shell.material.opacity = shell.userData.akiCustomOpacity;
-        halo1.userData.akiCustomOpacity = 0.92 * fade; halo1.material.opacity = halo1.userData.akiCustomOpacity;
-        halo2.userData.akiCustomOpacity = 0.84 * fade; halo2.material.opacity = halo2.userData.akiCustomOpacity;
+        shell.userData.akiCustomOpacity = 0.24 * fade; shell.material.opacity = shell.userData.akiCustomOpacity;
+        halo1.userData.akiCustomOpacity = 0.78 * fade; halo1.material.opacity = halo1.userData.akiCustomOpacity;
+        halo2.userData.akiCustomOpacity = 0.58 * fade; halo2.material.opacity = halo2.userData.akiCustomOpacity;
       });
-      particleBurst(actor.x, 1.8, actor.z, 0xd87eff, 26, 3.4);
-      particleBurst(actor.x, 1.8, actor.z, 0xffe48a, 16, 2.8);
+      particleBurst(actor.x, 1.8, actor.z, 0xd87eff, 22, 3.2);
+      particleBurst(actor.x, 1.8, actor.z, 0xffe48a, 14, 2.6);
     }
   }
 }
@@ -33827,24 +34377,23 @@ function pveSlimeBouncePress(actor, target) {
   const landX = clampAlchemy(victim ? victim.x : actor.x + actor.dx * 8, W, actorRadius(actor));
   const landZ = clampAlchemy(victim ? victim.z : actor.z + actor.dz * 8, H, actorRadius(actor));
   if (!headless && world) {
-    // Windup water spray around crouching Slime King + rotating aquatic landing reticle
     pveWaterSpray(actor.x, 0.8, actor.z, 8, 1.9, 3.4, 0x56f8ee);
     const warnGrp = new THREE.Group();
     warnGrp.position.set(landX, 0.08, landZ);
-    const outerR = new THREE.Mesh(new THREE.RingGeometry(4.15, 4.5, 36), new THREE.MeshBasicMaterial({ color: 0x3ef6eb, transparent: true, opacity: 0.78, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
-    outerR.rotation.x = -Math.PI / 2;
-    const innerDisc = new THREE.Mesh(new THREE.CircleGeometry(4.4, 32), new THREE.MeshBasicMaterial({ map: pveWaterRippleTexture() || null, color: 0x3ef6eb, transparent: true, opacity: 0.28, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
-    innerDisc.rotation.x = -Math.PI / 2; innerDisc.position.y = -0.02;
-    const shrinkR = new THREE.Mesh(new THREE.RingGeometry(0.88, 1.0, 28), new THREE.MeshBasicMaterial({ color: 0xd8ffff, transparent: true, opacity: 0.85, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+    const outerR = new THREE.Mesh(pveUnitGeo("ringThin36", () => new THREE.RingGeometry(0.92, 1.0, 36)), new THREE.MeshBasicMaterial({ color: 0x3ef6eb, transparent: true, opacity: 0.62, side: THREE.DoubleSide, depthWrite: false }));
+    outerR.rotation.x = -Math.PI / 2; outerR.scale.setScalar(4.5);
+    const innerDisc = new THREE.Mesh(pveUnitGeo("circle32", () => new THREE.CircleGeometry(1, 32)), new THREE.MeshBasicMaterial({ map: pveWaterRippleTexture() || null, color: 0x3ef6eb, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false }));
+    innerDisc.rotation.x = -Math.PI / 2; innerDisc.position.y = -0.02; innerDisc.scale.setScalar(4.4);
+    const shrinkR = new THREE.Mesh(pveUnitGeo("ringThin28", () => new THREE.RingGeometry(0.88, 1.0, 28)), new THREE.MeshBasicMaterial({ color: 0xd8ffff, transparent: true, opacity: 0.72, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
     shrinkR.rotation.x = -Math.PI / 2; shrinkR.position.y = 0.02;
     warnGrp.add(outerR, innerDisc, shrinkR);
     animeEffect(warnGrp, 0.92, "slime-warn", p => {
       innerDisc.rotation.z = p * 2.6;
       shrinkR.scale.setScalar(4.45 * (1 - p * 0.78));
       const f = p < 0.88 ? 1 : (1 - p) / 0.12;
-      outerR.userData.akiCustomOpacity = 0.78 * f; outerR.material.opacity = outerR.userData.akiCustomOpacity;
-      innerDisc.userData.akiCustomOpacity = 0.28 * f; innerDisc.material.opacity = innerDisc.userData.akiCustomOpacity;
-      shrinkR.userData.akiCustomOpacity = 0.85 * f; shrinkR.material.opacity = shrinkR.userData.akiCustomOpacity;
+      outerR.userData.akiCustomOpacity = 0.62 * f; outerR.material.opacity = outerR.userData.akiCustomOpacity;
+      innerDisc.userData.akiCustomOpacity = 0.22 * f; innerDisc.material.opacity = innerDisc.userData.akiCustomOpacity;
+      shrinkR.userData.akiCustomOpacity = 0.72 * f; shrinkR.material.opacity = shrinkR.userData.akiCustomOpacity;
     });
   }
   schedule(actor, 0.6, () => {
@@ -33878,7 +34427,7 @@ function pveSlimeBouncePress(actor, target) {
             }
           }
           if (!headless && world) {
-            pveWaterSplashBurst(landX, landZ, 4.7, 24, 1.05, 0x36f4e8);
+            pveWaterSplashBurst(landX, landZ, 4.7, 22, 1.05, 0x36f4e8);
           }
         }
       });
@@ -33893,7 +34442,14 @@ function pveSlimeBarrage(actor, target) {
     animeSonicBoom(actor.x + aim.x * 1.1, actor.z + aim.z * 1.1, aim, 0x3ef6eb, 1.2, 1.25, 0.95);
     pveWaterSpray(actor.x + aim.x * 0.8, 1.2, actor.z + aim.z * 0.8, 9, 2.1, 3.6, 0x62fff5);
   }
-  for (const offset of [-0.28, 0, 0.28]) {
+  const offsets = actor.pveHardcore ? [-0.44, -0.22, 0, 0.22, 0.44] : [-0.28, 0, 0.28];
+  const globGeo = pveUnitGeo("slimeGlobBody", () => {
+    const pts = [new THREE.Vector2(0.01, -0.68), new THREE.Vector2(0.46, -0.22), new THREE.Vector2(0.54, 0.16), new THREE.Vector2(0.30, 0.56), new THREE.Vector2(0.01, 0.78)];
+    return new THREE.LatheGeometry(pts, 14);
+  });
+  const coreGeo = pveUnitGeo("octa024", () => new THREE.OctahedronGeometry(0.24, 0));
+  const wakeGeo = pveUnitGeo("torusWake", () => new THREE.TorusGeometry(0.48, 0.06, 6, 16));
+  for (const offset of offsets) {
     const a = baseA + offset;
     const dir = { x: Math.cos(a), z: Math.sin(a) };
     const shot = {
@@ -33903,11 +34459,10 @@ function pveSlimeBarrage(actor, target) {
     };
     if (!headless && world) {
       const m = new THREE.Group();
-      const pts = [new THREE.Vector2(0.01, -0.68), new THREE.Vector2(0.46, -0.22), new THREE.Vector2(0.54, 0.16), new THREE.Vector2(0.30, 0.56), new THREE.Vector2(0.01, 0.78)];
-      const drop = new THREE.Mesh(new THREE.LatheGeometry(pts, 14), new THREE.MeshPhongMaterial({ color: 0x2ef4e8, emissive: 0x0c7884, shininess: 95, transparent: true, opacity: 0.86 }));
+      const drop = new THREE.Mesh(globGeo, new THREE.MeshPhongMaterial({ color: 0x2ef4e8, emissive: 0x0c7884, shininess: 95, transparent: true, opacity: 0.86 }));
       drop.rotation.x = Math.PI / 2;
-      const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 0), new THREE.MeshBasicMaterial({ color: 0xdcffff, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending }));
-      const wake = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.06, 6, 16), new THREE.MeshBasicMaterial({ color: 0x9effff, transparent: true, opacity: 0.74, blending: THREE.AdditiveBlending, depthWrite: false }));
+      const core = new THREE.Mesh(coreGeo, new THREE.MeshBasicMaterial({ color: 0xdcffff, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending }));
+      const wake = new THREE.Mesh(wakeGeo, new THREE.MeshBasicMaterial({ color: 0x9effff, transparent: true, opacity: 0.52, depthWrite: false }));
       wake.position.z = -0.25;
       m.add(drop, core, wake);
       shot.mesh = m;
@@ -33918,26 +34473,25 @@ function pveSlimeBarrage(actor, target) {
     shots.push(shot);
   }
 }
-function pveSlimeKingSplash(actor) {
+function pveSlimeKingSplash(actor, _target, _pt, state = pveState) {
+  const st = state?.entities ? state : pveState;
   hold(actor, 0.8);
   actor.pveSquash = -0.24;
   if (!headless && world) {
-    // Swelling water vortex gathering around Slime King
     const charge = new THREE.Group();
     charge.position.set(actor.x, 0.12, actor.z);
-    const ring = new THREE.Mesh(new THREE.RingGeometry(4.6, 5.1, 36), new THREE.MeshBasicMaterial({ color: 0x48f8ee, transparent: true, opacity: 0.76, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
-    ring.rotation.x = -Math.PI / 2;
-    const swirl = new THREE.Mesh(new THREE.CircleGeometry(5.0, 32), new THREE.MeshBasicMaterial({ map: pveWaterRippleTexture() || null, color: 0x48f8ee, transparent: true, opacity: 0.34, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
-    swirl.rotation.x = -Math.PI / 2;
+    const ring = new THREE.Mesh(pveUnitGeo("ringThin36", () => new THREE.RingGeometry(0.92, 1.0, 36)), new THREE.MeshBasicMaterial({ color: 0x48f8ee, transparent: true, opacity: 0.58, side: THREE.DoubleSide, depthWrite: false }));
+    ring.rotation.x = -Math.PI / 2; ring.scale.setScalar(5.1);
+    const swirl = new THREE.Mesh(pveUnitGeo("circle32", () => new THREE.CircleGeometry(1, 32)), new THREE.MeshBasicMaterial({ map: pveWaterRippleTexture() || null, color: 0x48f8ee, transparent: true, opacity: 0.26, side: THREE.DoubleSide, depthWrite: false }));
+    swirl.rotation.x = -Math.PI / 2; swirl.scale.setScalar(5.0);
     charge.add(ring, swirl);
     animeEffect(charge, 0.8, "slime-charge", p => {
       swirl.rotation.z = -p * 4.2;
-      const sc = 1.15 - p * 0.42;
-      ring.scale.setScalar(sc);
-      ring.userData.akiCustomOpacity = 0.76 * (0.5 + 0.5 * p);
+      ring.scale.setScalar(5.1 * (1.15 - p * 0.42));
+      ring.userData.akiCustomOpacity = 0.58 * (0.5 + 0.5 * p);
       ring.material.opacity = ring.userData.akiCustomOpacity;
     });
-    pveWaterSpray(actor.x, 1.0, actor.z, 12, 2.4, 4.5, 0x72fff6);
+    pveWaterSpray(actor.x, 1.0, actor.z, 10, 2.4, 4.5, 0x72fff6);
   }
   schedule(actor, 0.8, () => {
     if (!actor.alive) return;
@@ -33951,21 +34505,21 @@ function pveSlimeKingSplash(actor) {
     }
     let mesh = null;
     if (!headless && world) {
-      pveWaterSplashBurst(ox, oz, 5.8, 32, 1.35, 0x36f4e8);
+      pveWaterSplashBurst(ox, oz, 5.8, 28, 1.32, 0x36f4e8);
       mesh = new THREE.Group();
       mesh.position.set(ox, 0.08, oz);
       const puddle = new THREE.Mesh(
-        new THREE.CircleGeometry(5.6, 40),
-        new THREE.MeshBasicMaterial({ map: pveWaterRippleTexture() || null, color: 0x32f2e6, transparent: true, opacity: 0.56, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }),
+        pveUnitGeo("circle40", () => new THREE.CircleGeometry(1, 40)),
+        new THREE.MeshBasicMaterial({ map: pveWaterRippleTexture() || null, color: 0x32f2e6, transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false }),
       );
-      puddle.rotation.x = -Math.PI / 2;
+      puddle.rotation.x = -Math.PI / 2; puddle.scale.setScalar(5.6);
       mesh.add(puddle);
       const bubbles = [];
-      const bGeo = animeSharedGeometry("pve-puddle-bubble", () => new THREE.SphereGeometry(0.26, 10, 8));
+      const bGeo = pveUnitGeo("puddleBubble", () => new THREE.SphereGeometry(0.26, 10, 8));
       const bCount = mobileGraphics() ? 6 : 10;
       for (let i = 0; i < bCount; i++) {
         const a = (i / bCount) * Math.PI * 2, d = 1.2 + (i % 3) * 1.45;
-        const bm = new THREE.Mesh(bGeo, new THREE.MeshBasicMaterial({ color: i % 2 ? 0xd8ffff : 0x48f6ec, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false }));
+        const bm = new THREE.Mesh(bGeo, new THREE.MeshBasicMaterial({ color: i % 2 ? 0xd8ffff : 0x48f6ec, transparent: true, opacity: 0.56, depthWrite: false }));
         bm.position.set(Math.cos(a) * d, 0.16, Math.sin(a) * d);
         mesh.add(bm);
         bubbles.push({ m: bm, phase: i * 0.75 });
@@ -33973,12 +34527,14 @@ function pveSlimeKingSplash(actor) {
       mesh.userData.bubbles = bubbles;
       world.add(mesh);
     }
-    pveEntities.push({ kind: "slimePuddle", owner: actor, x: ox, z: oz, r: 5.6, until: t + 3.0, hit: new Set(), mesh, sprayAt: t });
+    const puddleDur = actor.pveHardcore ? 4.0 : 3.0;
+    st.entities.push({ kind: "slimePuddle", owner: actor, x: ox, z: oz, r: 5.6, until: t + puddleDur, hit: new Set(), mesh, sprayAt: t });
   });
 }
 
 // Stage 2: Obsidian Golem
-function pveGolemRockPillar(actor, target) {
+function pveGolemRockPillar(actor, target, _pt, state = pveState) {
+  const st = state?.entities ? state : pveState;
   const victim = nearest(actor) || target;
   const cx = victim ? victim.x : actor.x + actor.dx * 8;
   const cz = victim ? victim.z : actor.z + actor.dz * 8;
@@ -33987,46 +34543,50 @@ function pveGolemRockPillar(actor, target) {
     { x: clampAlchemy(cx + dir.x * 3.5, W, 2.2), z: clampAlchemy(cz + dir.z * 3.5, H, 2.2) },
     { x: clampAlchemy(cx - dir.z * 4.0, W, 2.2), z: clampAlchemy(cz + dir.x * 4.0, H, 2.2) },
   ];
+  if (actor.pveHardcore) {
+    spots.push({ x: clampAlchemy(cx + dir.z * 4.0, W, 2.2), z: clampAlchemy(cz - dir.x * 4.0, H, 2.2) });
+  }
+  const cylGeo = pveUnitGeo("pillarShaft", () => new THREE.CylinderGeometry(1.15, 1.65, 4.3, 7));
+  const capGeo = pveUnitGeo("pillarCap", () => new THREE.ConeGeometry(1.22, 1.25, 7));
+  const shardGeo = pveUnitGeo("pillarShard", () => new THREE.ConeGeometry(0.62, 2.4, 5));
+  const warnGeo = pveUnitGeo("ringWarn24", () => new THREE.RingGeometry(0.76, 1.0, 24));
   for (const sp of spots) {
     if (!headless && world) {
-      // Pre-eruption magma fissure warning + rising lava embers
       pveObsidianCrackDecal(sp.x, sp.z, 2.35, 5, 0.65);
-      const wRing = new THREE.Mesh(new THREE.RingGeometry(1.55, 2.05, 24), new THREE.MeshBasicMaterial({ color: 0xff821c, transparent: true, opacity: 0.84, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+      const wRing = new THREE.Mesh(warnGeo, new THREE.MeshBasicMaterial({ color: 0xff821c, transparent: true, opacity: 0.68, side: THREE.DoubleSide, depthWrite: false }));
       wRing.rotation.x = -Math.PI / 2; wRing.position.set(sp.x, 0.1, sp.z);
-      animeEffect(wRing, 0.5, "golem-warn", p => { wRing.scale.setScalar(0.55 + 0.5 * p); wRing.userData.akiCustomOpacity = 0.84 * (1 - p * 0.25); });
-      particleBurst(sp.x, 0.35, sp.z, 0xff8a1c, 7, 1.4);
+      animeEffect(wRing, 0.5, "golem-warn", p => { wRing.scale.setScalar(2.05 * (0.55 + 0.5 * p)); wRing.userData.akiCustomOpacity = 0.68 * (1 - p * 0.25); });
+      particleBurst(sp.x, 0.35, sp.z, 0xff8a1c, 6, 1.3);
     }
     schedule(actor, 0.5, () => {
       if (!actor.alive) return;
       let mesh = null;
       if (!headless && world) {
-        // Persistent radial obsidian-magma ground fracture decal around pillar base
         pveObsidianCrackDecal(sp.x, sp.z, 3.6, 7, 4.3);
         mesh = new THREE.Group();
         const lavaTex = pveGolemLavaTexture();
         const mat = celMaterial({ color: 0x28212c, map: lavaTex || null, roughness: 0.72, metalness: 0.18 });
-        const main = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.65, 4.3, 7), mat);
+        const main = new THREE.Mesh(cylGeo, mat);
         main.position.y = 2.15;
-        const cap = new THREE.Mesh(new THREE.ConeGeometry(1.22, 1.25, 7), mat);
+        const cap = new THREE.Mesh(capGeo, mat);
         cap.position.y = 4.85;
         mesh.add(main, cap);
-        // 3 angled surrounding basalt shards
         for (let s = 0; s < 3; s++) {
           const sa = (s / 3) * Math.PI * 2 + 0.4;
-          const shard = new THREE.Mesh(new THREE.ConeGeometry(0.62, 2.4, 5), mat);
+          const shard = new THREE.Mesh(shardGeo, mat);
           shard.position.set(Math.cos(sa) * 1.15, 1.05, Math.sin(sa) * 1.15);
           shard.rotation.set(Math.sin(sa) * 0.34, sa, -Math.cos(sa) * 0.34);
           mesh.add(shard);
         }
-        const glow = new THREE.Mesh(new THREE.RingGeometry(1.3, 2.15, 24), new THREE.MeshBasicMaterial({ color: 0xff8c1c, transparent: true, opacity: 0.78, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
-        glow.rotation.x = -Math.PI / 2; glow.position.y = 0.08;
+        const glow = new THREE.Mesh(warnGeo, new THREE.MeshBasicMaterial({ color: 0xff8c1c, transparent: true, opacity: 0.52, side: THREE.DoubleSide, depthWrite: false }));
+        glow.rotation.x = -Math.PI / 2; glow.position.y = 0.08; glow.scale.setScalar(2.15);
         mesh.add(glow);
         mesh.position.set(sp.x, -4.2, sp.z);
         world.add(mesh);
-        particleBurst(sp.x, 1.4, sp.z, 0xff8a1c, 16, 2.5);
-        particleBurst(sp.x, 1.1, sp.z, 0x3b3142, 10, 2.2);
+        particleBurst(sp.x, 1.4, sp.z, 0xff8a1c, 14, 2.3);
+        particleBurst(sp.x, 1.1, sp.z, 0x3b3142, 9, 2.0);
       }
-      pveEntities.push({ kind: "obsidianPillar", owner: actor, x: sp.x, z: sp.z, r: 1.75, bornAt: t, until: t + 4.0, hit: new Set(), mesh });
+      st.entities.push({ kind: "obsidianPillar", owner: actor, x: sp.x, z: sp.z, r: 1.75, bornAt: t, until: t + 4.0, hit: new Set(), mesh });
     });
   }
 }
@@ -34034,7 +34594,7 @@ function pveGolemRollingCrash(actor, target) {
   hold(actor, 0.6);
   if (!headless && world) {
     pveObsidianCrackDecal(actor.x, actor.z, 2.8, 5, 1.4);
-    particleBurst(actor.x, 1.1, actor.z, 0xff8c22, 12, 2.0);
+    particleBurst(actor.x, 1.1, actor.z, 0xff8c22, 10, 1.9);
   }
   schedule(actor, 0.6, () => {
     if (!actor.alive) return;
@@ -34042,13 +34602,13 @@ function pveGolemRollingCrash(actor, target) {
     const aim = victim ? unit(victim.x - actor.x, victim.z - actor.z) : { x: actor.dx, z: actor.dz };
     defenseFacing(actor, aim);
     const hitSet = new Set();
-    // Leave burning ground crack footprints along dash trajectory
+    const shockR = actor.pveHardcore ? 6.2 : 5.0;
     for (const delay of [0.09, 0.19, 0.29]) {
       schedule(actor, delay, () => {
         if (!actor.alive || !actor.dash) return;
         if (!headless && world) {
           pveObsidianCrackDecal(actor.x, actor.z, 2.2, 4, 2.4);
-          particleBurst(actor.x, 0.5, actor.z, 0xff7818, 6, 1.5);
+          particleBurst(actor.x, 0.5, actor.z, 0xff7818, 5, 1.4);
         }
       });
     }
@@ -34058,22 +34618,18 @@ function pveGolemRollingCrash(actor, target) {
         if (hitSet.has(other)) return;
         hitSet.add(other);
         pveHit(actor, other, "PVE_GOLEM_ROLLING_CRASH", 95, "melee");
-        if (!headless && world) {
-          pveObsidianCrackDecal(other.x, other.z, 3.8, 7, 3.6);
-          particleBurst(other.x, 1.2, other.z, 0xff9224, 16, 2.5);
-        }
+        if (!headless && world) pveObsidianCrackDecal(other.x, other.z, 3.8, 7, 3.6);
       },
       onEnd: () => {
         if (Math.abs(actor.x) > W / 2 - actorRadius(actor) - 1.2 || Math.abs(actor.z) > H / 2 - actorRadius(actor) - 1.2) {
           for (const other of actors) {
-            if (other !== actor && other.alive && Math.hypot(other.x - actor.x, other.z - actor.z) <= 5 + actorRadius(other)) {
+            if (other !== actor && other.alive && Math.hypot(other.x - actor.x, other.z - actor.z) <= shockR + actorRadius(other)) {
               pveHit(actor, other, "PVE_GOLEM_ROLLING_CRASH", 40, "ranged");
             }
           }
           if (!headless && world) {
-            pveObsidianCrackDecal(actor.x, actor.z, 5.4, 9, 4.2);
-            fx("ring", actor.x, actor.z, 5.4, 0xff7a1a, .48);
-            particleBurst(actor.x, 1.2, actor.z, 0xff9224, 24, 3.0);
+            pveObsidianCrackDecal(actor.x, actor.z, shockR + 0.4, 9, 4.2);
+            fx("ring", actor.x, actor.z, shockR + 0.4, 0xff7a1a, .48);
             particleBurst(actor.x, 1.0, actor.z, 0x3b3142, 12, 2.6);
           }
         }
@@ -34087,19 +34643,18 @@ function pveGolemTectonicShatter(actor, target) {
   const preAim = preVictim ? unit(preVictim.x - actor.x, preVictim.z - actor.z) : { x: actor.dx, z: actor.dz };
   if (!headless && world) {
     fx("ring", actor.x, actor.z, 4.4, 0xff7c18, .92);
-    particleBurst(actor.x, 1.5, actor.z, 0xff9828, 14, 2.2);
-    // Faint volcanic ground telegraph across 120° cone
+    particleBurst(actor.x, 1.5, actor.z, 0xff9828, 12, 2.0);
     const tel = new THREE.Mesh(
-      new THREE.CircleGeometry(16, 28, -Math.PI / 3 + Math.PI / 2, (2 * Math.PI) / 3),
-      new THREE.MeshBasicMaterial({ color: 0xff6a14, transparent: true, opacity: 0.16, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }),
+      pveUnitGeo("fan120", () => new THREE.CircleGeometry(1, 28, -Math.PI / 3 + Math.PI / 2, (2 * Math.PI) / 3)),
+      new THREE.MeshBasicMaterial({ color: 0xff6a14, transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false }),
     );
-    tel.rotation.x = -Math.PI / 2;
+    tel.rotation.x = -Math.PI / 2; tel.scale.setScalar(16);
     const tg = new THREE.Group();
     tg.position.set(actor.x, 0.07, actor.z);
     tg.rotation.y = Math.atan2(preAim.x, preAim.z);
     tg.add(tel);
     animeEffect(tg, 0.96, "golem-warn", p => {
-      tel.userData.akiCustomOpacity = (0.12 + 0.16 * p) * (p < 0.9 ? 1 : (1 - p) / 0.1);
+      tel.userData.akiCustomOpacity = (0.10 + 0.14 * p) * (p < 0.9 ? 1 : (1 - p) / 0.1);
       tel.material.opacity = tel.userData.akiCustomOpacity;
     });
   }
@@ -34120,12 +34675,11 @@ function pveGolemTectonicShatter(actor, target) {
       }
     }
     if (!headless && world) {
-      // 7-ray branching obsidian-magma fissure decal across 120° fan persisting 4.4s
       pveObsidianCrackDecal(ox, oz, 15.8, 7, 4.4, aim, Math.PI / 3);
       pveObsidianCrackDecal(ox, oz, 4.4, 6, 4.0);
-      // Sequential erupting jagged obsidian spikes along fan
       const lavaTex = pveGolemLavaTexture();
       const sMat = celMaterial({ color: 0x261f2a, map: lavaTex || null, roughness: 0.72 });
+      const spikeGeo = pveUnitGeo("spike5", () => new THREE.ConeGeometry(1, 1, 5));
       const baseA = Math.atan2(aim.z, aim.x);
       const spikeGrp = new THREE.Group();
       const spikes = [];
@@ -34135,7 +34689,8 @@ function pveGolemTectonicShatter(actor, target) {
         const perRow = r + 3;
         for (let k = 0; k < perRow; k++) {
           const a = baseA + ((k / (perRow - 1)) * 2 - 1) * (Math.PI / 3.2);
-          const sp = new THREE.Mesh(new THREE.ConeGeometry(0.58 + r * 0.12, 2.2 + r * 0.55, 5), sMat);
+          const sp = new THREE.Mesh(spikeGeo, sMat);
+          sp.scale.set(0.58 + r * 0.12, 2.2 + r * 0.55, 0.58 + r * 0.12);
           sp.position.set(ox + Math.cos(a) * dist, -1.6, oz + Math.sin(a) * dist);
           sp.rotation.set((Math.random() - 0.5) * 0.35, a, (Math.random() - 0.5) * 0.35);
           spikeGrp.add(sp);
@@ -34150,8 +34705,6 @@ function pveGolemTectonicShatter(actor, target) {
         }
       });
       animeSonicBoom(ox + aim.x * 2, oz + aim.z * 2, aim, 0xff7c18, 2.4, 1.35, 1.25);
-      particleBurst(ox + aim.x * 5, 1.5, oz + aim.z * 5, 0xff881c, 26, 3.4);
-      particleBurst(ox + aim.x * 10, 1.3, oz + aim.z * 10, 0xffcf54, 18, 3.0);
     }
   });
 }
@@ -34160,7 +34713,6 @@ function pveGolemTectonicShatter(actor, target) {
 function pveWyvernLightningDive(actor, target) {
   hold(actor, 0.4);
   if (!headless && world) {
-    // Pre-dive crackling wing arcs
     for (const s of [-1, 1]) {
       pveRealisticLightning(
         { x: actor.x + s * 1.4, y: 1.7, z: actor.z },
@@ -34185,14 +34737,9 @@ function pveWyvernLightningDive(actor, target) {
         if (c >= 2) return;
         counts.set(other, c + 1);
         pveHit(actor, other, "PVE_WYVERN_LIGHTNING_DIVE", 65, "melee", { final: c === 1, series });
-        if (!headless && world) {
-          pveRealisticLightning({ x: other.x - aim.x * 2.2, y: 1.8, z: other.z - aim.z * 2.2 }, { x: other.x, y: 1.1, z: other.z }, { branches: 2, width: 0.18, life: 0.24, segments: 6 });
-          particleBurst(other.x, 1.4, other.z, 0x5ceeff, 14, 2.4);
-        }
       },
       onEnd: () => {
         if (!headless && world) {
-          // Real multi-branch lightning bolt connecting dive origin to endpoint
           pveRealisticLightning({ x: sx, y: 1.45, z: sz }, { x: actor.x, y: 1.35, z: actor.z }, { branches: 4, width: 0.22, life: 0.30, segments: 10, jitter: 0.85 });
           pveGroundLightningSpread(actor.x, actor.z, 2.8);
         }
@@ -34214,21 +34761,23 @@ function pveWyvernChainOrb(actor, target) {
   }
   const shot = {
     a: actor, pveKind: "chainOrb", animeSkill: "PVE_WYVERN_CHAIN_ORB", damageLabel: "체인 오브",
-    x: actor.x, z: actor.z, dx: aim.x, dz: aim.z, r: 1.05, speed: 46, remaining: 42,
-    bouncesLeft: 1, homingTarget: victim, homingTurn: 1.35, damage: 85, specialSource: false, mesh: null, arcAt: t,
+    x: actor.x, z: actor.z, dx: aim.x, dz: aim.z, r: 1.05, speed: 46, remaining: actor.pveHardcore ? 52 : 42,
+    bouncesLeft: actor.pveHardcore ? 2 : 1, homingTarget: victim, homingTurn: 1.35, damage: 85, specialSource: false, mesh: null, arcAt: t,
   };
   if (!headless && world) {
     const g = new THREE.Group();
-    g.add(new THREE.Mesh(new THREE.SphereGeometry(0.58, 16, 12), new THREE.MeshBasicMaterial({ color: 0xf4ffff })));
-    g.add(new THREE.Mesh(new THREE.SphereGeometry(0.98, 16, 12), new THREE.MeshBasicMaterial({ color: 0x3ce8ff, transparent: true, opacity: 0.48, blending: THREE.AdditiveBlending, depthWrite: false })));
-    const ringMat = new THREE.MeshBasicMaterial({ color: 0xaefaff, transparent: true, opacity: 0.88, blending: THREE.AdditiveBlending, depthWrite: false });
-    const arc1 = new THREE.Mesh(new THREE.TorusGeometry(1.06, 0.065, 6, 24), ringMat);
-    arc1.rotation.x = Math.PI / 3;
-    const arc2 = new THREE.Mesh(new THREE.TorusGeometry(0.92, 0.055, 6, 22), ringMat);
-    arc2.rotation.y = Math.PI / 2.5;
-    const arc3 = new THREE.Mesh(new THREE.TorusGeometry(1.18, 0.045, 6, 24), new THREE.MeshBasicMaterial({ color: 0xffe46b, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false }));
-    arc3.rotation.set(Math.PI / 4, Math.PI / 4, 0);
-    g.add(arc1, arc2, arc3);
+    const sGeo = pveUnitGeo("sphere16", () => new THREE.SphereGeometry(1, 16, 12));
+    const core = new THREE.Mesh(sGeo, new THREE.MeshBasicMaterial({ color: 0xf4ffff }));
+    core.scale.setScalar(0.58);
+    const halo = new THREE.Mesh(sGeo, new THREE.MeshBasicMaterial({ color: 0x3ce8ff, transparent: true, opacity: 0.30, depthWrite: false }));
+    halo.scale.setScalar(0.98);
+    const ringGeo = pveUnitGeo("torusOrb", () => new THREE.TorusGeometry(1, 0.055, 6, 24));
+    const ringMat = new THREE.MeshBasicMaterial({ color: 0xaefaff, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false });
+    const arc1 = new THREE.Mesh(ringGeo, ringMat); arc1.rotation.x = Math.PI / 3; arc1.scale.setScalar(1.06);
+    const arc2 = new THREE.Mesh(ringGeo, ringMat); arc2.rotation.y = Math.PI / 2.5; arc2.scale.setScalar(0.92);
+    const arc3 = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: 0xffe46b, transparent: true, opacity: 0.56, depthWrite: false }));
+    arc3.rotation.set(Math.PI / 4, Math.PI / 4, 0); arc3.scale.setScalar(1.18);
+    g.add(core, halo, arc1, arc2, arc3);
     g.userData.rings = [arc1, arc2, arc3];
     shot.mesh = g;
     g.position.set(shot.x, 1.4, shot.z);
@@ -34236,23 +34785,23 @@ function pveWyvernChainOrb(actor, target) {
   }
   shots.push(shot);
 }
-function pveWyvernThunderStorm(actor, target) {
+function pveWyvernThunderStorm(actor, target, _pt, state = pveState) {
+  const st = state?.entities ? state : pveState;
   hold(actor, 0.8);
   actor.pveHoverHeight = 2.6;
   if (!headless && world) {
-    // Storm cloud vortex ring around hovering Volt Wyvern
     const storm = new THREE.Group();
     storm.position.set(actor.x, 3.6, actor.z);
-    const cloud = new THREE.Mesh(new THREE.TorusGeometry(2.6, 0.38, 8, 28), new THREE.MeshBasicMaterial({ color: 0x264866, transparent: true, opacity: 0.62, depthWrite: false }));
-    cloud.rotation.x = Math.PI / 2;
-    const chargeR = new THREE.Mesh(new THREE.TorusGeometry(2.7, 0.1, 6, 28), new THREE.MeshBasicMaterial({ color: 0x58f0ff, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }));
-    chargeR.rotation.x = Math.PI / 2;
+    const cloud = new THREE.Mesh(pveUnitGeo("torusCloud", () => new THREE.TorusGeometry(1, 0.14, 8, 28)), new THREE.MeshBasicMaterial({ color: 0x264866, transparent: true, opacity: 0.56, depthWrite: false }));
+    cloud.rotation.x = Math.PI / 2; cloud.scale.setScalar(2.6);
+    const chargeR = new THREE.Mesh(pveUnitGeo("torusHalo", () => new THREE.TorusGeometry(1, 0.06, 8, 36)), new THREE.MeshBasicMaterial({ color: 0x58f0ff, transparent: true, opacity: 0.74, blending: THREE.AdditiveBlending, depthWrite: false }));
+    chargeR.rotation.x = Math.PI / 2; chargeR.scale.setScalar(2.7);
     storm.add(cloud, chargeR);
     animeEffect(storm, 0.82, "wyvern-storm", p => {
       storm.rotation.y = p * 5.2;
       const f = p < 0.85 ? 1 : (1 - p) / 0.15;
-      cloud.userData.akiCustomOpacity = 0.62 * f; cloud.material.opacity = cloud.userData.akiCustomOpacity;
-      chargeR.userData.akiCustomOpacity = 0.9 * f; chargeR.material.opacity = chargeR.userData.akiCustomOpacity;
+      cloud.userData.akiCustomOpacity = 0.56 * f; cloud.material.opacity = cloud.userData.akiCustomOpacity;
+      chargeR.userData.akiCustomOpacity = 0.74 * f; chargeR.material.opacity = chargeR.userData.akiCustomOpacity;
     });
   }
   schedule(actor, 0.8, () => {
@@ -34260,18 +34809,23 @@ function pveWyvernThunderStorm(actor, target) {
     if (!actor.alive) return;
     const victim = nearest(actor) || target;
     const hitCap = new Map();
+    const maxCap = actor.pveHardcore ? 260 : 220;
+    // Deterministic seeded coordinates for gameplay fairness & reproducibility
     const spots = [
       { x: clampAlchemy(victim ? victim.x : 0, W, 3.5), z: clampAlchemy(victim ? victim.z : 0, H, 3.5) },
       { x: clampAlchemy((victim ? victim.x : 0) + 6.5, W, 3.5), z: clampAlchemy((victim ? victim.z : 0) - 5.2, H, 3.5) },
       { x: clampAlchemy((victim ? victim.x : 0) - 6.5, W, 3.5), z: clampAlchemy((victim ? victim.z : 0) + 5.2, H, 3.5) },
-      { x: clampAlchemy((Math.random() - 0.5) * W * 0.65, W, 3.5), z: clampAlchemy((Math.random() - 0.5) * H * 0.65, H, 3.5) },
+      { x: clampAlchemy((pveRand(st) - 0.5) * W * 0.65, W, 3.5), z: clampAlchemy((pveRand(st) - 0.5) * H * 0.65, H, 3.5) },
     ];
+    if (actor.pveHardcore) {
+      spots.push({ x: clampAlchemy((pveRand(st) - 0.5) * W * 0.65, W, 3.5), z: clampAlchemy((pveRand(st) - 0.5) * H * 0.65, H, 3.5) });
+    }
+    const warnGeo = pveUnitGeo("ringThin32", () => new THREE.RingGeometry(0.86, 1.0, 32));
     for (const sp of spots) {
       if (!headless && world) {
-        const ring = new THREE.Mesh(new THREE.RingGeometry(3.45, 4.0, 32), new THREE.MeshBasicMaterial({ color: 0x58f0ff, transparent: true, opacity: 0.85, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
-        ring.rotation.x = -Math.PI / 2; ring.position.set(sp.x, 0.12, sp.z);
-        animeEffect(ring, 0.5, "wyvern-warn", p => { ring.scale.setScalar(0.82 + 0.18 * Math.sin(p * Math.PI * 4)); ring.userData.akiCustomOpacity = 0.85 * (1 - p * 0.25); });
-        // Descending pre-strike leader ionization arc
+        const ring = new THREE.Mesh(warnGeo, new THREE.MeshBasicMaterial({ color: 0x58f0ff, transparent: true, opacity: 0.72, side: THREE.DoubleSide, depthWrite: false }));
+        ring.rotation.x = -Math.PI / 2; ring.position.set(sp.x, 0.12, sp.z); ring.scale.setScalar(4.0);
+        animeEffect(ring, 0.5, "wyvern-warn", p => { ring.scale.setScalar(4.0 * (0.82 + 0.18 * Math.sin(p * Math.PI * 4))); ring.userData.akiCustomOpacity = 0.72 * (1 - p * 0.25); });
         pveRealisticLightning({ x: sp.x + (Math.random() - 0.5) * 1.4, y: 15, z: sp.z + (Math.random() - 0.5) * 1.4 }, { x: sp.x, y: 2.2, z: sp.z }, { branches: 2, width: 0.08, life: 0.45, segments: 8, jitter: 0.9, glowColor: 0x3298ff });
       }
       schedule(actor, 0.5, () => {
@@ -34280,15 +34834,14 @@ function pveWyvernThunderStorm(actor, target) {
           if (other === actor || !other.alive) continue;
           if (Math.hypot(other.x - sp.x, other.z - sp.z) <= 4.0 + actorRadius(other)) {
             const prev = hitCap.get(other) || 0;
-            const dmg = Math.min(110, 220 - prev);
+            const dmg = Math.min(110, maxCap - prev);
             if (dmg > 0) {
               hitCap.set(other, prev + dmg);
-              pveHit(actor, other, "PVE_WYVERN_THUNDER_STORM", dmg, "ranged", { final: prev + dmg >= 220 });
+              pveHit(actor, other, "PVE_WYVERN_THUNDER_STORM", dmg, "ranged", { final: prev + dmg >= maxCap });
             }
           }
         }
         if (!headless && world) {
-          // Towering multi-branch sky-to-ground lightning bolt + radial ground discharge + scorch
           pveRealisticLightning(
             { x: sp.x + (Math.random() - 0.5) * 2.2, y: 19, z: sp.z + (Math.random() - 0.5) * 2.2 },
             { x: sp.x, y: 0.15, z: sp.z },
@@ -34296,7 +34849,6 @@ function pveWyvernThunderStorm(actor, target) {
           );
           pveGroundLightningSpread(sp.x, sp.z, 4.1);
           fx("ring", sp.x, sp.z, 4.5, 0x54ecff, .36);
-          particleBurst(sp.x, 1.0, sp.z, 0x9cf9ff, 16, 2.8);
         }
       });
     }
@@ -34309,16 +34861,13 @@ function pveReaperScythe(actor, target) {
   const preVictim = nearest(actor) || target;
   const preAim = preVictim ? unit(preVictim.x - actor.x, preVictim.z - actor.z) : { x: actor.dx, z: actor.dz };
   if (!headless && world) {
-    // Ominous crimson draw + subtle 140° threat arc telegraph
-    const sweep = (140 * Math.PI) / 180;
     const arc = new THREE.Mesh(
-      new THREE.RingGeometry(6.55, 7.05, 28, 1, -sweep / 2, sweep),
-      new THREE.MeshBasicMaterial({ color: 0xd81438, transparent: true, opacity: 0.58, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }),
+      pveUnitGeo("arc140", () => new THREE.RingGeometry(0.93, 1.0, 28, 1, -(70 * Math.PI) / 180, (140 * Math.PI) / 180)),
+      new THREE.MeshBasicMaterial({ color: 0xd81438, transparent: true, opacity: 0.48, side: THREE.DoubleSide, depthWrite: false }),
     );
     arc.rotation.set(-Math.PI / 2, 0, -Math.atan2(preAim.z, preAim.x));
-    arc.position.set(actor.x, 0.1, actor.z);
-    animeEffect(arc, 0.44, "reaper-warn", p => { arc.userData.akiCustomOpacity = (0.35 + 0.42 * p) * (1 - p * 0.2); arc.material.opacity = arc.userData.akiCustomOpacity; });
-    particleBurst(actor.x, 1.3, actor.z, 0xb80c2c, 10, 1.6);
+    arc.position.set(actor.x, 0.1, actor.z); arc.scale.setScalar(7.05);
+    animeEffect(arc, 0.44, "reaper-warn", p => { arc.userData.akiCustomOpacity = (0.30 + 0.34 * p) * (1 - p * 0.2); arc.material.opacity = arc.userData.akiCustomOpacity; });
   }
   schedule(actor, 0.45, () => {
     if (!actor.alive) return;
@@ -34327,21 +34876,20 @@ function pveReaperScythe(actor, target) {
     defenseFacing(actor, aim);
     actor.pveSwingUntil = t + 0.34;
     const ox = actor.x, oz = actor.z;
+    const hc = !!actor.pveHardcore;
     for (const other of actors) {
       if (other === actor || !other.alive) continue;
       if (Math.hypot(other.x - ox, other.z - oz) > 7.0 + actorRadius(other)) continue;
       const toO = unit(other.x - ox, other.z - oz);
       if (toO.x * aim.x + toO.z * aim.z >= Math.cos((70 * Math.PI) / 180)) {
         const entry = pveHit(actor, other, "PVE_REAPER_SCYTHE", 105, "melee");
-        if (entry) entry.magmaBurn = { a: actor, duration: 3, damage: 8, banner: "PVE_REAPER_SCYTHE", specialSource: false };
+        if (entry) entry.magmaBurn = { a: actor, duration: hc ? 4 : 3, damage: hc ? 11 : 8, banner: "PVE_REAPER_SCYTHE", specialSource: false };
       }
     }
     if (!headless && world) {
-      // Double-stacked menacing 4-layer scythe crescent blade wave
       pveReaperBladeWave({ x: ox, z: oz }, aim, 7.25, Math.PI * 0.40, { thickness: 2.15, tilt: 0.16, y: 1.32, life: 0.30, dirSign: 1 });
       pveReaperBladeWave({ x: ox, z: oz }, aim, 6.25, Math.PI * 0.36, { thickness: 1.35, tilt: -0.14, y: 1.05, life: 0.24, dirSign: 1, color: 0x9c0622, hot: 0xff284e });
       animeSonicBoom(ox + aim.x * 1.4, oz + aim.z * 1.4, aim, 0xe81e42, 1.5, 1.3, 1.1);
-      particleBurst(ox + aim.x * 3.8, 1.35, oz + aim.z * 3.8, 0xf2244a, 20, 2.8);
     }
   });
 }
@@ -34350,15 +34898,14 @@ function pveReaperShadowLeap(actor, target) {
   actor.pveInvulnUntil = t + 0.4;
   actor.pveShadowVanishUntil = t + 0.4;
   if (!headless && world) {
-    // Collapsing dark shadow vortex on vanish (no running stretch per BCF teleport rule)
     animeGhost(actor, actor.x, actor.z, 0x7a0a22, 0.36, 0.5);
     const vtx = new THREE.Mesh(
-      new THREE.RingGeometry(0.4, 2.2, 24),
-      new THREE.MeshBasicMaterial({ color: 0x8c0c26, transparent: true, opacity: 0.78, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }),
+      pveUnitGeo("ringVtx", () => new THREE.RingGeometry(0.18, 1.0, 24)),
+      new THREE.MeshBasicMaterial({ color: 0x8c0c26, transparent: true, opacity: 0.62, side: THREE.DoubleSide, depthWrite: false }),
     );
     vtx.rotation.x = -Math.PI / 2; vtx.position.set(actor.x, 0.15, actor.z);
-    animeEffect(vtx, 0.38, "reaper-vanish", p => { vtx.scale.setScalar(1.2 - p * 1.05); vtx.rotation.z = p * 5; vtx.userData.akiCustomOpacity = 0.78 * (1 - p); });
-    particleBurst(actor.x, 1.2, actor.z, 0x920e28, 16, 2.2);
+    animeEffect(vtx, 0.38, "reaper-vanish", p => { vtx.scale.setScalar(2.2 * (1.2 - p * 1.05)); vtx.rotation.z = p * 5; vtx.userData.akiCustomOpacity = 0.62 * (1 - p); });
+    particleBurst(actor.x, 1.2, actor.z, 0x920e28, 12, 2.0);
   }
   schedule(actor, 0.4, () => {
     if (!actor.alive) return;
@@ -34373,24 +34920,23 @@ function pveReaperShadowLeap(actor, target) {
     pveHit(actor, victim, "PVE_REAPER_SHADOW_LEAP", 90, "melee");
     victim.rootUntil = Math.max(victim.rootUntil || 0, t + 0.6);
     if (!headless && world) {
-      // Crossed X menacing scythe ambush cleave + dark chain snare ring around rooted target
       pveReaperBladeWave({ x: behindX, z: behindZ }, aim, 5.1, Math.PI * 0.34, { thickness: 1.7, tilt: 0.34, y: 1.38, life: 0.25, dirSign: 1 });
       pveReaperBladeWave({ x: behindX, z: behindZ }, aim, 4.7, Math.PI * 0.32, { thickness: 1.4, tilt: -0.34, y: 1.15, life: 0.25, dirSign: -1, color: 0xb00a28 });
       const snare = new THREE.Group();
       snare.position.set(victim.x, 0.9, victim.z);
-      const chain1 = new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.08, 6, 24), new THREE.MeshBasicMaterial({ color: 0x2a0612, transparent: true, opacity: 0.88, depthWrite: false }));
-      chain1.rotation.x = Math.PI / 2.2;
-      const chain2 = new THREE.Mesh(new THREE.TorusGeometry(1.62, 0.05, 6, 24), new THREE.MeshBasicMaterial({ color: 0xff2c52, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }));
-      chain2.rotation.set(Math.PI / 2.6, 0.4, 0);
+      const chainGeo = pveUnitGeo("torusSnare", () => new THREE.TorusGeometry(1, 0.05, 6, 24));
+      const chain1 = new THREE.Mesh(chainGeo, new THREE.MeshBasicMaterial({ color: 0x2a0612, transparent: true, opacity: 0.85, depthWrite: false }));
+      chain1.rotation.x = Math.PI / 2.2; chain1.scale.setScalar(1.55);
+      const chain2 = new THREE.Mesh(chainGeo, new THREE.MeshBasicMaterial({ color: 0xff2c52, transparent: true, opacity: 0.76, blending: THREE.AdditiveBlending, depthWrite: false }));
+      chain2.rotation.set(Math.PI / 2.6, 0.4, 0); chain2.scale.setScalar(1.62);
       snare.add(chain1, chain2);
       animeEffect(snare, 0.6, "reaper-snare", p => {
         if (victim.alive) snare.position.set(victim.x, 0.9, victim.z);
         snare.rotation.y = p * 5.5;
         const f = p < 0.75 ? 1 : (1 - p) / 0.25;
-        chain1.userData.akiCustomOpacity = 0.88 * f; chain1.material.opacity = chain1.userData.akiCustomOpacity;
-        chain2.userData.akiCustomOpacity = 0.90 * f; chain2.material.opacity = chain2.userData.akiCustomOpacity;
+        chain1.userData.akiCustomOpacity = 0.85 * f; chain1.material.opacity = chain1.userData.akiCustomOpacity;
+        chain2.userData.akiCustomOpacity = 0.76 * f; chain2.material.opacity = chain2.userData.akiCustomOpacity;
       });
-      particleBurst(victim.x, 1.3, victim.z, 0xf2244a, 18, 2.4);
     }
   });
 }
@@ -34403,28 +34949,30 @@ function pveReaperBloodEclipse(actor, target) {
     const dom = new THREE.Group();
     dom.position.set(cx, 0.08, cz);
     const seal = new THREE.Mesh(
-      new THREE.CircleGeometry(6.0, 40),
-      new THREE.MeshBasicMaterial({ map: pveEclipseSealTexture() || null, color: 0xffffff, transparent: true, opacity: 0.84, side: THREE.DoubleSide, depthWrite: false }),
+      pveUnitGeo("circle40", () => new THREE.CircleGeometry(1, 40)),
+      new THREE.MeshBasicMaterial({ map: pveEclipseSealTexture() || null, color: 0xffffff, transparent: true, opacity: 0.78, side: THREE.DoubleSide, depthWrite: false }),
     );
-    seal.rotation.x = -Math.PI / 2;
-    const outerRing = new THREE.Mesh(new THREE.RingGeometry(5.65, 6.08, 40), new THREE.MeshBasicMaterial({ color: 0xff3256, transparent: true, opacity: 0.92, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
-    outerRing.rotation.x = -Math.PI / 2; outerRing.position.y = 0.04;
-    const innerRing = new THREE.Mesh(new THREE.RingGeometry(3.2, 3.42, 32), new THREE.MeshBasicMaterial({ color: 0xffbcc8, transparent: true, opacity: 0.72, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
-    innerRing.rotation.x = -Math.PI / 2; innerRing.position.y = 0.05;
+    seal.rotation.x = -Math.PI / 2; seal.scale.setScalar(6.0);
+    const outerRing = new THREE.Mesh(pveUnitGeo("ringWell", () => new THREE.RingGeometry(0.93, 1.0, 40)), new THREE.MeshBasicMaterial({ color: 0xff3256, transparent: true, opacity: 0.70, side: THREE.DoubleSide, depthWrite: false }));
+    outerRing.rotation.x = -Math.PI / 2; outerRing.position.y = 0.04; outerRing.scale.setScalar(6.08);
+    const innerRing = new THREE.Mesh(pveUnitGeo("ringThin32", () => new THREE.RingGeometry(0.93, 1.0, 32)), new THREE.MeshBasicMaterial({ color: 0xffbcc8, transparent: true, opacity: 0.56, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+    innerRing.rotation.x = -Math.PI / 2; innerRing.position.y = 0.05; innerRing.scale.setScalar(3.42);
     dom.add(seal, outerRing, innerRing);
     animeEffect(dom, 1.55, "reaper-eclipse", p => {
       const f = p < 0.78 ? 1 : (1 - p) / 0.22;
       seal.rotation.z = p * 1.4;
       outerRing.rotation.z = -p * 3.8;
       innerRing.rotation.z = p * 5.2;
-      seal.userData.akiCustomOpacity = 0.84 * f; seal.material.opacity = seal.userData.akiCustomOpacity;
-      outerRing.userData.akiCustomOpacity = 0.92 * f; outerRing.material.opacity = outerRing.userData.akiCustomOpacity;
-      innerRing.userData.akiCustomOpacity = 0.72 * f; innerRing.material.opacity = innerRing.userData.akiCustomOpacity;
+      seal.userData.akiCustomOpacity = 0.78 * f; seal.material.opacity = seal.userData.akiCustomOpacity;
+      outerRing.userData.akiCustomOpacity = 0.70 * f; outerRing.material.opacity = outerRing.userData.akiCustomOpacity;
+      innerRing.userData.akiCustomOpacity = 0.56 * f; innerRing.material.opacity = innerRing.userData.akiCustomOpacity;
     });
   }
   const hitCap = new Map();
   const series = {};
-  for (let i = 0; i < 3; i++) {
+  const slashes = actor.pveHardcore ? 4 : 3;
+  const maxCap = actor.pveHardcore ? 265 : 230;
+  for (let i = 0; i < slashes; i++) {
     schedule(actor, 0.9 + i * 0.16, () => {
       if (!actor.alive) return;
       actor.pveSwingUntil = t + 0.28;
@@ -34432,32 +34980,28 @@ function pveReaperBloodEclipse(actor, target) {
         if (other === actor || !other.alive) continue;
         if (Math.hypot(other.x - cx, other.z - cz) <= 6.0 + actorRadius(other)) {
           const prev = hitCap.get(other) || 0;
-          const dmg = Math.min(85, 230 - prev);
+          const dmg = Math.min(85, maxCap - prev);
           if (dmg > 0) {
             hitCap.set(other, prev + dmg);
-            pveHit(actor, other, "PVE_REAPER_BLOOD_ECLIPSE", dmg, "melee", { final: i === 2, series });
+            pveHit(actor, other, "PVE_REAPER_BLOOD_ECLIPSE", dmg, "melee", { final: i === slashes - 1, series });
           }
         }
       }
       if (!headless && world) {
-        // Replace bare bars with towering, menacing 3D crescent scythe waves tearing across the eclipse seal
-        const ang = (i * Math.PI) / 3 + 0.35;
+        const ang = (i * Math.PI) / slashes + 0.35;
         const d1 = { x: Math.cos(ang), z: Math.sin(ang) };
         const d2 = { x: -d1.x, z: -d1.z };
         const dirSign = i % 2 === 0 ? 1 : -1;
+        const isLast = i === slashes - 1;
         pveReaperBladeWave({ x: cx - d1.x * 1.4, z: cz - d1.z * 1.4 }, d1, 6.4, Math.PI * 0.44, {
-          thickness: i === 2 ? 2.4 : 1.9, tilt: 0.28 * dirSign, y: 1.35 + i * 0.12, life: 0.30, dirSign,
-          color: i === 2 ? 0xff1c46 : 0xd80e34, hot: i === 2 ? 0xffa6b8 : 0xff3b5c,
+          thickness: isLast ? 2.4 : 1.9, tilt: 0.28 * dirSign, y: 1.35 + i * 0.1, life: 0.30, dirSign,
+          color: isLast ? 0xff1c46 : 0xd80e34, hot: isLast ? 0xffa6b8 : 0xff3b5c,
         });
         pveReaperBladeWave({ x: cx - d2.x * 1.4, z: cz - d2.z * 1.4 }, d2, 6.2, Math.PI * 0.42, {
-          thickness: i === 2 ? 2.2 : 1.7, tilt: -0.28 * dirSign, y: 1.2, life: 0.28, dirSign: -dirSign,
+          thickness: isLast ? 2.2 : 1.7, tilt: -0.28 * dirSign, y: 1.2, life: 0.28, dirSign: -dirSign,
           color: 0xa40624, hot: 0xff3b5c,
         });
-        if (i === 2) {
-          fx("ring", cx, cz, 6.4, 0xff284e, .44);
-          particleBurst(cx, 1.5, cz, 0xffd0da, 16, 3.0);
-        }
-        particleBurst(cx, 1.4, cz, 0xff2448, 18, 2.8);
+        if (isLast) fx("ring", cx, cz, 6.4, 0xff284e, .44);
       }
     });
   }
@@ -34471,12 +35015,15 @@ function pveAstralVoidLance(actor, target) {
   const maxTotal = p2 ? 180 : 140;
   const cap = new Map();
   if (!headless && world) {
-    // Summoning constellation ring behind Astral Overlord during 0.5s windup
-    const halo = new THREE.Mesh(new THREE.RingGeometry(2.1, 2.55, 32), new THREE.MeshBasicMaterial({ color: p2 ? 0xffe48a : 0xd478ff, transparent: true, opacity: 0.82, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+    const halo = new THREE.Mesh(pveUnitGeo("ringThin32", () => new THREE.RingGeometry(0.84, 1.0, 32)), new THREE.MeshBasicMaterial({ color: p2 ? 0xffe48a : 0xd478ff, transparent: true, opacity: 0.64, side: THREE.DoubleSide, depthWrite: false }));
     halo.position.set(actor.x, 1.75, actor.z);
     halo.rotation.x = Math.PI / 2;
-    animeEffect(halo, 0.52, "astral-warn", p => { halo.position.set(actor.x, 1.75, actor.z); halo.rotation.z = p * 4.5; halo.scale.setScalar(0.65 + 0.45 * p); halo.userData.akiCustomOpacity = 0.82 * (1 - p * 0.3); });
+    animeEffect(halo, 0.52, "astral-warn", p => { halo.position.set(actor.x, 1.75, actor.z); halo.rotation.z = p * 4.5; halo.scale.setScalar(2.55 * (0.65 + 0.45 * p)); halo.userData.akiCustomOpacity = 0.64 * (1 - p * 0.3); });
   }
+  const shaftGeo = pveUnitGeo("lanceShaft", () => new THREE.CylinderGeometry(0.055, 0.08, 2.0, 6));
+  const guardGeo = pveUnitGeo("octa024", () => new THREE.OctahedronGeometry(0.24, 0));
+  const tipGeo = pveUnitGeo("lanceTip", () => new THREE.ConeGeometry(0.26, 1.35, 4));
+  const coreGeo = pveUnitGeo("lanceCore", () => new THREE.ConeGeometry(0.11, 1.15, 4));
   for (let i = 0; i < count; i++) {
     schedule(actor, 0.5 + i * 0.11, () => {
       if (!actor.alive) return;
@@ -34494,13 +35041,13 @@ function pveAstralVoidLance(actor, target) {
       if (!headless && world) {
         animeSonicBoom(actor.x + dir.x * 1.1, actor.z + dir.z * 1.1, dir, p2 ? 0xffe48a : 0xd878ff, 0.95, 1.5, 0.9);
         const g = new THREE.Group();
-        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.08, 2.0, 6), new THREE.MeshBasicMaterial({ color: 0xf4c85a }));
+        const shaft = new THREE.Mesh(shaftGeo, new THREE.MeshBasicMaterial({ color: 0xf4c85a }));
         shaft.rotation.x = Math.PI / 2;
-        const guard = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 0), new THREE.MeshBasicMaterial({ color: 0xffe48a }));
+        const guard = new THREE.Mesh(guardGeo, new THREE.MeshBasicMaterial({ color: 0xffe48a }));
         guard.position.z = 0.55; guard.scale.set(1.4, 0.7, 0.8);
-        const tip = new THREE.Mesh(new THREE.ConeGeometry(0.26, 1.35, 4), new THREE.MeshBasicMaterial({ color: 0xe672ff, transparent: true, opacity: 0.94, blending: THREE.AdditiveBlending }));
+        const tip = new THREE.Mesh(tipGeo, new THREE.MeshBasicMaterial({ color: 0xe672ff, transparent: true, opacity: 0.72, depthWrite: false }));
         tip.rotation.x = Math.PI / 2; tip.position.z = 1.25;
-        const tipCore = new THREE.Mesh(new THREE.ConeGeometry(0.11, 1.15, 4), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.96, blending: THREE.AdditiveBlending }));
+        const tipCore = new THREE.Mesh(coreGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.94, blending: THREE.AdditiveBlending }));
         tipCore.rotation.x = Math.PI / 2; tipCore.position.z = 1.25;
         g.add(shaft, guard, tip, tipCore);
         shot.mesh = g;
@@ -34512,37 +35059,38 @@ function pveAstralVoidLance(actor, target) {
     });
   }
 }
-function pveAstralGravityCollapse(actor, target) {
+function pveAstralGravityCollapse(actor, target, _pt, state = pveState) {
+  const st = state?.entities ? state : pveState;
   const p2 = !!actor.pvePhase2;
-  const rad = p2 ? 6.0 : 5.0;
+  const hc = !!actor.pveHardcore;
+  const rad = (p2 ? 6.0 : 5.0) + (hc ? 0.8 : 0);
   const dmg = p2 ? 130 : 105;
   const victim = nearest(actor) || target;
   const gx = clampAlchemy(victim ? victim.x : actor.x + actor.dx * 8, W, rad * 0.6);
   const gz = clampAlchemy(victim ? victim.z : actor.z + actor.dz * 8, H, rad * 0.6);
   if (!headless && world) {
-    // Inward-collapsing gravitational lensing telegraph
     const wg = new THREE.Group();
     wg.position.set(gx, 0.1, gz);
-    const outer = new THREE.Mesh(new THREE.RingGeometry(rad - 0.38, rad, 40), new THREE.MeshBasicMaterial({ color: 0xc268ff, transparent: true, opacity: 0.82, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
-    outer.rotation.x = -Math.PI / 2;
-    const collapse = new THREE.Mesh(new THREE.RingGeometry(0.86, 1.0, 32), new THREE.MeshBasicMaterial({ color: 0xffe48a, transparent: true, opacity: 0.86, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+    const outer = new THREE.Mesh(pveUnitGeo("ringWell", () => new THREE.RingGeometry(0.93, 1.0, 40)), new THREE.MeshBasicMaterial({ color: 0xc268ff, transparent: true, opacity: 0.64, side: THREE.DoubleSide, depthWrite: false }));
+    outer.rotation.x = -Math.PI / 2; outer.scale.setScalar(rad);
+    const collapse = new THREE.Mesh(pveUnitGeo("ringThin32", () => new THREE.RingGeometry(0.86, 1.0, 32)), new THREE.MeshBasicMaterial({ color: 0xffe48a, transparent: true, opacity: 0.74, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
     collapse.rotation.x = -Math.PI / 2; collapse.position.y = 0.03;
     wg.add(outer, collapse);
     animeEffect(wg, 0.7, "astral-warn", p => {
       collapse.scale.setScalar(rad * (1.05 - p * 0.88));
-      outer.userData.akiCustomOpacity = 0.82 * (0.6 + 0.4 * p);
-      collapse.userData.akiCustomOpacity = 0.86 * (1 - p * 0.2);
+      outer.userData.akiCustomOpacity = 0.64 * (0.6 + 0.4 * p);
+      collapse.userData.akiCustomOpacity = 0.74 * (1 - p * 0.2);
     });
   }
   schedule(actor, 0.7, () => {
     if (!actor.alive) return;
     let mesh = null;
     if (!headless && world) {
-      mesh = pveBlackHoleMesh(rad, p2);
+      mesh = pveBlackHoleMesh(rad, p2 || hc);
       mesh.position.set(gx, 0.04, gz);
       world.add(mesh);
     }
-    pveEntities.push({ kind: "gravityWell", owner: actor, x: gx, z: gz, r: rad, damage: dmg, bornAt: t, until: t + 2.5, mesh });
+    st.entities.push({ kind: "gravityWell", owner: actor, x: gx, z: gz, r: rad, pullSpeed: hc ? 19 : 16, damage: dmg, bornAt: t, until: t + 2.5, mesh });
   });
 }
 function pveAstralSupernovaBeam(owner, origin, dir, dmg, isFinal) {
@@ -34561,12 +35109,14 @@ function pveAstralSupernovaBeam(owner, origin, dir, dmg, isFinal) {
     g.position.set(origin.x, 1.5, origin.z);
     g.rotation.y = Math.atan2(dir.x, dir.z);
     const layers = [];
-    for (const [r, col, op] of [[2.55, 0xa848ff, 0.28], [1.68, 0xffd254, 0.66], [0.76, 0xffffff, 0.96]]) {
-      const m = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.85, r, len, 14, 1, true), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+    const cylGeo = pveUnitGeo("beamCyl", () => new THREE.CylinderGeometry(0.85, 1, 1, 14, 1, true));
+    // Softened outer glow (NormalBlending) + crisp radiant core (Additive) to prevent additive whiteout
+    for (const [r, col, op, add] of [[2.55, 0xa848ff, 0.20, false], [1.62, 0xffd254, 0.46, false], [0.74, 0xffffff, 0.92, true]]) {
+      const m = new THREE.Mesh(cylGeo, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op, side: THREE.DoubleSide, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending, depthWrite: false }));
       m.rotation.x = Math.PI / 2; m.position.z = len * 0.5;
-      g.add(m); layers.push({ m, op });
+      m.scale.set(r, len, r);
+      g.add(m); layers.push({ m, op, baseR: r, isBeam: true });
     }
-    // Helical cosmic plasma streamers coiling around each supernova beam
     const streamers = new THREE.Group();
     g.add(streamers);
     const sCount = mobileGraphics() ? 2 : 4;
@@ -34582,22 +35132,24 @@ function pveAstralSupernovaBeam(owner, origin, dir, dmg, isFinal) {
       const sGeo = new THREE.BufferGeometry();
       sGeo.setAttribute("position", new THREE.Float32BufferAttribute(verts, 3));
       sGeo.setIndex(idx);
-      const op = i % 2 ? 0.56 : 0.72;
+      const op = i % 2 ? 0.36 : 0.48;
       const sm = new THREE.Mesh(sGeo, new THREE.MeshBasicMaterial({ color: i % 2 ? 0xd270ff : 0xffe48a, transparent: true, opacity: op, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
       streamers.add(sm);
       layers.push({ m: sm, op });
     }
-    const muzzle = new THREE.Mesh(new THREE.SphereGeometry(2.1, 14, 10), new THREE.MeshBasicMaterial({ color: 0xfff4cc, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false }));
-    g.add(muzzle); layers.push({ m: muzzle, op: 0.85 });
+    const muzzle = new THREE.Mesh(pveUnitGeo("sphere16", () => new THREE.SphereGeometry(1, 16, 12)), new THREE.MeshBasicMaterial({ color: 0xfff4cc, transparent: true, opacity: 0.68, blending: THREE.AdditiveBlending, depthWrite: false }));
+    muzzle.scale.setScalar(2.1);
+    g.add(muzzle); layers.push({ m: muzzle, op: 0.68, isMuzzle: true });
     animeSonicBoom(origin.x + dir.x * 1.4, origin.z + dir.z * 1.4, dir, 0xffe072, 2.2, 1.5, 1.2);
     animeEffect(g, 0.56, "astral-beam", p => {
       const f = (1 - p) ** 1.3;
       streamers.rotation.z = p * 6.2;
-      for (const { m, op } of layers) {
-        if (m !== muzzle) m.scale.set(1 - p * 0.24, 1, 1 - p * 0.24);
-        else m.scale.setScalar(1 + p * 0.6);
-        m.userData.akiCustomOpacity = op * f;
-        m.material.opacity = op * f;
+      for (const l of layers) {
+        if (l.isBeam) l.m.scale.set(l.baseR * (1 - p * 0.24), len, l.baseR * (1 - p * 0.24));
+        else if (l.isMuzzle) l.m.scale.setScalar(2.1 * (1 + p * 0.55));
+        else l.m.scale.set(1 - p * 0.24, 1, 1 - p * 0.24);
+        l.m.userData.akiCustomOpacity = l.op * f;
+        l.m.material.opacity = l.op * f;
       }
     });
     spawnSinsBeamCss(origin, dir, len, 1.5, 4.8, "pve-supernova-css", 540);
@@ -34605,25 +35157,25 @@ function pveAstralSupernovaBeam(owner, origin, dir, dmg, isFinal) {
 }
 function pveAstralSupernova(actor) {
   hold(actor, 1.2);
+  const fireDiagFollowup = !!(actor.pvePhase2 || actor.pveHardcore);
   if (!headless && world) {
-    // Critical stellar core compression + 4-way (P2: 8-way) celestial sightlines
     const core = new THREE.Group();
     core.position.set(actor.x, 1.75, actor.z);
-    const orb = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 12), new THREE.MeshBasicMaterial({ color: 0xffe89c, transparent: true, opacity: 0.82, blending: THREE.AdditiveBlending, depthWrite: false }));
-    const halo = new THREE.Mesh(new THREE.TorusGeometry(2.8, 0.08, 8, 36), new THREE.MeshBasicMaterial({ color: 0xd878ff, transparent: true, opacity: 0.86, blending: THREE.AdditiveBlending, depthWrite: false }));
-    halo.rotation.x = Math.PI / 2;
+    const orb = new THREE.Mesh(pveUnitGeo("sphere16", () => new THREE.SphereGeometry(1, 16, 12)), new THREE.MeshBasicMaterial({ color: 0xffe89c, transparent: true, opacity: 0.68, blending: THREE.AdditiveBlending, depthWrite: false }));
+    const halo = new THREE.Mesh(pveUnitGeo("torusHalo", () => new THREE.TorusGeometry(1, 0.06, 8, 36)), new THREE.MeshBasicMaterial({ color: 0xd878ff, transparent: true, opacity: 0.72, depthWrite: false }));
+    halo.rotation.x = Math.PI / 2; halo.scale.setScalar(2.8);
     core.add(orb, halo);
     animeEffect(core, 1.2, "astral-charge", p => {
       const pinch = p < 0.85 ? 0.5 + 1.45 * p : 1.95 * (1 - (p - 0.85) / 0.15 * 0.7);
       orb.scale.setScalar(pinch);
-      halo.scale.setScalar(1.3 - p * 0.95);
+      halo.scale.setScalar(2.8 * (1.3 - p * 0.95));
       halo.rotation.z = p * 7.5;
     });
-    const angles = actor.pvePhase2 ? [0, 1, 2, 3, 4, 5, 6, 7].map(k => (k * Math.PI) / 4) : [0, 1, 2, 3].map(k => (k * Math.PI) / 2);
-    for (let i = 0; i < angles.length; i++) {
-      const d = { x: Math.cos(angles[i]), z: Math.sin(angles[i]) };
+    for (let k = 0; k < 4; k++) {
+      const a = (k * Math.PI) / 2;
+      const d = { x: Math.cos(a), z: Math.sin(a) };
       const reach = boundedTravel({ x: actor.x, z: actor.z }, d, Math.hypot(W, H), 0);
-      defenseLine({ x: actor.x, z: actor.z }, d, reach, 2.1, 0.14, 1.18, i % 2 ? 0xd478ff : 0xffe072);
+      defenseLine({ x: actor.x, z: actor.z }, d, reach, 2.1, 0.14, 1.18, 0xffe072);
     }
   }
   schedule(actor, 1.2, () => {
@@ -34637,10 +35189,20 @@ function pveAstralSupernova(actor) {
       for (const d of dirs) pveAstralSupernovaBeam(actor, origin, d, dmg, isFinal);
     };
     fireCross(0, 260, true);
-    if (actor.pvePhase2) {
+    if (fireDiagFollowup) {
+      // Explicit 0.45s diagonal X-cross sightline telegraph so player can read & dodge follow-up
+      if (!headless && world) {
+        for (let k = 0; k < 4; k++) {
+          const a = Math.PI / 4 + (k * Math.PI) / 2;
+          const d = { x: Math.cos(a), z: Math.sin(a) };
+          const reach = boundedTravel(origin, d, Math.hypot(W, H), 0);
+          defenseLine(origin, d, reach, 2.1, 0.16, 0.44, 0xd478ff);
+        }
+      }
+      const diagDmg = actor.pveHardcore && actor.pvePhase2 ? 150 : 120;
       schedule(actor, 0.45, () => {
         if (!actor.alive) return;
-        fireCross(Math.PI / 4, 120, false);
+        fireCross(Math.PI / 4, diagDmg, false);
       });
     }
   });
@@ -34664,7 +35226,6 @@ function advancePveShot(shot, dt) {
   const move = Math.min(shot.remaining, shot.speed * dt);
   shot.x += shot.dx * move; shot.z += shot.dz * move;
   shot.remaining -= move;
-  // BCF Stage 1 flight mesh trail + boss-specific flying particle accents
   if (!headless && world && ANIME_FLIGHT_STYLES[shot.animeSkill]) {
     animeTrailSegment({ x: ox, y: 1.38, z: oz }, { x: shot.x, y: 1.38, z: shot.z }, ANIME_FLIGHT_STYLES[shot.animeSkill], false, animeVfxAppearance(owner, shot.animeSkill));
     if (shot.pveKind === "slimeGlob" && t - (shot.sprayAt || 0) >= 0.08) {
@@ -34676,7 +35237,6 @@ function advancePveShot(shot, dt) {
       pveRealisticLightning({ x: shot.x, y: 1.4, z: shot.z }, { x: shot.x + Math.cos(ra) * 1.9, y: 1.4 + (Math.random() - 0.5) * 1.2, z: shot.z + Math.sin(ra) * 1.9 }, { branches: 1, width: 0.10, life: 0.12, segments: 4, jitter: 0.4 });
     }
   }
-  // Wall bounce for Volt Wyvern Chain Orb (1 bounce allowed)
   if (shot.pveKind === "chainOrb" && shot.bouncesLeft > 0) {
     let bounced = false;
     if (Math.abs(shot.x) > W / 2 - shot.r) { shot.x = clampAlchemy(shot.x, W, shot.r); shot.dx = -shot.dx; bounced = true; }
@@ -34686,7 +35246,7 @@ function advancePveShot(shot, dt) {
       if (!headless && world) {
         pveGroundLightningSpread(shot.x, shot.z, 3.2);
         animeSonicBoom(shot.x, shot.z, { x: shot.dx, z: shot.dz }, 0x4eeeff, 1.45, 1.4, 1.1);
-        particleBurst(shot.x, 1.4, shot.z, 0x8ef8ff, 14, 2.2);
+        particleBurst(shot.x, 1.4, shot.z, 0x8ef8ff, 12, 2.0);
       }
     }
   }
@@ -34697,13 +35257,8 @@ function advancePveShot(shot, dt) {
     if (shot.pveKind === "slimeGlob") {
       pveHit(owner, victim, "PVE_SLIME_BARRAGE", shot.damage, "ranged");
       victim.pveSlimeSlowUntil = Math.max(victim.pveSlimeSlowUntil || 0, t + 2.0);
-      if (!headless && world) pveWaterSpray(victim.x, 1.2, victim.z, 12, 2.4, 4.2, 0x52f8ee);
     } else if (shot.pveKind === "chainOrb") {
       pveHit(owner, victim, "PVE_WYVERN_CHAIN_ORB", shot.damage, "ranged");
-      if (!headless && world) {
-        pveGroundLightningSpread(victim.x, victim.z, 3.0);
-        particleBurst(victim.x, 1.35, victim.z, 0x8ef8ff, 14, 2.2);
-      }
     } else if (shot.pveKind === "voidLance") {
       const prev = shot.cap.get(victim) || 0;
       const dealt = Math.min(shot.damage, shot.capMax - prev);
@@ -34711,7 +35266,6 @@ function advancePveShot(shot, dt) {
         shot.cap.set(victim, prev + dealt);
         pveHit(owner, victim, "PVE_ASTRAL_VOID_LANCE", dealt, "ranged");
       }
-      if (!headless && world) particleBurst(victim.x, 1.35, victim.z, 0xd878ff, 12, 2.2);
     }
     removeMesh(shot.mesh);
     return false;
@@ -34730,8 +35284,8 @@ function advancePveShot(shot, dt) {
   return true;
 }
 
-function updatePveSystems(dt) {
-  pveEntities = pveEntities.filter(ent => {
+function updatePveSystems(dt, state = pveState) {
+  state.entities = state.entities.filter(ent => {
     if (!ent.owner?.alive) { ent.flash?.remove(); removeMesh(ent.mesh); return false; }
     if (ent.kind === "miniSlime") {
       if (ent.until <= t + 1e-8) {
@@ -34776,10 +35330,9 @@ function updatePveSystems(dt) {
         if (Math.hypot(other.x - ent.x, other.z - ent.z) <= ent.r + actorRadius(other)) {
           ent.hit.add(other);
           pveHit(ent.owner, other, "PVE_SLIME_KING_SPLASH", 50, "ranged");
-          if (!headless && world) pveWaterSpray(other.x, 0.7, other.z, 10, 2.2, 4.0, 0x56f8ee);
         }
       }
-      if (!headless && world && t - (ent.sprayAt || 0) >= 0.22) {
+      if (!headless && world && t - (ent.sprayAt || 0) >= 0.24) {
         ent.sprayAt = t;
         const a = Math.random() * Math.PI * 2, d = 0.8 + Math.random() * (ent.r - 1.0);
         pveWaterSpray(ent.x + Math.cos(a) * d, 0.2, ent.z + Math.sin(a) * d, 3, 1.2, 3.0, 0x76fff6);
@@ -34824,13 +35377,14 @@ function updatePveSystems(dt) {
       return true;
     }
     if (ent.kind === "gravityWell") {
+      const pullSpeed = ent.pullSpeed || 16;
       for (const other of actors) {
         if (other === ent.owner || !other.alive || opmPhasing(other) || milioPhasing(other)) continue;
         const d = Math.hypot(ent.x - other.x, ent.z - other.z);
         if (d > 0.25 && d <= ent.r + actorRadius(other)) {
           const pull = unit(ent.x - other.x, ent.z - other.z);
-          other.x = clampAlchemy(other.x + pull.x * 16 * dt, W, actorRadius(other));
-          other.z = clampAlchemy(other.z + pull.z * 16 * dt, H, actorRadius(other));
+          other.x = clampAlchemy(other.x + pull.x * pullSpeed * dt, W, actorRadius(other));
+          other.z = clampAlchemy(other.z + pull.z * pullSpeed * dt, H, actorRadius(other));
         }
       }
       if (ent.mesh?.userData?.bh) {
@@ -34859,22 +35413,19 @@ function updatePveSystems(dt) {
           }
         }
         if (!headless && world) {
-          // Black-hole collapse implosion -> gravitational shockwave burst
           const blast = new THREE.Group();
           blast.position.set(ent.x, 1.5, ent.z);
-          const wave = new THREE.Mesh(new THREE.TorusGeometry(1, 0.16, 10, 36), new THREE.MeshBasicMaterial({ color: 0xd882ff, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false }));
+          const wave = new THREE.Mesh(pveUnitGeo("torusBlast", () => new THREE.TorusGeometry(1, 0.14, 10, 36)), new THREE.MeshBasicMaterial({ color: 0xd882ff, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false }));
           wave.rotation.x = Math.PI / 2;
-          const core = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffe48a, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false }));
+          const core = new THREE.Mesh(pveUnitGeo("sphere16", () => new THREE.SphereGeometry(1, 16, 12)), new THREE.MeshBasicMaterial({ color: 0xffe48a, transparent: true, opacity: 0.48, depthWrite: false }));
           blast.add(wave, core);
           animeEffect(blast, 0.52, "astral-collapse", p => {
             wave.scale.setScalar(0.8 + ent.r * 1.15 * (1 - (1 - p) ** 2.4));
             core.scale.setScalar(0.5 + 2.8 * (1 - (1 - p) ** 2));
             const f = (1 - p) ** 1.35;
-            wave.userData.akiCustomOpacity = 0.92 * f; wave.material.opacity = wave.userData.akiCustomOpacity;
-            core.userData.akiCustomOpacity = 0.72 * f; core.material.opacity = core.userData.akiCustomOpacity;
+            wave.userData.akiCustomOpacity = 0.72 * f; wave.material.opacity = wave.userData.akiCustomOpacity;
+            core.userData.akiCustomOpacity = 0.48 * f; core.material.opacity = core.userData.akiCustomOpacity;
           });
-          particleBurst(ent.x, 1.4, ent.z, 0xd882ff, 24, 3.2);
-          particleBurst(ent.x, 1.4, ent.z, 0xffe48a, 14, 2.6);
         }
         removeMesh(ent.mesh);
         return false;
@@ -34886,41 +35437,128 @@ function updatePveSystems(dt) {
   });
 }
 
-// --- PvE Stage Selection Screen Renderer ---
-function openPveSelection() {
-  pveActive = true;
+// --- PvE Stage Selection Screen, Clear Badges (Overlap + 3+ Modal) & Hardcore Toggle ---
+function pveClearPortraitUrl(charId) {
+  const ch = CHARACTER_DATABASE.find(c => c.id === charId);
+  if (ch) return rosterPortrait(ch);
+  return rosterPixelPortraits[charId] || officialPortraits[charId] || "";
+}
+function openPveBadgeModal(boss, clearList) {
+  const modal = $("pveBadgeModal");
+  const title = $("pveBadgeModalTitle");
+  const listEl = $("pveBadgeList");
+  if (!modal || !listEl) return;
+  if (title) title.textContent = `STAGE ${boss.stage} · ${boss.name} 클리어 배지 (${clearList.length})`;
+  listEl.innerHTML = "";
+  for (const rec of clearList) {
+    const item = document.createElement("div");
+    item.className = "pve-badge-item" + (rec.hardcore ? " is-hc" : "");
+    const src = pveClearPortraitUrl(rec.charId);
+    const hcTag = rec.hardcore ? '<span class="pve-badge-hc-tag">HC</span>' : "";
+    item.innerHTML = `<img src="${src}" alt="${rec.charName}" draggable="false" /><div class="pve-badge-meta"><strong>${rec.charName}${hcTag}</strong><span>최단 ${rec.bestTime}초</span></div>`;
+    listEl.append(item);
+  }
+  modal.classList.remove("hidden");
+  $("pveBadgeClose")?.focus();
+}
+function closePveBadgeModal() {
+  $("pveBadgeModal")?.classList.add("hidden");
+}
+function openPveSelection(state = pveState) {
+  state.active = true;
   mode = 1;
-  renderPveStageGrid();
+  state.hardcore = loadPveHardcorePref();
+  renderPveStageGrid(state);
   home("pveSelection");
   $("pveStageGrid")?.querySelector("button")?.focus();
 }
-function renderPveStageGrid() {
+function renderPveStageGrid(state = pveState) {
   const grid = $("pveStageGrid");
   if (!grid) return;
+  const records = loadPveRecords();
+  const stage5Cleared = hasClearedPveStage5(records);
+  if (!stage5Cleared) state.hardcore = false;
+  const hc = !!state.hardcore && stage5Cleared;
+  const hcBar = $("pveHardcoreBar");
+  const hcToggle = $("pveHardcoreToggle");
+  const hcLabel = $("pveHardcoreLabel");
+  if (hcBar) {
+    hcBar.classList.toggle("hidden", !stage5Cleared);
+    hcBar.classList.toggle("is-active", hc);
+  }
+  if (hcToggle) hcToggle.checked = hc;
+  if (hcLabel) hcLabel.textContent = hc ? "ON" : "OFF";
+
   grid.innerHTML = "";
   for (const boss of PVE_MONSTERS) {
+    const clearList = Array.isArray(records[String(boss.stage)]) ? records[String(boss.stage)] : [];
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "pve-stage-btn";
+    btn.className = "pve-stage-btn" + (hc ? " is-hardcore" : "");
     btn.dataset.pveStage = String(boss.stage);
-    btn.style.setProperty("--boss-accent", boss.accentHex);
+    btn.style.setProperty("--boss-accent", hc ? "#ff4466" : boss.accentHex);
     const portraitSrc = rosterPixelPortraits[boss.id] || officialPortraits[boss.id] || "";
+    const showHp = hc ? pveHardcoreHp(boss) : boss.maxHp;
+    const showSpd = hc ? (boss.speed + 2.5) : boss.speed;
+    const showCol = hc ? (boss.baseDamage + 6) : boss.baseDamage;
+    const passiveLine = hc ? boss.hcPassiveName : boss.passiveName;
     btn.innerHTML = `
       <div class="pve-stage-top">
-        <span class="pve-stage-badge">STAGE ${boss.stage}</span>
+        <span class="pve-stage-badge">STAGE ${boss.stage}${hc ? " HC" : ""}</span>
         <span class="pve-stage-diff">${boss.difficulty}</span>
       </div>
       <div class="pve-stage-art"><img src="${portraitSrc}" alt="${boss.name}" draggable="false" /></div>
       <h3 class="pve-stage-name">${boss.name}</h3>
-      <p class="pve-stage-trait">${boss.trait}<br><small style="color:${boss.accentHex};font-weight:700">${boss.passiveName}</small></p>
+      <p class="pve-stage-trait">${boss.trait}<br><small style="color:${hc ? "#ff98aa" : boss.accentHex};font-weight:700">${passiveLine}</small></p>
       <div class="pve-stage-stats">
-        <span>HP ${boss.maxHp}</span>
-        <span>속도 ${boss.speed}</span>
-        <span>충돌 ${boss.baseDamage}</span>
+        <span>HP ${showHp}</span>
+        <span>속도 ${showSpd}</span>
+        <span>충돌 ${showCol}</span>
       </div>`;
+    // Clear badge overlap stack (with character portraits; >=3 clickable to open full list modal)
+    const clearRow = document.createElement("div");
+    clearRow.className = "pve-clear-row";
+    const lbl = document.createElement("span");
+    lbl.className = "pve-clear-label";
+    lbl.textContent = clearList.length ? `CLEAR ${clearList.length}` : "미클리어";
+    clearRow.append(lbl);
+    if (clearList.length) {
+      const stack = document.createElement("span");
+      const expandable = clearList.length >= 3;
+      stack.className = "pve-clear-stack" + (expandable ? " is-expandable" : "");
+      if (expandable) {
+        stack.title = "클릭하여 클리어 배지 전체 목록 보기";
+        stack.setAttribute("role", "button");
+        stack.setAttribute("tabindex", "0");
+        stack.setAttribute("aria-label", `STAGE ${boss.stage} 클리어 배지 ${clearList.length}개 목록 보기`);
+        const openList = e => { e.stopPropagation(); e.preventDefault(); openPveBadgeModal(boss, clearList); };
+        stack.onclick = openList;
+        stack.onkeydown = e => { if (e.key === "Enter" || e.key === " ") openList(e); };
+      }
+      const shown = clearList.slice(0, 3);
+      for (const rec of shown) {
+        const chip = document.createElement("span");
+        chip.className = "pve-clear-chip" + (rec.hardcore ? " is-hc" : "");
+        chip.title = `${rec.charName} (${rec.bestTime}초${rec.hardcore ? " · HC" : ""})`;
+        const img = document.createElement("img");
+        img.src = pveClearPortraitUrl(rec.charId);
+        img.alt = rec.charName;
+        img.draggable = false;
+        chip.append(img);
+        stack.append(chip);
+      }
+      if (clearList.length > 3) {
+        const more = document.createElement("span");
+        more.className = "pve-clear-more";
+        more.textContent = `+${clearList.length - 3}`;
+        stack.append(more);
+      }
+      clearRow.append(stack);
+    }
+    btn.append(clearRow);
     btn.onclick = () => {
-      pveActive = true;
-      pveStage = boss.stage;
+      state.active = true;
+      state.stage = boss.stage;
       mode = 1;
       selection();
     };
@@ -39584,6 +40222,10 @@ function animeEffect(mesh, life, family, animate) {
     : family === "sonic" ? (mobile ? 12 : 22)
     : family === "ink-impact" ? (mobile || gfx.level === 0 ? 8 : 12)
     : family === "ink-dash" ? (mobile || gfx.level === 0 ? 12 : 20)
+    : family === "pve-water" ? (mobile ? 12 : 28)
+    : family === "pve-lightning" ? (mobile ? 10 : 22)
+    : family === "pve-crack" ? (mobile ? 8 : 16)
+    : family === "pve-reaper-slash" ? (mobile ? 8 : 16)
     : (mobile ? (actors.length >= 4 ? 72 : 100) : 180);
   const existing = effects.filter(effect => effect.animeFamily === family && effect.life > 0);
   if (existing.length >= limit) {
@@ -40988,13 +41630,25 @@ function updateCinemaCamera(realDt, viewOnly = false) {
     const p=Math.min(1,end.age/CINEMA_CONFIG.finishDuration)*.2;
     x+=(end.winner.x-x)*p;z+=(end.winner.z-z)*p;
   }
+  let introZoom = 0;
+  if (pveState.intro && pveState.intro.boss?.alive) {
+    const ip = (cinema.real - pveState.intro.startReal) / pveState.intro.duration;
+    if (ip >= 1) {
+      pveState.intro = null;
+    } else if (ip >= 0) {
+      const env = Math.sin(Math.PI * Math.min(1, ip));
+      x += (pveState.intro.boss.x - x) * (0.62 * env);
+      z += (pveState.intro.boss.z - z) * (0.62 * env);
+      introZoom = 0.16 * env;
+    }
+  }
   // A gentle bias toward the midpoint retains a stable arena anchor.
   x=Math.max(-W*CINEMA_CONFIG.centerLimit,Math.min(W*CINEMA_CONFIG.centerLimit,x*CINEMA_CONFIG.centerFollow));
   z=Math.max(-H*CINEMA_CONFIG.centerLimit,Math.min(H*CINEMA_CONFIG.centerLimit,z*CINEMA_CONFIG.centerFollow));
   const tracking=1-Math.exp(-realDt*CINEMA_CONFIG.followSpeed);
   cinema.centerX+=(x-cinema.centerX)*tracking;cinema.centerZ+=(z-cinema.centerZ)*tracking;
   const close=Math.max(0,Math.min(1,(24-span)/17));
-  const desired=1+(CINEMA_CONFIG.closeZoom-1)*close+.008*prep+(end?.012:0);
+  const desired=1+(CINEMA_CONFIG.closeZoom-1)*close+.008*prep+(end?.012:0)+introZoom;
   cinema.zoom+=(desired-cinema.zoom)*(1-Math.exp(-realDt*(desired<cinema.zoom?8:2)));
   const opening=Math.max(0,1-(cinema.real-cinema.freezeMs/1000)/CINEMA_CONFIG.openingDuration);
   const impact=cinema.impact;
@@ -42551,8 +43205,8 @@ function matchAssetUrls(indices) {
     types.add(character.specialType);
     for (const skill of practiceSkills(character)) types.add(skill.type);
   }
-  if (pveActive) {
-    const boss = pveBossByStage(pveStage);
+  if (pveState.active) {
+    const boss = pveBossByStage(pveState.stage);
     if (boss?.types) for (const type of boss.types) types.add(type);
   }
   for (const type of types) {
@@ -42568,8 +43222,8 @@ function matchPortraitUrls(indices) {
     const id = CHARACTER_DATABASE[index]?.id;
     return [officialPortraits[id], officialPortraits[alternates[id]]].filter(Boolean);
   });
-  if (pveActive) {
-    const bossId = pveBossByStage(pveStage)?.id;
+  if (pveState.active) {
+    const bossId = pveBossByStage(pveState.stage)?.id;
     if (bossId && officialPortraits[bossId]) urls.push(officialPortraits[bossId]);
   }
   return urls;
