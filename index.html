@@ -3645,7 +3645,7 @@ body.battle-theme.practice-mode #arena {
           <template id="patchNotesTemplate">
                 <strong>최신 패치 · 「일곱 개의 대죄」 5인 참전 · 밸런스 조정</strong>
                 <p>일곱 개의 대죄의 멜리오다스, 반, 킹, 멀린, 에스카노르 5명이 추가되었습니다. 48×48 픽셀 초상화, 3D 외형, 15종 스킬·스페셜과 에스카노르의 20초 주기 낮·밤 조명 시스템을 구현했습니다.</p>
-                <p>이바라이 렌지(SP 112 · 비골대포 95 · 만해 준비 후 재조준·거리 22), 키라 요시카게(시어 하트 어택 150), 사이타마(보통 펀치 110 · 진심 펀치 230 · SP 135)의 밸런스를 조정했습니다.</p>
+                <p>아바라이 렌지(SP 112 · 비골대포 95 · 만해 준비 후 재조준·거리 22), 키라 요시카게(시어 하트 어택 150), 사이타마(보통 펀치 110 · 진심 펀치 230 · SP 135)의 밸런스를 조정했습니다.</p>
                 <strong>이전 패치 · 신규 캐릭터 「폴로 마르코」 참전</strong>
                 <p>원피스의 폴로 마르코가 추가되었습니다. 스킬·스페셜 사용 시 10초간 초당 HP 5 회복과 이동 속도 +9 효과(중첩 불가·갱신)를 얻습니다. 일반 스킬 [봉황인]·[청염안]과 스페셜 스킬 [학의 발톱]을 푸른 불꽃 불사조 연출과 함께 구현했습니다.</p>
                 <strong>이전 패치 · 신규 일반 스킬 2종 · 스킬 설명 강조 · 밸런스 조정</strong>
@@ -3684,7 +3684,7 @@ body.battle-theme.practice-mode #arena {
                 <p>상디의 HP는 1,280, MP는 74, SP는 108입니다. 양고기 샷·디아블 잠브·이프리트 잠브의 돌진 거리는 매회 10입니다.</p>
                 <p>우류의 HP는 1,120, SP는 145입니다. 리히트 레겐의 판정 반경이 0.42로 넓어지고 상대의 이동을 예측해 조준합니다.</p>
                 <strong>이전 패치 · 신규 캐릭터 4명</strong>
-                <p>원피스의 버기와 상디, 블리치의 이시다 우류와 이바라이 렌지가 참전합니다. 연습 모드에서 각 기술을 직접 선택할 수 있습니다.</p>
+                <p>원피스의 버기와 상디, 블리치의 이시다 우류와 아바라이 렌지가 참전합니다. 연습 모드에서 각 기술을 직접 선택할 수 있습니다.</p>
                 <strong>이전 패치 · 유우기·카이바 밸런스</strong>
                 <p>오시리스의 천공룡은 충돌 시 40, 빔 명중 시 180 피해를 줍니다. 블랙 매지션의 마법진은 옮은 상대를 반경 3으로 감싸며 따라갑니다.</p>
                 <p>궁극의 푸른눈의 백룡 우레탄은 발당 70, 최대 210 피해를 줍니다. XYZ 드래곤 캐논은 대상당 한 번 75 피해를 줍니다.</p>
@@ -14081,10 +14081,56 @@ function addAvatarAppearance(
       }
   }
   if ("bun" === d) {
-    (h.scale.set(1, 0.92, 1),
+    (h.scale.set(1.01, 1.01, 1.01),
       ell(s.hair, 0, 1.35, -0.39, 0.34, 0.39, 0.34, "topknot"),
       i.userData.hairLocks++);
     for (let e = 0; e < 6; e++) ell(s.tip, 0.28 * e - 0.7, 0.91, 0.08, 0.1, 0.16, 0.83);
+  }
+  // Dedicated back hair for female / bob / long-haired fighters
+  if (n === "merlin" || n === "mina" || n === "uryu") {
+    const isUryu = n === "uryu";
+    const backCount = 7;
+    for (let k = 0; k < backCount; k++) {
+      const u = (k / (backCount - 1)) * 2 - 1;
+      const ang = u * 1.18;
+      const x = Math.sin(ang) * 0.94;
+      const z = -Math.cos(ang) * 0.88 - 0.16;
+      const y = isUryu ? 0.12 : 0.06;
+      const hLen = isUryu ? 0.76 : 0.86;
+      const strand = ell(k % 3 === 0 ? s.tip : s.hair, x, y, z, 0.27, hLen, 0.28, "back-hair");
+      strand.rotation.set(0.18, 0, -u * 0.24);
+      i.userData.hairLocks++;
+    }
+    const backCap = part(
+      new THREE.SphereGeometry(R + 0.032, 16, 10, Math.PI * 0.15, Math.PI * 0.7, 0.55, 1.25),
+      s.hair, 0, 0, 0, "back-hair-cap",
+    );
+    backCap.rotation.y = Math.PI;
+  }
+  if (n === "kenpachi" || n === "giyu") {
+    const isKenpachi = n === "kenpachi";
+    const backCount = isKenpachi ? 9 : 8;
+    for (let k = 0; k < backCount; k++) {
+      const u = (k / (backCount - 1)) * 2 - 1;
+      const ang = u * 1.22;
+      const x = Math.sin(ang) * 0.92;
+      const z = -Math.cos(ang) * 0.82 - 0.24;
+      const strand = ell(k % 3 === 0 ? s.tip : s.hair, x, -0.04, z, 0.28, isKenpachi ? 1.08 : 1.02, 0.30, "back-hair");
+      strand.rotation.set(0.24, 0, -u * 0.28);
+      i.userData.hairLocks++;
+      if (isKenpachi || k % 2 === 0) {
+        lock(
+          x * 0.96, 0.22, z,
+          x * (isKenpachi ? 1.24 : 1.12), isKenpachi ? -0.96 - (k % 2) * 0.14 : -0.84, z - 0.28,
+          0.22, k % 2 ? s.tip : s.hair,
+        );
+      }
+    }
+    if (n === "giyu") {
+      const tail = ell(s.hair, 0, -0.32, -1.16, 0.26, 0.72, 0.24, "back-hair-tail");
+      tail.rotation.x = 0.42;
+      i.userData.hairLocks++;
+    }
   }
   const u = void 0;
   ((e = s.collar, a = 0.11) => {
@@ -30329,7 +30375,7 @@ function addNewcomerFighters() {
       ["SANJI_MUTTON","SANJI_PARTY","SANJI_DIABLE","SANJI_IFRIT"]],
     ["uryu", "이시다 우류", "우류", "블리치", "원거리형", "함정 · 추적 사격 · 피해 반전", 0x6bb8fa, 1120, 70, 145, 38, 43, "URYU_CHOICE",
       ["URYU_SPRENGER","URYU_REGEN","URYU_ANTITHESIS"]],
-    ["renji", "이바라이 렌지", "렌지", "블리치", "밸런스형", "범위 충돌 · 연계 빔", 0xdb4764, 1250, 86, 112, 37, 49, "RENJI_CHOICE",
+    ["renji", "아바라이 렌지", "렌지", "블리치", "밸런스형", "범위 충돌 · 연계 빔", 0xdb4764, 1250, 86, 112, 37, 49, "RENJI_CHOICE",
       ["RENJI_HIKOTSU","RENJI_ZABIMARU","RENJI_BANKAI"]],
   ];
   for (const [id,name,short,anime,battleType,role,color,maxHp,maxMp,maxSp,speed,baseDamage,skillType,types] of records) {
@@ -30376,7 +30422,7 @@ const DEFENSE_SKILLS = {
   KING_INCREASE:["제5형태 증식","소형 단검 15개를 소환하고 0.7초간 정지 조준한 뒤 0.05초 간격으로 거리 25까지 약추적 발사합니다. 개당 15, 최대 180 피해를 주며 명중 위치에 푸른 검격 잔상을 남깁니다."],
   KING_SUNFLOWER:["제4형태 광화","현재 위치에 광화를 소환합니다. 2초간 에너지를 모은 뒤 상대 위치로 폭 5의 노란색 빔을 쏴 113 피해를 줍니다."],
   KING_TRUE_CHASTIEFOL:["진 영창 샤스티폴","진 영창 샤스티폴을 소환해 0.7초간 정지 조준 후 약추적 발사해 240 피해를 줍니다. 빗나가면 킹에게 돌아와 MP를 50 회복합니다."],
-  MERLIN_PERFECT_CUBE:["퍼펙트 큐브","패시브: MP 회복량(기본·포션)이 20% 증가합니다. 보라색 에너지 구체를 거리 15까지 던졌다가 돌아오게 합니다. 적이 맞으면 2초간 이동·스킬을 봉인하고 0.4초마다 18, 총 90 피해를 줍니다. 멀린에게 돌아오면 5초간 받는 피해 25% 감소·벽 충돌 SP 회복 +50%를 얻습니다."],
+  MERLIN_PERFECT_CUBE:["퍼펙트 큐브","패시브: MP 회복량(기본·포션)이 20% 증가합니다. 보라색 에너지 구체를 거리 15까지 던졌다가 돌아오게 합니다. 적이 맞으면 2초간 이동·스킬을 봉인하고 0.4초마다 25, 총 125 피해를 줍니다. 멀린에게 돌아오면 5초간 받는 피해 25% 감소·벽 충돌 SP 회복 +50%를 얻습니다."],
   MERLIN_EXTERMINATE_RAY:["익스레이티드 레이","1초간 정지 후 상대 방향으로 파랑·보라·흰색 불꽃 빔을 쏴 110 피해를 줍니다."],
   MERLIN_ABSOLUTE_CANCEL:["앱솔루트 캔슬","상대에게 1초간 핑크-보라빛을 감돌게 한 뒤 1초 후 대상의 현재 MP와 SP를 0으로 만듭니다."],
   ESCANOR_CRUEL_SUN:["크루얼 선","패시브: 20초마다 낮·밤이 교대하며 낮에는 초당 HP 4 회복·속도 +10·충돌 피해 +5·일반 스킬 강화. 0.5초 정지 후 반경 4 황금 태양 구체를 거리 20까지 약추적 발사해 90 피해(낮 110 피해)와 3초간 초당 5(낮 7) 화상을 입힙니다. 벽·사거리 끝에 3초간 반경 4 불꽃을 남겨 통과한 적에게 70 피해(낮 85 피해)를 1회 줍니다."],
@@ -31966,7 +32012,7 @@ function updateSinsSystems(dt) {
       while (c.ticksLeft > 0 && t + 1e-8 >= c.nextTick) {
         c.ticksLeft--;
         c.nextTick += 0.4;
-        defenseHit(c.owner, c.target, "MERLIN_PERFECT_CUBE", 18, "ranged");
+        defenseHit(c.owner, c.target, "MERLIN_PERFECT_CUBE", 25, "ranged");
       }
       if (c.mesh) c.mesh.position.set(c.x, 0, c.z);
     } else if (c.mesh) {
@@ -35776,7 +35822,7 @@ const SKILL_DESCRIPTIONS = Object.freeze({
   URYU_REGEN: "적의 이동을 예측해 0.1초마다 화살을 한 발씩 총 15발 쏩니다. 발당 30, 대상당 최대 150 피해를 줍니다.",
   URYU_ANTITHESIS: "6초간 날개를 펼칩니다. 생존하면 그동안 받은 피해를 최대 300까지 회복하고 가장 큰 피해를 준 생존 적에게 같은 양을 돌려줍니다.",
 
-  // 이바라이 렌지
+  // 아바라이 렌지
   RENJI_HIKOTSU: "1초간 멈춘 뒤 사미환에서 전방으로 빔을 쏩니다. 사격선에 든 적에게 95 피해를 줍니다.",
   RENJI_ZABIMARU: "6초간 사미환을 휘둘러 기본 충돌 피해가 25 증가하고 주변의 넓은 범위를 공격할 수 있습니다.",
   RENJI_BANKAI: "0.7초 준비 후 상대를 재조준해 추적하며 거리 22를 돌진합니다. 첫 충돌에 60 피해를 주고 둘 다 1초간 멈춘 뒤 빔으로 140 피해를 더해 최대 200입니다.",
@@ -35827,7 +35873,7 @@ const SKILL_DESCRIPTIONS = Object.freeze({
   KING_TRUE_CHASTIEFOL: "진 영창 샤스티폴을 소환해 0.7초간 정지 조준 후 약추적 발사해 240 피해를 줍니다. 빗나가면 킹에게 돌아와 MP 50을 회복합니다.",
 
   // 멀린
-  MERLIN_PERFECT_CUBE: "패시브: MP 회복량(기본·포션) +20%. 보라색 구체를 거리 15까지 던졌다가 회수합니다. 적이 맞으면 2초간 이동·스킬을 봉인하고 회당 18, 총 90 피해를 줍니다. 돌아오면 5초간 받는 피해 25% 감소·벽 충돌 SP 회복 +50%.",
+  MERLIN_PERFECT_CUBE: "패시브: MP 회복량(기본·포션) +20%. 보라색 구체를 거리 15까지 던졌다가 회수합니다. 적이 맞으면 2초간 이동·스킬을 봉인하고 회당 25, 총 125 피해를 줍니다. 돌아오면 5초간 받는 피해 25% 감소·벽 충돌 SP 회복 +50%.",
   MERLIN_EXTERMINATE_RAY: "1초간 정지 후 상대 방향으로 파랑·보라·흰색 불꽃 빔을 쏴 110 피해를 줍니다.",
   MERLIN_ABSOLUTE_CANCEL: "상대에게 1초간 핑크-보라빛을 감돌게 한 뒤 1초 후 대상의 현재 MP와 SP를 0으로 만듭니다.",
 
