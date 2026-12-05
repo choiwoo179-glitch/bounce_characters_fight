@@ -2065,7 +2065,19 @@ body.battle-theme:not(.practice-mode) #arena > canvas {
   pointer-events: none;
   z-index: 2;
   border-radius: inherit;
-  background: #000;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, 0.16) 4%,
+    rgba(0, 0, 0, 0.52) 9%,
+    rgba(0, 0, 0, 0.86) 14%,
+    rgba(0, 0, 0, 1) 20%,
+    rgba(0, 0, 0, 1) 80%,
+    rgba(0, 0, 0, 0.86) 86%,
+    rgba(0, 0, 0, 0.52) 91%,
+    rgba(0, 0, 0, 0.16) 96%,
+    rgba(0, 0, 0, 0) 100%
+  );
   opacity: 0;
   transition: opacity 0.65s ease;
 }
@@ -2090,7 +2102,7 @@ body.battle-theme:not(.practice-mode) #arena > canvas {
 
 @keyframes escanorDayFlare {
   0% { opacity: 0; transform: scale(0.94); }
-  16% { opacity: 0.30; transform: scale(1.02); }
+  16% { opacity: 0.90; transform: scale(1.02); }
   100% { opacity: 0; transform: scale(1.08); }
 }
 
