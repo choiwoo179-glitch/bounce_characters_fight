@@ -775,10 +775,16 @@ body.startup-loading #home :is(#gameTitle, #gameTitleFallback, #startMode) {
 
 #modes {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: clamp(4px, 1.2vw, 15px);
-  width: min(1060px, 100%);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(4px, 1.1vw, 14px);
+  width: min(1140px, 100%);
   margin: 0 auto 18px;
+}
+
+@media (max-width: 560px) {
+  #modes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 #modes .mode {
@@ -820,6 +826,7 @@ body.startup-loading #home :is(#gameTitle, #gameTitleFallback, #startMode) {
 }
 
 #modes .challenge-card { --mode-light: #cb7224; --mode-dark: #8c3c19; }
+#modes .pve-card { --mode-light: #c8385a; --mode-dark: #6d1636; }
 #modes .local-card { --mode-light: #2e78c8; --mode-dark: #204a87; }
 #modes .online-card { --mode-light: #8161ca; --mode-dark: #532d89; }
 
@@ -2104,6 +2111,156 @@ body.battle-theme:not(.practice-mode) #arena > canvas {
   0% { opacity: 0; transform: scale(0.94); }
   16% { opacity: 0.90; transform: scale(1.02); }
   100% { opacity: 0; transform: scale(1.08); }
+}
+
+/* 1P PvE Boss Selection & Arena VFX */
+#pveSelection {
+  width: min(1140px, 100%);
+  margin: 0 auto;
+  padding: 12px 6px 24px;
+  text-align: center;
+}
+#pveSelection .pve-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  text-align: left;
+}
+#pveSelection .pve-header h2 {
+  margin: 2px 0 0;
+  font-size: clamp(1.2rem, 3.2vw, 1.75rem);
+}
+#pveSelection .pve-subtitle {
+  margin: 4px 0 0;
+  font-size: 0.88rem;
+  color: #b7c8e6;
+}
+#pveStageGrid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+@media (max-width: 960px) {
+  #pveStageGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  #pveStageGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+}
+.pve-stage-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 10px;
+  border: 2px solid color-mix(in srgb, var(--boss-accent, #77aaff) 65%, #162238);
+  border-radius: 14px;
+  background: linear-gradient(168deg, rgba(22, 30, 52, 0.96), rgba(10, 14, 26, 0.98));
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42), inset 0 1px rgba(255, 255, 255, 0.14);
+  color: #f3f7ff;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+.pve-stage-btn:hover,
+.pve-stage-btn:focus-visible {
+  transform: translateY(-4px);
+  border-color: var(--boss-accent, #ffd86b);
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--boss-accent, #ffd86b) 32%, rgba(0, 0, 0, 0.65));
+  outline: none;
+}
+.pve-stage-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+.pve-stage-badge {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--boss-accent, #77aaff) 24%, #10172a);
+  color: var(--boss-accent, #9ec5ff);
+  letter-spacing: 0.04em;
+}
+.pve-stage-diff {
+  color: #ffd56b;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.pve-stage-art {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1.5px solid color-mix(in srgb, var(--boss-accent, #77aaff) 48%, #202b44);
+  background: #090d18;
+}
+.pve-stage-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pve-stage-name {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 900;
+  color: #fff;
+}
+.pve-stage-trait {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.38;
+  color: #c5d4ee;
+  flex: 1 1 auto;
+}
+.pve-stage-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: 0.72rem;
+  color: #9ab3d8;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.pve-stage-stats span {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+}
+#arena .pve-supernova-css {
+  background:
+    radial-gradient(circle at 18% 50%, rgba(255, 255, 255, 0.96) 0 3px, transparent 10px),
+    radial-gradient(circle at 52% 30%, rgba(255, 224, 130, 0.92) 0 3px, transparent 10px),
+    radial-gradient(circle at 80% 68%, rgba(214, 132, 255, 0.94) 0 3px, transparent 10px),
+    linear-gradient(180deg, transparent 0%, rgba(164, 72, 255, 0.55) 18%, rgba(255, 212, 92, 0.85) 38%, rgba(255, 255, 255, 0.98) 50%, rgba(255, 212, 92, 0.85) 62%, rgba(164, 72, 255, 0.55) 82%, transparent 100%);
+  box-shadow: 0 0 28px rgba(196, 108, 255, 0.9), 0 0 52px rgba(255, 210, 96, 0.6);
+  animation: pveSupernovaCss 0.55s ease-out forwards;
+}
+@keyframes pveSupernovaCss {
+  0% { opacity: 0.25; filter: brightness(1.7) blur(1px); }
+  16% { opacity: 1; filter: brightness(1.4) blur(0.5px); }
+  100% { opacity: 0; filter: brightness(1) blur(4px); }
+}
+#arena .pve-phase2-flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  border-radius: inherit;
+  mix-blend-mode: screen;
+  background: radial-gradient(circle at 50% 48%, rgba(255, 240, 180, 0.92) 0%, rgba(182, 84, 255, 0.65) 38%, rgba(36, 14, 68, 0.2) 72%, transparent 100%);
+  animation: pvePhase2Flash 0.85s ease-out forwards;
+}
+@keyframes pvePhase2Flash {
+  0% { opacity: 0; transform: scale(0.92); }
+  20% { opacity: 0.82; transform: scale(1.03); }
+  100% { opacity: 0; transform: scale(1.1); }
 }
 
 .time-stopped #arena canvas {
@@ -3651,7 +3808,8 @@ body.battle-theme.practice-mode #arena {
   #arena .tanjiro-sweep-glint,
   .buggy-blast-flash,
   #arena .sins-beam-css,
-  #arena .escanor-day-flare {
+  #arena .escanor-day-flare,
+  #arena .pve-phase2-flash {
     display: none;
   }
   #arena .escanor-night-sheet {
@@ -3695,6 +3853,7 @@ body.battle-theme.practice-mode #arena {
         <h2 id="modeSelectionTitle">모드 선택</h2>
         <div id="modes" role="group" aria-labelledby="modeSelectionTitle">
           <button type="button" class="mode challenge-card" data-mode="1"><b>1P</b><small>챌린지</small></button>
+          <button type="button" class="mode pve-card" id="pveMode"><b>1P</b><small>PvE 보스</small></button>
           <button type="button" class="mode local-card" data-mode="2"><b>2P</b><small>로컬 대전</small></button>
           <button type="button" class="mode local-card" data-mode="3"><b>3P</b><small>로컬 대전</small></button>
           <button type="button" class="mode local-card" data-mode="4"><b>4P</b><small>로컬 대전</small></button>
@@ -3710,7 +3869,9 @@ body.battle-theme.practice-mode #arena {
             <button type="button" id="openPatchNotes" class="patch-notes-btn">패치 노트</button>
           </div>
           <template id="patchNotesTemplate">
-                <strong>최신 패치 · 「일곱 개의 대죄」 5인 참전 · 밸런스 조정</strong>
+                <strong>최신 패치 · 1P PvE 보스 모드 (5단계 오리지널 몬스터)</strong>
+                <p>모드 선택 화면에 1P PvE 모드가 추가되었습니다. 슬라임 킹(1단계), 옵시디언 골렘(2단계), 볼트 와이번(3단계), 크림슨 리퍼(4단계), 아스트랄 오버로드(5단계) 등 전용 3D 비구형 모델과 15종 스킬·패시브를 갖춘 비플레이어블 보스 5종을 단계별로 선택해 도전할 수 있습니다.</p>
+                <strong>이전 패치 · 「일곱 개의 대죄」 5인 참전 · 밸런스 조정</strong>
                 <p>일곱 개의 대죄의 멜리오다스, 반, 킹, 멀린, 에스카노르 5명이 추가되었습니다. 48×48 픽셀 초상화, 3D 외형, 15종 스킬·스페셜과 에스카노르의 20초 주기 낮·밤 조명 시스템을 구현했습니다.</p>
                 <p>아바라이 렌지(SP 112 · 비골대포 95 · 만해 준비 후 재조준·거리 22), 키라 요시카게(시어 하트 어택 150), 사이타마(보통 펀치 110 · 진심 펀치 230 · SP 135)의 밸런스를 조정했습니다.</p>
                 <strong>이전 패치 · 신규 캐릭터 「폴로 마르코」 참전</strong>
@@ -3813,6 +3974,17 @@ body.battle-theme.practice-mode #arena {
           챌린지(1P)는 한 캐릭터로 점점 강해지는 다른 5개의 캐릭터와 결투하며, 2P~4P는 로컬 사용자들 간의 대전입니다.
         </p>
       </section>
+      <section id="pveSelection" class="hidden" aria-labelledby="pveSelectionTitle">
+        <div class="pve-header">
+          <div>
+            <div class="eyebrow">1P PvE BOSS RUSH</div>
+            <h2 id="pveSelectionTitle">PvE 몬스터 선택</h2>
+            <p class="pve-subtitle">1~5단계 오리지널 보스를 선택하고 도전할 플레이어블 캐릭터를 고르세요.</p>
+          </div>
+          <button type="button" id="pveBack">← 모드 선택</button>
+        </div>
+        <div id="pveStageGrid" role="group" aria-labelledby="pveSelectionTitle"></div>
+      </section>
       <section id="selection" class="hidden">
         <div class="select-top">
           <div>
@@ -3910,6 +4082,21 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
 </script><script type="application/json" id="voice-data">
 {
+  "PVE_SLIME_BOUNCE_PRESS": "./assets/sfx/slime-king-bounce-press.mp3",
+  "PVE_SLIME_BARRAGE": "./assets/sfx/slime-king-slime-barrage.mp3",
+  "PVE_SLIME_KING_SPLASH": "./assets/sfx/slime-king-king-splash.mp3",
+  "PVE_GOLEM_ROCK_PILLAR": "./assets/sfx/obsidian-golem-rock-pillar.mp3",
+  "PVE_GOLEM_ROLLING_CRASH": "./assets/sfx/obsidian-golem-rolling-crash.mp3",
+  "PVE_GOLEM_TECTONIC_SHATTER": "./assets/sfx/obsidian-golem-tectonic-shatter.mp3",
+  "PVE_WYVERN_LIGHTNING_DIVE": "./assets/sfx/volt-wyvern-lightning-dive.mp3",
+  "PVE_WYVERN_CHAIN_ORB": "./assets/sfx/volt-wyvern-chain-orb.mp3",
+  "PVE_WYVERN_THUNDER_STORM": "./assets/sfx/volt-wyvern-thunder-storm.mp3",
+  "PVE_REAPER_SCYTHE": "./assets/sfx/crimson-reaper-reaper-scythe.mp3",
+  "PVE_REAPER_SHADOW_LEAP": "./assets/sfx/crimson-reaper-shadow-leap.mp3",
+  "PVE_REAPER_BLOOD_ECLIPSE": "./assets/sfx/crimson-reaper-blood-eclipse.mp3",
+  "PVE_ASTRAL_VOID_LANCE": "./assets/sfx/astral-overlord-void-lance.mp3",
+  "PVE_ASTRAL_GRAVITY_COLLAPSE": "./assets/sfx/astral-overlord-gravity-collapse.mp3",
+  "PVE_ASTRAL_SUPERNOVA": "./assets/sfx/astral-overlord-supernova.mp3",
   "MELIODAS_FULL_COUNTER": "./assets/sfx/meliodas-full-counter.mp3",
   "MELIODAS_CLONE": "./assets/sfx/meliodas-clone.mp3",
   "MELIODAS_SHINTEN": "./assets/sfx/meliodas-shinten.mp3",
@@ -3969,8 +4156,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   "GAARA_SHOWER": "./assets/sfx/gaara-shower.mp3",
   "GAARA_BURIAL": "./assets/sfx/gaara-burial.mp3",
   "HIGURUMA_GAVEL": "./assets/sfx/higuruma-gavel-reinforce.mp3",
-  "HIGURUMA_GAVEL_GIANT": {"$assetRef": "HIGURUMA_GAVEL"},
-  "HIGURUMA_GAVEL_VOLLEY": {"$assetRef": "HIGURUMA_GAVEL"},
+  "HIGURUMA_GAVEL_GIANT": {
+    "$assetRef": "HIGURUMA_GAVEL"
+  },
+  "HIGURUMA_GAVEL_VOLLEY": {
+    "$assetRef": "HIGURUMA_GAVEL"
+  },
   "HIGURUMA_CONFISCATION": "./assets/sfx/higuruma-guilty-confiscation.mp3",
   "HIGURUMA_DEATH_PENALTY": "./assets/sfx/higuruma-guilty-death-penalty.mp3",
   "HIGURUMA_DOMAIN": "./assets/sfx/higuruma-jufukushishi.mp3",
@@ -4171,6 +4362,21 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 }
 </script><script type="application/json" id="skill-image-data">
 {
+  "PVE_SLIME_BOUNCE_PRESS": "./assets/skill-banners/slime-king-bounce-press.webp",
+  "PVE_SLIME_BARRAGE": "./assets/skill-banners/slime-king-slime-barrage.webp",
+  "PVE_SLIME_KING_SPLASH": "./assets/skill-banners/slime-king-king-splash.webp",
+  "PVE_GOLEM_ROCK_PILLAR": "./assets/skill-banners/obsidian-golem-rock-pillar.webp",
+  "PVE_GOLEM_ROLLING_CRASH": "./assets/skill-banners/obsidian-golem-rolling-crash.webp",
+  "PVE_GOLEM_TECTONIC_SHATTER": "./assets/skill-banners/obsidian-golem-tectonic-shatter.webp",
+  "PVE_WYVERN_LIGHTNING_DIVE": "./assets/skill-banners/volt-wyvern-lightning-dive.webp",
+  "PVE_WYVERN_CHAIN_ORB": "./assets/skill-banners/volt-wyvern-chain-orb.webp",
+  "PVE_WYVERN_THUNDER_STORM": "./assets/skill-banners/volt-wyvern-thunder-storm.webp",
+  "PVE_REAPER_SCYTHE": "./assets/skill-banners/crimson-reaper-reaper-scythe.webp",
+  "PVE_REAPER_SHADOW_LEAP": "./assets/skill-banners/crimson-reaper-shadow-leap.webp",
+  "PVE_REAPER_BLOOD_ECLIPSE": "./assets/skill-banners/crimson-reaper-blood-eclipse.webp",
+  "PVE_ASTRAL_VOID_LANCE": "./assets/skill-banners/astral-overlord-void-lance.webp",
+  "PVE_ASTRAL_GRAVITY_COLLAPSE": "./assets/skill-banners/astral-overlord-gravity-collapse.webp",
+  "PVE_ASTRAL_SUPERNOVA": "./assets/skill-banners/astral-overlord-supernova.webp",
   "MELIODAS_FULL_COUNTER": "./assets/skill-banners/meliodas-full-counter.webp",
   "MELIODAS_CLONE": "./assets/skill-banners/meliodas-clone.webp",
   "MELIODAS_SHINTEN": "./assets/skill-banners/meliodas-shinten.webp",
@@ -4230,8 +4436,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   "GAARA_SHOWER": "./assets/skill-banners/gaara-shower.webp",
   "GAARA_BURIAL": "./assets/skill-banners/gaara-burial.webp",
   "HIGURUMA_GAVEL": "./assets/skill-banners/higuruma-gavel-reinforce.webp",
-  "HIGURUMA_GAVEL_GIANT": {"$assetRef": "HIGURUMA_GAVEL"},
-  "HIGURUMA_GAVEL_VOLLEY": {"$assetRef": "HIGURUMA_GAVEL"},
+  "HIGURUMA_GAVEL_GIANT": {
+    "$assetRef": "HIGURUMA_GAVEL"
+  },
+  "HIGURUMA_GAVEL_VOLLEY": {
+    "$assetRef": "HIGURUMA_GAVEL"
+  },
   "HIGURUMA_CONFISCATION": "./assets/skill-banners/higuruma-guilty-confiscation.webp",
   "HIGURUMA_DEATH_PENALTY": "./assets/skill-banners/higuruma-guilty-death-penalty.webp",
   "HIGURUMA_DOMAIN": "./assets/skill-banners/higuruma-jufukushishi.webp",
@@ -4422,6 +4632,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 }
 </script><script type="application/json" id="official-portrait-data">
 {
+  "pve_slime_king": "./assets/portraits/slime-king.webp",
+  "pve_obsidian_golem": "./assets/portraits/obsidian-golem.webp",
+  "pve_volt_wyvern": "./assets/portraits/volt-wyvern.webp",
+  "pve_crimson_reaper": "./assets/portraits/crimson-reaper.webp",
+  "pve_astral_overlord": "./assets/portraits/astral-overlord.webp",
   "renji": "./assets/portraits/renji.webp",
   "uryu": "./assets/portraits/uryu.webp",
   "buggy": "./assets/portraits/buggy.webp",
@@ -4608,7 +4823,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   "yuta": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAMAAABg3Am1AAAAXVBMVEX///////78/f34/Pz29/fy9vbx8/Tu8fHs7/Hq6+/o6efe3+T05cri18/U1NrQzdDRwbjDw8q9trurrremoqikkZSLiJJwcXZaXmBBTlI0Oz8bHiEAALoAAAAAAACtdhYUAAAAH3RSTlP///////////////////////////////////////8AzRl2EAAAAnRJREFUeNrVleuS2yAMhbVcDYoBgXzNdN//MSuyuzNtE2/pz57xjBNbHweBkOH9HwX/D3C8v5//Auz7fhz7MHDuXxoEtq/47RwCju14zKhfQ8B5HMcpktsocJ7dpEP3IeA8Vt62Zb8fYznc72VdbmXn834fA87bxsasvG73wWUttw8tozvNpocbHi+NR3z5MQysWyf2bRRIbd1K2TemNgZMMKXKTDHyGIAQEFTSKo0BFY3ChMK42v4KTBqg1oQRM1WqACZ+BziQCBNybCktLYuVkQffAKCMMQ5mrmXOPGNUxhmIl0AEK4CFeSlc51IS5mC8UpfAW8BuAXG5zeVWyjzH/CbZXwKAJCkYbZelPorpjkmeqXQBYH8pgFHzNvfiKNVkoAZXgANsrgMG8tKBqk1WLYG6AMDohsrannfqxIwmhYb2F4vfHQxQBmdFYrbIMZozmeYU4EuAwZnYwLgur3XtB49p0TnBSwDBOU0mug/CKhaiIEdaA7wCovJe50CPcC+EXmTvoHmo/BIgIwAhWf8pq9cCuEZruL4AVmenSeab3PQpyagF4mTdlOkZqCAxlgj9R7jXso2Na042yBl8BnQfWdcWHw7eOKrWZkqTWFpoT0CCME1B4RrEwZqQGmkfMqiIzgV+zgH6TLzKq5Yb1taS/HC5OlDy93kfHgZ2Im4qOB8RvekD5LZSSvSiliLIOoZKLeuAXiutexFaKaWLJpBiDCo3YkkBiaRpJBEmzxdATSTKtcluOI+5Shatos9pueganGlttdaM1lmtlDbOOifLet2XFpZh3xulEEXSl1qjRts1kMCG2r+JOzOvIubtPP7o+T8By4nRQJyRUY4AAAAASUVORK5CYII=",
   "yuugi": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAMAAABg3Am1AAAAXVBMVEX///7y8NDk1r3iwp+/vq2wra3FrHu5mHeamIGMgmWcZ2J9blaePHFsa1hnVFBXU1NGRU0+N0QvMTF4HFE/Hj4sKy0sIjUgJSccHCgVEh8MBQ4AAyAABQAAAAAAAABK+vqDAAAAH3RSTlP///////////////////////////////////////8AzRl2EAAAA8FJREFUeNqFlYly4yAMhm1uBYMENhjaqd//MVd4c3TTTerMJA7+P+tETMeLa1m6CduyPq9P3+67f9yvS95lqO+BY7HrStfbuJOMbVkeT9GXZ6AtZhnXaaAFEVpcNl4nXrtYu/6wcKwWthNZYt6DDC0t63r+B3v17l/gWI1vKbOmlIyech7sukUDt2iegO0ifct73kLs0dOeMeW9RHO5R/8EHJs1aacAYc7Rxi7JlQQ+PbL1A1ijj95YkIYsggQgC+Vbdp8Bzk+04GPwBqKX4L31fV2O18CxrARxXDYaH9jex3f9f4B1qcXzm3P2MTO217MWLwDO4urBGmuMtwARrOV/l2s5n4CN078iOy6t46iNMdIayT8QAxZ+GJ8tbKv3EImy957ACCmsT8m7gDmGuP10KbBuXWtPHCsFYgMJXfCXTj7WI/8AKJwxrytbiE4LsCCc5jAiVyG8ztKxbZwkJ421IwBr/0nST6BvK+eJI5fjS8iwtOMtMExE61FIaVi/13XdfgMOTtZXYhvS9L7Vz18tVHCWtlEDu0Xt0q/AEZRzGALGiHrC+jvQlUZCaq2TE/V4D4R2BEKXEgbeawkChS+l3wCTS21WwPvNuUskp3XTs3oDOIGfMIXcvU8l4CQ+nQravXHJQUWBae8fe0hlrmgAlHoJoLIFaWcgp0A9YzVSOjfhCwAnZ/fC2pwpYymldTn2h577x3+AL5w0mZI4RSnxSGoMZLZgtVaut+9AH18fMCkEEweQMwY2UHriilsntEqptgfgQmpNTyo4J2NOhCWHtPO83AsDErTSPGhrrVeAHBKpiTtCO5FaolAQOxvIpVsOgleVTpU/6S8QsOLMen6RnX0fAIfNVylfMBqdN6AKLK/1BAg3N828H5VyRmBJSNwXp567abQ5Ry00jWScQA3iqhdOCuJJjyOlI6tFDUCy6VkhVcIBVM1yoYdeBSnzvmM4X89J1VqbYWJyanaJ0gDczHrFPabEBDTbve3cSidQNId7mnAHTIIo0eTYG9YLPGCepw4y9gB8jJwe8SwKXHseBuyImBwRTadcizF35kkfPCHHkLRcgFPPgBgEn8gwhw3p9EaLW/taaX2MAMBtkcvZDFrvvArn44Q4qRHrfUfJEMbhkLwfZW7310j59/xmgPXfun0GtJFnsTdc6Jz6HRD+BrBc3Jvdz/TJQ2lE4dte+s2CuAHEIYn5Pmj5SSXywOcJxErp5hLcAc7B4eCxIaT9ADLsFIXaHZbrcry7dOC/O87YuhcTc2u51L3ex/ADOP4A1cWzk5YZqikAAAAASUVORK5CYII=",
   "zenitsu": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAMAAABg3Am1AAAAXVBMVEX0+PX/8IH54qb+4mf+13f+1Vjy1ob3zWj7zFH4u0z8ozLmw3vTwpTiq2LGqW72mTT+lxv4jyH1hBjdkkTdgTLHi1Ckh13dbR6mazuxTh5nVT5RPS0lEQwAAAAAAAAoNXMbAAAAH3RSTlP///////////////////////////////////////8AzRl2EAAABLtJREFUeNp1loeSqzgQRRUAIRSwUWoB8/+/ubeF3/PsVm1XOUEfdboSFud5Xj//Y/f5bu04shDHq3+uiesk6h2Xj/7L876KmWc9z4n25oRQIO4HON7HC/Y+klj+hCpSSzhbu85aa0NlURle79avW7yFP4ZlLFTG8hO8iVJKTCCOoX5g3bHwS3ghROKfsBSO+zydNrqEMpCwzkZrGZDye9hL7HtYfDp4CS6QpNRGBqOlCWw1cFI6qvBEeIsXLw3y1VrzhaKcrDFBYl02GWj8WJFIYGJH0SO1o7fXy/tgsPJE0zQ9xCTLVKYpyBJdeA/g8W/wP1oMAJIhJzmINuAmB2dZjOmvx8TH//3mEgPClxqlmfBtMmaSBu7OTGCOX0Cu9EKLggu4EaqUQSYUg+QeNMhootr+Akc/hXq9O7ydq5LkNAA5JQB2IZDSRq/+Au2qwqc9WFNljADgkMoAJpTkHJG0prQvcAvhKadwOlMAOBMWAJNLQcoUFhkJvZAh75gcA/1K+7blRGRDKRPVybpEi6QMZ5Qgo4N7sinl94jQuWWbLehTKRSIk87oLcQxSfRh9FX3bCkjJQyZgY1DpJKo4BVMoBIQjoJ06AEAkunIXIWAutsA9syWYsksO4oxIb+iA2kTdSg25A1DDqKNsW1bcDZ3yjm4ZGvayEdQDmkiXLEpIP6+QRmiH5jDsW0WKs9Agp+0i3tSzqKiUnaUmnhvcPwjoJ8Vu68x4Fvrnfz1Q06VFvS8phLTjmXgvlPPmZoC4P3e2mYtvmNznyLeP6dCJRiYEr70EQF3cqNt815UELkDcN7o1IsXdN3eu3jBcLPse07l7H231ubWxYEj440IK5teV/AeulE4fe77rirlPVPJvVvLfWxi7IW2r9juFieL9coroRQni4KEyi2X6jvKG23PQ0utZQbW2SkV1fN6ylM+BxV9RBrPnDjCa/sA8wyvqhT82PwAlIhRoXtETKQ6NpAr3XKAeRGqwPsBvsY9QqdyeqMnCPByonYGNE6/tf4bQJAO/z0tIHL1YgOA+dXAEZIz2kbxC4hUz97yvgahuI9WQKYMIPdVzxnz1cn/qYL9vTj3HU3EwbSsWFSwsDe/LFRwijIwz+FJSigfkfPZ92wHIBySeADMbe5cg4WCjM1jEpVKReSbdouLXi2GGynG3sEKupxaW6tXtUCY3p8XRSgH887wn014Gj+POWx8rssrIQJGsaxb/zkrdFQr/C/2/9oX0OFWMU2obU6sIl/vi/V06t/+M+/pUcKMENUnRHD6/LnwfDvv68bDi/4DQHlQBrSLHt/Xqq1YLPK4r3qznXeY/2U4wRhhmeSt3xICnBJ2AnK6hv/NXo6fj88XSDL2D5DyOUEhmpA7QnD++MC0FrE+wIonXCV6gJx3Ir6uz+vZPVz0eRV0WnxCGExv1PAQO41Br/AfxPOJcwnP6VE4QgnRvkAmvqrLcDzP6/OuWRV+AOoLHG9ILEECo4TfduFB7RY3AK+c6F+70iqgl/sL8MkBAcyr/RQNtY7/Cv1oR+uUlLC6/HxXhzq4CKgS1KOQB8Ape7StRSHWGQfS3wCcvfDsmNJsVtbfH4D/NlzYSKut9XcNFZK1vHJqfrTqH0KngJIwhiVlAAAAAElFTkSuQmCC",
-  "zoro": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAMAAABg3Am1AAAAXVBMVEX9+qD62YL5wYP0rFvUzZrSpWt51duNp5zpj0S0i2HraCara0aNemSNWjxPdI5bVVbVKxF4NyNNQDNQIBo0Nz8uLikmJCEkExUUHDwTFRMKCwwGAAEAAAEAAAAAAACXgnQuAAAAH3RSTlP///////////////////////////////////////8AzRl2EAAABGxJREFUeNrdVduW4ygMxFzMzcIBDB7cSf7/M6eE0z3zsA+7r6s+J6djVyGJKini/R9D/N8I4d8QzN8Ep9yfb72Pf4AKOb/Eep5nfTu3qM/r3Foprd9vb8KsRuRcaz3l9hrXdZ1I8sGXsm/7XsrM4qP5Ll/g6Ot6bf51XeM6zxzuRvZ9s5u123bcB8Tv0kWtHcWOr0FljDEZ5/utqQAc82b3/mHomyJCrg3Rr81f/QKFXK5k4m4k/sAoDEvv8MkhVCylHEfr552JjFOGaDNSGm9ytfvEpUA3Q6hAaLC0k9P0UYxWUhJJKYXdwCyTIJMLMXop38KFEHJpo8/CWpRCoRISRksJSKZtnpsSCEbom1BxQ2c/WhskI0qnmDUCxBj13bNPi8vcuFgcZBhIgEaOYYQnbXzMRgttTCQuZ5ogrcg2CUu+0G5vwLfGnXKK7IUR1vz45hFS2iJuQYug3IPxTOi0SBwLVqxeaP1jIxucTjb6qLWID7XkX4xvR/dCcAppKD/3v3xnnVpSgkGQgc6oHNfPGaSQHJSpPF+vPwRvnUtJBwdCbO0R4sHiHWURSIEmIg124k8HDjKkZBX34Es7SoAvURMJiawgGCa86s+chGSZsBinhaR2jBx25Nj3euLmpVSx32b/JHiENb1TSssGwgJZS6NYcvm1e8LtS+ULbNif2X3w7/e6vi0ISWnuEjrVnAtyQi3uoBzslFNL3OLi1Jy2MAluEkytxy+rrfWeOKD4aB010tt7iGWMEBpV3SUxgXC43XYTjfS+HHBih7v63QNFsLR2ICh/l2T8vsFv2ccYc9nHODZc2fnnXmO2FgQbjDJQFqPiXT17Y3+Q8fBh6W3fPxl0QNN690yAbAJw+HjjotjSqLa+CUYfO300CI8QMKtr8iAYDAqksjM27JWd4hvX3Ns1/PNkuOOJCTmtyTghNeawVviisVSj1RPTAckGvqL3BwIM56jaNQWlIpuYN1kmHL4X/FM6g0GqrWxxjoJa4N6VCYvxwjmckjkmjw4Qj47F+SA/lQ4SNdG2rnDsAkkI+wPzDRbhUi8iaF6onfOAB9+px5MNBK1A2MTzvF6DS0fxmAHvo8rZYD9lZBGmQvkt71avq0IGm8T1vJ5V0AvxvF4F06Bi7YWwzCtJtFSIHgn41TmlUhIdK+O1F+xixMvw+FDFYHw9r7Pm2NDX472CYJTydt3FmMDnxZv4q4m5UKuQlR9cGI/MjTNhWTZokQWeY62e0AGZNrYWXBXrc/CLfk65UQ9a9glXS4J30mi0X19oXizsXcznDcf2qZHxs2WmFRDGDLi5v/xMUFHfeeO/CaAYASUSlm4jXsNYev3VgV9MfXE7fS5n/BTEYIC3i+BPnuFW5p4/x/MSwsuFeC/zWuOgkkkxUll8mg3jJXK54B7YZ2wG69305zx7rs6jYaq4IDfxHohDkKJaOuQx+Dngid7796o9Cu5r4k1aNabXxJzg1oVxET9rhIyl0j5mhjLxLLF3dlFGe8Lwr78ByM2eJ7+fodUAAAAASUVORK5CYII="
+  "zoro": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAMAAABg3Am1AAAAXVBMVEX9+qD62YL5wYP0rFvUzZrSpWt51duNp5zpj0S0i2HraCara0aNemSNWjxPdI5bVVbVKxF4NyNNQDNQIBo0Nz8uLikmJCEkExUUHDwTFRMKCwwGAAEAAAEAAAAAAACXgnQuAAAAH3RSTlP///////////////////////////////////////8AzRl2EAAABGxJREFUeNrdVduW4ygMxFzMzcIBDB7cSf7/M6eE0z3zsA+7r6s+J6djVyGJKini/R9D/N8I4d8QzN8Ep9yfb72Pf4AKOb/Eep5nfTu3qM/r3Foprd9vb8KsRuRcaz3l9hrXdZ1I8sGXsm/7XsrM4qP5Ll/g6Ot6bf51XeM6zxzuRvZ9s5u123bcB8Tv0kWtHcWOr0FljDEZ5/utqQAc82b3/mHomyJCrg3Rr81f/QKFXK5k4m4k/sAoDEvv8MkhVCylHEfr552JjFOGaDNSGm9ytfvEpUA3Q6hAaLC0k9P0UYxWUhJJKYXdwCyTIJMLMXop38KFEHJpo8/CWpRCoRISRksJSKZtnpsSCEbom1BxQ2c/WhskI0qnmDUCxBj13bNPi8vcuFgcZBhIgEaOYYQnbXzMRgttTCQuZ5ogrcg2CUu+0G5vwLfGnXKK7IUR1vz45hFS2iJuQYug3IPxTOi0SBwLVqxeaP1jIxucTjb6qLWID7XkX4xvR/dCcAppKD/3v3xnnVpSgkGQgc6oHNfPGaSQHJSpPF+vPwRvnUtJBwdCbO0R4sHiHWURSIEmIg124k8HDjKkZBX34Es7SoAvURMJiawgGCa86s+chGSZsBinhaR2jBx25Nj3euLmpVSx32b/JHiENb1TSssGwgJZS6NYcvm1e8LtS+ULbNif2X3w7/e6vi0ISWnuEjrVnAtyQi3uoBzslFNL3OLi1Jy2MAluEkytxy+rrfWeOKD4aB010tt7iGWMEBpV3SUxgXC43XYTjfS+HHBih7v63QNFsLR2ICh/l2T8vsFv2ccYc9nHODZc2fnnXmO2FgQbjDJQFqPiXT17Y3+Q8fBh6W3fPxl0QNN690yAbAJw+HjjotjSqLa+CUYfO300CI8QMKtr8iAYDAqksjM27JWd4hvX3Ns1/PNkuOOJCTmtyTghNeawVviisVSj1RPTAckGvqL3BwIM56jaNQWlIpuYN1kmHL4X/FM6g0GqrWxxjoJa4N6VCYvxwjmckjkmjw4Qj47F+SA/lQ4SNdG2rnDsAkkI+wPzDRbhUi8iaF6onfOAB9+px5MNBK1A2MTzvF6DS0fxmAHvo8rZYD9lZBGmQvkt71avq0IGm8T1vJ5V0AvxvF4F06Bi7YWwzCtJtFSIHgn41TmlUhIdK+O1F+xixMvw+FDFYHw9r7Pm2NDX472CYJTydt3FmMDnxZv4q4m5UKuQlR9cGI/MjTNhWTZokQWeY62e0AGZNrYWXBXrc/CLfk65UQ9a9glXS4J30mi0X19oXizsXcznDcf2qZHxs2WmFRDGDLi5v/xMUFHfeeO/CaAYASUSlm4jXsNYev3VgV9MfXE7fS5n/BTEYIC3i+BPnuFW5p4/x/MSwsuFeC/zWuOgkkkxUll8mg3jJXK54B7YZ2wG69305zx7rs6jYaq4IDfxHohDkKJaOuQx+Dngid7796o9Cu5r4k1aNabXxJzg1oVxET9rhIyl0j5mhjLxLLF3dlFGe8Lwr78ByM2eJ7+fodUAAAAASUVORK5CYII=",
+  "pve_volt_wyvern": "data:image/jpeg;base64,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",
+  "pve_astral_overlord": "data:image/jpeg;base64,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",
+  "pve_obsidian_golem": "data:image/jpeg;base64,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",
+  "pve_slime_king": "data:image/jpeg;base64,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",
+  "pve_crimson_reaper": "data:image/jpeg;base64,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"
 }
 </script>
     <script id="game-code">
@@ -5729,6 +5949,7 @@ function collisionDamagePreview(e) {
     (defenseActive(e, "meliodasDemonUntil") ? 20 : 0) +
     (escanorDayBuff(e) ? 5 : 0) +
     (defenseActive(e, "escanorTheOneUntil") ? 20 : 0) +
+    (e.pvePhase2 ? 10 : 0) +
     (e.d.id === "guy" && e.guyGates ? 58 : e.d.baseDamage) +
     10 * (e.projectionStacks || 0);
   if (typeof banFestDamageDelta === "function") dmg = Math.max(1, dmg + banFestDamageDelta(e));
@@ -6537,7 +6758,7 @@ function nikaGigantActive(e) {
 }
 
 function emperorSize(e) {
-  return (nikaGigantActive(e) ? EMPEROR_CONFIG.gigantScale : 1) * (defenseActive(e, "escanorTheOneUntil") ? 1.5 : 1);
+  return (e.d?.sizeScale || 1) * (nikaGigantActive(e) ? EMPEROR_CONFIG.gigantScale : 1) * (defenseActive(e, "escanorTheOneUntil") ? 1.5 : 1);
 }
 
 function actorRadius(e) {
@@ -9182,7 +9403,7 @@ function collisionDamage(e, a = null) {
       (e.d.id === "guy" && e.guyGates ? 58 : e.d.baseDamage);
   o += higurumaCollisionBonus(e);
   o += 2*metalStacks(e)+(e.batBarrageUntil>t?20:0)+(defenseActive(e,"kaijuUntil")?15:0);
-  o += (defenseActive(e,"meliodasDemonUntil")?20:0) + (escanorDayBuff(e)?5:0) + (defenseActive(e,"escanorTheOneUntil")?20:0);
+  o += (defenseActive(e,"meliodasDemonUntil")?20:0) + (escanorDayBuff(e)?5:0) + (defenseActive(e,"escanorTheOneUntil")?20:0) + (e.pvePhase2?10:0);
   o += banFestDamageDelta(e);
   (e.powerHammerUntil > t && ((o += 50), (e.powerSwingAt = t)),
     (o += (e.doumaBuddhaUntil > t + 1e-8 ? 20 : 0) + 10 * (e.projectionStacks || 0)),
@@ -9325,6 +9546,9 @@ function speedOf(e) {
     (defenseActive(e,"kaijuUntil") ? 13 : 0) +
     (defenseActive(e,"marcoBuffUntil") ? 9 : 0) +
     (escanorDayBuff(e) ? 10 : 0) +
+    (defenseActive(e, "pveSlimeSlowUntil") ? -10 : 0) +
+    (defenseActive(e, "pveStaticUntil") ? 6 * (e.pveStaticStacks || 0) : 0) +
+    (e.pvePhase2 ? 5 : 0) +
     banFestSpeedDelta(e);
   const movementSpeed=Math.max(0, (e.dash ? e.dash.speed : a) + iceSpeedOffset(e)) *
     (e.slow > t ? 0.8 : 1) * (e.bankaiUntil>t?1.25:1) *
@@ -9349,6 +9573,7 @@ function reduction(e) {
       defenseActive(e,"kaijuUntil") ? .25 : 0,
       defenseActive(e,"merlinCubeUntil") ? .25 : 0,
       defenseActive(e,"escanorTheOneUntil") ? .30 : 0,
+      e.d.id === "pve_obsidian_golem" ? .10 : 0,
     ),
     o = Math.max(a, e.extraReduce && e.extraReduce.until > t + 1e-8 ? e.extraReduce.value : 0);
   return rikaActive(e) ? 1 - 0.8 * (1 - o) : o;
@@ -9678,7 +9903,7 @@ function applyQueuedDamage() {
     if (e.a!==e.b && milioPhasing(e.b)) { spawnFloatingText(e.b.x, e.b.z, "PHASE", "evade"); continue; }
     if (e.buggyBlastHits?.has(e.b) || e.uryuArrowHits?.get(e.b) >= URYU_REGEN_MAX_HITS) continue;
     if (e.buggyBlastHits) e.n = Math.min(e.n, BUGGY_BALL_DAMAGE);
-    if (!guaranteed && (duelCardActive(e.b) || e.b.guyInvulnerableUntil > t + 1e-8 || e.kenpachiForm?.hits >= 2)) continue;
+    if (!guaranteed && (duelCardActive(e.b) || e.b.guyInvulnerableUntil > t + 1e-8 || defenseActive(e.b, "pveInvulnUntil") || e.kenpachiForm?.hits >= 2)) continue;
     if (e.guyRecoil) e.n = Math.ceil(e.b.hp * 0.15);
     if (e.magmaCap && (e.magmaCap.get(e.b) || 0) >= 3) continue;
     if (e.lightCap && ((e.n = Math.min(e.n, 120 - (e.lightCap.get(e.b) || 0))), e.n <= 0)) continue;
@@ -9718,9 +9943,11 @@ function applyQueuedDamage() {
         (flashHpLoss(e.b, a, e.b.hp),
         (e.skillHit || e.specialHit) && e.a !== e.b && triggerArenaShake(o)),
       e.lifesteal && o > 0 && heal(e.a, o * e.lifesteal, "drain"),
+      e.a?.d.id === "pve_crimson_reaper" && e.damageKind !== "collision" && o > 0 && heal(e.a, o * 0.15, "drain"),
       fx("hit", e.b.x, e.b.z, 0.7, e.a.d.color, 0.18),
       tone(110 + e.n, 0.025, 0.025),
-      updateGuyTransforms());
+      updateGuyTransforms(),
+      checkPveBossHpTriggers(e.b));
     if (counterAttacker) triggerHoshinaCounter(e.b,counterAttacker);
     if (melCounter) triggerMeliodasFullCounter(e.b, melCounter.attacker, melCounter.reduced);
     if (o > 0) {
@@ -10304,7 +10531,7 @@ function castSkill(e, a) {
         AKI_FOX: "여우의 악마",
         AKI_FUTURE: "미래의 악마",
       }[s] ||
-      DEFENSE_SKILLS[s]?.[0] || NEWCOMER_SKILLS[s]?.[0] || DUEL_SUMMONS[s]?.name || SAND_SHADOW_NAMES[s] || AKI_GUN_NAMES[s] || OPM_NAMES[s] || BLEACH_NAMES[s] ||
+      DEFENSE_SKILLS[s]?.[0] || PVE_SKILLS[s]?.[0] || NEWCOMER_SKILLS[s]?.[0] || DUEL_SUMMONS[s]?.name || SAND_SHADOW_NAMES[s] || AKI_GUN_NAMES[s] || OPM_NAMES[s] || BLEACH_NAMES[s] ||
       TENGEN_NAMES[s] ||
       GIYU_NAMES[s] ||
       RENGOKU_NAMES[s] ||
@@ -10331,6 +10558,7 @@ function castSkill(e, a) {
           AKI_GUN_NAMES[s] ||
           SAND_SHADOW_NAMES[s] ||
           DUEL_SUMMONS[s] ||
+          PVE_SKILLS[s] ||
           tone(a ? 440 : 660, 0.12, 0.05),
         n || s === "ARI_RUSH" || s === "MELIODAS_FULL_COUNTER" ||
           ("BITES_THE_DUST" === s
@@ -11431,7 +11659,7 @@ function useCopyTechnique(e, a, o) {
     const i = "DIVINE_DOG" === n ? randomMegumiSummon()
       : n === "KAFKA_CHOICE" ? kafkaRegularSkill(e)
       : OPM_CHOICES[n] && !Object.hasOwn(SKILL_HANDLERS,n) ? randomOpmSkill(n) : n;
-    const copiedVariant = DEFENSE_SKILLS[i]?.[0] || NEWCOMER_SKILLS[i]?.[0] || DUEL_SUMMONS[i]?.name || SAND_SHADOW_NAMES[i] || (ALCHEMY_SKILLS.has(i) ? OPM_NAMES[i] : null);
+    const copiedVariant = DEFENSE_SKILLS[i]?.[0] || PVE_SKILLS[i]?.[0] || NEWCOMER_SKILLS[i]?.[0] || DUEL_SUMMONS[i]?.name || SAND_SHADOW_NAMES[i] || (ALCHEMY_SKILLS.has(i) ? OPM_NAMES[i] : null);
     if (copiedVariant) e.castName = "술식 모방 · " + copiedVariant;
     return (
       "DIVINE_DOG" === n &&
@@ -12026,7 +12254,7 @@ function checkWallBounce(e) {
     a && ninjaWallHit(e),
     a &&
       (e.shotoBoostAt !== t && (e.shotoBoost = false),
-      t - e.wallAt >= 0.25 - 1e-8 && (spGain(e, defenseActive(e, "merlinCubeUntil") ? 4.5 : 3), (e.wallAt = t)),
+      t - e.wallAt >= 0.25 - 1e-8 && (spGain(e, defenseActive(e, "merlinCubeUntil") ? 4.5 : 3), e.d.id === "pve_obsidian_golem" && spGain(e, 5), e.d.id === "pve_volt_wyvern" && ((e.pveStaticStacks = Math.min(2, (defenseActive(e, "pveStaticUntil") ? e.pveStaticStacks || 0 : 0) + 1)), (e.pveStaticUntil = t + 3)), (e.wallAt = t)),
       e.dash && ("teachThrow" === e.dash.extraType && (e.dash.teachWallHit = !0), endDash(e))),
     opmArenaContact && opmArenaWallHit(e),
     a
@@ -12296,6 +12524,7 @@ function step(dt = STEP, allowAutomaticCasts = true) {
   applyTeachBurnTicks();
   updateKafkaRegen();
   updateSinsSystems(dt);
+  updatePveSystems(dt);
   runDueEvents();
   if (timeStop) return;
   if (animeFlights) for (const shot of animeCollectFlights()) animeFlights.add(shot);
@@ -12588,6 +12817,7 @@ function advanceProjectiles(e) {
       if (a.duelShot) return advanceDuelShot(a, e);
       if (a.marcoFlame) return advanceMarcoFlameShot(a, e);
       if (a.sinsKind) return advanceSinsShot(a, e);
+      if (a.pveKind) return advancePveShot(a, e);
       if (a.sandShadowType) return advanceSandShadowShot(a, e);
       if (a.bleachKind) return advanceBleachShot(a,e);
       if (a.zipHand) return advanceZipHand(a, e);
@@ -13172,7 +13402,7 @@ function drawSelection() {
   const e = chosen.length,
     a = CHARACTER_DATABASE[selectionChoices[selectionSlot]];
   (($("selectTitle").textContent =
-    1 === mode ? "챌린지 · 전사를 선택하세요" : "P" + (selectionSlot + 1) + " · 전사를 선택하세요"),
+    1 === mode ? (pveActive ? "1P PvE · STAGE " + pveStage + " · " + pveBossByStage().name + " 도전" : "챌린지 · 전사를 선택하세요") : "P" + (selectionSlot + 1) + " · 전사를 선택하세요"),
     ($("slots").innerHTML = chosen
       .map(
         (e, a) =>
@@ -13247,7 +13477,7 @@ function drawSelection() {
 }
 
 function startBattle(track = randomBattleTrack(), cancel, options = matchOptions) {
-  const indices = mode === 1 ? [chosen[0], opponents[stage - 1]] : chosen;
+  const indices = mode === 1 ? (pveActive ? [chosen[0]] : [chosen[0], opponents[stage - 1]]) : chosen;
   return withMatchResources(indices, track, () => {
     matchOptions = options;
     startBattleNow(track);
@@ -13262,10 +13492,13 @@ function startBattleNow(track) {
   manual = matchOptions.manual;
   setArenaSize(mode);
   const scale = CHALLENGE_STAGE_SCALING[Math.max(0, Math.min(CHALLENGE_STAGE_SCALING.length - 1, stage - 1))];
+  const pveBoss = pveActive ? pveBossByStage(pveStage) : null;
   (resetState(
     randomizeStartingCorners(
       1 === mode
-        ? [makeBattleActor(chosen[0], 0), makeBattleActor(opponents[stage - 1], 1, scale.hp, scale.power)]
+        ? pveActive
+          ? [makeBattleActor(chosen[0], 0), makePveBossActor(pveStage, 1)]
+          : [makeBattleActor(chosen[0], 0), makeBattleActor(opponents[stage - 1], 1, scale.hp, scale.power)]
         : chosen.map((index, slot) => makeBattleActor(index, slot)),
     ),
   ),
@@ -13281,7 +13514,9 @@ function startBattleNow(track) {
     resize(),
     note(
       1 === mode
-        ? "상대 HP " + Math.round(100 * scale.hp) + "% · 피해 " + Math.round(100 * scale.power) + "% · 각 캐릭터의 시작 MP 적용"
+        ? pveActive
+          ? "PvE STAGE " + pveStage + " · " + pveBoss.name + " (" + pveBoss.difficulty + ") · " + pveBoss.passiveName
+          : "상대 HP " + Math.round(100 * scale.hp) + "% · 피해 " + Math.round(100 * scale.power) + "% · 각 캐릭터의 시작 MP 적용"
         : "자동 이동 · 충돌로 MP / SP를 충전하세요",
     ));
   try {
@@ -19423,6 +19658,7 @@ function updateActorMeshes(e) {
       updateZipActorVisual(a);
       updateKamuiActorVisual(a);
       updateDefenseAvatar(a);
+      if (a.d.isPveBoss) updatePveMonsterVisuals(a);
       if (a.akiGunAttack || a.akiGunRig) updateAkiGunVisual(a);
     }
 }
@@ -19997,6 +20233,9 @@ function model(e, a = !1) {
   if (o.id === "reze") {
     s.visible = false;
     n.add(rezeHeadModel());
+  } else if (o.isPveBoss) {
+    s.visible = false;
+    buildPveMonsterModel(e, n);
   } else {
     const appearance = addAvatarAppearance(e, n, s);
     if (["buggy","sanji","uryu","renji"].includes(o.id)) newcomerAvatar(e, n, appearance, s);
@@ -20125,8 +20364,8 @@ function model(e, a = !1) {
   ((u.font = `bold 24px ${BATTLE_CANVAS_FONT}`),
     (u.textAlign = "center"),
     (u.fillStyle = "#ffffff"),
-    u.strokeText("P" + (e.slot + 1) + " · " + o.short, 128, 42, 244),
-    u.fillText("P" + (e.slot + 1) + " · " + o.short, 128, 42, 244));
+    u.strokeText(o.isPveBoss ? "BOSS · " + o.short : "P" + (e.slot + 1) + " · " + o.short, 128, 42, 244),
+    u.fillText(o.isPveBoss ? "BOSS · " + o.short : "P" + (e.slot + 1) + " · " + o.short, 128, 42, 244));
   const m = new THREE.Sprite(
     new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(d), depthTest: !1 }),
   );
@@ -20961,6 +21200,9 @@ function preloadFighterBanners(character) {
     preloadSkillBanner("HIGURUMA_CONFISCATION");
     preloadSkillBanner("HIGURUMA_DEATH_PENALTY");
   }
+  if (character.isPveBoss && Array.isArray(character.types)) {
+    for (const skillType of character.types) preloadSkillBanner(skillType);
+  }
 }
 
 function showBanner(e, a) {
@@ -21146,7 +21388,7 @@ function setScreen(e, battleTrack) {
   document.body.classList.toggle("four-player-battle", e === "battle" && !practiceActive && actors.length === 4);
   "selection" !== e && clearSelectionPreviews();
   document.body.classList.toggle("game-home", e === "home");
-  for (const a of ["home", "modeSelection", "selection", "battle"]) $(a).classList.toggle("hidden", a !== e);
+  for (const a of ["home", "modeSelection", "pveSelection", "selection", "battle"]) $(a).classList.toggle("hidden", a !== e);
   document.querySelector("main").scrollTop = 0;
   if(!reducedGraphics())$(e).animate?.([{translate:"12px 0",opacity:.5},{translate:"0 0",opacity:1}],{duration:170,easing:"ease-out"});
   setMusicScreen(e, battleTrack);
@@ -21211,7 +21453,7 @@ function showMatchOptions(start, cancel) {
 }
 
 function localMatchSetup(slot) {
-  const indices = mode === 1 ? [chosen[0], opponents[stage - 1]] : chosen;
+  const indices = mode === 1 ? (pveActive ? [chosen[0]] : [chosen[0], opponents[stage - 1]]) : chosen;
   const track = randomBattleTrack();
   prepareMatchAssets(indices, track);
   const cancel = () => {
@@ -21556,6 +21798,10 @@ const HUD_STATUS_NAMES = Object.freeze({
   MERLIN_ABSOLUTE_CANCEL: "앱솔루트 캔슬 · 소거 예정",
   ESCANOR_CRUEL_SUN: "크루얼 선 · 화상",
   ESCANOR_THE_ONE: "더 원 · 성검 에스카노르",
+  PVE_SLIME_BARRAGE: "점액 둔화 · 속도 -10",
+  PVE_WYVERN_LIGHTNING_DIVE: "정전기 가속",
+  PVE_REAPER_SCYTHE: "사신의 낫 · 출혈",
+  PVE_ASTRAL_SUPERNOVA: "성좌 각성 · 2페이즈",
   ITEM_SHIELD: "보호막 · 피해 50% 감소",
   ITEM_BOOTS: "속력 강화 · 이동 속도 +30",
 });
@@ -21638,6 +21884,9 @@ function fighterStatusEffects(actor) {
     if (c.target === actor && c.until > t + 1e-8) timed(c.until, "MERLIN_ABSOLUTE_CANCEL");
   }
   timed(actor.escanorTheOneUntil, "ESCANOR_THE_ONE");
+  timed(actor.pveSlimeSlowUntil, "PVE_SLIME_BARRAGE");
+  timed(actor.pveStaticUntil, "PVE_WYVERN_LIGHTNING_DIVE");
+  if (actor.pvePhase2) add("PVE_ASTRAL_SUPERNOVA");
   timed(actor.hoshinaGuardUntil,"HOSHINA_COUNTER");
   if (actor.kaijuRegen) add("KAFKA_REGEN",actor.kaijuRegen.remaining);
   timed(actor.renjiShikai?.until, "RENJI_ZABIMARU");
@@ -21659,7 +21908,7 @@ function fighterStatusEffects(actor) {
 }
 
 function statusCategory(id) {
-  if (["AMATERASU","TEACH_BLACK_HOLE","DAI_FUNKA","MEIGO","RYUSEI_KAZAN","DENJI_BLEED","ROY_INFERNO","DUEL_BLACK_MAGICIAN","ESCANOR_CRUEL_SUN","MERLIN_ABSOLUTE_CANCEL"].includes(id)) return ["지속 피해","↓","#ff867a"];
+  if (["AMATERASU","TEACH_BLACK_HOLE","DAI_FUNKA","MEIGO","RYUSEI_KAZAN","DENJI_BLEED","ROY_INFERNO","DUEL_BLACK_MAGICIAN","ESCANOR_CRUEL_SUN","MERLIN_ABSOLUTE_CANCEL","PVE_REAPER_SCYTHE","PVE_SLIME_BARRAGE"].includes(id)) return ["지속 피해","↓","#ff867a"];
   if (["URYU_ANTITHESIS","HAKARI_JACKPOT","MAHORAGA","CRESCENT_SLASH","DESTRUCTIVE_DEATH_AIR_TYPE","LOTUS_ICE","SCATTERING_LOTUSES"].includes(id)) return ["회복","＋","#72eab1"];
   if (["BUGGY_ESCAPE","ALPHONSE_GUARD","BANG_GUARD","SUSANOO","BLACK_ANKH","DEAD_CALM","STONE_WHIRLWIND","ITEM_SHIELD","MELIODAS_FULL_COUNTER","MERLIN_PERFECT_CUBE"].includes(id)) return ["방어","◇","#8dcaff"];
   return ["강화","↑","#ffd883"];
@@ -21953,17 +22202,31 @@ function finish() {
     o = 1 === mode && 0 === a?.slot;
   let n = a
     ? 1 === mode
-      ? o
-        ? 5 === stage
-          ? "챌린지 완주!"
-          : "STAGE " + stage + " CLEAR"
-        : "도전 종료"
+      ? pveActive
+        ? o
+          ? 5 === pveStage
+            ? "PvE 보스 정복 완료!"
+            : "PvE STAGE " + pveStage + " CLEAR"
+          : "PvE 도전 실패"
+        : o
+          ? 5 === stage
+            ? "챌린지 완주!"
+            : "STAGE " + stage + " CLEAR"
+          : "도전 종료"
       : "P" + (a.slot + 1) + " " + a.d.short + " 승리"
     : "무승부";
   if (publishOnlineResult(n, Math.floor(t) + "초 · " +
       (a ? "남은 HP " + Math.ceil(a.hp) + " / " + a.maxHp : "모든 전사가 동시에 쓰러졌습니다."))) return;
   const s = [];
-  if (o && stage < 5) {
+  if (pveActive && 1 === mode) {
+    if (o && pveStage < 5) {
+      s.push(["다음 몬스터 (STAGE " + (pveStage + 1) + ") →", () => { pveStage++; startBattle(); }, !0]);
+      s.push(["현재 보스 재대결", () => startBattle(), !1]);
+    } else {
+      s.push(["현재 보스 재대결", () => startBattle(), !0]);
+    }
+    s.push(["몬스터 선택", () => { $("modal").classList.add("hidden"); openPveSelection(); }, !1]);
+  } else if (o && stage < 5) {
     s.push([
       "다음 스테이지 →",
       () => {
@@ -21990,8 +22253,8 @@ function finish() {
       !0,
     ]);
   }
-  if (!a) s.splice(0, 1, [mode === 1 ? "현재 스테이지 재대결" : "재대결 (같은 조합)", () => startBattle(), !0]);
-  if (!(o && stage < 5)) s.push(["새 조합", startNewCombination, !1]);
+  if (!a && !pveActive) s.splice(0, 1, [mode === 1 ? "현재 스테이지 재대결" : "재대결 (같은 조합)", () => startBattle(), !0]);
+  if (!pveActive && !(o && stage < 5)) s.push(["새 조합", startNewCombination, !1]);
   s.push([
     "캐릭터 선택",
     () => {
@@ -22060,13 +22323,16 @@ function initUI() {
   }
   $("modes").querySelectorAll("[data-mode]").forEach(button => {
     button.onclick = () => {
+      pveActive = false;
       mode = Number(button.dataset.mode);
       selection();
     };
   });
+  if ($("pveMode")) $("pveMode").onclick = openPveSelection;
+  if ($("pveBack")) $("pveBack").onclick = () => { pveActive = false; modeMenu(); };
   $("matchOptions").addEventListener("change", updateSkillModeHint);
   window.matchMedia?.("(any-pointer: coarse)").addEventListener?.("change", updateSkillModeHint);
-  (($("back").onclick = () => onlineSession ? closeOnlineRoom() : modeMenu()),
+  (($("back").onclick = () => onlineSession ? closeOnlineRoom() : pveActive ? openPveSelection() : modeMenu()),
     ($("pause").onclick = togglePause),
     ($("exit").onclick = () => {
       if (onlineSession) return closeOnlineRoom();
@@ -25764,6 +26030,11 @@ const MOVEMENT_SCALE = 1.6,
     KING_INCREASE:kingIncrease, KING_SUNFLOWER:kingSunflower, KING_TRUE_CHASTIEFOL:kingTrueChastiefol,
     MERLIN_PERFECT_CUBE:merlinPerfectCube, MERLIN_EXTERMINATE_RAY:merlinExterminateRay, MERLIN_ABSOLUTE_CANCEL:merlinAbsoluteCancel,
     ESCANOR_CRUEL_SUN:escanorCruelSun, ESCANOR_RHITTA_RELEASE:escanorRhittaRelease, ESCANOR_THE_ONE:escanorTheOne,
+    PVE_SLIME_BOUNCE_PRESS:pveSlimeBouncePress, PVE_SLIME_BARRAGE:pveSlimeBarrage, PVE_SLIME_KING_SPLASH:pveSlimeKingSplash,
+    PVE_GOLEM_ROCK_PILLAR:pveGolemRockPillar, PVE_GOLEM_ROLLING_CRASH:pveGolemRollingCrash, PVE_GOLEM_TECTONIC_SHATTER:pveGolemTectonicShatter,
+    PVE_WYVERN_LIGHTNING_DIVE:pveWyvernLightningDive, PVE_WYVERN_CHAIN_ORB:pveWyvernChainOrb, PVE_WYVERN_THUNDER_STORM:pveWyvernThunderStorm,
+    PVE_REAPER_SCYTHE:pveReaperScythe, PVE_REAPER_SHADOW_LEAP:pveReaperShadowLeap, PVE_REAPER_BLOOD_ECLIPSE:pveReaperBloodEclipse,
+    PVE_ASTRAL_VOID_LANCE:pveAstralVoidLance, PVE_ASTRAL_GRAVITY_COLLAPSE:pveAstralGravityCollapse, PVE_ASTRAL_SUPERNOVA:pveAstralSupernova,
     KAFKA_PUNCH:kafkaPunch, KAFKA_REGEN:kafkaRegen, KAFKA_KAIJU:kafkaKaiju,
     KIKORU_SWEEP:kikoruSweep, KIKORU_DROP:(actor,target)=>kikoruLeap(actor,target),
     KIKORU_NUMBERS:(actor,target)=>kikoruLeap(actor,target,true),
@@ -29453,6 +29724,7 @@ function clearNewcomerActions() {
   sinsCubes = [];
   sinsCancels = [];
   resetEscanorLighting();
+  clearPveActions();
   for (const actor of actors) {
     actor.buggyEscape = actor.sanjiParty = actor.uryuAntithesis = actor.renjiShikai = null;
     actor.renjiFinisherUntil = 0;
@@ -30579,7 +30851,7 @@ function defenseHit(actor,target,type,damage,mode="melee",stage={}) {
   const special = DEFENSE_SPECIALS.has(type);
   const before = damageQueue.length;
   withDamageOrigin(actor,special,()=>withAlchemyHitMode(mode,()=>
-    hurt(actor,target,damage,special?"special":"skill",0,{type,...stage})),DEFENSE_SKILLS[type][0],type);
+    hurt(actor,target,damage,special?"special":"skill",0,{type,...stage})),(DEFENSE_SKILLS[type] || PVE_SKILLS[type])?.[0] || type,type);
   const hit = damageQueue.length > before ? damageQueue.at(-1) : null;
   if (hit?.a!==actor || hit.b!==target) return;
   if (type==="KIKORU_SWEEP" || type==="KIKORU_DROP")
@@ -32287,6 +32559,1492 @@ function updateSinsSystems(dt) {
   });
 }
 
+// ============================================================
+// 1P PvE ORIGINAL BOSS SYSTEM (5 Non-Playable Monsters)
+// ============================================================
+let pveActive = false;
+let pveStage = 1;
+let pveEntities = [];
+BATTLE_STATE_FIELDS.push(["pveEntities", () => pveEntities, v => { pveEntities = v; }, () => []]);
+
+const PVE_SKILLS = Object.freeze({
+  PVE_SLIME_BOUNCE_PRESS: ["바운스 프레스", "0.6초 웅크림 후 상대 위치로 도약 착지해 반경 4.5에 75 피해를 줍니다."],
+  PVE_SLIME_BARRAGE: ["점액 탄막", "전방 3갈래 점액탄을 발사합니다. 발당 35 피해, 적중 시 2초간 이동 속도 -10."],
+  PVE_SLIME_KING_SPLASH: ["킹 스플래시", "0.8초 팽창 후 중심 120 피해와 6방향 파동 및 3초 점액 장판(진입 1회 50 피해)을 남깁니다."],
+  PVE_GOLEM_ROCK_PILLAR: ["암석 기둥", "0.5초 예고 후 상대 경로에 4초간 유지되는 흑요석 기둥 2개를 솟아올립니다(충돌 45 피해)."],
+  PVE_GOLEM_ROLLING_CRASH: ["롤링 크래시", "0.6초 준비 후 거리 18을 고속 돌진해 95 피해를 주고 벽 충돌 시 반경 5 충격파 40 피해를 줍니다."],
+  PVE_GOLEM_TECTONIC_SHATTER: ["지각 파쇄", "1초 정지 후 전방 120° 거리 16 지진 균열을 발사해 165 피해와 1초 정지를 줍니다."],
+  PVE_WYVERN_LIGHTNING_DIVE: ["라이트닝 다이브", "0.4초 준비 후 약추적 고속 돌진 거리 15를 2회 사용해 회당 65, 최대 130 피해를 줍니다."],
+  PVE_WYVERN_CHAIN_ORB: ["체인 오브", "벽에 1회 반사되는 약추적 전격 구체를 발사해 85 피해를 줍니다."],
+  PVE_WYVERN_THUNDER_STORM: ["썬더 스톰", "0.8초 도약 후 아레나 4곳에 0.5초 예고 낙뢰를 떨어뜨려 각 반경 4에 110, 최대 220 피해를 줍니다."],
+  PVE_REAPER_SCYTHE: ["사신의 낫", "0.45초 준비 후 전방 반경 7·140°를 베어 105 피해와 3초간 초당 8 출혈을 입힙니다."],
+  PVE_REAPER_SHADOW_LEAP: ["그림자 도약", "0.4초 무적 은신 후 상대 배후에 출현해 90 피해와 0.6초 정지를 줍니다."],
+  PVE_REAPER_BLOOD_ECLIPSE: ["블러드 이클립스", "0.9초 준비 후 반경 6 붉은 영역 내 3연속 교차 참격으로 회당 85, 최대 230 피해를 줍니다."],
+  PVE_ASTRAL_VOID_LANCE: ["보이드 랜스", "0.5초 준비 후 수정 창 4발(2페이즈 6발)을 약추적 발사해 발당 40, 최대 140(2페이즈 180) 피해를 줍니다."],
+  PVE_ASTRAL_GRAVITY_COLLAPSE: ["중력 붕괴", "0.7초 예고 후 2.5초간 반경 5(2페이즈 6) 중력장으로 끌어당긴 뒤 폭발해 105(2페이즈 130) 피해를 줍니다."],
+  PVE_ASTRAL_SUPERNOVA: ["슈퍼노바", "1.2초 충전 후 십자 4방향 초거대 빔(260 피해)을 발사합니다. 2페이즈에서는 X자 빔(120 피해)이 이어집니다."],
+});
+
+const PVE_MONSTERS = Object.freeze([
+  {
+    id: "pve_slime_king", isPveBoss: true, stage: 1,
+    name: "슬라임 킹", short: "슬라임 킹", anime: "BCF PvE",
+    difficulty: "★☆☆☆☆ 입문", accentHex: "#26eedc",
+    passiveName: "점액 분열 (HP 50% 이하 시 소형 슬라임 2기 소환)",
+    trait: "분열·둔화 탄막·광역 도약 착지로 기본 패턴을 익히는 입문 보스",
+    battleType: "변칙형", role: "분열 · 둔화 · 점액 장판", color: 0x22e8dc,
+    maxHp: 1150, maxMp: 95, maxSp: 125, speed: 33, baseDamage: 38, radius: 1.2, sizeScale: 1.15,
+    skillType: "PVE_SLIME_CHOICE", specialType: "PVE_SLIME_KING_SPLASH",
+    skill: "바운스 프레스 / 점액 탄막", special: "킹 스플래시",
+    types: ["PVE_SLIME_BOUNCE_PRESS", "PVE_SLIME_BARRAGE", "PVE_SLIME_KING_SPLASH"],
+    desc: PVE_SKILLS.PVE_SLIME_BOUNCE_PRESS[1] + " " + PVE_SKILLS.PVE_SLIME_BARRAGE[1],
+    spDesc: PVE_SKILLS.PVE_SLIME_KING_SPLASH[1],
+  },
+  {
+    id: "pve_obsidian_golem", isPveBoss: true, stage: 2,
+    name: "옵시디언 골렘", short: "옵시디언 골렘", anime: "BCF PvE",
+    difficulty: "★★☆☆☆ 보통", accentHex: "#ff8624",
+    passiveName: "단단한 외피 (피해 10% 감소 · 벽 충돌 SP +5)",
+    trait: "상시 피해 감소와 바위 기둥 지형 차단으로 압박하는 중장갑 보스",
+    battleType: "내구형", role: "중장갑 · 지형 차단 · 지진파", color: 0xff7a1a,
+    maxHp: 1450, maxMp: 90, maxSp: 130, speed: 31, baseDamage: 52, radius: 1.2, sizeScale: 1.25,
+    skillType: "PVE_GOLEM_CHOICE", specialType: "PVE_GOLEM_TECTONIC_SHATTER",
+    skill: "암석 기둥 / 롤링 크래시", special: "지각 파쇄",
+    types: ["PVE_GOLEM_ROCK_PILLAR", "PVE_GOLEM_ROLLING_CRASH", "PVE_GOLEM_TECTONIC_SHATTER"],
+    desc: PVE_SKILLS.PVE_GOLEM_ROCK_PILLAR[1] + " " + PVE_SKILLS.PVE_GOLEM_ROLLING_CRASH[1],
+    spDesc: PVE_SKILLS.PVE_GOLEM_TECTONIC_SHATTER[1],
+  },
+  {
+    id: "pve_volt_wyvern", isPveBoss: true, stage: 3,
+    name: "볼트 와이번", short: "볼트 와이번", anime: "BCF PvE",
+    difficulty: "★★★☆☆ 어려움", accentHex: "#48e6ff",
+    passiveName: "정전기 가속 (벽 반사 시 3초 속도 +6, 최대 2중첩)",
+    trait: "고속 벽 반사 가속과 반사 전격 탄·4지점 낙뢰를 구사하는 기동 보스",
+    battleType: "기동형", role: "초고속 · 벽 반사 탄 · 낙뢰", color: 0x40e4ff,
+    maxHp: 1380, maxMp: 82, maxSp: 120, speed: 42, baseDamage: 46, radius: 1.2, sizeScale: 1.0,
+    skillType: "PVE_WYVERN_CHOICE", specialType: "PVE_WYVERN_THUNDER_STORM",
+    skill: "라이트닝 다이브 / 체인 오브", special: "썬더 스톰",
+    types: ["PVE_WYVERN_LIGHTNING_DIVE", "PVE_WYVERN_CHAIN_ORB", "PVE_WYVERN_THUNDER_STORM"],
+    desc: PVE_SKILLS.PVE_WYVERN_LIGHTNING_DIVE[1] + " " + PVE_SKILLS.PVE_WYVERN_CHAIN_ORB[1],
+    spDesc: PVE_SKILLS.PVE_WYVERN_THUNDER_STORM[1],
+  },
+  {
+    id: "pve_crimson_reaper", isPveBoss: true, stage: 4,
+    name: "크림슨 리퍼", short: "크림슨 리퍼", anime: "BCF PvE",
+    difficulty: "★★★★☆ 매우 어려움", accentHex: "#f43358",
+    passiveName: "수확 (스킬 피해 15% 흡혈)",
+    trait: "스킬 흡혈·무적 배후 기습·광역 출혈 참격으로 몰아붙이는 암살 보스",
+    battleType: "밸런스형", role: "흡혈 · 배후 기습 · 연속 참격", color: 0xe62044,
+    maxHp: 1520, maxMp: 78, maxSp: 118, speed: 40.5, baseDamage: 54, radius: 1.2, sizeScale: 1.05,
+    skillType: "PVE_REAPER_CHOICE", specialType: "PVE_REAPER_BLOOD_ECLIPSE",
+    skill: "사신의 낫 / 그림자 도약", special: "블러드 이클립스",
+    types: ["PVE_REAPER_SCYTHE", "PVE_REAPER_SHADOW_LEAP", "PVE_REAPER_BLOOD_ECLIPSE"],
+    desc: PVE_SKILLS.PVE_REAPER_SCYTHE[1] + " " + PVE_SKILLS.PVE_REAPER_SHADOW_LEAP[1],
+    spDesc: PVE_SKILLS.PVE_REAPER_BLOOD_ECLIPSE[1],
+  },
+  {
+    id: "pve_astral_overlord", isPveBoss: true, stage: 5,
+    name: "아스트랄 오버로드", short: "아스트랄 오버로드", anime: "BCF PvE",
+    difficulty: "★★★★★ 최상", accentHex: "#c270ff",
+    passiveName: "성좌 각성 (HP 50% 이하 2페이즈: 속도 +5·충돌 +10·전 스킬 강화)",
+    trait: "중력 붕괴와 십자·X자 슈퍼노바, 2페이즈 각성을 갖춘 최종 보스",
+    battleType: "통제형", role: "2페이즈 · 중력장 · 슈퍼노바", color: 0xb660ff,
+    maxHp: 1850, maxMp: 75, maxSp: 115, speed: 39, baseDamage: 56, radius: 1.2, sizeScale: 1.3,
+    skillType: "PVE_ASTRAL_CHOICE", specialType: "PVE_ASTRAL_SUPERNOVA",
+    skill: "보이드 랜스 / 중력 붕괴", special: "슈퍼노바",
+    types: ["PVE_ASTRAL_VOID_LANCE", "PVE_ASTRAL_GRAVITY_COLLAPSE", "PVE_ASTRAL_SUPERNOVA"],
+    desc: PVE_SKILLS.PVE_ASTRAL_VOID_LANCE[1] + " " + PVE_SKILLS.PVE_ASTRAL_GRAVITY_COLLAPSE[1],
+    spDesc: PVE_SKILLS.PVE_ASTRAL_SUPERNOVA[1],
+  },
+]);
+const PVE_SPECIALS = new Set(PVE_MONSTERS.map(m => m.specialType));
+for (const m of PVE_MONSTERS) {
+  OPM_CHOICES[m.skillType] = [m.types[0], m.types[1], 0.5];
+}
+function pveBossByStage(stageNum = pveStage) {
+  return PVE_MONSTERS[Math.max(0, Math.min(PVE_MONSTERS.length - 1, stageNum - 1))];
+}
+function makePveBossActor(stageNum = pveStage, slot = 1) {
+  const boss = pveBossByStage(stageNum);
+  const spawn = [[-0.27 * W, -0.27 * W], [0.27 * W, 0.27 * W]][slot] || [0.27 * W, 0.27 * W];
+  const ang = (0.83 * slot + 0.42) * Math.PI;
+  return {
+    d: boss, slot, x: spawn[0], z: spawn[1], dx: Math.cos(ang), dz: Math.sin(ang),
+    hp: boss.maxHp, maxHp: boss.maxHp, mp: boss.maxMp * 0.2, sp: 0, power: 1,
+    alive: true, wallAt: -99, busy: 0, buff: null, slow: 0, dash: null, castName: "",
+    burns: [], magmaBurns: [], teachFlights: [], teachHoles: [],
+    combatStats: { dealt: 0, taken: 0, healed: 0 }, mesh: null,
+    pveSplitUsed: false, pvePhase2: false, pveInvulnUntil: 0, pveStaticStacks: 0, pveStaticUntil: 0,
+  };
+}
+function clearPveActions() {
+  for (const e of pveEntities) {
+    e.flash?.remove();
+    removeMesh(e.mesh);
+  }
+  pveEntities = [];
+  if (!headless && typeof document !== "undefined") {
+    document.querySelectorAll?.("#arena .pve-phase2-flash")?.forEach(el => el.remove());
+  }
+  for (const a of actors) {
+    a.pveSplitUsed = false;
+    a.pvePhase2 = false;
+    a.pveInvulnUntil = 0;
+    a.pveStaticStacks = 0;
+    a.pveStaticUntil = 0;
+    a.pveSlimeSlowUntil = 0;
+    a.pveHoverHeight = 0;
+    a.pveSquash = 0;
+    a.pveSwingUntil = 0;
+  }
+}
+
+// --- Procedural Canvas Textures for Organic / Armored PvE Bosses ---
+const _pveTexCache = new Map();
+function pveCachedTex(key, w, h, drawFn) {
+  if (headless || typeof document === "undefined") return null;
+  if (_pveTexCache.has(key)) return _pveTexCache.get(key);
+  const c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  const ctx = c.getContext("2d");
+  if (!ctx) return null;
+  drawFn(ctx, w, h);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  _pveTexCache.set(key, tex);
+  return tex;
+}
+function pveSlimeFaceTexture() {
+  return pveCachedTex("slimeFace", 256, 256, (ctx, w, h) => {
+    ctx.clearRect(0, 0, w, h);
+    // Expressive mischievous anime eyes + smirk matching Slime King concept art
+    for (const side of [-1, 1]) {
+      const cx = w * 0.5 + side * 46, cy = h * 0.48;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(side * -0.14);
+      ctx.fillStyle = "#16202e";
+      ctx.beginPath(); ctx.ellipse(0, 0, 26, 20, 0, 0, Math.PI * 2); ctx.fill();
+      const eg = ctx.createRadialGradient(0, 4, 3, 0, 0, 20);
+      eg.addColorStop(0, "#fff8be"); eg.addColorStop(0.55, "#ffae1c"); eg.addColorStop(1, "#a64808");
+      ctx.fillStyle = eg;
+      ctx.beginPath(); ctx.ellipse(0, 2, 20, 15, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(-7, -5, 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(6, 5, 2.8, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+    // Confident grin
+    ctx.strokeStyle = "#0f1c29"; ctx.lineWidth = 6; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(w * 0.34, h * 0.67); ctx.quadraticCurveTo(w * 0.52, h * 0.78, w * 0.67, h * 0.62); ctx.stroke();
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.moveTo(w * 0.39, h * 0.68); ctx.quadraticCurveTo(w * 0.52, h * 0.76, w * 0.64, h * 0.64); ctx.quadraticCurveTo(w * 0.52, h * 0.70, w * 0.39, h * 0.68); ctx.fill();
+  });
+}
+function pveGolemLavaTexture() {
+  return pveCachedTex("golemLava", 256, 256, (ctx, w, h) => {
+    ctx.fillStyle = "#221f24";
+    ctx.fillRect(0, 0, w, h);
+    // Faceted basalt rock shading
+    for (let i = 0; i < 36; i++) {
+      ctx.fillStyle = i % 2 ? "rgba(62,56,66,0.48)" : "rgba(18,16,22,0.55)";
+      const x = (i * 59) % w, y = (i * 43) % h;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 34, y + 12); ctx.lineTo(x + 18, y + 40); ctx.closePath(); ctx.fill();
+    }
+    // Glowing molten magma fissure veins
+    ctx.lineCap = "round";
+    for (let i = 0; i < 9; i++) {
+      const sx = (i * 37) % w, sy = (i * 29) % h;
+      ctx.strokeStyle = "rgba(255,96,12,0.85)"; ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + 48, sy + 64); ctx.lineTo(sx + 16, sy + 126); ctx.stroke();
+      ctx.strokeStyle = "#fff199"; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + 48, sy + 64); ctx.lineTo(sx + 16, sy + 126); ctx.stroke();
+    }
+  });
+}
+function pveWyvernWingTexture() {
+  return pveCachedTex("wyvernWing", 256, 256, (ctx, w, h) => {
+    const g = ctx.createLinearGradient(0, 0, w, h);
+    g.addColorStop(0, "rgba(24,48,88,0.92)");
+    g.addColorStop(0.45, "rgba(38,220,255,0.88)");
+    g.addColorStop(1, "rgba(220,254,255,0.96)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+    // Jagged white-cyan plasma veins
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 4;
+    for (let i = 0; i < 5; i++) {
+      ctx.beginPath(); ctx.moveTo(10, 24 + i * 44);
+      ctx.lineTo(86, 48 + i * 36); ctx.lineTo(154, 18 + i * 44); ctx.lineTo(246, 52 + i * 34);
+      ctx.stroke();
+    }
+  });
+}
+function pveAstralVoidTexture() {
+  return pveCachedTex("astralVoid", 256, 256, (ctx, w, h) => {
+    const g = ctx.createRadialGradient(128, 128, 12, 128, 128, 140);
+    g.addColorStop(0, "#3d1a78"); g.addColorStop(0.48, "#160a30"); g.addColorStop(1, "#070412");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 110; i++) {
+      const x = (i * 83.7) % w, y = (i * 47.3) % h, r = i % 7 === 0 ? 2.4 : 1.1;
+      ctx.fillStyle = i % 5 === 0 ? "#ffd97a" : i % 3 === 0 ? "#d99cff" : "#ffffff";
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    }
+  });
+}
+
+// --- Bespoke Non-Spherical 3D Boss Sculptors ---
+function buildPveMonsterModel(actor, root) {
+  const id = actor.d.id;
+  const body = new THREE.Group();
+  body.name = "pve-boss-" + id;
+  root.add(body);
+  actor.pveRig = body;
+
+  if (id === "pve_slime_king") {
+    // Sculpted glossy translucent cyan teardrop-dome slime (LatheGeometry, NOT a plain sphere)
+    const pts = [
+      new THREE.Vector2(0.01, -1.05), new THREE.Vector2(1.08, -1.02), new THREE.Vector2(1.36, -0.68),
+      new THREE.Vector2(1.32, -0.18), new THREE.Vector2(1.18, 0.36), new THREE.Vector2(0.92, 0.82),
+      new THREE.Vector2(0.48, 1.08), new THREE.Vector2(0.01, 1.15),
+    ];
+    const shell = new THREE.Mesh(
+      new THREE.LatheGeometry(pts, 28),
+      new THREE.MeshPhongMaterial({ color: 0x1ee6db, emissive: 0x064c56, specular: 0xc8ffff, shininess: 95, transparent: true, opacity: 0.78 }),
+    );
+    body.add(shell);
+    // Luminous diamond crystal core suspended inside
+    const core = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.56, 0),
+      new THREE.MeshBasicMaterial({ color: 0x9fffff, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending }),
+    );
+    core.scale.set(0.75, 1.38, 0.75);
+    core.position.y = 0.05;
+    body.add(core);
+    // Expressive mischievous anime eyes & smirk projected on curved front patch
+    const faceTex = pveSlimeFaceTexture();
+    if (faceTex) {
+      const faceMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(1.24, 18, 14, -Math.PI * 0.34, Math.PI * 0.68, Math.PI * 0.25, Math.PI * 0.48),
+        new THREE.MeshBasicMaterial({ map: faceTex, transparent: true, depthWrite: false }),
+      );
+      faceMesh.rotation.y = Math.PI / 2;
+      faceMesh.position.set(0, 0.02, 0.14);
+      body.add(faceMesh);
+    }
+    // Tilted ornate golden royal crown with ruby & sapphire gems
+    const crown = new THREE.Group();
+    crown.position.set(0.32, 1.06, 0.06);
+    crown.rotation.set(0.08, 0.12, -0.32);
+    const goldMat = celMaterial({ color: 0xf4c230, metalness: 0.78, roughness: 0.24 });
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.44, 0.26, 16, 1, false), goldMat);
+    crown.add(band);
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2;
+      const prong = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.46, 4), goldMat);
+      prong.position.set(Math.cos(a) * 0.46, 0.30, Math.sin(a) * 0.46);
+      crown.add(prong);
+      const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.09, 0), celMaterial({ color: i % 2 ? 0x3b7bff : 0xe81e4a }));
+      gem.position.set(Math.cos(a) * 0.50, 0.02, Math.sin(a) * 0.50);
+      crown.add(gem);
+    }
+    body.add(crown);
+    // Flowing curved liquid splash tendrils orbiting the slime
+    const splashes = new THREE.Group();
+    const splashMat = new THREE.MeshBasicMaterial({ color: 0x4ef6ee, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false });
+    for (const side of [-1, 1]) {
+      const curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(side * 1.15, -0.75, 0.45),
+        new THREE.Vector3(side * 1.65, -0.35, 0.15),
+        new THREE.Vector3(side * 1.52, 0.38, -0.35),
+        new THREE.Vector3(side * 1.12, 0.78, -0.78),
+      ]);
+      splashes.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 18, 0.11, 7, false), splashMat));
+    }
+    body.add(splashes);
+    body.userData = { shell, core, crown, splashes };
+    return;
+  }
+
+  if (id === "pve_obsidian_golem") {
+    const lavaTex = pveGolemLavaTexture();
+    const rockMat = celMaterial({ color: 0x342f38, map: lavaTex || null, roughness: 0.65, metalness: 0.25 });
+    const darkRock = celMaterial({ color: 0x221f27, roughness: 0.72, metalness: 0.3 });
+    const magmaMat = new THREE.MeshBasicMaterial({ color: 0xff8a18 });
+    // Sculpted V-tapered armored chestplate (ExtrudeGeometry) over glowing molten core
+    const chestShape = new THREE.Shape();
+    chestShape.moveTo(-0.98, 0.72); chestShape.lineTo(0.98, 0.72); chestShape.lineTo(0.62, -0.78);
+    chestShape.lineTo(0, -1.02); chestShape.lineTo(-0.62, -0.78); chestShape.closePath();
+    const torso = new THREE.Mesh(
+      new THREE.ExtrudeGeometry(chestShape, { depth: 0.82, bevelEnabled: true, bevelSize: 0.16, bevelThickness: 0.16, bevelSegments: 2 }),
+      rockMat,
+    );
+    torso.position.set(0, 0.08, -0.41);
+    body.add(torso);
+    // Glowing inner molten spine & chest fissure core
+    const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.68, 1), magmaMat);
+    core.scale.set(0.92, 1.15, 0.78);
+    core.position.y = 0.05;
+    body.add(core);
+    // Jagged spiked obsidian pauldrons
+    for (const side of [-1, 1]) {
+      const sh = new THREE.Group();
+      sh.position.set(side * 1.16, 0.68, 0);
+      const plate = new THREE.Mesh(new THREE.DodecahedronGeometry(0.46, 0), darkRock);
+      plate.scale.set(1.15, 0.82, 0.95);
+      sh.add(plate);
+      const spike = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.85, 5), darkRock);
+      spike.position.set(side * 0.24, 0.42, -0.05);
+      spike.rotation.z = -side * 0.48;
+      sh.add(spike);
+      body.add(sh);
+    }
+    // Horned volcanic head with blazing molten eyes & jagged lava grin
+    const head = new THREE.Group();
+    head.position.set(0, 1.12, 0.12);
+    const helm = new THREE.Mesh(new THREE.DodecahedronGeometry(0.52, 0), darkRock);
+    helm.scale.set(0.95, 1.05, 0.92);
+    head.add(helm);
+    for (const side of [-1, 1]) {
+      const hornCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(side * 0.34, 0.28, 0),
+        new THREE.Vector3(side * 0.62, 0.56, 0.04),
+        new THREE.Vector3(side * 0.46, 0.92, 0.12),
+      ]);
+      head.add(new THREE.Mesh(new THREE.TubeGeometry(hornCurve, 10, 0.085, 6, false), darkRock));
+      const eye = new THREE.Mesh(new THREE.OctahedronGeometry(0.11, 0), new THREE.MeshBasicMaterial({ color: 0xffe46b }));
+      eye.scale.set(1.4, 0.65, 0.6);
+      eye.position.set(side * 0.20, 0.06, 0.46);
+      head.add(eye);
+    }
+    const crownGem = new THREE.Mesh(new THREE.OctahedronGeometry(0.12, 0), new THREE.MeshBasicMaterial({ color: 0xffaa24 }));
+    crownGem.scale.set(0.75, 1.4, 0.5);
+    crownGem.position.set(0, 0.28, 0.44);
+    head.add(crownGem);
+    body.add(head);
+    // Detached heavy floating rocky gauntlets linked by magma tendrils
+    const fists = [];
+    for (const side of [-1, 1]) {
+      const fist = new THREE.Group();
+      fist.position.set(side * 1.62, -0.25, 0.45);
+      const knuckle = new THREE.Mesh(new THREE.DodecahedronGeometry(0.50, 0), rockMat);
+      knuckle.scale.set(0.95, 1.25, 1.05);
+      fist.add(knuckle);
+      const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.085, 6, 14), magmaMat);
+      cuff.rotation.x = Math.PI / 2;
+      cuff.position.y = 0.22;
+      fist.add(cuff);
+      body.add(fist);
+      fists.push({ fist, side });
+    }
+    body.userData = { fists, core };
+    return;
+  }
+
+  if (id === "pve_volt_wyvern") {
+    const scaleMat = celMaterial({ color: 0x263558, roughness: 0.42, metalness: 0.35 });
+    const hornMat = celMaterial({ color: 0xd0e4f4, roughness: 0.26, metalness: 0.72 });
+    const boltMat = new THREE.MeshBasicMaterial({ color: 0x62f4ff });
+    // Sculpted draconic torso (LatheGeometry)
+    const bodyPts = [
+      new THREE.Vector2(0.02, -0.92), new THREE.Vector2(0.58, -0.68), new THREE.Vector2(0.74, -0.10),
+      new THREE.Vector2(0.68, 0.48), new THREE.Vector2(0.38, 0.88), new THREE.Vector2(0.02, 0.98),
+    ];
+    const torso = new THREE.Mesh(new THREE.LatheGeometry(bodyPts, 16), scaleMat);
+    torso.rotation.x = 0.28;
+    body.add(torso);
+    const chestGem = new THREE.Mesh(new THREE.OctahedronGeometry(0.26, 0), boltMat);
+    chestGem.scale.set(0.9, 1.35, 0.55);
+    chestGem.position.set(0, 0.24, 0.68);
+    body.add(chestGem);
+    // Sculpted horned dragon head
+    const head = new THREE.Group();
+    head.position.set(0, 0.98, 0.48);
+    const snout = new THREE.Mesh(new THREE.ConeGeometry(0.42, 1.08, 6), scaleMat);
+    snout.rotation.x = Math.PI / 2 + 0.16;
+    snout.scale.set(0.95, 1.0, 0.72);
+    head.add(snout);
+    for (const side of [-1, 1]) {
+      const hCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(side * 0.24, 0.22, -0.05),
+        new THREE.Vector3(side * 0.58, 0.65, -0.45),
+        new THREE.Vector3(side * 0.44, 1.06, -0.78),
+      ]);
+      head.add(new THREE.Mesh(new THREE.TubeGeometry(hCurve, 10, 0.085, 6, false), hornMat));
+      const eye = new THREE.Mesh(new THREE.OctahedronGeometry(0.11, 0), new THREE.MeshBasicMaterial({ color: 0x8ef9ff }));
+      eye.scale.set(1.5, 0.6, 0.6);
+      eye.position.set(side * 0.22, 0.08, 0.24);
+      head.add(eye);
+    }
+    body.add(head);
+    // Massive articulated twin plasma-lightning wings
+    const wingTex = pveWyvernWingTexture();
+    const memMat = new THREE.MeshBasicMaterial({
+      color: 0xaefaff, map: wingTex || null, transparent: true, opacity: 0.88,
+      side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false,
+    });
+    const wings = [];
+    for (const side of [-1, 1]) {
+      const wing = new THREE.Group();
+      wing.position.set(side * 0.45, 0.48, -0.22);
+      const armCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(side * 1.15, 0.92, -0.25),
+        new THREE.Vector3(side * 2.45, 1.28, -0.42),
+      ]);
+      wing.add(new THREE.Mesh(new THREE.TubeGeometry(armCurve, 12, 0.095, 6, false), scaleMat));
+      const wShape = new THREE.Shape();
+      wShape.moveTo(0, 0);
+      wShape.lineTo(side * 1.15, 0.92);
+      wShape.lineTo(side * 2.45, 1.28);
+      wShape.lineTo(side * 2.15, 0.12);
+      wShape.lineTo(side * 1.45, -0.52);
+      wShape.lineTo(side * 0.55, -0.35);
+      wShape.closePath();
+      const membrane = new THREE.Mesh(new THREE.ShapeGeometry(wShape), memMat);
+      membrane.position.z = -0.22;
+      wing.add(membrane);
+      body.add(wing);
+      wings.push({ wing, side });
+    }
+    // Curved dragon tail ending in thunder-lance barb
+    const tailCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, -0.68, -0.38),
+      new THREE.Vector3(0.45, -0.78, -1.25),
+      new THREE.Vector3(-0.35, -0.42, -1.95),
+      new THREE.Vector3(0.15, 0.05, -2.55),
+    ]);
+    const tail = new THREE.Group();
+    tail.add(new THREE.Mesh(new THREE.TubeGeometry(tailCurve, 18, 0.14, 7, false), scaleMat));
+    const barb = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.85, 4), boltMat);
+    barb.position.set(0.18, 0.14, -2.75);
+    barb.rotation.x = -Math.PI / 2 + 0.35;
+    tail.add(barb);
+    body.add(tail);
+    body.userData = { wings, tail };
+    return;
+  }
+
+  if (id === "pve_crimson_reaper") {
+    const cloakMat = celMaterial({ color: 0x16121b, roughness: 0.86, metalness: 0.08, side: THREE.DoubleSide });
+    const hoodVoidMat = new THREE.MeshBasicMaterial({ color: 0x050308 });
+    // Flowing tattered phantom cloak (LatheGeometry flared mantle)
+    const cloakPts = [
+      new THREE.Vector2(1.24, -1.08), new THREE.Vector2(0.92, -0.55), new THREE.Vector2(0.76, 0.12),
+      new THREE.Vector2(0.68, 0.62), new THREE.Vector2(0.42, 0.92), new THREE.Vector2(0.02, 0.98),
+    ];
+    const cloak = new THREE.Mesh(new THREE.LatheGeometry(cloakPts, 18), cloakMat);
+    body.add(cloak);
+    // Deep pointed shadow hood framing piercing scarlet eyes
+    const hood = new THREE.Group();
+    hood.position.set(0, 0.98, 0.05);
+    const cowl = new THREE.Mesh(new THREE.ConeGeometry(0.64, 1.12, 10), cloakMat);
+    cowl.position.y = 0.22;
+    cowl.rotation.x = -0.18;
+    hood.add(cowl);
+    const voidFace = new THREE.Mesh(new THREE.SphereGeometry(0.44, 12, 10), hoodVoidMat);
+    voidFace.position.set(0, -0.02, 0.12);
+    hood.add(voidFace);
+    for (const side of [-1, 1]) {
+      const eye = new THREE.Mesh(new THREE.OctahedronGeometry(0.11, 0), new THREE.MeshBasicMaterial({ color: 0xff2846 }));
+      eye.scale.set(1.7, 0.55, 0.5);
+      eye.rotation.z = side * 0.24;
+      eye.position.set(side * 0.17, 0.02, 0.50);
+      hood.add(eye);
+    }
+    body.add(hood);
+    // Swirling crimson spectral bandages (smooth 3D helical TubeGeometry ribbons)
+    const ribbons = new THREE.Group();
+    const ribMat = new THREE.MeshBasicMaterial({ color: 0xf42c52, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false });
+    for (let r = 0; r < 3; r++) {
+      const pts = [];
+      for (let i = 0; i <= 16; i++) {
+        const u = i / 16;
+        const a = u * Math.PI * 2.4 + r * 2.09;
+        const rad = 1.02 + Math.sin(u * Math.PI) * 0.45;
+        pts.push(new THREE.Vector3(Math.cos(a) * rad, -0.75 + u * 1.85, Math.sin(a) * rad));
+      }
+      ribbons.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 22, 0.06, 5, false), ribMat));
+    }
+    body.add(ribbons);
+    // Massive curved crimson energy scythe (ExtrudeGeometry crescent blade)
+    const scythe = new THREE.Group();
+    scythe.position.set(0.95, 0.15, 0.35);
+    scythe.rotation.set(0.18, 0.22, -0.45);
+    const shaftMat = celMaterial({ color: 0x3b2632, metalness: 0.65, roughness: 0.32 });
+    scythe.add(new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.075, 3.3, 8), shaftMat));
+    const bShape = new THREE.Shape();
+    bShape.moveTo(0, 0);
+    bShape.quadraticCurveTo(-1.15, 0.75, -2.55, -0.35);
+    bShape.quadraticCurveTo(-1.25, 0.22, -0.15, -0.32);
+    bShape.closePath();
+    const blade = new THREE.Mesh(
+      new THREE.ExtrudeGeometry(bShape, { depth: 0.08, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 1 }),
+      new THREE.MeshBasicMaterial({ color: 0xff2c4e }),
+    );
+    blade.position.set(0.05, 1.52, -0.04);
+    scythe.add(blade);
+    const edgeGlow = new THREE.Mesh(
+      new THREE.ExtrudeGeometry(bShape, { depth: 0.02, bevelEnabled: false }),
+      new THREE.MeshBasicMaterial({ color: 0xffc8d4, transparent: true, opacity: 0.86, blending: THREE.AdditiveBlending, depthWrite: false }),
+    );
+    edgeGlow.scale.set(1.06, 1.06, 1);
+    edgeGlow.position.set(0.04, 1.54, 0.02);
+    scythe.add(edgeGlow);
+    body.add(scythe);
+    body.userData = { ribbons, scythe };
+    return;
+  }
+
+  // Stage 5: Astral Overlord (Celestial Void Sovereign + 3 Astrolabe Rings + 4 Crystal Void-Lances)
+  const voidTex = pveAstralVoidTexture();
+  const voidMat = new THREE.MeshBasicMaterial({ color: 0xffffff, map: voidTex || null });
+  const armorMat = celMaterial({ color: 0x393258, roughness: 0.34, metalness: 0.68 });
+  const goldTrim = celMaterial({ color: 0xebbf52, roughness: 0.25, metalness: 0.82 });
+  const crystalMat = new THREE.MeshBasicMaterial({ color: 0xe272ff, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending });
+  // Starlit void torso core + sculpted filigree armor chestplate
+  const corePts = [
+    new THREE.Vector2(0.02, -0.98), new THREE.Vector2(0.56, -0.78), new THREE.Vector2(0.78, 0.12),
+    new THREE.Vector2(0.62, 0.72), new THREE.Vector2(0.02, 0.95),
+  ];
+  body.add(new THREE.Mesh(new THREE.LatheGeometry(corePts, 20), voidMat));
+  const plateShape = new THREE.Shape();
+  plateShape.moveTo(-0.82, 0.62); plateShape.lineTo(0.82, 0.62); plateShape.lineTo(0.48, -0.42);
+  plateShape.lineTo(0, -0.68); plateShape.lineTo(-0.48, -0.42); plateShape.closePath();
+  const chest = new THREE.Mesh(
+    new THREE.ExtrudeGeometry(plateShape, { depth: 0.56, bevelEnabled: true, bevelSize: 0.08, bevelThickness: 0.08, bevelSegments: 1 }),
+    armorMat,
+  );
+  chest.position.set(0, 0.05, -0.24);
+  body.add(chest);
+  const starCrest = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 0), new THREE.MeshBasicMaterial({ color: 0xf4b6ff }));
+  starCrest.scale.set(1.1, 1.35, 0.45);
+  starCrest.position.set(0, 0.22, 0.42);
+  body.add(starCrest);
+  // Swept ornate pauldrons & crowned celestial helm
+  for (const side of [-1, 1]) {
+    const p = new THREE.Mesh(new THREE.ConeGeometry(0.46, 0.95, 5), armorMat);
+    p.position.set(side * 0.98, 0.58, 0);
+    p.rotation.z = -side * 1.15;
+    body.add(p);
+  }
+  const helm = new THREE.Group();
+  helm.position.set(0, 1.12, 0);
+  helm.add(new THREE.Mesh(new THREE.SphereGeometry(0.45, 16, 12), voidMat));
+  for (let i = -2; i <= 2; i++) {
+    const sp = new THREE.Mesh(new THREE.ConeGeometry(0.09, i === 0 ? 0.66 : 0.46, 4), armorMat);
+    sp.position.set(i * 0.18, 0.42, 0.06);
+    sp.rotation.z = -i * 0.16;
+    helm.add(sp);
+  }
+  for (const side of [-1, 1]) {
+    const eye = new THREE.Mesh(new THREE.OctahedronGeometry(0.10, 0), new THREE.MeshBasicMaterial({ color: 0xe688ff }));
+    eye.scale.set(1.6, 0.55, 0.5);
+    eye.position.set(side * 0.16, 0.05, 0.42);
+    helm.add(eye);
+  }
+  body.add(helm);
+  // 3 intersecting rotating golden & amethyst astrolabe constellation rings
+  const rings = new THREE.Group();
+  const ringConfigs = [
+    [1.68, 0.065, 0xf2c65a, 0.55, 0.25],
+    [1.92, 0.055, 0xc96aff, -0.52, -0.35],
+    [1.46, 0.05, 0xffe49c, Math.PI / 2, 0.15],
+  ];
+  for (const [rad, tube, col, rx, rz] of ringConfigs) {
+    const rg = new THREE.Group();
+    rg.rotation.set(rx, 0, rz);
+    rg.add(new THREE.Mesh(new THREE.TorusGeometry(rad, tube, 7, 36), col === 0xc96aff ? crystalMat : goldTrim));
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2;
+      const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 0), new THREE.MeshBasicMaterial({ color: 0xfff4c4 }));
+      star.position.set(Math.cos(a) * rad, Math.sin(a) * rad, 0);
+      rg.add(star);
+    }
+    rings.add(rg);
+  }
+  body.add(rings);
+  // 4 sculpted crystal void-lances floating behind its back
+  const lances = new THREE.Group();
+  for (const [x, y, rotZ] of [[-1.35, 1.35, 0.62], [-1.72, 0.65, 1.05], [1.35, 1.35, -0.62], [1.72, 0.65, -1.05]]) {
+    const lance = new THREE.Group();
+    lance.position.set(x, y, -0.58);
+    lance.rotation.z = rotZ;
+    lance.add(new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 1.35, 6), goldTrim));
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.20, 0.92, 4), crystalMat);
+    tip.position.y = 0.98;
+    lance.add(tip);
+    lances.add(lance);
+  }
+  body.add(lances);
+  // Phase 2 blazing supernova awakening halo (hidden until HP <= 50%)
+  const p2Aura = new THREE.Mesh(
+    new THREE.SphereGeometry(1.55, 18, 14),
+    new THREE.MeshBasicMaterial({ color: 0xc864ff, transparent: true, opacity: 0.24, blending: THREE.AdditiveBlending, depthWrite: false }),
+  );
+  p2Aura.visible = false;
+  body.add(p2Aura);
+  body.userData = { rings, lances, p2Aura };
+}
+
+function updatePveMonsterVisuals(actor) {
+  const rig = actor.pveRig;
+  if (!rig) return;
+  actor.mesh.rotation.y = Math.atan2(actor.dx, actor.dz);
+  const id = actor.d.id;
+  const u = rig.userData || {};
+  const hover = actor.pveHoverHeight || 0;
+  if (hover > 0) actor.mesh.position.y += hover;
+  if (id === "pve_slime_king") {
+    const sq = actor.pveSquash ? actor.pveSquash : Math.sin(t * 5.2) * 0.08;
+    rig.scale.set(1 + sq, 1 - sq * 1.1, 1 + sq);
+    if (u.core) { u.core.rotation.y = t * 2.2; u.core.position.y = 0.05 + Math.sin(t * 4.5) * 0.09; }
+    if (u.splashes) u.splashes.rotation.y = -t * 2.8;
+    if (u.crown) u.crown.rotation.z = -0.32 + Math.sin(t * 5.2) * 0.08;
+  } else if (id === "pve_obsidian_golem") {
+    rig.position.y = Math.sin(t * 2.6) * 0.08;
+    if (u.fists) {
+      for (const { fist, side } of u.fists) {
+        fist.position.y = -0.22 + Math.sin(t * 3.4 + side) * 0.24;
+        fist.position.z = 0.45 + Math.cos(t * 3.4 + side) * 0.18;
+      }
+    }
+    if (u.core) u.core.scale.setScalar(0.95 + Math.sin(t * 8) * 0.07);
+  } else if (id === "pve_volt_wyvern") {
+    rig.position.y = 0.22 + Math.sin(t * 6.4) * 0.16;
+    if (u.wings) {
+      const flap = Math.sin(t * 11.5) * 0.42;
+      for (const { wing, side } of u.wings) {
+        wing.rotation.y = -side * (0.28 + flap);
+        wing.rotation.z = side * flap * 0.35;
+      }
+    }
+    if (u.tail) u.tail.rotation.y = Math.sin(t * 7.2) * 0.28;
+  } else if (id === "pve_crimson_reaper") {
+    rig.position.y = 0.16 + Math.sin(t * 3.8) * 0.14;
+    if (u.ribbons) u.ribbons.rotation.y = t * 2.8;
+    if (u.scythe) {
+      const sw = actor.pveSwingUntil > t ? Math.sin(((actor.pveSwingUntil - t) / 0.32) * Math.PI) * 1.9 : 0;
+      u.scythe.rotation.set(0.18 + sw * 0.4, 0.22 + sw * 1.4, -0.45 - sw * 0.6);
+    }
+    rig.visible = !(defenseActive(actor, "pveInvulnUntil") && actor.pveShadowVanishUntil > t);
+  } else if (id === "pve_astral_overlord") {
+    const p2 = !!actor.pvePhase2;
+    rig.position.y = 0.28 + Math.sin(t * 3.0) * 0.14;
+    if (u.rings) {
+      const sp = p2 ? 2.1 : 1.0;
+      u.rings.children[0].rotation.z = t * 1.4 * sp;
+      u.rings.children[1].rotation.x = -0.52 + t * 1.1 * sp;
+      u.rings.children[2].rotation.y = t * 1.8 * sp;
+    }
+    if (u.lances) {
+      u.lances.position.y = Math.sin(t * 4.2) * 0.12;
+      if (p2) u.lances.rotation.z = Math.sin(t * 3.5) * 0.14;
+    }
+    if (u.p2Aura) {
+      u.p2Aura.visible = p2;
+      if (p2) u.p2Aura.scale.setScalar(1.0 + Math.sin(t * 10) * 0.08);
+    }
+  }
+}
+
+// --- PvE Damage Helper & Phase Triggers ---
+function pveHit(owner, target, type, amount, mode = "ranged", opts = {}) {
+  const name = PVE_SKILLS[type]?.[0] || owner.d.short;
+  const special = PVE_SPECIALS.has(type);
+  const before = damageQueue.length;
+  withDamageOrigin(owner, special, () => withAlchemyHitMode(mode, () => {
+    hurt(owner, target, amount, special ? "special" : "skill");
+  }), name, type);
+  const entry = damageQueue.length > before ? damageQueue[damageQueue.length - 1] : null;
+  if (entry) {
+    entry.animeSkill = type;
+    entry.statsSkill = type;
+    entry.damageLabel = name;
+    entry.specialSource = special;
+    if (opts.final) entry.cinemaFinal = true;
+    if (opts.series) entry.cinemaSeries = opts.series;
+    if (opts.bleed) entry.pveBleed = opts.bleed;
+  }
+  return entry;
+}
+function checkPveBossHpTriggers(actor) {
+  if (!actor?.alive || !actor.d?.isPveBoss || actor.hp > actor.maxHp * 0.5) return;
+  // Stage 1 Slime King: 50% HP -> split 2 mini slimes for 4s (20 dmg each, max 80)
+  if (actor.d.id === "pve_slime_king" && !actor.pveSplitUsed) {
+    actor.pveSplitUsed = true;
+    note("BOSS · 슬라임 킹 점액 분열!");
+    const cap = new Map();
+    const baseA = Math.atan2(actor.dz, actor.dx);
+    for (const side of [-1, 1]) {
+      const a = baseA + side * 0.9;
+      const sx = clampAlchemy(actor.x + Math.cos(a) * 2.2, W, 0.8);
+      const sz = clampAlchemy(actor.z + Math.sin(a) * 2.2, H, 0.8);
+      let mesh = null;
+      if (!headless && world) {
+        mesh = new THREE.Group();
+        const pts = [new THREE.Vector2(0.01, -0.52), new THREE.Vector2(0.65, -0.48), new THREE.Vector2(0.68, 0.05), new THREE.Vector2(0.42, 0.52), new THREE.Vector2(0.01, 0.62)];
+        mesh.add(new THREE.Mesh(new THREE.LatheGeometry(pts, 18), new THREE.MeshPhongMaterial({ color: 0x35f2e6, emissive: 0x0a5e66, transparent: true, opacity: 0.82 })));
+        mesh.add(new THREE.Mesh(new THREE.OctahedronGeometry(0.25, 0), new THREE.MeshBasicMaterial({ color: 0xc2ffff })));
+        mesh.position.set(sx, 0.62, sz);
+        world.add(mesh);
+        fx("ring", sx, sz, 2.2, 0x35f2e6, .35);
+      }
+      pveEntities.push({ kind: "miniSlime", owner: actor, x: sx, z: sz, dx: Math.cos(a), dz: Math.sin(a), speed: 34, r: 0.78, until: t + 4.0, cap, lastHit: new Map(), mesh });
+    }
+  }
+  // Stage 5 Astral Overlord: 50% HP -> 0.8s invuln shockwave knockback + Phase 2 Awakening
+  if (actor.d.id === "pve_astral_overlord" && !actor.pvePhase2) {
+    actor.pvePhase2 = true;
+    actor.pveInvulnUntil = t + 0.8;
+    note("BOSS · 아스트랄 오버로드 2페이즈 — 성좌 각성!");
+    for (const other of actors) {
+      if (other === actor || !other.alive) continue;
+      const push = unit(other.x - actor.x, other.z - actor.z);
+      other.x = clampAlchemy(other.x + push.x * 5.5, W, actorRadius(other));
+      other.z = clampAlchemy(other.z + push.z * 5.5, H, actorRadius(other));
+    }
+    if (!headless && world) {
+      fx("ring", actor.x, actor.z, 7.5, 0xd478ff, .6);
+      fx("ring", actor.x, actor.z, 5.2, 0xffe072, .45);
+      particleBurst(actor.x, 1.8, actor.z, 0xd270ff, 28, 3.2);
+      if (typeof document !== "undefined" && $("arena")) {
+        const fl = document.createElement("div");
+        fl.className = "pve-phase2-flash";
+        fl.setAttribute("aria-hidden", "true");
+        $("arena").append(fl);
+        fl.addEventListener("animationend", () => fl.remove(), { once: true });
+        setTimeout(() => fl.remove(), 950);
+      }
+    }
+  }
+}
+
+// --- 15 PvE Boss Skill Implementations ---
+// Stage 1: Slime King
+function pveSlimeBouncePress(actor, target) {
+  hold(actor, 0.6);
+  actor.pveSquash = 0.28;
+  const victim = nearest(actor) || target;
+  const landX = clampAlchemy(victim ? victim.x : actor.x + actor.dx * 8, W, actorRadius(actor));
+  const landZ = clampAlchemy(victim ? victim.z : actor.z + actor.dz * 8, H, actorRadius(actor));
+  if (!headless && world) {
+    const warn = new THREE.Mesh(
+      new THREE.RingGeometry(3.8, 4.5, 32),
+      new THREE.MeshBasicMaterial({ color: 0x3ef6eb, transparent: true, opacity: 0.72, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }),
+    );
+    warn.rotation.x = -Math.PI / 2;
+    warn.position.set(landX, 0.1, landZ);
+    animeEffect(warn, 0.9, "slime-warn", p => { warn.scale.setScalar(0.5 + 0.5 * p); warn.material.opacity = 0.72 * (1 - p * 0.35); });
+  }
+  schedule(actor, 0.6, () => {
+    if (!actor.alive) return;
+    actor.pveSquash = -0.22;
+    const sx = actor.x, sz = actor.z;
+    const steps = 18;
+    for (let i = 1; i <= steps; i++) {
+      schedule(actor, (i / steps) * 0.32, () => {
+        if (!actor.alive) return;
+        const u = i / steps;
+        actor.x = sx + (landX - sx) * u;
+        actor.z = sz + (landZ - sz) * u;
+        actor.pveHoverHeight = Math.sin(u * Math.PI) * 4.2;
+        if (i === steps) {
+          actor.pveHoverHeight = 0;
+          actor.pveSquash = 0.32;
+          schedule(actor, 0.18, () => { actor.pveSquash = 0; });
+          for (const other of actors) {
+            if (other !== actor && other.alive && Math.hypot(other.x - landX, other.z - landZ) <= 4.5 + actorRadius(other)) {
+              pveHit(actor, other, "PVE_SLIME_BOUNCE_PRESS", 75, "melee");
+            }
+          }
+          if (!headless && world) {
+            fx("ring", landX, landZ, 4.8, 0x32f2e4, .45);
+            particleBurst(landX, 0.9, landZ, 0x4ef6eb, 18, 2.4);
+          }
+        }
+      });
+    }
+  });
+}
+function pveSlimeBarrage(actor, target) {
+  const victim = nearest(actor) || target;
+  const aim = victim ? unit(victim.x - actor.x, victim.z - actor.z) : { x: actor.dx, z: actor.dz };
+  const baseA = Math.atan2(aim.z, aim.x);
+  for (const offset of [-0.28, 0, 0.28]) {
+    const a = baseA + offset;
+    const dir = { x: Math.cos(a), z: Math.sin(a) };
+    const shot = {
+      a: actor, pveKind: "slimeGlob", animeSkill: "PVE_SLIME_BARRAGE", damageLabel: "점액 탄막",
+      x: actor.x, z: actor.z, dx: dir.x, dz: dir.z, r: 0.72, speed: 46, remaining: 26, damage: 35,
+      specialSource: false, mesh: null,
+    };
+    if (!headless && world) {
+      const m = new THREE.Group();
+      const pts = [new THREE.Vector2(0.01, -0.6), new THREE.Vector2(0.45, -0.25), new THREE.Vector2(0.52, 0.15), new THREE.Vector2(0.28, 0.55), new THREE.Vector2(0.01, 0.72)];
+      const drop = new THREE.Mesh(new THREE.LatheGeometry(pts, 14), new THREE.MeshPhongMaterial({ color: 0x2df2e6, emissive: 0x0b6c76, transparent: true, opacity: 0.86 }));
+      drop.rotation.x = Math.PI / 2;
+      m.add(drop);
+      shot.mesh = m;
+      m.position.set(shot.x, 1.25, shot.z);
+      m.rotation.y = Math.atan2(dir.x, dir.z);
+      world.add(m);
+    }
+    shots.push(shot);
+  }
+}
+function pveSlimeKingSplash(actor) {
+  hold(actor, 0.8);
+  actor.pveSquash = -0.24;
+  if (!headless && world) fx("ring", actor.x, actor.z, 4.6, 0x3ef6eb, .75);
+  schedule(actor, 0.8, () => {
+    if (!actor.alive) return;
+    actor.pveSquash = 0.34;
+    schedule(actor, 0.22, () => { actor.pveSquash = 0; });
+    const ox = actor.x, oz = actor.z;
+    for (const other of actors) {
+      if (other !== actor && other.alive && Math.hypot(other.x - ox, other.z - oz) <= 5.0 + actorRadius(other)) {
+        pveHit(actor, other, "PVE_SLIME_KING_SPLASH", 120, "melee", { final: true });
+      }
+    }
+    let mesh = null;
+    if (!headless && world) {
+      mesh = new THREE.Group();
+      mesh.position.set(ox, 0.08, oz);
+      const puddle = new THREE.Mesh(
+        new THREE.CircleGeometry(5.6, 36),
+        new THREE.MeshBasicMaterial({ color: 0x26ece0, transparent: true, opacity: 0.42, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }),
+      );
+      puddle.rotation.x = -Math.PI / 2;
+      mesh.add(puddle);
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        const wave = new THREE.Mesh(new THREE.TorusGeometry(2.8, 0.14, 6, 20, Math.PI * 0.55), new THREE.MeshBasicMaterial({ color: 0x7afff6, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false }));
+        wave.rotation.set(Math.PI / 2, 0, a);
+        wave.position.y = 0.08;
+        mesh.add(wave);
+      }
+      world.add(mesh);
+      fx("ring", ox, oz, 6.2, 0x4ef6ee, .5);
+      particleBurst(ox, 1.1, oz, 0x4ef6ee, 24, 2.8);
+    }
+    pveEntities.push({ kind: "slimePuddle", owner: actor, x: ox, z: oz, r: 5.6, until: t + 3.0, hit: new Set(), mesh });
+  });
+}
+
+// Stage 2: Obsidian Golem
+function pveGolemRockPillar(actor, target) {
+  const victim = nearest(actor) || target;
+  const cx = victim ? victim.x : actor.x + actor.dx * 8;
+  const cz = victim ? victim.z : actor.z + actor.dz * 8;
+  const dir = victim ? unit(victim.dx || 1, victim.dz || 0) : { x: actor.dx, z: actor.dz };
+  const spots = [
+    { x: clampAlchemy(cx + dir.x * 3.5, W, 2.2), z: clampAlchemy(cz + dir.z * 3.5, H, 2.2) },
+    { x: clampAlchemy(cx - dir.z * 4.0, W, 2.2), z: clampAlchemy(cz + dir.x * 4.0, H, 2.2) },
+  ];
+  for (const sp of spots) {
+    if (!headless && world) {
+      const wRing = new THREE.Mesh(new THREE.RingGeometry(1.5, 2.1, 24), new THREE.MeshBasicMaterial({ color: 0xff821c, transparent: true, opacity: 0.82, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+      wRing.rotation.x = -Math.PI / 2; wRing.position.set(sp.x, 0.1, sp.z);
+      animeEffect(wRing, 0.5, "golem-warn", p => { wRing.scale.setScalar(0.6 + 0.5 * p); });
+    }
+    schedule(actor, 0.5, () => {
+      if (!actor.alive) return;
+      let mesh = null;
+      if (!headless && world) {
+        mesh = new THREE.Group();
+        const lavaTex = pveGolemLavaTexture();
+        const mat = celMaterial({ color: 0x2d2730, map: lavaTex || null, roughness: 0.72 });
+        const main = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.75, 4.2, 7), mat);
+        main.position.y = 2.1;
+        const cap = new THREE.Mesh(new THREE.ConeGeometry(1.42, 1.15, 7), mat);
+        cap.position.y = 4.65;
+        const glow = new THREE.Mesh(new THREE.RingGeometry(1.4, 2.2, 24), new THREE.MeshBasicMaterial({ color: 0xff8c1c, transparent: true, opacity: 0.75, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+        glow.rotation.x = -Math.PI / 2; glow.position.y = 0.08;
+        mesh.add(main, cap, glow);
+        mesh.position.set(sp.x, 0, sp.z);
+        world.add(mesh);
+        particleBurst(sp.x, 1.2, sp.z, 0xff8a1c, 12, 2.0);
+      }
+      pveEntities.push({ kind: "obsidianPillar", owner: actor, x: sp.x, z: sp.z, r: 1.75, until: t + 4.0, hit: new Set(), mesh });
+    });
+  }
+}
+function pveGolemRollingCrash(actor, target) {
+  hold(actor, 0.6);
+  schedule(actor, 0.6, () => {
+    if (!actor.alive) return;
+    const victim = nearest(actor) || target;
+    const aim = victim ? unit(victim.x - actor.x, victim.z - actor.z) : { x: actor.dx, z: actor.dz };
+    defenseFacing(actor, aim);
+    const hitSet = new Set();
+    defenseDash(actor, victim, 18, {
+      type: "PVE_GOLEM_ROLLING_CRASH", speed: 56,
+      onHit: other => {
+        if (hitSet.has(other)) return;
+        hitSet.add(other);
+        pveHit(actor, other, "PVE_GOLEM_ROLLING_CRASH", 95, "melee");
+      },
+      onEnd: () => {
+        if (Math.abs(actor.x) > W / 2 - actorRadius(actor) - 1.2 || Math.abs(actor.z) > H / 2 - actorRadius(actor) - 1.2) {
+          for (const other of actors) {
+            if (other !== actor && other.alive && Math.hypot(other.x - actor.x, other.z - actor.z) <= 5 + actorRadius(other)) {
+              pveHit(actor, other, "PVE_GOLEM_ROLLING_CRASH", 40, "ranged");
+            }
+          }
+          if (!headless && world) {
+            fx("ring", actor.x, actor.z, 5.2, 0xff7a1a, .45);
+            particleBurst(actor.x, 1.2, actor.z, 0xff9224, 18, 2.6);
+          }
+        }
+      },
+    });
+  });
+}
+function pveGolemTectonicShatter(actor, target) {
+  hold(actor, 1.0);
+  if (!headless && world) fx("ring", actor.x, actor.z, 4.2, 0xff7c18, .9);
+  schedule(actor, 1.0, () => {
+    if (!actor.alive) return;
+    const victim = nearest(actor) || target;
+    const aim = victim ? unit(victim.x - actor.x, victim.z - actor.z) : { x: actor.dx, z: actor.dz };
+    defenseFacing(actor, aim);
+    const ox = actor.x, oz = actor.z;
+    for (const other of actors) {
+      if (other === actor || !other.alive) continue;
+      const d = Math.hypot(other.x - ox, other.z - oz);
+      if (d > 16 + actorRadius(other)) continue;
+      const toO = unit(other.x - ox, other.z - oz);
+      if (toO.x * aim.x + toO.z * aim.z >= Math.cos((60 * Math.PI) / 180)) {
+        pveHit(actor, other, "PVE_GOLEM_TECTONIC_SHATTER", 165, "ranged", { final: true });
+        other.rootUntil = Math.max(other.rootUntil || 0, t + 1.0);
+      }
+    }
+    if (!headless && world) {
+      const g = new THREE.Group();
+      g.position.set(ox, 0.12, oz);
+      g.rotation.y = Math.atan2(aim.x, aim.z);
+      const fan = new THREE.Mesh(
+        new THREE.CircleGeometry(16, 28, -Math.PI / 3 + Math.PI / 2, (2 * Math.PI) / 3),
+        new THREE.MeshBasicMaterial({ color: 0xff6a14, transparent: true, opacity: 0.44, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }),
+      );
+      fan.rotation.x = -Math.PI / 2;
+      g.add(fan);
+      for (let i = -2; i <= 2; i++) {
+        const a = i * 0.42;
+        const pts = [new THREE.Vector3(0, 0.1, 0), new THREE.Vector3(Math.sin(a) * 6, 0.25, Math.cos(a) * 6), new THREE.Vector3(Math.sin(a) * 15.5, 0.15, Math.cos(a) * 15.5)];
+        g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 12, 0.24, 5, false), new THREE.MeshBasicMaterial({ color: 0xffe066, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false })));
+      }
+      animeEffect(g, 0.55, "golem-shatter", p => { const f = (1 - p) ** 1.3; g.scale.set(1, 1 + p * 0.4, 0.35 + Math.min(1, p * 3.5) * 0.65); g.children.forEach(c => { if (c.material) c.material.opacity *= f > 0 ? 0.94 : 0; }); });
+      particleBurst(ox + aim.x * 5, 1.4, oz + aim.z * 5, 0xff881c, 24, 3.0);
+    }
+  });
+}
+
+// Stage 3: Volt Wyvern
+function pveWyvernLightningDive(actor, target) {
+  hold(actor, 0.4);
+  const counts = new Map();
+  const series = {};
+  const runDash = idx => {
+    if (!actor.alive) return;
+    const victim = nearest(actor) || target;
+    if (!victim?.alive) return;
+    const aim = unit(victim.x - actor.x, victim.z - actor.z);
+    defenseFacing(actor, aim);
+    defenseDash(actor, victim, 15, {
+      type: "PVE_WYVERN_LIGHTNING_DIVE", target: victim, speed: 68, series,
+      onHit: other => {
+        const c = counts.get(other) || 0;
+        if (c >= 2) return;
+        counts.set(other, c + 1);
+        pveHit(actor, other, "PVE_WYVERN_LIGHTNING_DIVE", 65, "melee", { final: c === 1, series });
+        if (!headless && world) particleBurst(other.x, 1.4, other.z, 0x5ceeff, 12, 2.2);
+      },
+      onEnd: () => {
+        if (idx === 0) {
+          hold(actor, 0.08);
+          schedule(actor, 0.08, () => runDash(1));
+        }
+      },
+    });
+  };
+  schedule(actor, 0.4, () => runDash(0));
+}
+function pveWyvernChainOrb(actor, target) {
+  const victim = nearest(actor) || target;
+  const aim = victim ? unit(victim.x - actor.x, victim.z - actor.z) : { x: actor.dx, z: actor.dz };
+  const shot = {
+    a: actor, pveKind: "chainOrb", animeSkill: "PVE_WYVERN_CHAIN_ORB", damageLabel: "체인 오브",
+    x: actor.x, z: actor.z, dx: aim.x, dz: aim.z, r: 1.05, speed: 46, remaining: 42,
+    bouncesLeft: 1, homingTarget: victim, homingTurn: 1.35, damage: 85, specialSource: false, mesh: null,
+  };
+  if (!headless && world) {
+    const g = new THREE.Group();
+    g.add(new THREE.Mesh(new THREE.SphereGeometry(0.68, 14, 10), new THREE.MeshBasicMaterial({ color: 0xe6ffff })));
+    g.add(new THREE.Mesh(new THREE.SphereGeometry(1.02, 14, 10), new THREE.MeshBasicMaterial({ color: 0x3ce8ff, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false })));
+    const arc = new THREE.Mesh(new THREE.TorusGeometry(1.08, 0.08, 6, 20), new THREE.MeshBasicMaterial({ color: 0x9ef8ff, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false }));
+    arc.rotation.x = Math.PI / 3;
+    g.add(arc);
+    shot.mesh = g;
+    g.position.set(shot.x, 1.4, shot.z);
+    world.add(g);
+  }
+  shots.push(shot);
+}
+function pveWyvernThunderStorm(actor, target) {
+  hold(actor, 0.8);
+  actor.pveHoverHeight = 2.6;
+  schedule(actor, 0.8, () => {
+    actor.pveHoverHeight = 0;
+    if (!actor.alive) return;
+    const victim = nearest(actor) || target;
+    const hitCap = new Map();
+    const spots = [
+      { x: clampAlchemy(victim ? victim.x : 0, W, 3.5), z: clampAlchemy(victim ? victim.z : 0, H, 3.5) },
+      { x: clampAlchemy((victim ? victim.x : 0) + 6.5, W, 3.5), z: clampAlchemy((victim ? victim.z : 0) - 5.2, H, 3.5) },
+      { x: clampAlchemy((victim ? victim.x : 0) - 6.5, W, 3.5), z: clampAlchemy((victim ? victim.z : 0) + 5.2, H, 3.5) },
+      { x: clampAlchemy((Math.random() - 0.5) * W * 0.65, W, 3.5), z: clampAlchemy((Math.random() - 0.5) * H * 0.65, H, 3.5) },
+    ];
+    for (const sp of spots) {
+      if (!headless && world) {
+        const ring = new THREE.Mesh(new THREE.RingGeometry(3.4, 4.0, 28), new THREE.MeshBasicMaterial({ color: 0x58f0ff, transparent: true, opacity: 0.85, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+        ring.rotation.x = -Math.PI / 2; ring.position.set(sp.x, 0.12, sp.z);
+        animeEffect(ring, 0.5, "wyvern-warn", p => { ring.scale.setScalar(0.75 + 0.25 * Math.sin(p * Math.PI * 3)); });
+      }
+      schedule(actor, 0.5, () => {
+        if (!actor.alive) return;
+        for (const other of actors) {
+          if (other === actor || !other.alive) continue;
+          if (Math.hypot(other.x - sp.x, other.z - sp.z) <= 4.0 + actorRadius(other)) {
+            const prev = hitCap.get(other) || 0;
+            const dmg = Math.min(110, 220 - prev);
+            if (dmg > 0) {
+              hitCap.set(other, prev + dmg);
+              pveHit(actor, other, "PVE_WYVERN_THUNDER_STORM", dmg, "ranged", { final: prev + dmg >= 220 });
+            }
+          }
+        }
+        if (!headless && world) {
+          const pts = [];
+          for (let i = 0; i <= 8; i++) pts.push(new THREE.Vector3(sp.x + (i % 2 ? 0.55 : -0.55) * (i > 0 && i < 8 ? 1 : 0), 12 - i * 1.5, sp.z + (i % 3 ? -0.45 : 0.45) * (i > 0 && i < 8 ? 1 : 0)));
+          const bolt = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, 0.32, 6, false), new THREE.MeshBasicMaterial({ color: 0x9cf9ff, transparent: true, opacity: 0.96, blending: THREE.AdditiveBlending, depthWrite: false }));
+          animeEffect(bolt, 0.32, "wyvern-bolt", p => { bolt.material.opacity = (1 - p) ** 1.4; });
+          fx("ring", sp.x, sp.z, 4.4, 0x54ecff, .38);
+          particleBurst(sp.x, 1.0, sp.z, 0x7cf5ff, 14, 2.4);
+        }
+      });
+    }
+  });
+}
+
+// Stage 4: Crimson Reaper
+function pveReaperScythe(actor, target) {
+  hold(actor, 0.45);
+  schedule(actor, 0.45, () => {
+    if (!actor.alive) return;
+    const victim = nearest(actor) || target;
+    const aim = victim ? unit(victim.x - actor.x, victim.z - actor.z) : { x: actor.dx, z: actor.dz };
+    defenseFacing(actor, aim);
+    actor.pveSwingUntil = t + 0.32;
+    const ox = actor.x, oz = actor.z;
+    for (const other of actors) {
+      if (other === actor || !other.alive) continue;
+      if (Math.hypot(other.x - ox, other.z - oz) > 7.0 + actorRadius(other)) continue;
+      const toO = unit(other.x - ox, other.z - oz);
+      if (toO.x * aim.x + toO.z * aim.z >= Math.cos((70 * Math.PI) / 180)) {
+        const entry = pveHit(actor, other, "PVE_REAPER_SCYTHE", 105, "melee");
+        if (entry) entry.magmaBurn = { a: actor, duration: 3, damage: 8, banner: "PVE_REAPER_SCYTHE", specialSource: false };
+      }
+    }
+    if (!headless && world) {
+      defenseCrescent(actor, aim, 7.2, Math.PI * 0.78, 1.4, 0xe81e42, 0xffccd6, false, "PVE_REAPER_SCYTHE");
+      particleBurst(ox + aim.x * 3.5, 1.35, oz + aim.z * 3.5, 0xf2244a, 16, 2.4);
+    }
+  });
+}
+function pveReaperShadowLeap(actor, target) {
+  hold(actor, 0.4);
+  actor.pveInvulnUntil = t + 0.4;
+  actor.pveShadowVanishUntil = t + 0.4;
+  if (!headless && world) particleBurst(actor.x, 1.2, actor.z, 0x920e28, 16, 2.0);
+  schedule(actor, 0.4, () => {
+    if (!actor.alive) return;
+    const victim = nearest(actor) || target;
+    if (!victim?.alive) return;
+    const behindX = clampAlchemy(victim.x - (victim.dx || 1) * 2.4, W, actorRadius(actor));
+    const behindZ = clampAlchemy(victim.z - (victim.dz || 0) * 2.4, H, actorRadius(actor));
+    actor.x = behindX; actor.z = behindZ;
+    const aim = unit(victim.x - actor.x, victim.z - actor.z);
+    defenseFacing(actor, aim);
+    actor.pveSwingUntil = t + 0.32;
+    pveHit(actor, victim, "PVE_REAPER_SHADOW_LEAP", 90, "melee");
+    victim.rootUntil = Math.max(victim.rootUntil || 0, t + 0.6);
+    if (!headless && world) {
+      fx("ring", victim.x, victim.z, 3.6, 0xf2244a, .4);
+      defenseCrescent(actor, aim, 4.8, Math.PI * 0.55, 1.3, 0xd41438, 0xffd0d8, false, "PVE_REAPER_SHADOW_LEAP");
+    }
+  });
+}
+function pveReaperBloodEclipse(actor, target) {
+  hold(actor, 0.9);
+  const victim = nearest(actor) || target;
+  const cx = clampAlchemy(victim ? victim.x : actor.x, W, 3.0);
+  const cz = clampAlchemy(victim ? victim.z : actor.z, H, 3.0);
+  if (!headless && world) {
+    const dom = new THREE.Group();
+    dom.position.set(cx, 0.1, cz);
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(6.0, 36), new THREE.MeshBasicMaterial({ color: 0x8f0b24, transparent: true, opacity: 0.36, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+    disc.rotation.x = -Math.PI / 2;
+    const ring = new THREE.Mesh(new THREE.RingGeometry(5.55, 6.0, 36), new THREE.MeshBasicMaterial({ color: 0xff3658, transparent: true, opacity: 0.9, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.04;
+    dom.add(disc, ring);
+    animeEffect(dom, 1.45, "reaper-eclipse", p => { const f = p < 0.75 ? 1 : (1 - p) / 0.25; disc.material.opacity = 0.36 * f; ring.material.opacity = 0.9 * f; ring.rotation.z = p * 3.5; });
+  }
+  const hitCap = new Map();
+  const series = {};
+  for (let i = 0; i < 3; i++) {
+    schedule(actor, 0.9 + i * 0.16, () => {
+      if (!actor.alive) return;
+      actor.pveSwingUntil = t + 0.25;
+      for (const other of actors) {
+        if (other === actor || !other.alive) continue;
+        if (Math.hypot(other.x - cx, other.z - cz) <= 6.0 + actorRadius(other)) {
+          const prev = hitCap.get(other) || 0;
+          const dmg = Math.min(85, 230 - prev);
+          if (dmg > 0) {
+            hitCap.set(other, prev + dmg);
+            pveHit(actor, other, "PVE_REAPER_BLOOD_ECLIPSE", dmg, "melee", { final: i === 2, series });
+          }
+        }
+      }
+      if (!headless && world) {
+        const sl = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.16, 11.4), new THREE.MeshBasicMaterial({ color: i === 2 ? 0xffd0da : 0xff264a, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false }));
+        sl.position.set(cx, 1.45, cz);
+        sl.rotation.y = (i * Math.PI) / 3 + 0.35;
+        animeEffect(sl, 0.3, "reaper-cross", p => { sl.material.opacity = 0.92 * (1 - p); sl.scale.set(1 + p * 1.2, 1, 1); });
+        particleBurst(cx, 1.4, cz, 0xff2c4e, 14, 2.5);
+      }
+    });
+  }
+}
+
+// Stage 5: Astral Overlord
+function pveAstralVoidLance(actor, target) {
+  hold(actor, 0.5);
+  const p2 = !!actor.pvePhase2;
+  const count = p2 ? 6 : 4;
+  const maxTotal = p2 ? 180 : 140;
+  const cap = new Map();
+  for (let i = 0; i < count; i++) {
+    schedule(actor, 0.5 + i * 0.11, () => {
+      if (!actor.alive) return;
+      const victim = nearest(actor) || target;
+      if (!victim?.alive) return;
+      const aim = unit(victim.x - actor.x, victim.z - actor.z);
+      const spread = (i - (count - 1) / 2) * 0.08;
+      const a = Math.atan2(aim.z, aim.x) + spread;
+      const dir = { x: Math.cos(a), z: Math.sin(a) };
+      const shot = {
+        a: actor, pveKind: "voidLance", animeSkill: "PVE_ASTRAL_VOID_LANCE", damageLabel: "보이드 랜스",
+        x: actor.x, z: actor.z, dx: dir.x, dz: dir.z, r: 0.78, speed: 64, remaining: 34,
+        damage: 40, cap, capMax: maxTotal, homingTarget: victim, homingTurn: 1.3, specialSource: false, mesh: null,
+      };
+      if (!headless && world) {
+        const g = new THREE.Group();
+        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.8, 6), new THREE.MeshBasicMaterial({ color: 0xf4c85a }));
+        shaft.rotation.x = Math.PI / 2;
+        const tip = new THREE.Mesh(new THREE.ConeGeometry(0.28, 1.15, 4), new THREE.MeshBasicMaterial({ color: 0xe672ff, transparent: true, opacity: 0.94, blending: THREE.AdditiveBlending }));
+        tip.rotation.x = Math.PI / 2; tip.position.z = 1.2;
+        g.add(shaft, tip);
+        shot.mesh = g;
+        g.position.set(shot.x, 1.5, shot.z);
+        g.rotation.y = Math.atan2(dir.x, dir.z);
+        world.add(g);
+      }
+      shots.push(shot);
+    });
+  }
+}
+function pveAstralGravityCollapse(actor, target) {
+  const p2 = !!actor.pvePhase2;
+  const rad = p2 ? 6.0 : 5.0;
+  const dmg = p2 ? 130 : 105;
+  const victim = nearest(actor) || target;
+  const gx = clampAlchemy(victim ? victim.x : actor.x + actor.dx * 8, W, rad * 0.6);
+  const gz = clampAlchemy(victim ? victim.z : actor.z + actor.dz * 8, H, rad * 0.6);
+  if (!headless && world) {
+    const warn = new THREE.Mesh(new THREE.RingGeometry(rad - 0.55, rad, 36), new THREE.MeshBasicMaterial({ color: 0xc268ff, transparent: true, opacity: 0.82, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+    warn.rotation.x = -Math.PI / 2; warn.position.set(gx, 0.1, gz);
+    animeEffect(warn, 0.7, "astral-warn", p => { warn.scale.setScalar(0.55 + 0.45 * p); });
+  }
+  schedule(actor, 0.7, () => {
+    if (!actor.alive) return;
+    let mesh = null;
+    if (!headless && world) {
+      mesh = new THREE.Group();
+      mesh.position.set(gx, 0.12, gz);
+      const disc = new THREE.Mesh(new THREE.CircleGeometry(rad, 36), new THREE.MeshBasicMaterial({ color: 0x3b126b, transparent: true, opacity: 0.48, side: THREE.DoubleSide, depthWrite: false }));
+      disc.rotation.x = -Math.PI / 2;
+      const ring = new THREE.Mesh(new THREE.RingGeometry(rad - 0.4, rad, 36), new THREE.MeshBasicMaterial({ color: 0xd47eff, transparent: true, opacity: 0.9, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+      ring.rotation.x = -Math.PI / 2; ring.position.y = 0.04;
+      const hole = new THREE.Mesh(new THREE.SphereGeometry(0.95, 16, 12), new THREE.MeshBasicMaterial({ color: 0x090414 }));
+      hole.position.y = 1.1;
+      const halo = new THREE.Mesh(new THREE.TorusGeometry(1.35, 0.1, 8, 24), new THREE.MeshBasicMaterial({ color: 0xffe07a, transparent: true, opacity: 0.88, blending: THREE.AdditiveBlending, depthWrite: false }));
+      halo.position.y = 1.1; halo.rotation.x = Math.PI / 2.4;
+      mesh.add(disc, ring, hole, halo);
+      world.add(mesh);
+    }
+    pveEntities.push({ kind: "gravityWell", owner: actor, x: gx, z: gz, r: rad, damage: dmg, until: t + 2.5, mesh });
+  });
+}
+function pveAstralSupernovaBeam(owner, origin, dir, dmg, isFinal) {
+  const len = boundedTravel(origin, dir, Math.hypot(W, H), 0);
+  for (const other of actors) {
+    if (other === owner || !other.alive) continue;
+    const rx = other.x - origin.x, rz = other.z - origin.z;
+    const along = rx * dir.x + rz * dir.z;
+    const across = Math.abs(rx * dir.z - rz * dir.x);
+    if (along >= 0 && along <= len && across <= 2.25 + actorRadius(other)) {
+      pveHit(owner, other, "PVE_ASTRAL_SUPERNOVA", dmg, "ranged", { final: isFinal });
+    }
+  }
+  if (!headless && world && len > 0.1) {
+    const g = new THREE.Group();
+    g.position.set(origin.x, 1.5, origin.z);
+    g.rotation.y = Math.atan2(dir.x, dir.z);
+    const layers = [];
+    for (const [r, col, op] of [[2.45, 0xa848ff, 0.32], [1.62, 0xffd254, 0.68], [0.72, 0xffffff, 0.98]]) {
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 14, 1, true), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+      m.rotation.x = Math.PI / 2; m.position.z = len * 0.5;
+      g.add(m); layers.push({ m, op });
+    }
+    animeEffect(g, 0.52, "astral-beam", p => { const f = (1 - p) ** 1.3; for (const { m, op } of layers) { m.scale.set(1 - p * 0.22, 1, 1 - p * 0.22); m.material.opacity = op * f; } });
+    spawnSinsBeamCss(origin, dir, len, 1.5, 4.8, "pve-supernova-css", 540);
+  }
+}
+function pveAstralSupernova(actor) {
+  hold(actor, 1.2);
+  if (!headless && world) {
+    fx("ring", actor.x, actor.z, 5.8, 0xd878ff, 1.1);
+    fx("ring", actor.x, actor.z, 3.6, 0xffe072, 1.1);
+  }
+  schedule(actor, 1.2, () => {
+    if (!actor.alive) return;
+    const origin = { x: actor.x, z: actor.z };
+    const hitOnce = new Set();
+    const fireCross = (angleOffset, dmg, isFinal) => {
+      const dirs = [0, 1, 2, 3].map(k => {
+        const a = angleOffset + (k * Math.PI) / 2;
+        return { x: Math.cos(a), z: Math.sin(a) };
+      });
+      for (const d of dirs) pveAstralSupernovaBeam(actor, origin, d, dmg, isFinal);
+    };
+    fireCross(0, 260, true);
+    if (actor.pvePhase2) {
+      schedule(actor, 0.45, () => {
+        if (!actor.alive) return;
+        fireCross(Math.PI / 4, 120, false);
+      });
+    }
+  });
+}
+
+// --- PvE Projectile & Persistent Entity Updaters ---
+function advancePveShot(shot, dt) {
+  const owner = shot.a;
+  if (!owner?.alive) { removeMesh(shot.mesh); return false; }
+  const ox = shot.x, oz = shot.z;
+  if (shot.homingTurn) {
+    const ht = shot.homingTarget?.alive ? shot.homingTarget : nearest(owner);
+    if (ht) {
+      const toT = unit(ht.x - shot.x, ht.z - shot.z);
+      const cur = Math.atan2(shot.dz, shot.dx), want = Math.atan2(toT.z, toT.x);
+      const delta = Math.atan2(Math.sin(want - cur), Math.cos(want - cur));
+      const ang = cur + Math.max(-shot.homingTurn * dt, Math.min(shot.homingTurn * dt, delta));
+      shot.dx = Math.cos(ang); shot.dz = Math.sin(ang);
+    }
+  }
+  const move = Math.min(shot.remaining, shot.speed * dt);
+  shot.x += shot.dx * move; shot.z += shot.dz * move;
+  shot.remaining -= move;
+  // Wall bounce for Volt Wyvern Chain Orb (1 bounce allowed)
+  if (shot.pveKind === "chainOrb" && shot.bouncesLeft > 0) {
+    let bounced = false;
+    if (Math.abs(shot.x) > W / 2 - shot.r) { shot.x = clampAlchemy(shot.x, W, shot.r); shot.dx = -shot.dx; bounced = true; }
+    if (Math.abs(shot.z) > H / 2 - shot.r) { shot.z = clampAlchemy(shot.z, H, shot.r); shot.dz = -shot.dz; bounced = true; }
+    if (bounced) {
+      shot.bouncesLeft--;
+      if (!headless && world) particleBurst(shot.x, 1.4, shot.z, 0x54ecff, 10, 1.8);
+    }
+  }
+  const victim = opmProjectileActors()
+    .filter(e => e !== owner && e.alive && segmentDistance(e.x, e.z, ox, oz, shot.x, shot.z) <= actorRadius(e) + shot.r)
+    .sort((a, b) => Math.hypot(a.x - ox, a.z - oz) - Math.hypot(b.x - ox, b.z - oz))[0];
+  if (victim) {
+    if (shot.pveKind === "slimeGlob") {
+      pveHit(owner, victim, "PVE_SLIME_BARRAGE", shot.damage, "ranged");
+      victim.pveSlimeSlowUntil = Math.max(victim.pveSlimeSlowUntil || 0, t + 2.0);
+    } else if (shot.pveKind === "chainOrb") {
+      pveHit(owner, victim, "PVE_WYVERN_CHAIN_ORB", shot.damage, "ranged");
+    } else if (shot.pveKind === "voidLance") {
+      const prev = shot.cap.get(victim) || 0;
+      const dealt = Math.min(shot.damage, shot.capMax - prev);
+      if (dealt > 0) {
+        shot.cap.set(victim, prev + dealt);
+        pveHit(owner, victim, "PVE_ASTRAL_VOID_LANCE", dealt, "ranged");
+      }
+    }
+    if (!headless && world) particleBurst(victim.x, 1.35, victim.z, owner.d.color, 10, 1.8);
+    removeMesh(shot.mesh);
+    return false;
+  }
+  const expired = shot.remaining <= 1e-8 || Math.abs(shot.x) > W / 2 || Math.abs(shot.z) > H / 2;
+  if (expired) { removeMesh(shot.mesh); return false; }
+  if (shot.mesh) {
+    shot.mesh.position.set(shot.x, 1.35, shot.z);
+    shot.mesh.rotation.y = Math.atan2(shot.dx, shot.dz);
+  }
+  return true;
+}
+
+function updatePveSystems(dt) {
+  pveEntities = pveEntities.filter(ent => {
+    if (!ent.owner?.alive) { ent.flash?.remove(); removeMesh(ent.mesh); return false; }
+    if (ent.kind === "miniSlime") {
+      if (ent.until <= t + 1e-8) { removeMesh(ent.mesh); return false; }
+      ent.x += ent.dx * ent.speed * dt;
+      ent.z += ent.dz * ent.speed * dt;
+      const limX = W / 2 - ent.r, limZ = H / 2 - ent.r;
+      if (ent.x > limX) { ent.x = limX; ent.dx = -Math.abs(ent.dx); }
+      if (ent.x < -limX) { ent.x = -limX; ent.dx = Math.abs(ent.dx); }
+      if (ent.z > limZ) { ent.z = limZ; ent.dz = -Math.abs(ent.dz); }
+      if (ent.z < -limZ) { ent.z = -limZ; ent.dz = Math.abs(ent.dz); }
+      for (const other of actors) {
+        if (other === ent.owner || !other.alive || opmPhasing(other) || milioPhasing(other)) continue;
+        if (Math.hypot(other.x - ent.x, other.z - ent.z) <= ent.r + actorRadius(other)) {
+          const last = ent.lastHit.get(other) ?? -99;
+          if (t - last >= 0.45 - 1e-8) {
+            ent.lastHit.set(other, t);
+            const prev = ent.cap.get(other) || 0;
+            const dmg = Math.min(20, 80 - prev);
+            if (dmg > 0) {
+              ent.cap.set(other, prev + dmg);
+              pveHit(ent.owner, other, "PVE_SLIME_BOUNCE_PRESS", dmg, "melee");
+            }
+            const push = unit(ent.x - other.x, ent.z - other.z);
+            ent.dx = push.x; ent.dz = push.z;
+          }
+        }
+      }
+      if (ent.mesh) ent.mesh.position.set(ent.x, 0.62 + Math.abs(Math.sin(t * 9)) * 0.22, ent.z);
+      return true;
+    }
+    if (ent.kind === "slimePuddle") {
+      if (ent.until <= t + 1e-8) { removeMesh(ent.mesh); return false; }
+      for (const other of actors) {
+        if (other === ent.owner || !other.alive || ent.hit.has(other)) continue;
+        if (Math.hypot(other.x - ent.x, other.z - ent.z) <= ent.r + actorRadius(other)) {
+          ent.hit.add(other);
+          pveHit(ent.owner, other, "PVE_SLIME_KING_SPLASH", 50, "ranged");
+        }
+      }
+      if (ent.mesh) ent.mesh.rotation.y = t * 1.4;
+      return true;
+    }
+    if (ent.kind === "obsidianPillar") {
+      if (ent.until <= t + 1e-8) { removeMesh(ent.mesh); return false; }
+      for (const other of actors) {
+        if (other === ent.owner || !other.alive || opmPhasing(other) || milioPhasing(other)) continue;
+        const dist = Math.hypot(other.x - ent.x, other.z - ent.z);
+        const minD = ent.r + actorRadius(other);
+        if (dist < minD) {
+          const n = unit(other.x - ent.x, other.z - ent.z);
+          other.x = clampAlchemy(ent.x + n.x * minD, W, actorRadius(other));
+          other.z = clampAlchemy(ent.z + n.z * minD, H, actorRadius(other));
+          const dot = other.dx * n.x + other.dz * n.z;
+          if (dot < 0) { other.dx -= 2 * dot * n.x; other.dz -= 2 * dot * n.z; }
+          if (!ent.hit.has(other)) {
+            ent.hit.add(other);
+            pveHit(ent.owner, other, "PVE_GOLEM_ROCK_PILLAR", 45, "ranged");
+          }
+        }
+      }
+      return true;
+    }
+    if (ent.kind === "gravityWell") {
+      for (const other of actors) {
+        if (other === ent.owner || !other.alive || opmPhasing(other) || milioPhasing(other)) continue;
+        const d = Math.hypot(ent.x - other.x, ent.z - other.z);
+        if (d > 0.25 && d <= ent.r + actorRadius(other)) {
+          const pull = unit(ent.x - other.x, ent.z - other.z);
+          other.x = clampAlchemy(other.x + pull.x * 16 * dt, W, actorRadius(other));
+          other.z = clampAlchemy(other.z + pull.z * 16 * dt, H, actorRadius(other));
+        }
+      }
+      if (ent.mesh) ent.mesh.rotation.y = -t * 3.2;
+      if (ent.until <= t + 1e-8) {
+        for (const other of actors) {
+          if (other === ent.owner || !other.alive) continue;
+          if (Math.hypot(other.x - ent.x, other.z - ent.z) <= ent.r + actorRadius(other)) {
+            pveHit(ent.owner, other, "PVE_ASTRAL_GRAVITY_COLLAPSE", ent.damage, "ranged");
+          }
+        }
+        if (!headless && world) {
+          fx("ring", ent.x, ent.z, ent.r + 0.8, 0xd47eff, .48);
+          particleBurst(ent.x, 1.4, ent.z, 0xd882ff, 22, 2.8);
+        }
+        removeMesh(ent.mesh);
+        return false;
+      }
+      return true;
+    }
+    removeMesh(ent.mesh);
+    return false;
+  });
+}
+
+// --- PvE Stage Selection Screen Renderer ---
+function openPveSelection() {
+  pveActive = true;
+  mode = 1;
+  renderPveStageGrid();
+  home("pveSelection");
+  $("pveStageGrid")?.querySelector("button")?.focus();
+}
+function renderPveStageGrid() {
+  const grid = $("pveStageGrid");
+  if (!grid) return;
+  grid.innerHTML = "";
+  for (const boss of PVE_MONSTERS) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "pve-stage-btn";
+    btn.dataset.pveStage = String(boss.stage);
+    btn.style.setProperty("--boss-accent", boss.accentHex);
+    const portraitSrc = rosterPixelPortraits[boss.id] || officialPortraits[boss.id] || "";
+    btn.innerHTML = `
+      <div class="pve-stage-top">
+        <span class="pve-stage-badge">STAGE ${boss.stage}</span>
+        <span class="pve-stage-diff">${boss.difficulty}</span>
+      </div>
+      <div class="pve-stage-art"><img src="${portraitSrc}" alt="${boss.name}" draggable="false" /></div>
+      <h3 class="pve-stage-name">${boss.name}</h3>
+      <p class="pve-stage-trait">${boss.trait}<br><small style="color:${boss.accentHex};font-weight:700">${boss.passiveName}</small></p>
+      <div class="pve-stage-stats">
+        <span>HP ${boss.maxHp}</span>
+        <span>속도 ${boss.speed}</span>
+        <span>충돌 ${boss.baseDamage}</span>
+      </div>`;
+    btn.onclick = () => {
+      pveActive = true;
+      pveStage = boss.stage;
+      mode = 1;
+      selection();
+    };
+    grid.append(btn);
+  }
+}
+
 function marcoActivatePassive(actor) {
   if (actor.d.id !== "marco") return;
   actor.marcoBuffUntil = t + 7;
@@ -32753,7 +34511,7 @@ function defenseDash(actor,point,distance,options) {
     };
     if (damage===0 && !onHit) actor.dash.fanOnly=true;
     if (type==="HOSHINA_NUMBERS") defenseSwordAura(actor);
-  },DEFENSE_SKILLS[type][0],type);
+  },(DEFENSE_SKILLS[type] || PVE_SKILLS[type])?.[0] || type,type);
 }
 
 function kafkaKaiju(actor) {
@@ -36105,6 +37863,9 @@ const SKILL_DESCRIPTIONS = Object.freeze({
   ESCANOR_CRUEL_SUN: "패시브: 20초마다 낮·밤이 교대하며 낮에는 초당 HP 4 회복·속도 +10·충돌 피해 +5·일반 스킬 강화. 0.5초 정지 후 반경 4 태양 구체를 거리 20까지 약추적 발사해 90 피해(낮 110 피해)와 3초간 초당 5 피해(낮 7 피해) 화상. 끝·벽에 3초간 불꽃을 남겨 통과 시 70 피해(낮 85 피해)를 1회 줍니다.",
   ESCANOR_RHITTA_RELEASE: "신기 릿타로 거리 12 돌진을 2회 사용해 회당 70, 최대 140 피해(낮 회당 85, 최대 170 피해)를 주고 충돌 지점에 1초간 햇빛 잔상을 남깁니다.",
   ESCANOR_THE_ONE: "낮에만 사용 가능합니다. 6초간 크기가 50% 커지고 받는 피해 30% 감소·충돌 피해 +20을 얻습니다. 2초 뒤 상대를 재조준해 거리 20 약추적 고속 돌진으로 230 피해를 줍니다.",
+
+  // 1P PvE 보스 몬스터 5종 (Non-Playable)
+  ...Object.fromEntries(Object.entries(PVE_SKILLS).map(([k, v]) => [k, v[1]])),
 });
 
 function formatSkillDescription(text) {
@@ -38000,8 +39761,8 @@ function animeRenderOnlineInk(arena,blend) {
 
 
 // Stage 4: confirmed-hit timing, separated from damage and movement.
-const CINEMA_HEAVY_SKILLS=new Set("ESCANOR_THE_ONE MINA_KERAUNOS KAFKA_KAIJU SERIOUS_PUNCH HOLLOW_PURPLE NIGHT_GUY RENGOKU HOWITZER_IMPACT SANJI_IFRIT REZE_BOMB PSYCHOKINESIS KUROHITSUGI".split(" "));
-const CINEMA_STRONG_SKILLS=new Set("MELIODAS_SHINTEN KING_TRUE_CHASTIEFOL MARCO_CRANE_TALON MILIO_PHANTOM KIKORU_NUMBERS ASURA HINOKAMI_ENBU INCINERATION_UPGRADE MILLENNIUM_EMPEROR_NOVA RYUSENKA RENJI_BANKAI EDWARD_CANNON SCAR_CHAIN NIKA_GIGANT GEAR_THIRD_GIANT_PISTOL DETROIT_120 AMA_NO_MURAKUMO SANJI_DIABLE CHIBAKU_TENSEI GURASHI URYU_ANTITHESIS".split(" "));
+const CINEMA_HEAVY_SKILLS=new Set("PVE_ASTRAL_SUPERNOVA ESCANOR_THE_ONE MINA_KERAUNOS KAFKA_KAIJU SERIOUS_PUNCH HOLLOW_PURPLE NIGHT_GUY RENGOKU HOWITZER_IMPACT SANJI_IFRIT REZE_BOMB PSYCHOKINESIS KUROHITSUGI".split(" "));
+const CINEMA_STRONG_SKILLS=new Set("PVE_REAPER_BLOOD_ECLIPSE PVE_GOLEM_TECTONIC_SHATTER PVE_WYVERN_THUNDER_STORM MELIODAS_SHINTEN KING_TRUE_CHASTIEFOL MARCO_CRANE_TALON MILIO_PHANTOM KIKORU_NUMBERS ASURA HINOKAMI_ENBU INCINERATION_UPGRADE MILLENNIUM_EMPEROR_NOVA RYUSENKA RENJI_BANKAI EDWARD_CANNON SCAR_CHAIN NIKA_GIGANT GEAR_THIRD_GIANT_PISTOL DETROIT_120 AMA_NO_MURAKUMO SANJI_DIABLE CHIBAKU_TENSEI GURASHI URYU_ANTITHESIS".split(" "));
 const CINEMA_LIGHT_FINISHERS=new Set("HOSHINA_NUMBERS THUNDERCLAP_SIXFOLD PROJECTION_BARRAGE BUGGY_FESTIVAL FIERCE_WINGS_BARRAGE".split(" "));
 const CINEMA_FINISH_ONLY=new Set([...CINEMA_LIGHT_FINISHERS,"HINOKAMI_ENBU","RYUSENKA","RENJI_BANKAI"]);
 const CINEMA_PASSIVE_KINDS=new Set(["royBurn","magmaBurn","teachBurn","bleachDot","duelDot","burn","roomWall"]);
@@ -39894,6 +41655,10 @@ function matchAssetUrls(indices) {
     types.add(character.specialType);
     for (const skill of practiceSkills(character)) types.add(skill.type);
   }
+  if (pveActive) {
+    const boss = pveBossByStage(pveStage);
+    if (boss?.types) for (const type of boss.types) types.add(type);
+  }
   for (const type of types) {
     urls.push(skillBannerUrls?.[type]);
     urls.push(skillVoices[type]);
@@ -39903,10 +41668,15 @@ function matchAssetUrls(indices) {
 
 function matchPortraitUrls(indices) {
   const alternates = { kenpachi: "kenpachi_bankai", emperor_luffy: "emperor_nika", kafka: "kafka_kaiju" };
-  return indices.flatMap(index => {
+  const urls = indices.flatMap(index => {
     const id = CHARACTER_DATABASE[index]?.id;
     return [officialPortraits[id], officialPortraits[alternates[id]]].filter(Boolean);
   });
+  if (pveActive) {
+    const bossId = pveBossByStage(pveStage)?.id;
+    if (bossId && officialPortraits[bossId]) urls.push(officialPortraits[bossId]);
+  }
+  return urls;
 }
 
 function prepareMatchAssets(indices, track, { priority = ASSET_PRIORITY.selected, resultPortraits = true } = {}) {
