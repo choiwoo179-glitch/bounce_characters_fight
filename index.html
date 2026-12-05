@@ -1993,6 +1993,56 @@ body.battle-theme:not(.practice-mode) #arena > canvas {
   mix-blend-mode: screen;
 }
 
+#arena .sins-beam-css {
+  position: absolute;
+  left: var(--bx, -999px);
+  top: var(--by, -999px);
+  width: var(--blen, 0px);
+  height: var(--bthick, 28px);
+  transform-origin: 0 50%;
+  transform: translateY(-50%) rotate(var(--bang, 0rad));
+  pointer-events: none;
+  z-index: 2;
+  mix-blend-mode: screen;
+  border-radius: 999px;
+}
+
+#arena .sins-sunflower-beam-css {
+  background:
+    radial-gradient(circle at 14% 22%, rgba(255, 255, 240, 0.95) 0 2px, transparent 6px),
+    radial-gradient(circle at 38% 78%, rgba(255, 236, 128, 0.9) 0 2.5px, transparent 7px),
+    radial-gradient(circle at 63% 26%, rgba(255, 252, 210, 0.95) 0 2px, transparent 6px),
+    radial-gradient(circle at 84% 72%, rgba(255, 224, 96, 0.9) 0 2.5px, transparent 7px),
+    linear-gradient(180deg, transparent 0%, rgba(255, 210, 48, 0.42) 22%, rgba(255, 252, 214, 0.95) 50%, rgba(255, 210, 48, 0.42) 78%, transparent 100%);
+  box-shadow: 0 0 24px rgba(255, 218, 64, 0.85), 0 0 46px rgba(255, 196, 36, 0.45);
+  animation: sinsSunflowerBeamCss 0.46s ease-out forwards;
+}
+
+@keyframes sinsSunflowerBeamCss {
+  0% { opacity: 0.2; filter: brightness(1.6) blur(1px); }
+  18% { opacity: 1; filter: brightness(1.35) blur(0.6px); }
+  100% { opacity: 0; filter: brightness(1) blur(4px); }
+}
+
+#arena .sins-merlin-ray-css {
+  background:
+    radial-gradient(ellipse 14% 70% at 12% 38%, rgba(64, 152, 255, 0.85), transparent 72%),
+    radial-gradient(ellipse 16% 85% at 32% 66%, rgba(224, 72, 255, 0.88), transparent 70%),
+    radial-gradient(ellipse 18% 72% at 54% 34%, rgba(92, 234, 255, 0.82), transparent 70%),
+    radial-gradient(ellipse 16% 88% at 74% 62%, rgba(168, 77, 255, 0.9), transparent 72%),
+    radial-gradient(ellipse 14% 75% at 91% 45%, rgba(255, 118, 245, 0.85), transparent 70%),
+    linear-gradient(180deg, transparent 0%, rgba(56, 130, 255, 0.45) 18%, rgba(176, 82, 255, 0.8) 38%, rgba(255, 255, 255, 0.95) 50%, rgba(212, 74, 255, 0.78) 64%, rgba(56, 130, 255, 0.45) 84%, transparent 100%);
+  box-shadow: 0 0 22px rgba(168, 77, 255, 0.85), 0 0 40px rgba(59, 130, 255, 0.55);
+  animation: sinsMerlinFlameCss 0.44s ease-out forwards;
+}
+
+@keyframes sinsMerlinFlameCss {
+  0% { opacity: 0.3; filter: hue-rotate(-14deg) brightness(1.5) blur(1px); }
+  22% { opacity: 1; filter: hue-rotate(16deg) brightness(1.35) blur(0.6px); }
+  55% { opacity: 0.82; filter: hue-rotate(-18deg) brightness(1.25) blur(1.4px); }
+  100% { opacity: 0; filter: hue-rotate(22deg) brightness(0.95) blur(4px); }
+}
+
 .time-stopped #arena canvas {
   filter: invert(1);
 }
@@ -3536,7 +3586,8 @@ body.battle-theme.practice-mode #arena {
     animation-duration: 0.01s;
   }
   #arena .tanjiro-sweep-glint,
-  .buggy-blast-flash {
+  .buggy-blast-flash,
+  #arena .sins-beam-css {
     display: none;
   }
 }
@@ -29279,6 +29330,9 @@ function clearNewcomerActions() {
     item.flash?.remove();
     removeMesh(item.mesh);
   }
+  if (!headless && typeof document !== "undefined") {
+    document.querySelectorAll?.("#arena .sins-beam-css")?.forEach(el => el.remove());
+  }
   newcomerMissiles = [];
   newcomerFields = [];
   sinsClones = [];
@@ -29294,10 +29348,13 @@ function clearNewcomerActions() {
     actor.meliodasDemonUntil = 0;
     actor.banAssaultUntil = 0;
     actor.banAssaultLast = null;
+    actor.banAssaultSparkNext = 0;
     actor.banFestUntil = 0;
+    actor.banFestSiphonNext = 0;
     actor.merlinCubeUntil = 0;
     actor.escanorTheOneUntil = 0;
     actor.escanorHealNext = null;
+    actor.escanorFlareNext = 0;
   }
 }
 
@@ -30322,7 +30379,7 @@ const DEFENSE_SKILLS = {
   MERLIN_PERFECT_CUBE:["퍼펙트 큐브","패시브: MP 회복량(기본·포션)이 20% 증가합니다. 보라색 에너지 구체를 거리 15까지 던졌다가 돌아오게 합니다. 적이 맞으면 2초간 이동·스킬을 봉인하고 0.4초마다 16, 총 80 피해를 줍니다. 멀린에게 돌아오면 5초간 받는 피해 25% 감소·벽 충돌 SP 회복 +50%를 얻습니다."],
   MERLIN_EXTERMINATE_RAY:["익스레이티드 레이","1초간 정지 후 상대 방향으로 파랑·보라·흰색 불꽃 빔을 쏴 100 피해를 줍니다."],
   MERLIN_ABSOLUTE_CANCEL:["앱솔루트 캔슬","상대에게 2초간 핑크-보라빛을 감돌게 한 뒤 2초 후 대상의 현재 MP와 SP를 0으로 만듭니다."],
-  ESCANOR_CRUEL_SUN:["크루얼 선","패시브: 20초마다 낮·밤이 교대하며 낮에는 초당 HP 4 회복·속도 +10·충돌 피해 +5·일반 스킬 강화. 0.5초 정지 후 반경 4.5 황금 태양 구체를 거리 20까지 약추적 발사해 90 피해(낮 110 피해)와 3초간 초당 5(낮 7) 화상을 입힙니다. 벽·사거리 끝에 3초간 반경 4.5 불꽃을 남겨 통과한 적에게 70 피해(낮 85 피해)를 1회 줍니다."],
+  ESCANOR_CRUEL_SUN:["크루얼 선","패시브: 20초마다 낮·밤이 교대하며 낮에는 초당 HP 4 회복·속도 +10·충돌 피해 +5·일반 스킬 강화. 0.5초 정지 후 반경 4 황금 태양 구체를 거리 20까지 약추적 발사해 90 피해(낮 110 피해)와 3초간 초당 5(낮 7) 화상을 입힙니다. 벽·사거리 끝에 3초간 반경 4 불꽃을 남겨 통과한 적에게 70 피해(낮 85 피해)를 1회 줍니다."],
   ESCANOR_RHITTA_RELEASE:["신기 릿타 개방","신기 릿타를 들고 거리 12 돌진을 2회 사용해 회당 70, 최대 140 피해(낮 회당 85, 최대 170 피해)를 주고 충돌 지점에 1초간 햇빛 잔상을 남깁니다."],
   ESCANOR_THE_ONE:["더 원-성검 에스카노르","낮에만 사용 가능합니다. 6초간 크기가 50% 커지고 받는 피해 30% 감소·충돌 피해 +20을 얻습니다. 2초 뒤 상대를 재조준해 거리 20 약추적 고속 돌진으로 230 피해를 줍니다."],
 };
@@ -30546,12 +30603,10 @@ function triggerMeliodasFullCounter(actor, attacker, reduced) {
   }
   shots.push(shot);
 }
-function meliodasCloneMesh() {
-  const g = new THREE.Group();
+function meliodasCloneMesh(owner) {
+  const cloneFighter = { d: owner.d, slot: owner.slot };
+  const g = model(cloneFighter, false);
   g.name = "meliodas-clone";
-  duelPart(g, new THREE.SphereGeometry(R, 18, 14), 0xedeef2, 0, 0, 0, .86);
-  duelPart(g, new THREE.ConeGeometry(.42, .65, 6), 0xf2cf42, 0, 1.15, 0, .92);
-  duelPart(g, new THREE.TorusGeometry(R * 1.06, .08, 6, 20), 0x9b5bff, 0, -.25, 0, .65).rotation.x = Math.PI / 2;
   return g;
 }
 function meliodasClone(actor) {
@@ -30566,8 +30621,9 @@ function meliodasClone(actor) {
       speed: actor.d.speed, r: R, until: t + 3, cap, lastHit: new Map(), mesh: null,
     };
     if (!headless && world) {
-      clone.mesh = meliodasCloneMesh();
-      clone.mesh.position.set(cx, 1.25, cz);
+      clone.mesh = meliodasCloneMesh(actor);
+      clone.mesh.position.set(cx, R, cz);
+      clone.mesh.rotation.y = Math.atan2(clone.dx, clone.dz);
       world.add(clone.mesh);
       fx("ring", cx, cz, 1.8, 0xb67bff, .3);
     }
@@ -30607,6 +30663,152 @@ function meliodasShinten(actor, target) {
 }
 
 // 2. Ban
+function banThreeSectionStaffMesh(scale = 1) {
+  const s = scale;
+  const rodLen = 1.18 * s, rodR = 0.068 * s, chainLen = 0.28 * s;
+  const steelMat = celMaterial({ color: 0xcbd5dc, metalness: 0.84, roughness: 0.24 });
+  const capMat = celMaterial({ color: 0x5c6770, metalness: 0.9, roughness: 0.2 });
+  const linkMat = celMaterial({ color: 0xe2eaf0, metalness: 0.88, roughness: 0.22 });
+  const makeRod = () => {
+    const g = new THREE.Group();
+    const cyl = new THREE.Mesh(new THREE.CylinderGeometry(rodR, rodR, rodLen, 12), steelMat);
+    cyl.position.y = rodLen * 0.5;
+    g.add(cyl);
+    for (const endY of [0.025 * s, rodLen - 0.025 * s]) {
+      const collar = new THREE.Mesh(new THREE.TorusGeometry(rodR * 0.82, rodR * 0.22, 6, 12), capMat);
+      collar.rotation.x = Math.PI / 2;
+      collar.position.y = endY;
+      g.add(collar);
+      const pin = new THREE.Mesh(new THREE.CylinderGeometry(rodR * 0.26, rodR * 0.26, 0.08 * s, 8), linkMat);
+      pin.position.y = endY < rodLen * 0.5 ? -0.02 * s : rodLen + 0.02 * s;
+      g.add(pin);
+    }
+    return g;
+  };
+  const makeChain = () => {
+    const cg = new THREE.Group();
+    const links = 4;
+    for (let i = 0; i < links; i++) {
+      const link = new THREE.Mesh(new THREE.TorusGeometry(0.036 * s, 0.011 * s, 5, 10), linkMat);
+      link.scale.set(0.75, 1.45, 0.75);
+      link.position.y = (i + 0.5) * (chainLen / links);
+      if (i % 2) link.rotation.y = Math.PI / 2;
+      cg.add(link);
+    }
+    return cg;
+  };
+  const root = new THREE.Group();
+  root.name = "ban-three-section-staff";
+  const seg1 = makeRod();
+  root.add(seg1);
+  const chain1 = makeChain();
+  chain1.position.y = rodLen + 0.02 * s;
+  seg1.add(chain1);
+  const seg2 = makeRod();
+  seg2.position.y = chainLen + 0.02 * s;
+  chain1.add(seg2);
+  const chain2 = makeChain();
+  chain2.position.y = rodLen + 0.02 * s;
+  seg2.add(chain2);
+  const seg3 = makeRod();
+  seg3.position.y = chainLen + 0.02 * s;
+  chain2.add(seg3);
+  root.userData = { seg1, chain1, seg2, chain2, seg3, rodLen, chainLen };
+  return root;
+}
+function banRedSlashRibbon(radius, arcRad, thickness, color = 0xe82a48, coreColor = 0xffcfd8) {
+  const g = new THREE.Group();
+  const outer = new THREE.Mesh(
+    new THREE.TorusGeometry(radius, thickness, 6, 22, arcRad),
+    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.78, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }),
+  );
+  const inner = new THREE.Mesh(
+    new THREE.TorusGeometry(radius * 0.96, thickness * 0.36, 5, 22, arcRad * 0.88),
+    new THREE.MeshBasicMaterial({ color: coreColor, transparent: true, opacity: 0.94, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }),
+  );
+  outer.rotation.x = Math.PI / 2;
+  inner.rotation.x = Math.PI / 2;
+  g.add(outer, inner);
+  g.userData.parts = [outer, inner];
+  return g;
+}
+function banFoxHuntSwingVfx(actor, aim, swingSide = 1) {
+  if (headless || !world) return;
+  const g = new THREE.Group();
+  g.name = "ban-fox-hunt-swing";
+  const staff = banThreeSectionStaffMesh(1.18);
+  staff.rotation.x = Math.PI / 2;
+  g.add(staff);
+  const slash = banRedSlashRibbon(2.95, Math.PI * 0.86, 0.24, 0xf02446, 0xffd9e1);
+  slash.position.y = 0.04;
+  g.add(slash);
+  const slash2 = banRedSlashRibbon(3.45, Math.PI * 0.72, 0.14, 0xff5a74, 0xffffff);
+  slash2.position.y = -0.14;
+  g.add(slash2);
+  const baseYaw = Math.atan2(aim.x, aim.z);
+  animeEffect(g, 0.28, "ban-fox-swing", p => {
+    g.position.set(actor.x + aim.x * 0.75, 1.28, actor.z + aim.z * 0.75);
+    const sweep = (p * 2.15 - 1.05) * swingSide;
+    g.rotation.set(0.18 * swingSide, baseYaw + sweep * 1.15, -0.22 * swingSide);
+    const { chain1, seg2, chain2, seg3 } = staff.userData;
+    chain1.rotation.z = -0.35 * swingSide * Math.sin(p * Math.PI);
+    seg2.rotation.z = -0.55 * swingSide * (1 - p);
+    chain2.rotation.z = -0.45 * swingSide * Math.cos(p * Math.PI);
+    seg3.rotation.z = 0.65 * swingSide * Math.sin(p * Math.PI * 1.4);
+    const fade = (1 - p) ** 1.3;
+    for (const s of [slash, slash2]) {
+      s.rotation.y = sweep * 0.6 - Math.PI * 0.45;
+      s.userData.parts.forEach((m, idx) => { m.material.opacity = (idx ? 0.92 : 0.74) * fade; });
+    }
+  });
+  particleBurst(actor.x + aim.x * 2.2, 1.3, actor.z + aim.z * 2.2, 0xf22b49, 8, 1.9);
+}
+function banFestSiphonWisp(fromActor, toActor) {
+  if (headless || !world) return;
+  const g = new THREE.Group();
+  g.name = "ban-fest-siphon-wisp";
+  const head = new THREE.Mesh(
+    new THREE.SphereGeometry(0.28, 8, 6),
+    new THREE.MeshBasicMaterial({ color: 0xff3b58, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false }),
+  );
+  const core = new THREE.Mesh(
+    new THREE.SphereGeometry(0.15, 6, 5),
+    new THREE.MeshBasicMaterial({ color: 0xffd0d8, transparent: true, opacity: 0.96, blending: THREE.AdditiveBlending, depthWrite: false }),
+  );
+  const tail = new THREE.Mesh(
+    new THREE.ConeGeometry(0.22, 1.35, 5),
+    new THREE.MeshBasicMaterial({ color: 0xd81434, transparent: true, opacity: 0.68, blending: THREE.AdditiveBlending, depthWrite: false }),
+  );
+  tail.rotation.x = -Math.PI / 2;
+  tail.position.z = -0.68;
+  g.add(head, core, tail);
+  const sx = fromActor.x, sz = fromActor.z;
+  const side = (Math.random() < 0.5 ? -1 : 1) * (1.8 + Math.random() * 2.4);
+  const arcH = 1.3 + Math.random() * 1.5;
+  animeEffect(g, 0.44, "ban-siphon", p => {
+    const u = Math.min(1, p * p * (3 - 2 * p));
+    const tx = toActor.x, tz = toActor.z;
+    const dx = tx - sx, dz = tz - sz;
+    const len = Math.max(0.01, Math.hypot(dx, dz));
+    const px = -dz / len, pz = dx / len;
+    const mx = (sx + tx) * 0.5 + px * side;
+    const mz = (sz + tz) * 0.5 + pz * side;
+    const inv = 1 - u;
+    const x = inv * inv * sx + 2 * inv * u * mx + u * u * tx;
+    const z = inv * inv * sz + 2 * inv * u * mz + u * u * tz;
+    const y = 1.25 + Math.sin(u * Math.PI) * arcH;
+    const vx = 2 * inv * (mx - sx) + 2 * u * (tx - mx);
+    const vz = 2 * inv * (mz - sz) + 2 * u * (tz - mz);
+    g.position.set(x, y, z);
+    g.rotation.y = Math.atan2(vx, vz);
+    const s = 0.75 + Math.sin(u * Math.PI) * 0.55;
+    g.scale.set(s, s, 0.9 + u * 0.7);
+    const fade = u < 0.85 ? 1 : (1 - u) / 0.15;
+    head.material.opacity = 0.9 * fade;
+    core.material.opacity = 0.95 * fade;
+    tail.material.opacity = 0.65 * fade;
+  });
+}
 function banFoxHunt(actor, target) {
   const counts = new Map();
   const series = {};
@@ -30616,6 +30818,8 @@ function banFoxHunt(actor, target) {
     if (!victim?.alive) return;
     const aim = unit(victim.x - actor.x, victim.z - actor.z);
     defenseFacing(actor, aim);
+    const swingSide = index % 2 === 0 ? 1 : -1;
+    banFoxHuntSwingVfx(actor, aim, swingSide);
     defenseDash(actor, victim, 12, {
       type: "BAN_FOX_HUNT", reduce: 0.2, speed: 56, series,
       onHit: other => {
@@ -30623,9 +30827,9 @@ function banFoxHunt(actor, target) {
         if (c >= 2) return;
         counts.set(other, c + 1);
         defenseHit(actor, other, "BAN_FOX_HUNT", 70, "melee", { rush: true, final: c === 1, series });
+        banFoxHuntSwingVfx(actor, { x: actor.dx, z: actor.dz }, -swingSide);
       },
       onEnd: () => {
-        if (!headless && world) defenseArc(actor, { x: actor.dx, z: actor.dz }, 3.8, 130, 0xe83b56);
         if (index < 2) {
           hold(actor, .09);
           schedule(actor, .09, () => runDash(index + 1));
@@ -30642,6 +30846,7 @@ function banAssaultHunt(actor) {
 }
 function banHunterFest(actor) {
   actor.banFestUntil = t + 6;
+  actor.banFestSiphonNext = t;
   actor.busy = t;
   defensePulse(actor, 5.2, 0xf22b49, .5);
 }
@@ -30681,17 +30886,47 @@ function kingBlueSlashAfterimage(x, z, dir) {
     core.userData.akiCustomOpacity = .94 * fade;
   });
 }
+function spawnSinsBeamCss(origin, dir, length, yPos, worldWidth, cls, durationMs = 520) {
+  if (headless || !camera || typeof document === "undefined") return;
+  const arena = $("arena");
+  if (!arena || !arena.clientWidth || !arena.clientHeight) return;
+  const w = arena.clientWidth, h = arena.clientHeight;
+  const p0 = new THREE.Vector3(origin.x, yPos, origin.z).project(camera);
+  const p1 = new THREE.Vector3(origin.x + dir.x * length, yPos, origin.z + dir.z * length).project(camera);
+  const x0 = (p0.x + 1) * w * 0.5, y0 = (1 - p0.y) * h * 0.5;
+  const x1 = (p1.x + 1) * w * 0.5, y1 = (1 - p1.y) * h * 0.5;
+  const pxLen = Math.hypot(x1 - x0, y1 - y0);
+  if (pxLen < 8) return;
+  const sidePt = new THREE.Vector3(origin.x - dir.z * worldWidth * 0.5, yPos, origin.z + dir.x * worldWidth * 0.5).project(camera);
+  const sx = (sidePt.x + 1) * w * 0.5, sy = (1 - sidePt.y) * h * 0.5;
+  const pxThick = Math.max(18, Math.min(110, Math.hypot(sx - x0, sy - y0) * 2.2));
+  const el = document.createElement("div");
+  el.className = "sins-beam-css " + cls;
+  el.setAttribute("aria-hidden", "true");
+  el.style.setProperty("--bx", x0.toFixed(1) + "px");
+  el.style.setProperty("--by", y0.toFixed(1) + "px");
+  el.style.setProperty("--blen", pxLen.toFixed(1) + "px");
+  el.style.setProperty("--bthick", pxThick.toFixed(1) + "px");
+  el.style.setProperty("--bang", Math.atan2(y1 - y0, x1 - x0).toFixed(4) + "rad");
+  arena.append(el);
+  el.addEventListener("animationend", () => el.remove(), { once: true });
+  setTimeout(() => el.remove(), durationMs + 140);
+}
 function kingIncrease(actor, target) {
+  const savedDx = actor.dx, savedDz = actor.dz;
   hold(actor, 1.0);
   kingIncreaseChargeVfx(actor, 1.0);
   const cap = new Map();
   for (let i = 0; i < 15; i++) {
     schedule(actor, 1.0 + i * 0.05, () => {
       if (!actor.alive) return;
+      if (i === 0) {
+        actor.dx = savedDx;
+        actor.dz = savedDz;
+      }
       const victim = nearest(actor) || target;
       if (!victim?.alive) return;
       const aim = unit(victim.x - actor.x, victim.z - actor.z);
-      defenseFacing(actor, aim);
       const spread = ((i % 5) - 2) * 0.035;
       const ang = Math.atan2(aim.z, aim.x) + spread;
       const dir = { x: Math.cos(ang), z: Math.sin(ang) };
@@ -30746,17 +30981,73 @@ function kingSunflowerBeamVfx(origin, dir, length) {
   g.position.set(origin.x, 1.55, origin.z);
   g.rotation.y = Math.atan2(dir.x, dir.z);
   const layers = [];
-  for (const [r, col, op] of [[2.5, 0xffd024, .32], [1.65, 0xffe84d, .72], [.78, 0xfffce0, .95]]) {
-    const m = duelPart(g, new THREE.CylinderGeometry(r, r, length, 14, 1, true), col, 0, 0, length / 2, op);
+  for (const [r, col, op] of [[2.65, 0xffc61a, .26], [1.85, 0xffe44a, .56], [1.05, 0xfff6a8, .85], [.55, 0xffffff, .98]]) {
+    const m = new THREE.Mesh(
+      new THREE.CylinderGeometry(r, r, length, 16, 1, true),
+      new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }),
+    );
     m.rotation.x = Math.PI / 2;
+    m.position.z = length * 0.5;
+    g.add(m);
     layers.push({ m, op });
   }
-  animeEffect(g, .42, "king-beam", p => {
-    const fade = (1 - p) ** 1.3;
-    const w = 1 - p * .25;
-    for (const { m, op } of layers) { m.scale.set(w, 1, w); m.userData.akiCustomOpacity = op * fade; }
+  // Dual golden spiral light ribbons wrapping the beam
+  const spirals = [];
+  const segs = mobileGraphics() ? 14 : 22;
+  for (const sign of [-1, 1]) {
+    const pts = [];
+    for (let i = 0; i <= segs; i++) {
+      const u = i / segs;
+      const a = u * Math.PI * 5 * sign;
+      pts.push(new THREE.Vector3(Math.cos(a) * 1.95, Math.sin(a) * 1.45, u * length));
+    }
+    const tube = new THREE.Mesh(
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), segs * 2, 0.14, 6, false),
+      new THREE.MeshBasicMaterial({ color: sign > 0 ? 0xfff3a0 : 0xffcf30, transparent: true, opacity: 0.78, blending: THREE.AdditiveBlending, depthWrite: false }),
+    );
+    g.add(tube);
+    spirals.push({ tube, sign });
+  }
+  // Muzzle solar bloom flare
+  const muzzle = new THREE.Mesh(
+    new THREE.SphereGeometry(2.1, 14, 10),
+    new THREE.MeshBasicMaterial({ color: 0xfff7bf, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false }),
+  );
+  g.add(muzzle);
+  // Radiant light motes drifting softly off the beam
+  const moteCount = mobileGraphics() ? 12 : 24;
+  const motes = [];
+  const moteGeo = new THREE.OctahedronGeometry(0.24, 0);
+  for (let i = 0; i < moteCount; i++) {
+    const ang = Math.random() * Math.PI * 2;
+    const zBase = (0.06 + Math.random() * 0.9) * length;
+    const rBase = 1.15 + Math.random() * 1.35;
+    const m = new THREE.Mesh(
+      moteGeo,
+      new THREE.MeshBasicMaterial({ color: i % 3 === 0 ? 0xffffff : 0xffe86b, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }),
+    );
+    m.position.set(Math.cos(ang) * rBase, Math.sin(ang) * rBase * 0.75, zBase);
+    g.add(m);
+    motes.push({ m, ang, rBase, zBase, drift: 1.4 + Math.random() * 2.2, phase: Math.random() * Math.PI * 2 });
+  }
+  animeEffect(g, .48, "king-beam", p => {
+    const fade = (1 - p) ** 1.25;
+    const pulse = 1 + Math.sin(p * Math.PI * 5) * 0.08;
+    const w = (1 - p * .22) * pulse;
+    for (const { m, op } of layers) { m.scale.set(w, 1, w); m.material.opacity = op * fade; }
+    for (const { tube, sign } of spirals) { tube.rotation.z = p * 5.2 * sign; tube.material.opacity = 0.78 * fade; }
+    muzzle.scale.setScalar(0.85 + p * 0.55);
+    muzzle.material.opacity = 0.85 * fade;
+    for (const o of motes) {
+      const rr = o.rBase + p * o.drift;
+      o.m.position.set(Math.cos(o.ang) * rr, Math.sin(o.ang) * rr * 0.75 + p * 0.65, o.zBase + p * 1.6);
+      const tw = 0.5 + 0.5 * Math.sin(p * 18 + o.phase);
+      o.m.scale.setScalar((0.55 + tw * 0.75) * (1 - p * 0.45));
+      o.m.material.opacity = (0.4 + 0.6 * tw) * fade;
+    }
   });
-  animeSonicBoom(origin.x + dir.x * 1.5, origin.z + dir.z * 1.5, dir, 0xffe04a, 1.55, 1.55);
+  spawnSinsBeamCss(origin, dir, length, 1.55, 5.2, "sins-sunflower-beam-css", 480);
+  animeSonicBoom(origin.x + dir.x * 1.5, origin.z + dir.z * 1.5, dir, 0xffe04a, 1.65, 1.55);
 }
 function kingSunflower(actor) {
   const sf = {
@@ -30868,16 +31159,18 @@ function applyMerlinCube(owner, target, isSelf) {
 function merlinPerfectCube(actor, target) {
   const victim = nearest(actor) || target;
   const aim = victim ? unit(victim.x - actor.x, victim.z - actor.z) : { x: actor.dx, z: actor.dz };
-  defenseFacing(actor, aim);
+  // Preserve Merlin's original motion direction (actor.dx, actor.dz); only orb launches toward target
   const shot = {
     a: actor, sinsKind: "merlinOrb", animeSkill: "MERLIN_PERFECT_CUBE", damageLabel: "퍼펙트 큐브",
     x: actor.x, z: actor.z, dx: aim.x, dz: aim.z,
-    r: 1.15, speed: 44, remaining: 15, returning: false, specialSource: false, mesh: null,
+    r: 1.15, speed: 44, remaining: 15, returning: false, turnBias: Math.random() < 0.5 ? 1 : -1, specialSource: false, mesh: null,
   };
   if (!headless && world) {
     const g = new THREE.Group();
     duelPart(g, new THREE.SphereGeometry(.95, 14, 10), 0xae52ff, 0, 0, 0, .72);
     duelPart(g, new THREE.SphereGeometry(.55, 10, 8), 0xf3dcff, 0, 0, 0, .94);
+    const halo = duelPart(g, new THREE.TorusGeometry(1.12, .07, 6, 20), 0xdc99ff, 0, 0, 0, .82);
+    halo.rotation.x = Math.PI / 2;
     shot.mesh = g;
     g.position.set(shot.x, 1.35, shot.z);
     world.add(g);
@@ -30891,18 +31184,80 @@ function merlinExterminateRayVfx(origin, dir, length) {
   g.position.set(origin.x, 1.35, origin.z);
   g.rotation.y = Math.atan2(dir.x, dir.z);
   const layers = [];
-  // Blue + Purple + White mixed flame beam
-  for (const [r, col, op] of [[2.2, 0x3b82ff, .36], [1.45, 0xa84dff, .72], [.68, 0xffffff, .96]]) {
-    const m = duelPart(g, new THREE.CylinderGeometry(r, r, length, 14, 1, true), col, 0, 0, length / 2, op);
+  for (const [r, col, op] of [[2.35, 0x2c78ff, .30], [1.55, 0x9b3dff, .58], [.85, 0xe855ff, .78], [.46, 0xffffff, .96]]) {
+    const m = new THREE.Mesh(
+      new THREE.CylinderGeometry(r, r, length, 14, 1, true),
+      new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }),
+    );
     m.rotation.x = Math.PI / 2;
+    m.position.z = length * 0.5;
+    g.add(m);
     layers.push({ m, op });
   }
-  animeEffect(g, .38, "merlin-ray", p => {
-    const fade = (1 - p) ** 1.3;
-    const w = 1 - p * .25;
-    for (const { m, op } of layers) { m.scale.set(w, 1, w); m.userData.akiCustomOpacity = op * fade; }
+  // Irregular multi-chromatic wavy flame streams
+  const flamePalette = [0x2d7bff, 0x4ae8ff, 0x9e3dff, 0xec48ff, 0xffffff];
+  const streams = [];
+  const segs = mobileGraphics() ? 14 : 20;
+  for (let s = 0; s < 3; s++) {
+    const pts = [];
+    const freq = 2.6 + s * 1.15;
+    const phase = s * 2.09;
+    for (let i = 0; i <= segs; i++) {
+      const u = i / segs;
+      const jitter = (0.7 + 0.65 * Math.sin(u * 13.7 + s * 3.1));
+      const a = u * Math.PI * freq + phase;
+      pts.push(new THREE.Vector3(Math.cos(a) * 1.55 * jitter, Math.sin(a * 1.3) * 1.15 * jitter, u * length));
+    }
+    const tube = new THREE.Mesh(
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), segs * 2, 0.24 - s * 0.03, 6, false),
+      new THREE.MeshBasicMaterial({ color: flamePalette[s * 2 % flamePalette.length], transparent: true, opacity: 0.78, blending: THREE.AdditiveBlending, depthWrite: false }),
+    );
+    g.add(tube);
+    streams.push({ tube, dirSign: s % 2 ? -1 : 1, speed: 3.4 + s * 1.8 });
+  }
+  // Irregular flickering multi-colored flame licks bursting off the beam
+  const lickCount = mobileGraphics() ? 11 : 20;
+  const licks = [];
+  const lickGeo = new THREE.ConeGeometry(0.48, 1.85, 5);
+  for (let i = 0; i < lickCount; i++) {
+    const col = flamePalette[i % flamePalette.length];
+    const zBase = (0.04 + Math.random() * 0.92) * length;
+    const ang = Math.random() * Math.PI * 2;
+    const rad = 0.65 + Math.random() * 1.35;
+    const m = new THREE.Mesh(
+      lickGeo,
+      new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false }),
+    );
+    m.position.set(Math.cos(ang) * rad, Math.sin(ang) * rad * 0.85, zBase);
+    m.rotation.set(Math.PI / 2 + (Math.random() - 0.5) * 0.85, (Math.random() - 0.5) * 0.7, ang);
+    const sx = 0.65 + Math.random() * 1.15, sy = 0.7 + Math.random() * 1.4;
+    m.scale.set(sx, sy, sx);
+    g.add(m);
+    licks.push({ m, sx, sy, ang, rad, zBase, ph: Math.random() * Math.PI * 2 });
+  }
+  animeEffect(g, .44, "merlin-ray", p => {
+    const fade = (1 - p) ** 1.2;
+    for (let i = 0; i < layers.length; i++) {
+      const { m, op } = layers[i];
+      const wobble = 1 + Math.sin(p * 26 + i * 1.7) * 0.14;
+      const w = (1 - p * .22) * wobble;
+      m.scale.set(w, 1, w);
+      m.material.opacity = op * fade;
+    }
+    for (const s of streams) {
+      s.tube.rotation.z = p * s.speed * s.dirSign;
+      s.tube.scale.set(1 + Math.sin(p * 22) * 0.16, 1 + Math.cos(p * 19) * 0.16, 1);
+      s.tube.material.opacity = 0.78 * fade;
+    }
+    for (const o of licks) {
+      const flick = 0.55 + 0.75 * Math.abs(Math.sin(p * 28 + o.ph));
+      o.m.scale.set(o.sx * flick, o.sy * (0.7 + 0.6 * flick), o.sx * flick);
+      o.m.position.z = o.zBase + p * 2.2;
+      o.m.material.opacity = 0.85 * fade * (0.6 + 0.4 * Math.sin(p * 34 + o.ph));
+    }
   });
-  animeSonicBoom(origin.x + dir.x * 1.4, origin.z + dir.z * 1.4, dir, 0x9b66ff, 1.4, 1.35);
+  spawnSinsBeamCss(origin, dir, length, 1.35, 4.6, "sins-merlin-ray-css", 450);
+  animeSonicBoom(origin.x + dir.x * 1.4, origin.z + dir.z * 1.4, dir, 0x9b66ff, 1.5, 1.35);
 }
 function merlinExterminateRay(actor, target) {
   hold(actor, 1.0);
@@ -30939,15 +31294,78 @@ function merlinExterminateRay(actor, target) {
 function merlinAbsoluteCancel(actor) {
   const targets = actors.filter(other => other !== actor && other.alive);
   for (const target of targets) {
-    const cancel = { owner: actor, target, until: t + 2.0, mesh: null };
+    const cancel = { owner: actor, target, startAt: t, until: t + 2.0, mesh: null };
     if (!headless && world) {
       const g = new THREE.Group();
       g.name = "merlin-absolute-cancel-glow";
-      duelPart(g, new THREE.SphereGeometry(actorRadius(target) + .55, 16, 12), 0xf062d4, 0, 1.25, 0, .32);
-      const ring = duelPart(g, new THREE.TorusGeometry(actorRadius(target) + .72, .12, 8, 24), 0xb84dff, 0, 1.25, 0, .86);
-      ring.rotation.x = Math.PI / 2;
+      const baseR = actorRadius(target);
+      // Large ground arcane seal + double ring + hexagram star
+      const disc = new THREE.Mesh(
+        new THREE.CircleGeometry(baseR + 2.35, 36),
+        new THREE.MeshBasicMaterial({ color: 0xe84dff, transparent: true, opacity: 0.26, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }),
+      );
+      disc.rotation.x = -Math.PI / 2;
+      disc.position.y = 0.09;
+      g.add(disc);
+      const outerRing = new THREE.Mesh(
+        new THREE.RingGeometry(baseR + 2.05, baseR + 2.42, 36),
+        new THREE.MeshBasicMaterial({ color: 0xff7ae8, transparent: true, opacity: 0.92, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }),
+      );
+      outerRing.rotation.x = -Math.PI / 2;
+      outerRing.position.y = 0.12;
+      g.add(outerRing);
+      const hex = new THREE.Group();
+      hex.position.y = 0.14;
+      for (let i = 0; i < 2; i++) {
+        const tri = new THREE.Mesh(
+          new THREE.RingGeometry(baseR + 1.45, baseR + 1.72, 3),
+          new THREE.MeshBasicMaterial({ color: 0xd175ff, transparent: true, opacity: 0.82, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }),
+        );
+        tri.rotation.x = -Math.PI / 2;
+        tri.rotation.z = i * Math.PI;
+        hex.add(tri);
+      }
+      g.add(hex);
+      // Tall glowing vertical cancellation pillar
+      const pillar = new THREE.Mesh(
+        new THREE.CylinderGeometry(baseR + 1.15, baseR + 1.55, 5.4, 20, 1, true),
+        new THREE.MeshBasicMaterial({ color: 0xe64cff, transparent: true, opacity: 0.28, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }),
+      );
+      pillar.position.y = 2.75;
+      g.add(pillar);
+      // Dual large counter-rotating orbital rings
+      const orb1 = new THREE.Mesh(
+        new THREE.TorusGeometry(baseR + 1.75, 0.16, 8, 32),
+        new THREE.MeshBasicMaterial({ color: 0xff6be8, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false }),
+      );
+      orb1.position.y = 1.6;
+      orb1.rotation.x = Math.PI / 2 + 0.38;
+      g.add(orb1);
+      const orb2 = new THREE.Mesh(
+        new THREE.TorusGeometry(baseR + 2.15, 0.13, 8, 32),
+        new THREE.MeshBasicMaterial({ color: 0xb04aff, transparent: true, opacity: 0.88, blending: THREE.AdditiveBlending, depthWrite: false }),
+      );
+      orb2.position.y = 1.85;
+      orb2.rotation.x = Math.PI / 2 - 0.44;
+      g.add(orb2);
+      // 6 converging radiant pink-white shards
+      const shards = new THREE.Group();
+      shards.position.y = 1.65;
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        const sh = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.32, 0),
+          new THREE.MeshBasicMaterial({ color: i % 2 ? 0xffb3f5 : 0xffffff, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }),
+        );
+        sh.position.set(Math.cos(a) * (baseR + 2.2), (i % 2 ? 0.55 : -0.35), Math.sin(a) * (baseR + 2.2));
+        sh.userData.ang = a;
+        shards.add(sh);
+      }
+      g.add(shards);
+      g.userData = { hex, pillar, orb1, orb2, shards, baseR };
       g.position.set(target.x, 0, target.z);
       world.add(g);
+      fx("ring", target.x, target.z, baseR + 2.6, 0xff6be8, .42);
       cancel.mesh = g;
     }
     sinsCancels.push(cancel);
@@ -30955,13 +31373,101 @@ function merlinAbsoluteCancel(actor) {
 }
 
 // 5. Escanor
+let _escanorSunTex = null;
+function escanorSunTexture() {
+  if (_escanorSunTex || headless || typeof document === "undefined") return _escanorSunTex;
+  const c = document.createElement("canvas");
+  c.width = 256; c.height = 128;
+  const ctx = c.getContext("2d");
+  if (!ctx) return null;
+  const g = ctx.createLinearGradient(0, 0, 0, 128);
+  g.addColorStop(0, "#ff9914");
+  g.addColorStop(0.5, "#ffba24");
+  g.addColorStop(1, "#ff780a");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 256, 128);
+  // Solar granulation & plasma convection eddies
+  for (let i = 0; i < 240; i++) {
+    const x = (i * 73.1) % 256, y = (i * 41.7) % 128;
+    const rad = 3 + (i % 7) * 2.1;
+    const hot = i % 3 === 0;
+    const rg = ctx.createRadialGradient(x, y, 0.5, x, y, rad);
+    rg.addColorStop(0, hot ? "rgba(255,253,222,0.85)" : "rgba(255,112,16,0.58)");
+    rg.addColorStop(0.55, hot ? "rgba(255,216,74,0.42)" : "rgba(218,54,8,0.28)");
+    rg.addColorStop(1, "rgba(255,140,20,0)");
+    ctx.fillStyle = rg;
+    ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill();
+  }
+  // Subtle dark-amber sunspots surrounded by bright faculae
+  for (let i = 0; i < 14; i++) {
+    const x = (i * 53 + 19) % 240 + 8, y = 24 + (i * 29) % 80;
+    ctx.fillStyle = "rgba(255,248,196,0.55)";
+    ctx.beginPath(); ctx.arc(x, y, 6.2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "rgba(130,28,6,0.62)";
+    ctx.beginPath(); ctx.arc(x, y, 2.6, 0, Math.PI * 2); ctx.fill();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  _escanorSunTex = tex;
+  return tex;
+}
 function escanorSunMesh(radius) {
   const g = new THREE.Group();
   g.name = "escanor-cruel-sun";
-  duelPart(g, new THREE.SphereGeometry(radius * .68, 18, 14), 0xfff3a8, 0, 0, 0, .95);
-  duelPart(g, new THREE.SphereGeometry(radius * .92, 18, 14), 0xff9e1c, 0, 0, 0, .58);
-  const halo = duelPart(g, new THREE.TorusGeometry(radius * .96, .28, 8, 28), 0xffd038, 0, 0, 0, .74);
-  halo.rotation.x = Math.PI / 2;
+  const tex = escanorSunTexture();
+  // Textured boiling photosphere
+  const photo = new THREE.Mesh(
+    new THREE.SphereGeometry(radius * .74, 24, 18),
+    new THREE.MeshBasicMaterial({ color: 0xfff3cc, map: tex || null }),
+  );
+  g.add(photo);
+  // Inner fiery chromosphere shell
+  const chromo = new THREE.Mesh(
+    new THREE.SphereGeometry(radius * .86, 20, 14),
+    new THREE.MeshBasicMaterial({ color: 0xff7a12, transparent: true, opacity: 0.46, blending: THREE.AdditiveBlending, depthWrite: false }),
+  );
+  g.add(chromo);
+  // Outer golden solar corona halo
+  const corona = new THREE.Mesh(
+    new THREE.SphereGeometry(radius * 1.0, 20, 14),
+    new THREE.MeshBasicMaterial({ color: 0xffd038, transparent: true, opacity: 0.24, blending: THREE.AdditiveBlending, depthWrite: false }),
+  );
+  g.add(corona);
+  // 6 arched 3D solar prominence loops curving out of the photosphere
+  const prominences = new THREE.Group();
+  const loopCount = mobileGraphics() ? 4 : 6;
+  for (let i = 0; i < loopCount; i++) {
+    const loop = new THREE.Mesh(
+      new THREE.TorusGeometry(radius * (0.30 + (i % 3) * 0.06), radius * 0.048, 6, 18, Math.PI),
+      new THREE.MeshBasicMaterial({ color: i % 2 ? 0xff9218 : 0xffe46b, transparent: true, opacity: 0.82, blending: THREE.AdditiveBlending, depthWrite: false }),
+    );
+    const phi = (i / loopCount) * Math.PI * 2;
+    const tilt = ((i % 3) - 1) * 0.65;
+    const pivot = new THREE.Group();
+    pivot.rotation.set(tilt, phi, (i % 2 ? 0.42 : -0.42));
+    loop.position.set(0, radius * 0.68, 0);
+    pivot.add(loop);
+    prominences.add(pivot);
+  }
+  g.add(prominences);
+  // Corona plasma tongues radiating off the limb
+  const tongues = new THREE.Group();
+  const tCount = mobileGraphics() ? 6 : 10;
+  for (let i = 0; i < tCount; i++) {
+    const a = (i / tCount) * Math.PI * 2;
+    const el = ((i % 3) - 1) * 0.55;
+    const cone = new THREE.Mesh(
+      new THREE.ConeGeometry(radius * 0.16, radius * 0.56, 5),
+      new THREE.MeshBasicMaterial({ color: i % 2 ? 0xffa624 : 0xfff094, transparent: true, opacity: 0.66, blending: THREE.AdditiveBlending, depthWrite: false }),
+    );
+    const dir = new THREE.Vector3(Math.cos(a) * Math.cos(el), Math.sin(el), Math.sin(a) * Math.cos(el)).normalize();
+    cone.position.copy(dir).multiplyScalar(radius * 0.86);
+    cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+    tongues.add(cone);
+  }
+  g.add(tongues);
+  g.userData = { photo, chromo, corona, prominences, tongues };
   return g;
 }
 function spawnEscanorSunZone(owner, x, z, empowered) {
@@ -30972,28 +31478,29 @@ function spawnEscanorSunZone(owner, x, z, empowered) {
     mesh = new THREE.Group();
     mesh.name = "escanor-sun-zone";
     mesh.position.set(cx, .08, cz);
-    const disc = duelPart(mesh, new THREE.CircleGeometry(4.5, 32), 0xff8c1a, 0, 0, 0, .30);
+    const disc = duelPart(mesh, new THREE.CircleGeometry(4.0, 32), 0xff8c1a, 0, 0, 0, .30);
     disc.rotation.x = -Math.PI / 2;
-    const ring = duelPart(mesh, new THREE.RingGeometry(4.0, 4.5, 32), 0xffe04a, 0, .04, 0, .86);
+    const ring = duelPart(mesh, new THREE.RingGeometry(3.5, 4.0, 32), 0xffe04a, 0, .04, 0, .86);
     ring.rotation.x = -Math.PI / 2;
     for (let i = 0; i < (mobileGraphics() ? 5 : 8); i++) {
       const a = (i / 8) * Math.PI * 2;
-      duelPart(mesh, new THREE.ConeGeometry(.45, 1.35, 5), i % 2 ? 0xff9c1c : 0xffe454, Math.cos(a) * 3.1, .68, Math.sin(a) * 3.1, .66);
+      duelPart(mesh, new THREE.ConeGeometry(.42, 1.35, 5), i % 2 ? 0xff9c1c : 0xffe454, Math.cos(a) * 2.75, .68, Math.sin(a) * 2.75, .66);
     }
     world.add(mesh);
   }
   newcomerFields.push({
     owner, x: cx, z: cz, type: "ESCANOR_CRUEL_SUN", empowered: !!empowered,
-    until: t + 3, radius: 4.5, hit: new Set(), mesh,
+    until: t + 3, radius: 4.0, hit: new Set(), mesh,
   });
 }
 function escanorCruelSun(actor, target) {
   const empowered = escanorDayBuff(actor);
   hold(actor, 0.5);
   if (!headless && world) {
-    const prep = escanorSunMesh(2.0);
+    const prep = escanorSunMesh(1.9);
     animeEffect(prep, 0.5, "escanor-sun-prep", p => {
       prep.position.set(actor.x, 3.0 + p * .5, actor.z);
+      prep.rotation.y = p * 3.2;
       prep.scale.setScalar(.4 + .75 * p);
     });
   }
@@ -31005,12 +31512,12 @@ function escanorCruelSun(actor, target) {
     const shot = {
       a: actor, sinsKind: "cruelSun", animeSkill: "ESCANOR_CRUEL_SUN", damageLabel: "크루얼 선",
       x: actor.x, z: actor.z, dx: aim.x, dz: aim.z,
-      r: 4.5, speed: 30, remaining: 20, damage: empowered ? 110 : 90,
+      r: 4.0, speed: 30, remaining: 20, damage: empowered ? 110 : 90,
       burnDmg: empowered ? 7 : 5, empowered,
       homingTarget: victim, homingTurn: 1.05, specialSource: false, mesh: null,
     };
     if (!headless && world) {
-      shot.mesh = escanorSunMesh(4.5);
+      shot.mesh = escanorSunMesh(4.0);
       shot.mesh.position.set(shot.x, 2.2, shot.z);
       world.add(shot.mesh);
       animeSonicBoom(actor.x + aim.x * 2, actor.z + aim.z * 2, aim, 0xffaa24, 1.7, 2.2);
@@ -31021,18 +31528,76 @@ function escanorCruelSun(actor, target) {
 function escanorSunlightAfterimage(x, z) {
   if (headless || !world) return;
   const g = new THREE.Group();
-  g.name = "escanor-sunlight-afterimage";
-  g.position.set(x, .12, z);
-  const disc = duelPart(g, new THREE.CircleGeometry(2.8, 28), 0xffcf40, 0, 0, 0, .42);
-  disc.rotation.x = -Math.PI / 2;
-  const ring = duelPart(g, new THREE.RingGeometry(2.3, 2.8, 28), 0xfff2a6, 0, .04, 0, .82);
-  ring.rotation.x = -Math.PI / 2;
-  animeEffect(g, 1.0, "escanor-sun-mark", p => {
-    const fade = (1 - p) ** 1.2;
-    g.rotation.y = p * 2.5;
-    disc.userData.akiCustomOpacity = .42 * fade;
-    ring.userData.akiCustomOpacity = .82 * fade;
+  g.name = "escanor-solar-flare-burst";
+  g.position.set(x, 1.05, z);
+  // Incandescent flare core + radiant ground scorch bloom
+  const core = new THREE.Mesh(
+    new THREE.SphereGeometry(0.95, 14, 10),
+    new THREE.MeshBasicMaterial({ color: 0xfffce0, transparent: true, opacity: 0.96, blending: THREE.AdditiveBlending, depthWrite: false }),
+  );
+  const bloom = new THREE.Mesh(
+    new THREE.SphereGeometry(1.75, 14, 10),
+    new THREE.MeshBasicMaterial({ color: 0xffa61e, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false }),
+  );
+  const scorch = new THREE.Mesh(
+    new THREE.CircleGeometry(2.9, 28),
+    new THREE.MeshBasicMaterial({ color: 0xff9214, transparent: true, opacity: 0.34, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }),
+  );
+  scorch.rotation.x = -Math.PI / 2;
+  scorch.position.y = -0.92;
+  g.add(core, bloom, scorch);
+  // 14 asymmetric radiant solar flare spikes bursting outward in 3D
+  const spikeCount = mobileGraphics() ? 9 : 14;
+  const spikes = [];
+  for (let i = 0; i < spikeCount; i++) {
+    const a = (i / spikeCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
+    const el = (Math.random() - 0.32) * 0.95;
+    const len = 2.2 + Math.random() * 2.4;
+    const rad = 0.14 + Math.random() * 0.18;
+    const col = i % 3 === 0 ? 0xffffff : i % 3 === 1 ? 0xffe054 : 0xff7c14;
+    const sp = new THREE.Mesh(
+      new THREE.ConeGeometry(rad, len, 4),
+      new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }),
+    );
+    const dir = new THREE.Vector3(Math.cos(a) * Math.cos(el), Math.sin(el), Math.sin(a) * Math.cos(el)).normalize();
+    sp.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+    sp.position.copy(dir).multiplyScalar(len * 0.45);
+    g.add(sp);
+    spikes.push({ sp, dir, len });
+  }
+  // 3 tilted coronal plasma flare arcs
+  const arcs = [];
+  for (let i = 0; i < 3; i++) {
+    const arc = new THREE.Mesh(
+      new THREE.TorusGeometry(1.6 + i * 0.45, 0.12, 6, 20, Math.PI * 1.15),
+      new THREE.MeshBasicMaterial({ color: i % 2 ? 0xff9a1a : 0xffe872, transparent: true, opacity: 0.84, blending: THREE.AdditiveBlending, depthWrite: false }),
+    );
+    arc.rotation.set(0.5 + i * 0.7, i * 2.1, i * 0.8);
+    g.add(arc);
+    arcs.push(arc);
+  }
+  animeEffect(g, 1.0, "escanor-flare-burst", p => {
+    const burst = Math.min(1, p * 4.5);
+    const fade = (1 - p) ** 1.35;
+    core.scale.setScalar(0.5 + burst * 0.85 - p * 0.35);
+    core.material.opacity = 0.96 * fade;
+    bloom.scale.setScalar(0.65 + p * 1.35);
+    bloom.material.opacity = 0.45 * fade;
+    scorch.scale.setScalar(0.75 + p * 0.55);
+    scorch.material.opacity = 0.34 * fade;
+    for (const o of spikes) {
+      const stretch = 0.35 + burst * 0.85 + p * 0.45;
+      o.sp.scale.set(1 - p * 0.45, stretch, 1 - p * 0.45);
+      o.sp.position.copy(o.dir).multiplyScalar(o.len * (0.28 + p * 0.55));
+      o.sp.material.opacity = 0.9 * fade;
+    }
+    arcs.forEach((arc, i) => {
+      arc.rotation.z += 0.08 * (i % 2 ? 1 : -1);
+      arc.scale.setScalar(0.65 + p * 0.95);
+      arc.material.opacity = 0.84 * fade;
+    });
   });
+  particleBurst(x, 1.2, z, 0xffaa24, 14, 2.4);
 }
 function escanorRhittaRelease(actor, target) {
   const empowered = escanorDayBuff(actor);
@@ -31102,8 +31667,9 @@ function advanceSinsShot(shot, dt) {
     if (shot.returning) {
       const toOwner = unit(owner.x - shot.x, owner.z - shot.z);
       const cur = Math.atan2(shot.dz, shot.dx), want = Math.atan2(toOwner.z, toOwner.x);
-      const delta = Math.atan2(Math.sin(want - cur), Math.cos(want - cur));
-      const ang = cur + Math.max(-7.5 * dt, Math.min(7.5 * dt, delta));
+      let delta = Math.atan2(Math.sin(want - cur), Math.cos(want - cur));
+      if (Math.abs(delta) > Math.PI * 0.88) delta = (shot.turnBias || 1) * Math.abs(delta);
+      const ang = cur + Math.max(-5.8 * dt, Math.min(5.8 * dt, delta));
       shot.dx = Math.cos(ang); shot.dz = Math.sin(ang);
       const distToOwner = Math.hypot(owner.x - shot.x, owner.z - shot.z);
       const stepDist = Math.min(distToOwner, shot.speed * dt);
@@ -31204,7 +31770,21 @@ function advanceSinsShot(shot, dt) {
       removeMesh(shot.mesh);
       return false;
     }
-    if (shot.mesh) { shot.mesh.position.set(shot.x, 2.2, shot.z); shot.mesh.rotation.y += 3.5 * dt; }
+    if (shot.mesh) {
+      shot.mesh.position.set(shot.x, 2.2, shot.z);
+      shot.mesh.rotation.y += 1.6 * dt;
+      const u = shot.mesh.userData;
+      if (u?.photo) u.photo.rotation.x += 0.9 * dt;
+      if (u?.prominences) {
+        u.prominences.rotation.y -= 2.4 * dt;
+        const p = 1 + Math.sin(t * 14) * 0.08;
+        u.prominences.scale.setScalar(p);
+      }
+      if (u?.tongues) {
+        u.tongues.rotation.z += 2.2 * dt;
+        u.tongues.scale.setScalar(1 + Math.cos(t * 18) * 0.1);
+      }
+    }
     return true;
   }
 
@@ -31278,6 +31858,17 @@ function updateSinsSystems(dt) {
           }
         }
       }
+      if (!headless && world && (actor.banAssaultSparkNext ?? 0) <= t) {
+        actor.banAssaultSparkNext = t + (mobileGraphics() ? 0.14 : 0.08);
+        const ang = Math.random() * Math.PI * 2, rad = 2.0 + Math.random() * 2.0;
+        particleBurst(actor.x + Math.cos(ang) * rad, 1.1 + Math.random() * 0.8, actor.z + Math.sin(ang) * rad, 0xf22b49, 3, 1.4);
+      }
+    }
+    if (!headless && world && defenseActive(actor, "banFestUntil") && (actor.banFestSiphonNext ?? 0) <= t) {
+      actor.banFestSiphonNext = t + (mobileGraphics() ? 0.18 : 0.10);
+      for (const enemy of actors) {
+        if (enemy !== actor && enemy.alive) banFestSiphonWisp(enemy, actor);
+      }
     }
   }
   // 2. Meliodas Clones (3s roam, 35 dmg per hit, max 140 per target)
@@ -31308,7 +31899,7 @@ function updateSinsSystems(dt) {
       }
     }
     if (clone.mesh) {
-      clone.mesh.position.set(clone.x, 1.25, clone.z);
+      clone.mesh.position.set(clone.x, R, clone.z);
       clone.mesh.rotation.y = Math.atan2(clone.dx, clone.dz);
     }
     return true;
@@ -31364,19 +31955,40 @@ function updateSinsSystems(dt) {
     if (c.until <= t + 1e-8) { removeMesh(c.mesh); return false; }
     return true;
   });
-  // 5. Merlin Absolute Cancel (2s pink-purple glow -> target MP=0, SP=0)
+  // 5. Merlin Absolute Cancel (2s large high-visibility pink-purple arcane lock -> target MP=0, SP=0)
   sinsCancels = sinsCancels.filter(c => {
     if (!c.owner.alive || !c.target.alive) { removeMesh(c.mesh); return false; }
     if (c.mesh) {
+      const prog = Math.max(0, Math.min(1, (t - (c.startAt ?? (c.until - 2))) / 2.0));
       c.mesh.position.set(c.target.x, 0, c.target.z);
-      c.mesh.rotation.y = t * 4.5;
+      const u = c.mesh.userData;
+      if (u?.hex) u.hex.rotation.y = t * 2.8;
+      if (u?.orb1) { u.orb1.rotation.z = t * 4.4; u.orb1.scale.setScalar(1.06 - prog * 0.24); }
+      if (u?.orb2) { u.orb2.rotation.z = -t * 3.6; u.orb2.scale.setScalar(1.08 - prog * 0.26); }
+      if (u?.pillar) {
+        const pulse = 0.24 + 0.14 * Math.sin(t * 14) + prog * 0.22;
+        u.pillar.material.opacity = pulse;
+        const sc = 1.05 - prog * 0.28;
+        u.pillar.scale.set(sc, 1 + prog * 0.25, sc);
+      }
+      if (u?.shards) {
+        u.shards.rotation.y = -t * 5.2;
+        const rad = (u.baseR + 2.2) * (1 - prog * 0.62);
+        for (const sh of u.shards.children) {
+          const a = sh.userData.ang;
+          sh.position.x = Math.cos(a) * rad;
+          sh.position.z = Math.sin(a) * rad;
+          sh.scale.setScalar(0.85 + prog * 0.55);
+        }
+      }
     }
     if (t + 1e-8 >= c.until) {
       c.target.mp = 0;
       c.target.sp = 0;
       if (!headless && world) {
-        fx("ring", c.target.x, c.target.z, 3.2, 0xf062d4, .42);
-        particleBurst(c.target.x, 1.3, c.target.z, 0xc45cff, 16, 2.0);
+        fx("ring", c.target.x, c.target.z, 5.2, 0xff66e8, .55);
+        fx("ring", c.target.x, c.target.z, 3.6, 0xffffff, .35);
+        particleBurst(c.target.x, 1.8, c.target.z, 0xf058ff, 26, 2.8);
       }
       removeMesh(c.mesh);
       return false;
@@ -32656,26 +33268,28 @@ function defenseAvatar(actor,root,appearance,sphere) {
       defenseBox(avatar,0xb41d35,side*.56,-.55,.88,.34,.66,.16);
       for (let i=0;i<3;i++) defenseOval(avatar,0xdde6ee,side*(.68+i*.14),-.24-i*.05,.62-i*.16,.085,.085,.085);
     }
-    const staff=new THREE.Group();
-    staff.position.set(1.06,-.16,.34);
-    staff.rotation.set(-.25,.1,-.28);
-    for (let i=-1;i<=1;i++) defenseBox(staff,0xc2ced8,i*.12,i*.42,0,.09,.38,.09);
+    const staff = banThreeSectionStaffMesh(0.48);
+    staff.position.set(1.06,-.52,.34);
+    staff.rotation.set(-.22,.1,-.24);
+    staff.userData.chain1.rotation.z = 2.65;
+    staff.userData.chain2.rotation.z = -2.55;
     avatar.add(staff);
-    // Assault Hunt spinning 3-section chain (radius 4)
+    // Assault Hunt wild 3-section staff whipping + dynamic crimson slash trails (within radius 4)
     const assault=new THREE.Group();
-    assault.name="ban-assault-ring";
-    const aRing=duelPart(assault,new THREE.RingGeometry(3.45,4.0,36),0xe83b56,0,.35,0,.64);
-    aRing.rotation.x=-Math.PI/2;
-    const aCore=duelPart(assault,new THREE.TorusGeometry(3.75,.09,6,32),0xffd5de,0,.95,0,.85);
-    aCore.rotation.x=Math.PI/2;
+    assault.name="ban-assault-whip";
+    const whipStaff=banThreeSectionStaffMesh(1.16);
+    whipStaff.rotation.x=Math.PI/2;
+    assault.add(whipStaff);
+    const slashes=[];
     for (let i=0;i<3;i++) {
-      const a=(i/3)*Math.PI*2;
-      const seg=defenseBox(assault,0xd2dce6,Math.cos(a)*3.75,.95,Math.sin(a)*3.75,.22,.22,1.25);
-      seg.rotation.y=-a;
+      const sl=banRedSlashRibbon(2.55+i*.58, Math.PI*(.68+i*.12), .22-i*.03, i%2?0xff3858:0xd91234, 0xffdbe2);
+      assault.add(sl);
+      slashes.push(sl);
     }
+    assault.userData={ whipStaff, slashes };
     assault.visible=false;
     root.add(assault);
-    actor.banAssaultRing=assault;
+    actor.banAssaultWhip=assault;
     // Hunter Fest crimson aura
     const fest=new THREE.Group();
     fest.name="ban-fest-aura";
@@ -32753,15 +33367,53 @@ function defenseAvatar(actor,root,appearance,sphere) {
     duelPart(rhitta,new THREE.ConeGeometry(.14,.55,4),0xe8eef5,0,1.28,0);
     avatar.add(rhitta);
     actor.escanorRhitta=rhitta;
-    // The One blazing orange-gold flame aura
+    // The One blazing Solar Flare aura (prominence loops + plasma flame tongues + chromosphere shell)
     const sunAura=new THREE.Group();
     sunAura.name="escanor-the-one-aura";
-    for (let i=0;i<8;i++) {
-      const a=(i/8)*Math.PI*2;
-      duelPart(sunAura,new THREE.ConeGeometry(.28,1.35,5),i%2?0xff941a:0xffe652,Math.cos(a)*1.38,.25,Math.sin(a)*1.38,.74);
+    const chromoShell=new THREE.Mesh(
+      new THREE.SphereGeometry(1.48,18,14),
+      new THREE.MeshBasicMaterial({ color:0xff8e18, transparent:true, opacity:0.26, blending:THREE.AdditiveBlending, depthWrite:false }),
+    );
+    sunAura.add(chromoShell);
+    const flareLoops=new THREE.Group();
+    for (let i=0;i<5;i++) {
+      const pivot=new THREE.Group();
+      pivot.rotation.set(((i%3)-1)*.48, (i/5)*Math.PI*2, i%2?.36:-.36);
+      const loop=new THREE.Mesh(
+        new THREE.TorusGeometry(0.92+(i%2)*.26, 0.11, 6, 20, Math.PI),
+        new THREE.MeshBasicMaterial({ color:i%2?0xff7610:0xffe466, transparent:true, opacity:0.86, blending:THREE.AdditiveBlending, depthWrite:false }),
+      );
+      loop.position.set(0, 0.65, 0.95);
+      loop.rotation.x=Math.PI/2;
+      pivot.add(loop);
+      pivot.userData={ loop, phase:i*1.25 };
+      flareLoops.add(pivot);
     }
-    const halo=duelPart(sunAura,new THREE.TorusGeometry(1.55,.14,8,28),0xffb830,0,.15,0,.78);
-    halo.rotation.x=Math.PI/2;
+    sunAura.add(flareLoops);
+    const flareTongues=new THREE.Group();
+    const tongueColors=[0xff5a10, 0xff9e1c, 0xfff096];
+    for (let i=0;i<12;i++) {
+      const a=(i/12)*Math.PI*2;
+      const tier=i%3;
+      const rad=1.36+tier*.14;
+      const cone=new THREE.Mesh(
+        new THREE.ConeGeometry(.24+tier*.05, 1.45+tier*.38, 5),
+        new THREE.MeshBasicMaterial({ color:tongueColors[tier], transparent:true, opacity:0.78-tier*.08, blending:THREE.AdditiveBlending, depthWrite:false }),
+      );
+      cone.position.set(Math.cos(a)*rad, .28+tier*.12, Math.sin(a)*rad);
+      cone.rotation.set(Math.sin(a)*.25, 0, -Math.cos(a)*.25);
+      cone.userData={ baseY:.28+tier*.12, ang:a, rad, phase:i*0.9 };
+      flareTongues.add(cone);
+    }
+    sunAura.add(flareTongues);
+    const coronaRing=new THREE.Mesh(
+      new THREE.RingGeometry(1.38, 2.05, 32),
+      new THREE.MeshBasicMaterial({ color:0xffbe30, transparent:true, opacity:0.65, side:THREE.DoubleSide, blending:THREE.AdditiveBlending, depthWrite:false }),
+    );
+    coronaRing.rotation.x=-Math.PI/2;
+    coronaRing.position.y=-0.95;
+    sunAura.add(coronaRing);
+    sunAura.userData={ chromoShell, flareLoops, flareTongues, coronaRing };
     sunAura.visible=false;
     root.add(sunAura);
     actor.escanorTheOneAura=sunAura;
@@ -32915,9 +33567,30 @@ function updateDefenseAvatar(actor) {
     actor.meliodasDemonAura.visible=defenseActive(actor,"meliodasDemonUntil");
     if (actor.meliodasDemonAura.visible) actor.meliodasDemonAura.rotation.y=t*4.0;
   }
-  if (actor.banAssaultRing) {
-    actor.banAssaultRing.visible=defenseActive(actor,"banAssaultUntil");
-    if (actor.banAssaultRing.visible) actor.banAssaultRing.rotation.y=t*11.5;
+  if (actor.banAssaultWhip) {
+    const whipping=defenseActive(actor,"banAssaultUntil");
+    actor.banAssaultWhip.visible=whipping;
+    if (whipping) {
+      const { whipStaff, slashes } = actor.banAssaultWhip.userData;
+      // Chaotic multi-angle 3D whipping around Ban (radius 4) instead of a static ring
+      const yaw = t * 13.5 + Math.sin(t * 6.3) * 2.1;
+      const pitch = Math.sin(t * 9.2) * 0.58;
+      const roll = Math.cos(t * 7.8) * 0.65;
+      whipStaff.position.set(Math.sin(t * 11.4) * 0.45, 0.25 + Math.sin(t * 8.1) * 0.42, Math.cos(t * 10.2) * 0.45);
+      whipStaff.rotation.set(Math.PI / 2 + pitch, yaw, roll);
+      const { chain1, seg2, chain2, seg3 } = whipStaff.userData;
+      chain1.rotation.z = Math.sin(t * 17.5) * 1.15;
+      seg2.rotation.x = Math.cos(t * 14.3) * 0.72;
+      chain2.rotation.z = Math.cos(t * 21.0) * 1.35;
+      seg3.rotation.x = Math.sin(t * 19.2) * 0.85;
+      slashes.forEach((sl, i) => {
+        const phase = t * (12.5 + i * 3.7) + i * 2.1;
+        sl.position.y = 0.05 + Math.sin(t * (7.2 + i * 2.4) + i) * 0.65;
+        sl.rotation.set(Math.sin(phase * 0.52) * 0.62, yaw - i * 0.85 + Math.sin(phase * 0.3) * 0.8, Math.cos(phase * 0.44) * 0.55);
+        const pulse = 0.45 + 0.55 * Math.abs(Math.sin(phase * 0.7));
+        sl.userData.parts.forEach((m, idx) => { m.material.opacity = (idx ? 0.9 : 0.68) * pulse; });
+      });
+    }
   }
   if (actor.banFestAura) {
     actor.banFestAura.visible=defenseActive(actor,"banFestUntil");
@@ -32932,7 +33605,37 @@ function updateDefenseAvatar(actor) {
   if (actor.escanorTheOneAura) {
     const one=defenseActive(actor,"escanorTheOneUntil");
     actor.escanorTheOneAura.visible=one;
-    if (one) actor.escanorTheOneAura.rotation.y=t*4.2;
+    if (one) {
+      const u=actor.escanorTheOneAura.userData;
+      if (u?.chromoShell) {
+        u.chromoShell.scale.setScalar(1 + Math.sin(t * 14) * 0.08);
+        u.chromoShell.material.opacity = 0.22 + 0.1 * Math.sin(t * 11);
+      }
+      if (u?.flareLoops) {
+        u.flareLoops.rotation.y = t * 2.4;
+        for (const pv of u.flareLoops.children) {
+          const pulse = 0.82 + 0.34 * Math.sin(t * 9.5 + pv.userData.phase);
+          pv.userData.loop.scale.set(pulse, pulse * 1.12, pulse);
+        }
+      }
+      if (u?.flareTongues) {
+        u.flareTongues.rotation.y = -t * 3.8;
+        for (const c of u.flareTongues.children) {
+          const flick = 0.72 + 0.45 * Math.abs(Math.sin(t * 13.2 + c.userData.phase));
+          c.scale.set(0.9 + flick * 0.2, flick * 1.25, 0.9 + flick * 0.2);
+          c.position.y = c.userData.baseY + Math.sin(t * 11 + c.userData.phase) * 0.28;
+        }
+      }
+      if (u?.coronaRing) {
+        u.coronaRing.rotation.z = t * 3.2;
+        u.coronaRing.scale.setScalar(0.95 + Math.sin(t * 10) * 0.12);
+      }
+      if (!headless && world && (actor.escanorFlareNext ?? 0) <= t) {
+        actor.escanorFlareNext = t + (mobileGraphics() ? 0.16 : 0.09);
+        const ang = Math.random() * Math.PI * 2;
+        particleBurst(actor.x + Math.cos(ang) * 1.7, 1.3 + Math.random() * 0.8, actor.z + Math.sin(ang) * 1.7, 0xffa824, 3, 1.5);
+      }
+    }
   }
   if (actor.defenseAxe) {
     const lift=actor.defenseMotion?.kind==="jump"?defenseMotionHeight(actor)/4.8:0;
@@ -35109,7 +35812,7 @@ const SKILL_DESCRIPTIONS = Object.freeze({
   MERLIN_ABSOLUTE_CANCEL: "상대에게 2초간 핑크-보라빛을 감돌게 한 뒤 2초 후 대상의 현재 MP와 SP를 0으로 만듭니다.",
 
   // 에스카노르
-  ESCANOR_CRUEL_SUN: "패시브: 20초마다 낮·밤이 교대하며 낮에는 초당 HP 4 회복·속도 +10·충돌 피해 +5·일반 스킬 강화. 0.5초 정지 후 반경 4.5 태양 구체를 거리 20까지 약추적 발사해 90 피해(낮 110 피해)와 3초간 초당 5 피해(낮 7 피해) 화상. 끝·벽에 3초간 불꽃을 남겨 통과 시 70 피해(낮 85 피해)를 1회 줍니다.",
+  ESCANOR_CRUEL_SUN: "패시브: 20초마다 낮·밤이 교대하며 낮에는 초당 HP 4 회복·속도 +10·충돌 피해 +5·일반 스킬 강화. 0.5초 정지 후 반경 4 태양 구체를 거리 20까지 약추적 발사해 90 피해(낮 110 피해)와 3초간 초당 5 피해(낮 7 피해) 화상. 끝·벽에 3초간 불꽃을 남겨 통과 시 70 피해(낮 85 피해)를 1회 줍니다.",
   ESCANOR_RHITTA_RELEASE: "신기 릿타로 거리 12 돌진을 2회 사용해 회당 70, 최대 140 피해(낮 회당 85, 최대 170 피해)를 주고 충돌 지점에 1초간 햇빛 잔상을 남깁니다.",
   ESCANOR_THE_ONE: "낮에만 사용 가능합니다. 6초간 크기가 50% 커지고 받는 피해 30% 감소·충돌 피해 +20을 얻습니다. 2초 뒤 상대를 재조준해 거리 20 약추적 고속 돌진으로 230 피해를 줍니다.",
 });
