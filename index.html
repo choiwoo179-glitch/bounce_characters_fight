@@ -2043,6 +2043,57 @@ body.battle-theme:not(.practice-mode) #arena > canvas {
   100% { opacity: 0; filter: hue-rotate(22deg) brightness(0.95) blur(4px); }
 }
 
+#arena .sins-sun-zone-glow {
+  position: absolute;
+  left: var(--sz-x, -999px);
+  top: var(--sz-y, -999px);
+  width: var(--sz-size, 0px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 2;
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255, 254, 224, 0.82) 0%, rgba(255, 224, 96, 0.62) 22%, rgba(255, 136, 20, 0.44) 48%, rgba(235, 58, 8, 0.2) 68%, transparent 82%);
+  filter: blur(2px) brightness(1.15);
+}
+
+#arena .escanor-night-sheet {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  border-radius: inherit;
+  background: #000;
+  opacity: 0;
+  transition: opacity 0.65s ease;
+}
+
+#arena .escanor-night-sheet.is-night {
+  opacity: 0.30;
+}
+
+#arena .escanor-day-flare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  border-radius: inherit;
+  mix-blend-mode: screen;
+  opacity: 0;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(255, 255, 240, 1) 0%, rgba(255, 232, 130, 0.9) 18%, rgba(255, 174, 42, 0.68) 44%, rgba(255, 118, 16, 0.35) 72%, transparent 100%),
+    conic-gradient(from 0deg at 50% 42%, transparent 0deg, rgba(255, 244, 176, 0.72) 12deg, transparent 28deg, transparent 62deg, rgba(255, 214, 92, 0.65) 78deg, transparent 96deg, transparent 142deg, rgba(255, 246, 188, 0.7) 158deg, transparent 174deg, transparent 215deg, rgba(255, 204, 72, 0.62) 232deg, transparent 248deg, transparent 294deg, rgba(255, 240, 164, 0.68) 310deg, transparent 330deg);
+  animation: escanorDayFlare 0.8s ease-out forwards;
+}
+
+@keyframes escanorDayFlare {
+  0% { opacity: 0; transform: scale(0.94); }
+  16% { opacity: 0.30; transform: scale(1.02); }
+  100% { opacity: 0; transform: scale(1.08); }
+}
+
 .time-stopped #arena canvas {
   filter: invert(1);
 }
@@ -3587,8 +3638,12 @@ body.battle-theme.practice-mode #arena {
   }
   #arena .tanjiro-sweep-glint,
   .buggy-blast-flash,
-  #arena .sins-beam-css {
+  #arena .sins-beam-css,
+  #arena .escanor-day-flare {
     display: none;
+  }
+  #arena .escanor-night-sheet {
+    transition: none;
   }
 }
     </style>
@@ -29595,9 +29650,48 @@ function updateNewcomerFields() {
       field.mesh.scale.set(pulse, 1, pulse);
     }
     if (type === "ESCANOR_CRUEL_SUN" && field.mesh) {
-      field.mesh.rotation.y = -t * 2.6;
-      const pulse = .95 + .07 * Math.sin(t * 12);
-      field.mesh.scale.set(pulse, 1, pulse);
+      const rem = Math.max(0, field.until - t);
+      const fade = rem < 0.45 ? rem / 0.45 : 1;
+      const u = field.mesh.userData;
+      if (u?.disc) { u.disc.rotation.z = t * 1.1; u.disc.material.opacity = 0.88 * fade; }
+      if (u?.core) { const cp = 0.9 + 0.14 * Math.sin(t * 15); u.core.scale.setScalar(cp); u.core.material.opacity = 0.72 * fade; }
+      if (u?.ring) { u.ring.rotation.z = -t * 1.8; u.ring.material.opacity = 0.84 * fade; }
+      if (u?.flames) {
+        for (const f of u.flames) {
+          const flick = 0.68 + 0.52 * Math.abs(Math.sin(t * f.spd + f.ph));
+          f.m.scale.set(0.86 + flick * 0.22, flick * 1.18, 0.86 + flick * 0.22);
+          f.m.position.y = f.baseY * (0.72 + flick * 0.35);
+          f.m.rotation.z = Math.sin(t * (f.spd * 0.7) + f.ph) * f.sway;
+          f.m.rotation.x = Math.cos(t * (f.spd * 0.6) + f.ph) * f.sway;
+          f.m.material.opacity = 0.82 * fade;
+        }
+      }
+      if (u?.arcs) {
+        u.arcs.forEach((arc, i) => {
+          arc.rotation.y += (i % 2 ? 0.03 : -0.025);
+          arc.scale.setScalar(0.92 + 0.12 * Math.sin(t * 9 + i * 2));
+          arc.material.opacity = 0.72 * fade;
+        });
+      }
+      if (!headless && world && (field.nextSpark ?? 0) <= t) {
+        field.nextSpark = t + (mobileGraphics() ? 0.22 : 0.13);
+        const a = Math.random() * Math.PI * 2, r = Math.random() * 3.3;
+        particleBurst(field.x + Math.cos(a) * r, 0.6, field.z + Math.sin(a) * r, 0xffa624, 3, 1.5);
+      }
+      if (field.flash && camera && $("arena")) {
+        const arena = $("arena"), aw = arena.clientWidth, ah = arena.clientHeight;
+        const center = new THREE.Vector3(field.x, 0.25, field.z).project(camera);
+        if (center.z < -1 || center.z > 1 || Math.abs(center.x) > 1.25 || Math.abs(center.y) > 1.25) {
+          field.flash.style.opacity = "0";
+        } else {
+          const edge = new THREE.Vector3(field.x + 4.0, 0.25, field.z).project(camera);
+          const sz = Math.min(240, Math.max(36, Math.abs(edge.x - center.x) * aw * 2.15));
+          field.flash.style.setProperty("--sz-x", (center.x + 1) * aw * 0.5 + "px");
+          field.flash.style.setProperty("--sz-y", (1 - center.y) * ah * 0.5 + "px");
+          field.flash.style.setProperty("--sz-size", sz.toFixed(1) + "px");
+          field.flash.style.opacity = ((0.62 + 0.12 * Math.sin(t * 14)) * fade).toFixed(3);
+        }
+      }
     }
     if (type === "MARCO_BLUE_FLAME" && !field.ownerHealed &&
         Math.hypot(owner.x - field.x, owner.z - field.z) <= field.radius + actorRadius(owner)) {
@@ -30434,7 +30528,7 @@ const DEFENSE_ROSTER = [
   {id:"ban", name:"반", short:"반", anime:"일곱 개의 대죄", battleType:"기동형", role:"삼절곤 · MP·스탯 강탈", color:0xe83b56, maxHp:1250, maxMp:80, maxSp:135, speed:40.2, baseDamage:48, types:["BAN_FOX_HUNT","BAN_ASSAULT_HUNT","BAN_HUNTER_FEST"]},
   {id:"king", name:"킹", short:"킹", anime:"일곱 개의 대죄", battleType:"원거리형", role:"영창 · 증식 · 광화 빔", color:0x4ce0b3, maxHp:1170, maxMp:85, maxSp:120, speed:39, baseDamage:48, types:["KING_INCREASE","KING_SUNFLOWER","KING_TRUE_CHASTIEFOL"]},
   {id:"merlin", name:"멀린", short:"멀린", anime:"일곱 개의 대죄", battleType:"통제형", role:"큐브 봉인 · 게이지 소거", color:0xb85cff, maxHp:1110, maxMp:92, maxSp:110, speed:39, baseDamage:43, types:["MERLIN_PERFECT_CUBE","MERLIN_EXTERMINATE_RAY","MERLIN_ABSOLUTE_CANCEL"]},
-  {id:"escanor", name:"에스카노르", short:"에스카노르", anime:"일곱 개의 대죄", battleType:"내구형", role:"낮·밤 주기 · 태양 폭주", color:0xffb02e, maxHp:1170, maxMp:95, maxSp:130, speed:35, baseDamage:45, types:["ESCANOR_CRUEL_SUN","ESCANOR_RHITTA_RELEASE","ESCANOR_THE_ONE"]},
+  {id:"escanor", name:"에스카노르", short:"에스카노르", anime:"일곱 개의 대죄", battleType:"내구형", role:"낮·밤 주기 · 태양 폭주", color:0xffb02e, maxHp:1170, maxMp:95, maxSp:120, speed:35, baseDamage:45, types:["ESCANOR_CRUEL_SUN","ESCANOR_RHITTA_RELEASE","ESCANOR_THE_ONE"]},
   {id:"marco", name:"폴로 마르코", short:"마르코", anime:"원피스", battleType:"밸런스형", role:"푸른 불꽃 · 재생 · 비상 돌진", color:0x1bdcff, maxHp:1130, maxMp:90, maxSp:90, speed:37.8, baseDamage:46, types:["MARCO_PHOENIX_BRAND","MARCO_BLUE_FLAME","MARCO_CRANE_TALON"]},
   {id:"milio", name:"토오가타 밀리오", short:"밀리오", anime:"나의 히어로 아카데미아", battleType:"변칙형", role:"지하 기습 · 관통", color:0xffb851, maxHp:1120, maxMp:82, maxSp:125, speed:40, baseDamage:45, types:["MILIO_AMBUSH","MILIO_PHASE","MILIO_PHANTOM"]},
   {id:"kafka", name:"히비노 카프카", short:"카프카", anime:"괴수 8호", battleType:"내구형", role:"재생 · 괴수화 · 돌진", color:0x26ddcf, maxHp:1340, maxMp:95, maxSp:140, speed:34, baseDamage:52, types:["KAFKA_PUNCH","KAFKA_REGEN","KAFKA_KAIJU"]},
@@ -30540,8 +30634,36 @@ function isEscanorDay() {
 function escanorDayBuff(actor) {
   return actor?.d?.id === "escanor" && isEscanorDay();
 }
+function escanorEnsureNightSheet() {
+  if (headless || typeof document === "undefined") return null;
+  const arena = $("arena");
+  if (!arena) return null;
+  let sheet = arena.querySelector?.(".escanor-night-sheet");
+  if (!sheet) {
+    sheet = document.createElement("div");
+    sheet.className = "escanor-night-sheet";
+    sheet.setAttribute("aria-hidden", "true");
+    arena.append(sheet);
+    void sheet.offsetWidth;
+  }
+  return sheet;
+}
+function spawnEscanorDayFlare() {
+  if (headless || typeof document === "undefined") return;
+  const arena = $("arena");
+  if (!arena) return;
+  const flare = document.createElement("div");
+  flare.className = "escanor-day-flare";
+  flare.setAttribute("aria-hidden", "true");
+  arena.append(flare);
+  flare.addEventListener("animationend", () => flare.remove(), { once: true });
+  setTimeout(() => flare.remove(), 920);
+}
 function resetEscanorLighting() {
   escanorLightState = "normal";
+  if (!headless && typeof document !== "undefined") {
+    document.querySelectorAll?.("#arena .escanor-night-sheet, #arena .escanor-day-flare")?.forEach(el => el.remove());
+  }
   if (headless) return;
   const rig = celLightRigs.main;
   if (!rig) return;
@@ -30554,11 +30676,22 @@ function resetEscanorLighting() {
 }
 function updateEscanorLighting() {
   if (headless) return;
-  const rig = celLightRigs.main;
-  if (!rig) return;
   const target = hasEscanorInMatch() ? (isEscanorDay() ? "day" : "night") : "normal";
   if (target === escanorLightState) return;
   escanorLightState = target;
+  if (target === "night") {
+    const sheet = escanorEnsureNightSheet();
+    if (sheet) sheet.classList.add("is-night");
+  } else if (target === "day") {
+    const arena = typeof document !== "undefined" ? $("arena") : null;
+    const sheet = arena?.querySelector?.(".escanor-night-sheet");
+    if (sheet) sheet.classList.remove("is-night");
+    spawnEscanorDayFlare();
+  } else if (typeof document !== "undefined") {
+    document.querySelectorAll?.("#arena .escanor-night-sheet, #arena .escanor-day-flare")?.forEach(el => el.remove());
+  }
+  const rig = celLightRigs.main;
+  if (!rig) return;
   const { hemi, key, rim, preset } = rig;
   const factor = target === "day" ? 1.15 : target === "night" ? 0.85 : 1;
   hemi.intensity = preset.hemi * factor;
@@ -31518,27 +31651,106 @@ function escanorSunMesh(radius) {
   g.userData = { photo, chromo, corona, prominences, tongues };
   return g;
 }
+let _escanorZoneTex = null;
+function escanorSunZoneTexture() {
+  if (_escanorZoneTex || headless || typeof document === "undefined") return _escanorZoneTex;
+  const c = document.createElement("canvas");
+  c.width = 256; c.height = 256;
+  const ctx = c.getContext("2d");
+  if (!ctx) return null;
+  const rg = ctx.createRadialGradient(128, 128, 6, 128, 128, 124);
+  rg.addColorStop(0, "rgba(255,254,230,0.95)");
+  rg.addColorStop(0.24, "rgba(255,226,96,0.84)");
+  rg.addColorStop(0.55, "rgba(255,126,18,0.58)");
+  rg.addColorStop(0.82, "rgba(218,46,6,0.28)");
+  rg.addColorStop(1, "rgba(180,24,0,0)");
+  ctx.fillStyle = rg;
+  ctx.fillRect(0, 0, 256, 256);
+  // Fiery solar plasma mottling & flame streaks
+  for (let i = 0; i < 42; i++) {
+    const a = (i / 42) * Math.PI * 2;
+    const dist = 24 + (i * 31) % 78;
+    const x = 128 + Math.cos(a) * dist, y = 128 + Math.sin(a) * dist;
+    const r = 10 + (i % 5) * 6;
+    const fg = ctx.createRadialGradient(x, y, 1, x, y, r);
+    fg.addColorStop(0, i % 2 ? "rgba(255,248,180,0.62)" : "rgba(255,110,12,0.52)");
+    fg.addColorStop(1, "rgba(255,90,0,0)");
+    ctx.fillStyle = fg;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  _escanorZoneTex = tex;
+  return tex;
+}
 function spawnEscanorSunZone(owner, x, z, empowered) {
   const cx = clampAlchemy(x, W, 1.0);
   const cz = clampAlchemy(z, H, 1.0);
-  let mesh = null;
+  let mesh = null, flash = null;
   if (!headless && world) {
     mesh = new THREE.Group();
     mesh.name = "escanor-sun-zone";
     mesh.position.set(cx, .08, cz);
-    const disc = duelPart(mesh, new THREE.CircleGeometry(4.0, 32), 0xff8c1a, 0, 0, 0, .30);
+    const zTex = escanorSunZoneTexture();
+    const disc = new THREE.Mesh(
+      new THREE.CircleGeometry(4.0, 36),
+      new THREE.MeshBasicMaterial({ color: 0xfff0c4, map: zTex || null, transparent: true, opacity: 0.9, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }),
+    );
     disc.rotation.x = -Math.PI / 2;
-    const ring = duelPart(mesh, new THREE.RingGeometry(3.5, 4.0, 32), 0xffe04a, 0, .04, 0, .86);
+    const core = new THREE.Mesh(
+      new THREE.CircleGeometry(1.75, 24),
+      new THREE.MeshBasicMaterial({ color: 0xfffce0, transparent: true, opacity: 0.72, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }),
+    );
+    core.rotation.x = -Math.PI / 2;
+    core.position.y = 0.03;
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(3.35, 4.0, 36),
+      new THREE.MeshBasicMaterial({ color: 0xffd642, transparent: true, opacity: 0.86, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }),
+    );
     ring.rotation.x = -Math.PI / 2;
-    for (let i = 0; i < (mobileGraphics() ? 5 : 8); i++) {
-      const a = (i / 8) * Math.PI * 2;
-      duelPart(mesh, new THREE.ConeGeometry(.42, 1.35, 5), i % 2 ? 0xff9c1c : 0xffe454, Math.cos(a) * 2.75, .68, Math.sin(a) * 2.75, .66);
+    ring.position.y = 0.05;
+    mesh.add(disc, core, ring);
+    // Multi-layered living flame tongues across rim & interior
+    const flames = [];
+    const flameColors = [0xff4a08, 0xff9214, 0xfff09c];
+    const count = mobileGraphics() ? 10 : 18;
+    for (let i = 0; i < count; i++) {
+      const tier = i % 3;
+      const a = (i / count) * Math.PI * 2 + (tier - 1) * 0.14;
+      const rad = tier === 2 ? 0.65 + (i % 4) * 0.42 : tier === 1 ? 1.85 + (i % 3) * 0.45 : 2.85 + (i % 3) * 0.38;
+      const h = tier === 2 ? 1.55 : tier === 1 ? 1.85 : 1.35;
+      const w = tier === 2 ? 0.34 : tier === 1 ? 0.44 : 0.52;
+      const m = new THREE.Mesh(
+        new THREE.ConeGeometry(w, h, 5),
+        new THREE.MeshBasicMaterial({ color: flameColors[tier], transparent: true, opacity: tier === 2 ? 0.9 : 0.76, blending: THREE.AdditiveBlending, depthWrite: false }),
+      );
+      m.position.set(Math.cos(a) * rad, h * 0.44, Math.sin(a) * rad);
+      mesh.add(m);
+      flames.push({ m, baseY: h * 0.44, ph: i * 1.37, spd: 11 + (i % 5) * 2.4, sway: 0.16 + tier * 0.05 });
     }
+    // 3 low tilted solar prominence arcs shimmering over the burning pool
+    const arcs = [];
+    for (let i = 0; i < 3; i++) {
+      const arc = new THREE.Mesh(
+        new THREE.TorusGeometry(2.1 + i * 0.45, 0.11, 6, 20, Math.PI),
+        new THREE.MeshBasicMaterial({ color: i % 2 ? 0xff9c1c : 0xffe872, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false }),
+      );
+      arc.position.y = 0.15;
+      arc.rotation.set(0.22 * (i - 1), (i / 3) * Math.PI * 2, 0.18 * (i % 2 ? 1 : -1));
+      mesh.add(arc);
+      arcs.push(arc);
+    }
+    mesh.userData = { disc, core, ring, flames, arcs };
     world.add(mesh);
+    if (typeof document !== "undefined" && $("arena")) {
+      flash = document.createElement("div");
+      flash.className = "sins-sun-zone-glow";
+      flash.setAttribute("aria-hidden", "true");
+      $("arena").append(flash);
+    }
   }
   newcomerFields.push({
     owner, x: cx, z: cz, type: "ESCANOR_CRUEL_SUN", empowered: !!empowered,
-    until: t + 3, radius: 4.0, hit: new Set(), mesh,
+    until: t + 3, radius: 4.0, hit: new Set(), mesh, flash, nextSpark: t,
   });
 }
 function escanorCruelSun(actor, target) {
