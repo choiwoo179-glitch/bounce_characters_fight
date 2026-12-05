@@ -22627,7 +22627,7 @@ function initUI() {
       selection();
     };
   });
-  if ($("pveMode")) $("pveMode").onclick = openPveSelection;
+  if ($("pveMode")) $("pveMode").onclick = () => openPveSelection(pveState);
   if ($("pveBack")) $("pveBack").onclick = () => { pveState.active = false; closePveBadgeModal(); modeMenu(); };
   if ($("pveHardcoreToggle")) {
     $("pveHardcoreToggle").onchange = e => {
@@ -35465,20 +35465,22 @@ function closePveBadgeModal() {
   $("pveBadgeModal")?.classList.add("hidden");
 }
 function openPveSelection(state = pveState) {
-  state.active = true;
+  const st = state && Array.isArray(state.entities) ? state : pveState;
+  st.active = true;
   mode = 1;
-  state.hardcore = loadPveHardcorePref();
-  renderPveStageGrid(state);
+  st.hardcore = loadPveHardcorePref();
+  renderPveStageGrid(st);
   home("pveSelection");
   $("pveStageGrid")?.querySelector("button")?.focus();
 }
 function renderPveStageGrid(state = pveState) {
+  const st = state && Array.isArray(state.entities) ? state : pveState;
   const grid = $("pveStageGrid");
   if (!grid) return;
   const records = loadPveRecords();
   const stage5Cleared = hasClearedPveStage5(records);
-  if (!stage5Cleared) state.hardcore = false;
-  const hc = !!state.hardcore && stage5Cleared;
+  if (!stage5Cleared) st.hardcore = false;
+  const hc = !!st.hardcore && stage5Cleared;
   const hcBar = $("pveHardcoreBar");
   const hcToggle = $("pveHardcoreToggle");
   const hcLabel = $("pveHardcoreLabel");
@@ -35557,8 +35559,8 @@ function renderPveStageGrid(state = pveState) {
     }
     btn.append(clearRow);
     btn.onclick = () => {
-      state.active = true;
-      state.stage = boss.stage;
+      st.active = true;
+      st.stage = boss.stage;
       mode = 1;
       selection();
     };
