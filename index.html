@@ -31901,6 +31901,102 @@ function triggerMeliodasFullCounter(actor, attacker, reduced) {
   }
   shots.push(shot);
 }
+function spawnMeliodasCloneVanishMist(x, z) {
+  if (headless || !world) return;
+  const g = new THREE.Group();
+  g.name = "meliodas-clone-vanish-mist";
+  g.position.set(x, 0, z);
+
+  const puffGeo = reuseEffectGeometry("meliodas:mist-puff", () => new THREE.IcosahedronGeometry(1, 1));
+  const ringGeo = reuseEffectGeometry("meliodas:mist-ring", () => new THREE.RingGeometry(0.45, 1, 24));
+  const discGeo = reuseEffectGeometry("meliodas:mist-disc", () => new THREE.CircleGeometry(1, 20));
+  const wispGeo = reuseEffectGeometry("meliodas:mist-wisp", () => new THREE.BoxGeometry(0.18, 0.14, 0.95));
+
+  const ringMat = new THREE.MeshBasicMaterial({ color: 0xe6e0f8, transparent: true, opacity: 0.58, depthWrite: false, side: THREE.DoubleSide });
+  const ring = new THREE.Mesh(ringGeo, ringMat);
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.y = 0.08;
+  g.add(ring);
+
+  const discMat = new THREE.MeshBasicMaterial({ color: 0xcabce8, transparent: true, opacity: 0.34, depthWrite: false, side: THREE.DoubleSide });
+  const disc = new THREE.Mesh(discGeo, discMat);
+  disc.rotation.x = -Math.PI / 2;
+  disc.position.y = 0.06;
+  g.add(disc);
+
+  const puffCount = mobileGraphics() ? 6 : 10;
+  const puffColors = [0xf0edf8, 0xd4cee6, 0xb79ee8];
+  const puffs = [];
+  for (let i = 0; i < puffCount; i++) {
+    const ang = i * 2.39996 + (i % 2) * 0.28;
+    const isCenter = i < 2;
+    const baseOpacity = isCenter ? 0.82 : 0.72;
+    const mat = celMaterial({
+      color: puffColors[i % puffColors.length],
+      emissive: i % 3 === 2 ? 0x6b3ec9 : 0x8e86a8,
+      emissiveIntensity: i % 3 === 2 ? 0.28 : 0.14,
+      roughness: 0.92,
+      metalness: 0.02,
+      transparent: true,
+      opacity: baseOpacity,
+      depthWrite: false,
+    });
+    const m = new THREE.Mesh(puffGeo, mat);
+    const startR = isCenter ? 0.18 + i * 0.12 : 0.38 + (i % 3) * 0.18;
+    const spread = isCenter ? 0.65 : 1.35 + (i % 3) * 0.38;
+    const baseY = isCenter ? 1.15 + i * 0.32 : 0.65 + (i % 4) * 0.28;
+    const rise = 0.55 + (i % 3) * 0.28;
+    const baseScale = isCenter ? 0.62 : 0.42 + (i % 3) * 0.12;
+    m.position.set(Math.cos(ang) * startR, baseY, Math.sin(ang) * startR);
+    m.scale.set(baseScale * 1.08, baseScale * 0.84, baseScale * 1.08);
+    g.add(m);
+    puffs.push({ mesh: m, mat, ang, startR, spread, baseY, rise, baseScale, baseOpacity, spin: (i % 2 ? 1 : -1) * (1.8 + (i % 3) * 0.7) });
+  }
+
+  const wisps = [];
+  const wispCount = mobileGraphics() ? 3 : 4;
+  for (let i = 0; i < wispCount; i++) {
+    const ang = (i * Math.PI * 2) / wispCount + 0.4;
+    const mat = new THREE.MeshBasicMaterial({ color: i % 2 ? 0xdac8ff : 0xf4f1fc, transparent: true, opacity: 0.6, depthWrite: false });
+    const m = new THREE.Mesh(wispGeo, mat);
+    g.add(m);
+    wisps.push({ mesh: m, mat, ang, baseY: 0.85 + i * 0.22 });
+  }
+
+  akiEffect(g, 0.4, p => {
+    const ease = 1 - Math.pow(1 - p, 2);
+    const fade = Math.pow(Math.max(0, 1 - p), 1.35);
+
+    ring.scale.setScalar(0.75 + ease * 2.05);
+    ringMat.opacity = 0.58 * fade;
+    ring.userData.akiCustomOpacity = ringMat.opacity;
+
+    disc.scale.setScalar(0.65 + ease * 1.75);
+    discMat.opacity = 0.34 * fade;
+    disc.userData.akiCustomOpacity = discMat.opacity;
+
+    for (const pf of puffs) {
+      const r = pf.startR + pf.spread * ease;
+      const sc = pf.baseScale * (0.72 + ease * 0.88);
+      pf.mesh.position.set(Math.cos(pf.ang) * r, pf.baseY + pf.rise * ease, Math.sin(pf.ang) * r);
+      pf.mesh.scale.set(sc * 1.1, sc * 0.84, sc * 1.1);
+      pf.mesh.rotation.set(p * 1.4, pf.ang + p * pf.spin, p * 0.9);
+      pf.mat.opacity = pf.baseOpacity * fade;
+      pf.mesh.userData.akiCustomOpacity = pf.mat.opacity;
+    }
+
+    for (const ws of wisps) {
+      const a = ws.ang + ease * 1.15;
+      const r = 0.55 + ease * 1.75;
+      ws.mesh.position.set(Math.cos(a) * r, ws.baseY + ease * 0.5, Math.sin(a) * r);
+      ws.mesh.rotation.set(0, -a, 0);
+      ws.mesh.scale.set(1 - p * 0.3, 1 - p * 0.3, 0.9 + ease * 0.8);
+      ws.mat.opacity = 0.6 * fade;
+      ws.mesh.userData.akiCustomOpacity = ws.mat.opacity;
+    }
+  });
+}
+
 function meliodasCloneMesh(owner) {
   const cloneFighter = { d: owner.d, slot: owner.slot };
   const g = model(cloneFighter, false);
@@ -33270,7 +33366,11 @@ function updateSinsSystems(dt) {
   }
   // 2. Meliodas Clones (3s roam, 35 dmg per hit, max 140 per target)
   sinsClones = sinsClones.filter(clone => {
-    if (!clone.owner.alive || clone.until <= t + 1e-8) { removeMesh(clone.mesh); return false; }
+    if (!clone.owner.alive || clone.until <= t + 1e-8) {
+      spawnMeliodasCloneVanishMist(clone.x, clone.z);
+      removeMesh(clone.mesh);
+      return false;
+    }
     clone.x += clone.dx * clone.speed * dt;
     clone.z += clone.dz * clone.speed * dt;
     const limX = W / 2 - clone.r, limZ = H / 2 - clone.r;
@@ -38976,7 +39076,387 @@ function runBleachTests(){return withIsolatedBattleState(()=>{
 
 
 function advanceKageBlade(s,dt){if(!s.a.alive)return removeMesh(s.mesh),false;const b=s.target?.alive?s.target:nearest(s.a);if(b){const q=Math.atan2(s.dz,s.dx),want=Math.atan2(b.z-s.z,b.x-s.x),diff=Math.atan2(Math.sin(want-q),Math.cos(want-q)),next=q+Math.max(-dt,Math.min(dt,diff));s.dx=Math.cos(next);s.dz=Math.sin(next);}const ox=s.x,oz=s.z,n=Math.min(s.remaining,50*dt);s.x+=s.dx*n;s.z+=s.dz*n;s.remaining-=n;const hit=opmProjectileActors().find(b=>b!==s.a&&bleachLive(b)&&segmentDistance(b.x,b.z,ox,oz,s.x,s.z)<=3+actorRadius(b));if(hit){if(reflectAlchemyShot(s,hit,ox,oz,40,3,50,"special"))return false;const count=s.cast.counts.get(hit)||0;if(count<4){s.cast.counts.set(hit,count+1);hurt(s.a,hit,40,'special', 0, {statsSkill:"SENBONZAKURA_KAGEYOSHI"});}for(const enemy of opmProjectileActors())if(enemy!==s.a&&bleachLive(enemy)&&!s.cast.burst.has(enemy)&&Math.hypot(enemy.x-s.x,enemy.z-s.z)<=3+actorRadius(enemy)){s.cast.burst.add(enemy);hurt(s.a,enemy,60,'special', 0, {statsSkill:"SENBONZAKURA_KAGEYOSHI"});}bleachPetals(s.x,s.z,3,.5);removeMesh(s.mesh);return false;}if(s.mesh){s.mesh.position.set(s.x,1.5,s.z);s.mesh.rotation.y=Math.atan2(s.dx,s.dz);}if(s.remaining<=0||Math.abs(s.x)>W/2||Math.abs(s.z)>H/2){removeMesh(s.mesh);return false;}return true;}
-function coffinTrackingVisual(f){if(headless)return;const g=new THREE.Group();g.name='aizen-tracking-coffin';const ring=bleachPart(g,new THREE.RingGeometry(3.9,4,48),0xa77aff,0,.06,0,.7);ring.rotation.x=-Math.PI/2;const box=bleachPart(g,new THREE.BoxGeometry(6,7,6),0x060310,0,3.5,0,.7),spears=new THREE.Group();for(let i=0;i<12;i++){const q=i*Math.PI/6,m=bleachPart(spears,new THREE.ConeGeometry(.18,8,4),0x9d78c4,Math.cos(q)*4,1+i%4,Math.sin(q)*4);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(-Math.cos(q),0,-Math.sin(q)));}g.add(spears);bleachEffect(g,2.3,()=>{g.position.set(f.x,0,f.z);ring.visible=!f.captured;box.visible=f.captured;spears.visible=t>=f.until-.15;});}
+function coffinTrackingVisual(f) {
+  if (headless || !world) return;
+  const g = new THREE.Group();
+  g.name = "aizen-tracking-coffin";
+
+  // Cached unit geometries for volumetric coffin & sculpted piercing spears
+  const trackOuterGeo = reuseEffectGeometry("kurohitsugi:track-outer", () => new THREE.RingGeometry(3.84, 4.06, 48));
+  const trackInnerGeo = reuseEffectGeometry("kurohitsugi:track-inner", () => new THREE.RingGeometry(2.42, 2.6, 36));
+  const trackDiscGeo = reuseEffectGeometry("kurohitsugi:track-disc", () => new THREE.CircleGeometry(4.0, 36));
+  const pylonGeo = reuseEffectGeometry("kurohitsugi:track-pylon", () => new THREE.BoxGeometry(0.18, 1.45, 0.18));
+
+  const coreGeo = reuseEffectGeometry("kurohitsugi:core", () => new THREE.BoxGeometry(5.5, 6.85, 5.5));
+  const pillarGeo = reuseEffectGeometry("kurohitsugi:pillar", () => new THREE.BoxGeometry(0.6, 7.3, 0.6));
+  const beamXGeo = reuseEffectGeometry("kurohitsugi:beam-x", () => new THREE.BoxGeometry(6.16, 0.42, 0.48));
+  const beamZGeo = reuseEffectGeometry("kurohitsugi:beam-z", () => new THREE.BoxGeometry(0.48, 0.42, 6.16));
+  const capGeo = reuseEffectGeometry("kurohitsugi:cap", () => new THREE.BoxGeometry(4.75, 0.34, 4.75));
+  const capCrossGeo = reuseEffectGeometry("kurohitsugi:cap-cross", () => new THREE.BoxGeometry(4.1, 0.1, 0.24));
+  const sealStripGeo = reuseEffectGeometry("kurohitsugi:seal-strip", () => new THREE.BoxGeometry(0.16, 6.4, 0.08));
+  const edgeGeo = reuseEffectGeometry("kurohitsugi:edges", () => new THREE.EdgesGeometry(new THREE.BoxGeometry(6.18, 7.38, 6.18)));
+  const auraRingGeo = reuseEffectGeometry("kurohitsugi:aura-ring", () => new THREE.RingGeometry(3.25, 4.75, 48));
+
+  const shaftGeo = reuseEffectGeometry("kurohitsugi:rod-shaft", () => new THREE.CylinderGeometry(0.11, 0.22, 6.8, 6));
+  const tipGeo = reuseEffectGeometry("kurohitsugi:rod-tip", () => new THREE.ConeGeometry(0.24, 1.9, 6));
+  const tailGeo = reuseEffectGeometry("kurohitsugi:rod-tail", () => new THREE.ConeGeometry(0.27, 0.95, 6));
+  const collarGeo = reuseEffectGeometry("kurohitsugi:rod-collar", () => new THREE.TorusGeometry(0.24, 0.055, 6, 12));
+  const ridgeGeo = reuseEffectGeometry("kurohitsugi:rod-ridge", () => new THREE.BoxGeometry(0.08, 6.4, 0.34));
+  const portalGeo = reuseEffectGeometry("kurohitsugi:portal", () => new THREE.RingGeometry(0.32, 0.68, 20));
+  const pierceRingGeo = reuseEffectGeometry("kurohitsugi:pierce-ring", () => new THREE.RingGeometry(0.24, 0.72, 20));
+
+  // 1. Tracking phase telegraph (0.0s ~ 1.0s)
+  const trackGroup = new THREE.Group();
+  const trackOuterMat = new THREE.MeshBasicMaterial({ color: 0xb886ff, transparent: true, opacity: 0.78, depthWrite: false, side: THREE.DoubleSide });
+  const trackOuter = new THREE.Mesh(trackOuterGeo, trackOuterMat);
+  trackOuter.rotation.x = -Math.PI / 2;
+  trackOuter.position.y = 0.07;
+  trackGroup.add(trackOuter);
+
+  const trackInnerMat = new THREE.MeshBasicMaterial({ color: 0x8950f0, transparent: true, opacity: 0.62, depthWrite: false, side: THREE.DoubleSide });
+  const trackInner = new THREE.Mesh(trackInnerGeo, trackInnerMat);
+  trackInner.rotation.x = -Math.PI / 2;
+  trackInner.position.y = 0.065;
+  trackGroup.add(trackInner);
+
+  const trackDiscMat = new THREE.MeshBasicMaterial({ color: 0x16072b, transparent: true, opacity: 0.34, depthWrite: false, side: THREE.DoubleSide });
+  const trackDisc = new THREE.Mesh(trackDiscGeo, trackDiscMat);
+  trackDisc.rotation.x = -Math.PI / 2;
+  trackDisc.position.y = 0.05;
+  trackGroup.add(trackDisc);
+
+  const pylonMat = new THREE.MeshBasicMaterial({ color: 0xc99eff, transparent: true, opacity: 0.55, depthWrite: false });
+  const pylons = [];
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) {
+      const py = new THREE.Mesh(pylonGeo, pylonMat);
+      py.position.set(sx * 2.95, 0.72, sz * 2.95);
+      trackGroup.add(py);
+      pylons.push(py);
+    }
+  }
+  g.add(trackGroup);
+
+  // 2. Volumetric 3D Black Coffin Monolith (1.0s ~ 2.35s)
+  const coffinGroup = new THREE.Group();
+  coffinGroup.name = "aizen-coffin-cube";
+  coffinGroup.visible = false;
+
+  const coreMat = celMaterial({
+    color: 0x080414,
+    emissive: 0x1e093d,
+    emissiveIntensity: 0.45,
+    roughness: 0.42,
+    metalness: 0.28,
+    transparent: true,
+    opacity: 0.88,
+    depthWrite: true,
+  });
+  const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+  coreMesh.position.y = 3.55;
+  coffinGroup.add(coreMesh);
+
+  const frameMat = celMaterial({
+    color: 0x18102c,
+    emissive: 0x3a1c6e,
+    emissiveIntensity: 0.42,
+    roughness: 0.26,
+    metalness: 0.66,
+    transparent: true,
+    opacity: 0.96,
+  });
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) {
+      const p = new THREE.Mesh(pillarGeo, frameMat);
+      p.position.set(sx * 2.84, 3.65, sz * 2.84);
+      coffinGroup.add(p);
+    }
+  }
+  for (const by of [0.22, 7.08]) {
+    for (const sz of [-2.84, 2.84]) {
+      const bx = new THREE.Mesh(beamXGeo, frameMat);
+      bx.position.set(0, by, sz);
+      coffinGroup.add(bx);
+    }
+    for (const sx of [-2.84, 2.84]) {
+      const bz = new THREE.Mesh(beamZGeo, frameMat);
+      bz.position.set(sx, by, 0);
+      coffinGroup.add(bz);
+    }
+  }
+  const capMesh = new THREE.Mesh(capGeo, frameMat);
+  capMesh.position.y = 7.22;
+  coffinGroup.add(capMesh);
+
+  const sealMat = celMaterial({
+    color: 0xb67dff,
+    emissive: 0x9b55ff,
+    emissiveIntensity: 0.9,
+    roughness: 0.2,
+    metalness: 0.3,
+    transparent: true,
+    opacity: 0.85,
+  });
+  const capCrossA = new THREE.Mesh(capCrossGeo, sealMat);
+  capCrossA.position.y = 7.41;
+  coffinGroup.add(capCrossA);
+  const capCrossB = new THREE.Mesh(capCrossGeo, sealMat);
+  capCrossB.rotation.y = Math.PI / 2;
+  capCrossB.position.y = 7.41;
+  coffinGroup.add(capCrossB);
+
+  for (let i = 0; i < 4; i++) {
+    const q = (i * Math.PI) / 2;
+    const strip = new THREE.Mesh(sealStripGeo, sealMat);
+    strip.position.set(Math.sin(q) * 2.82, 3.62, Math.cos(q) * 2.82);
+    strip.rotation.y = q;
+    coffinGroup.add(strip);
+  }
+
+  const edgeMat = new THREE.LineBasicMaterial({ color: 0xcfa4ff, transparent: true, opacity: 0.82 });
+  const edgeLines = new THREE.LineSegments(edgeGeo, edgeMat);
+  edgeLines.position.y = 3.65;
+  coffinGroup.add(edgeLines);
+
+  const auraMat = new THREE.MeshBasicMaterial({ color: 0x9155ff, transparent: true, opacity: 0.52, depthWrite: false, side: THREE.DoubleSide });
+  const auraRing = new THREE.Mesh(auraRingGeo, auraMat);
+  auraRing.rotation.x = -Math.PI / 2;
+  auraRing.position.y = 0.08;
+  coffinGroup.add(auraRing);
+
+  g.add(coffinGroup);
+
+  // 3. Sculpted 3D Rods materializing in mid-air and piercing straight through the cube
+  const spearsGroup = new THREE.Group();
+  spearsGroup.name = "aizen-coffin-piercing-rods";
+  spearsGroup.visible = false;
+  const upAxis = new THREE.Vector3(0, 1, 0);
+  const rodCount = mobileGraphics() ? 10 : 14;
+  const rods = [];
+
+  for (let i = 0; i < rodCount; i++) {
+    const yaw = (i * Math.PI * 2) / rodCount + (i % 2 ? 0.14 : -0.08);
+    const targetY = 1.55 + ((i * 1.37) % 4.15);
+    const tiltY = -0.18 + (i % 3) * 0.11;
+    const dir = new THREE.Vector3(-Math.cos(yaw), tiltY, -Math.sin(yaw)).normalize();
+    const outDir = dir.clone().negate();
+
+    const rodGroup = new THREE.Group();
+    const shaftMat = celMaterial({
+      color: 0x261642,
+      emissive: 0x4c218d,
+      emissiveIntensity: 0.52,
+      roughness: 0.24,
+      metalness: 0.68,
+      transparent: true,
+      opacity: 0,
+    });
+    const tipMat = celMaterial({
+      color: 0xead8ff,
+      emissive: 0xb778ff,
+      emissiveIntensity: 0.92,
+      roughness: 0.16,
+      metalness: 0.35,
+      transparent: true,
+      opacity: 0,
+    });
+    const accentMat = celMaterial({
+      color: 0xc592ff,
+      emissive: 0x964eff,
+      emissiveIntensity: 0.85,
+      roughness: 0.2,
+      metalness: 0.45,
+      transparent: true,
+      opacity: 0,
+    });
+
+    const shaft = new THREE.Mesh(shaftGeo, shaftMat);
+    rodGroup.add(shaft);
+
+    const tip = new THREE.Mesh(tipGeo, tipMat);
+    tip.position.y = 4.35;
+    rodGroup.add(tip);
+
+    const tail = new THREE.Mesh(tailGeo, shaftMat);
+    tail.rotation.x = Math.PI;
+    tail.position.y = -3.85;
+    rodGroup.add(tail);
+
+    const ridge = new THREE.Mesh(ridgeGeo, accentMat);
+    rodGroup.add(ridge);
+
+    for (const cy of [2.85, -1.95]) {
+      const collar = new THREE.Mesh(collarGeo, accentMat);
+      collar.rotation.x = Math.PI / 2;
+      collar.position.y = cy;
+      rodGroup.add(collar);
+    }
+
+    rodGroup.quaternion.setFromUnitVectors(upAxis, dir);
+    rodGroup.visible = false;
+    spearsGroup.add(rodGroup);
+
+    // Mid-air spawn portal ring behind each rod
+    const portalMat = new THREE.MeshBasicMaterial({ color: 0xc899ff, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
+    const portal = new THREE.Mesh(portalGeo, portalMat);
+    const spawnDist = 9.0;
+    const anchor = new THREE.Vector3(0, targetY, 0);
+    const spawnPos = anchor.clone().addScaledVector(outDir, spawnDist);
+    portal.position.copy(spawnPos);
+    portal.lookAt(anchor);
+    portal.visible = false;
+    spearsGroup.add(portal);
+
+    // Wall-pierce flash ring on the cube's entry face
+    const wallDist = 3.18 / Math.max(Math.abs(outDir.x), Math.abs(outDir.z), 0.7);
+    const pierceMat = new THREE.MeshBasicMaterial({ color: 0xf1e2ff, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
+    const pierceRing = new THREE.Mesh(pierceRingGeo, pierceMat);
+    pierceRing.position.copy(anchor).addScaledVector(outDir, wallDist);
+    pierceRing.lookAt(spawnPos);
+    pierceRing.visible = false;
+    spearsGroup.add(pierceRing);
+
+    rods.push({
+      rodGroup,
+      mats: [shaftMat, tipMat, accentMat],
+      portal,
+      portalMat,
+      pierceRing,
+      pierceMat,
+      anchor,
+      outDir,
+      spawnDist,
+      endDist: -0.55 - (i % 3) * 0.25,
+      delay: (i % 5) * 0.055,
+      duration: 0.5,
+      pierced: false,
+    });
+  }
+  g.add(spearsGroup);
+
+  let climaxBurstDone = false;
+  bleachEffect(g, 2.35, () => {
+    g.position.set(f.x, 0, f.z);
+    if (f.active === false && !f.hit) {
+      g.visible = false;
+      return;
+    }
+
+    if (!f.captured) {
+      trackGroup.visible = true;
+      coffinGroup.visible = false;
+      spearsGroup.visible = false;
+      const tp = Math.max(0, Math.min(1, (t - f.start) / Math.max(0.01, f.capture - f.start)));
+      trackOuter.rotation.z = tp * 2.4;
+      trackInner.rotation.z = -tp * 3.6;
+      trackInner.scale.setScalar(0.86 + 0.16 * Math.sin(tp * Math.PI * 3));
+      trackDiscMat.opacity = 0.22 + tp * 0.24;
+      const pyScale = 0.35 + tp * 1.15;
+      for (const py of pylons) {
+        py.scale.y = pyScale;
+        py.position.y = 0.72 * pyScale;
+      }
+      pylonMat.opacity = 0.25 + tp * 0.55;
+      return;
+    }
+
+    trackGroup.visible = false;
+    coffinGroup.visible = true;
+    spearsGroup.visible = true;
+
+    const sinceCap = Math.max(0, t - f.capture);
+    const riseP = Math.min(1, sinceCap / 0.24);
+    const riseEase = 1 - Math.pow(1 - riseP, 3);
+    const afterEnd = Math.max(0, t - f.until);
+    const fadeP = Math.min(1, afterEnd / 0.35);
+    const fadeMul = 1 - fadeP;
+
+    // Subtle vibration while rods are puncturing the coffin
+    let tremor = 0;
+    const rodStart = 0.22;
+    for (const r of rods) {
+      const localT = sinceCap - rodStart - r.delay;
+      if (localT <= 0) {
+        r.rodGroup.visible = false;
+        r.portal.visible = false;
+        r.pierceRing.visible = false;
+        continue;
+      }
+      const u = Math.min(1, localT / r.duration);
+      r.rodGroup.visible = fadeMul > 0.01;
+
+      if (u < 0.42) {
+        // Beat A: Materialize suspended in mid-air outside the cube
+        const mp = u / 0.42;
+        const mEase = 1 - Math.pow(1 - mp, 2);
+        const dist = r.spawnDist + 0.55 * mEase;
+        r.rodGroup.position.copy(r.anchor).addScaledVector(r.outDir, dist);
+        const sc = 0.22 + 0.78 * mEase;
+        r.rodGroup.scale.set(sc, sc, sc);
+        const op = Math.min(1, mp * 1.4) * fadeMul;
+        for (const m of r.mats) m.opacity = op;
+
+        r.portal.visible = fadeMul > 0.01;
+        r.portal.scale.setScalar(0.25 + mEase * 0.95);
+        r.portal.rotation.z = mp * 2.2;
+        r.portalMat.opacity = Math.sin(mp * Math.PI) * 0.85 * fadeMul;
+        r.pierceRing.visible = false;
+      } else if (u < 0.8) {
+        // Beat B: High-speed thrust straight through the coffin cube
+        const tp = (u - 0.42) / 0.38;
+        const tEase = Math.pow(tp, 3);
+        const dist = (r.spawnDist + 0.55) + (r.endDist - (r.spawnDist + 0.55)) * tEase;
+        r.rodGroup.position.copy(r.anchor).addScaledVector(r.outDir, dist);
+        r.rodGroup.scale.set(1, 1 + 0.12 * Math.sin(tp * Math.PI), 1);
+        for (const m of r.mats) m.opacity = fadeMul;
+
+        r.portal.visible = tp < 0.35;
+        r.portalMat.opacity = Math.max(0, 1 - tp / 0.35) * 0.45 * fadeMul;
+
+        if (dist <= 3.6) {
+          r.pierced = true;
+          const ip = Math.min(1, (3.6 - dist) / 3.8);
+          r.pierceRing.visible = fadeMul > 0.01;
+          r.pierceRing.scale.setScalar(0.35 + ip * 1.45);
+          r.pierceMat.opacity = (1 - ip) * 0.92 * fadeMul;
+          tremor = Math.max(tremor, (1 - ip) * 0.14);
+        } else {
+          r.pierceRing.visible = false;
+        }
+      } else {
+        // Beat C: Locked impaled through both sides of the cube until detonation
+        r.rodGroup.position.copy(r.anchor).addScaledVector(r.outDir, r.endDist);
+        r.rodGroup.scale.set(1 + fadeP * 0.08, 1 + fadeP * 0.1, 1 + fadeP * 0.08);
+        for (const m of r.mats) m.opacity = fadeMul;
+        r.portal.visible = false;
+        r.pierceRing.visible = false;
+      }
+    }
+
+    // Coffin scale, recoil shake, and detonation fade
+    const expand = 1 + fadeP * 0.12;
+    coffinGroup.scale.set(expand, (0.08 + 0.92 * riseEase) * expand, expand);
+    coffinGroup.position.set(
+      tremor ? Math.sin(sinceCap * 95) * tremor : 0,
+      0,
+      tremor ? Math.cos(sinceCap * 83) * tremor : 0,
+    );
+    const pulse = 0.5 + 0.5 * Math.sin(sinceCap * 14);
+    coreMat.opacity = 0.88 * fadeMul;
+    frameMat.opacity = 0.96 * fadeMul;
+    sealMat.opacity = (0.72 + 0.25 * pulse) * fadeMul;
+    sealMat.emissiveIntensity = afterEnd > 0 ? 1.8 : 0.85 + 0.45 * pulse;
+    edgeMat.opacity = 0.82 * fadeMul;
+    auraRing.scale.setScalar(0.75 + 0.32 * riseEase + fadeP * 0.45);
+    auraMat.opacity = (0.45 + 0.2 * pulse) * fadeMul;
+
+    if (!climaxBurstDone && t >= f.until - 0.02) {
+      climaxBurstDone = true;
+      bleachShards(f.x, f.z, 0xb985ff, mobileGraphics() ? 10 : 18);
+      particleBurst(f.x, 3.2, f.z, 0x9b5cff, mobileGraphics() ? 10 : 16, 2.4);
+    }
+  });
+}
 // Bleach stat/description overrides consolidated into FINAL_BALANCE_OVERRIDES and SKILL_DESCRIPTIONS.
 
 
