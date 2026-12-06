@@ -4058,11 +4058,504 @@ body.battle-theme.practice-mode #arena {
   body.battle-theme:not(.practice-mode) #arena { min-height: 180px; }
 }
 
+/* Spectator (AUTO Skill Mode) Broadcast HUD — strictly scoped to body.spectator-auto */
+.spec-ko-stamp,
+.spec-lead-tag,
+.spec-strip,
+.spectator-ticker {
+  display: none;
+}
+
+body.battle-theme.spectator-auto:not(.practice-mode) #hud {
+  order: -1;
+  margin: 2px auto 6px;
+  width: min(960px, 100%);
+}
+
+body.battle-theme.spectator-auto:not(.practice-mode) #hud.duel-hud {
+  grid-template-columns: minmax(0, 1fr) 36px minmax(0, 1fr);
+  column-gap: 6px;
+  align-items: stretch;
+}
+
+body.battle-theme.spectator-auto:not(.practice-mode) #hud.duel-hud .hud-versus {
+  align-self: center;
+  margin-top: 0;
+  font-size: 16px;
+}
+
+body.battle-theme.spectator-auto:not(.practice-mode) #arena {
+  order: 0;
+  flex: 1 1 0;
+  min-height: clamp(220px, 48vh, 520px);
+  min-height: clamp(220px, 48dvh, 520px);
+  margin-bottom: 4px;
+}
+
+body.battle-theme.spectator-auto:not(.practice-mode) .spectator-ticker {
+  order: 1;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: min(960px, 100%);
+  margin: 2px auto;
+  padding: 5px 10px;
+  border: 1px solid #52647788;
+  border-radius: var(--radius-md);
+  background: #0c1522de;
+  color: #e4eef9;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.3;
+  flex-shrink: 0;
+  min-width: 0;
+  box-shadow: 0 2px 10px #0005;
+}
+
+body.battle-theme.spectator-auto:not(.practice-mode) .spec-ticker-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--lime);
+  box-shadow: 0 0 8px var(--lime);
+}
+
+body.battle-theme.spectator-auto:not(.practice-mode) #spectatorTickerText {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+body.battle-theme.spectator-auto:not(.practice-mode) .arena-zoom-hint {
+  order: 2;
+  margin: 2px 0 4px;
+}
+
+body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 8px;
+}
+
+body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter.is-casting {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 14px color-mix(in srgb, var(--accent) 26%, transparent), 0 0 14px color-mix(in srgb, var(--accent) 44%, transparent);
+}
+
+body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter.is-leader {
+  border-color: #ffd872;
+  box-shadow: inset 0 0 12px rgba(255, 214, 96, 0.16), 0 0 12px rgba(255, 214, 96, 0.24);
+}
+
+body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter.dead {
+  opacity: 0.56;
+  filter: grayscale(0.92) brightness(0.7);
+}
+
+body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter.dead .spec-ko-stamp {
+  display: inline-block;
+  position: absolute;
+  top: 5px;
+  right: 7px;
+  z-index: 5;
+  padding: 1px 5px;
+  border: 1px solid #ff5c72;
+  border-radius: 4px;
+  background: rgba(20, 8, 13, 0.92);
+  color: #ff7c8e;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter-right.dead .spec-ko-stamp {
+  right: auto;
+  left: 7px;
+}
+
+body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter-vitals {
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 7px;
+  align-items: center;
+}
+
+body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter-right .fighter-vitals {
+  grid-template-columns: minmax(0, 1fr) 48px;
+}
+
+body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter-avatar {
+  width: 48px;
+  height: 48px;
+}
+
+body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter-gauges {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px 4px;
+}
+
+body.battle-theme.spectator-auto:not(.practice-mode) #hud .gauge-hp {
+  grid-column: 1 / -1;
+}
+
+body.battle-theme.spectator-auto:not(.practice-mode) #hud .gauge-hp .track {
+  height: 21px;
+}
+
+body.battle-theme.spectator-auto:not(.practice-mode) #hud .gauge-hp .gauge-label {
+  left: 6px;
+  font-size: 9px;
+  letter-spacing: 0.5px;
+}
+
+body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter-right .gauge-hp .gauge-label {
+  left: auto;
+  right: 6px;
+}
+
+body.battle-theme.spectator-auto:not(.practice-mode) #hud .gauge-hp output {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 0 24px;
+}
+
+body.battle-theme.spectator-auto:not(.practice-mode) #hud .gauge-mp .track,
+body.battle-theme.spectator-auto:not(.practice-mode) #hud .gauge-sp .track {
+  height: 12px;
+}
+
+body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter-right .gauge-mp .fill,
+body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter-right .gauge-sp .fill {
+  left: 0;
+  right: auto;
+  background: linear-gradient(90deg, var(--gauge-start), var(--gauge-end));
+}
+
+body.battle-theme.spectator-auto:not(.practice-mode) #hud .gauge-mp .gauge-label,
+body.battle-theme.spectator-auto:not(.practice-mode) #hud .gauge-sp .gauge-label,
+body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter-right .gauge-mp .gauge-label,
+body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter-right .gauge-sp .gauge-label {
+  left: 4px;
+  right: auto;
+  font-size: 7.5px;
+  letter-spacing: 0;
+}
+
+body.battle-theme.spectator-auto:not(.practice-mode) #hud .gauge-mp output,
+body.battle-theme.spectator-auto:not(.practice-mode) #hud .gauge-sp output,
+body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter-right .gauge-mp output,
+body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter-right .gauge-sp output {
+  justify-content: flex-end;
+  padding: 0 4px 0 18px;
+  font-size: 8.5px;
+}
+
+body.battle-theme.spectator-auto:not(.practice-mode) #hud .gauge-mp .track.is-near-full {
+  border-color: #8ce4ff;
+  animation: specMpPulse 0.8s ease-in-out infinite;
+}
+
+body.battle-theme.spectator-auto:not(.practice-mode) #hud .gauge-sp .track.is-near-full {
+  border-color: #e4b4ff;
+  animation: specSpPulse 0.8s ease-in-out infinite;
+}
+
+@keyframes specMpPulse {
+  0%, 100% { box-shadow: inset 0 1px 3px #0007, 0 0 0 rgba(105, 196, 224, 0); }
+  50% { box-shadow: inset 0 1px 3px #0007, 0 0 9px rgba(124, 218, 245, 0.72); }
+}
+
+@keyframes specSpPulse {
+  0%, 100% { box-shadow: inset 0 1px 3px #0007, 0 0 0 rgba(196, 134, 238, 0); }
+  50% { box-shadow: inset 0 1px 3px #0007, 0 0 10px rgba(214, 150, 255, 0.8); }
+}
+
+body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter-copy,
+body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter-right .fighter-copy {
+  margin: 0;
+}
+
+body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter-head {
+  font-size: 12px;
+  line-height: 16px;
+}
+
+body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter-head small {
+  display: none;
+}
+
+body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter.is-leader .spec-lead-tag {
+  display: inline-block;
+  flex-shrink: 0;
+  padding: 0 4px;
+  border: 1px solid rgba(255, 216, 114, 0.72);
+  border-radius: 4px;
+  background: rgba(255, 212, 92, 0.2);
+  color: #ffe38e;
+  font-size: 9px;
+  font-weight: 900;
+  line-height: 14px;
+}
+
+body.battle-theme.spectator-auto:not(.practice-mode) #hud .cast-buttons {
+  display: none !important;
+}
+
+body.battle-theme.spectator-auto:not(.practice-mode) #hud .spec-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 20px;
+  margin-top: 3px;
+  padding: 2px 6px;
+  border: 1px solid #52647766;
+  border-radius: 4px;
+  background: #08101cd9;
+  font-size: 10px;
+  line-height: 1.3;
+  overflow: hidden;
+}
+
+body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter-right .spec-strip {
+  flex-direction: row-reverse;
+}
+
+body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter.is-casting .spec-strip {
+  background: color-mix(in srgb, var(--accent) 24%, #091220);
+  border-color: color-mix(in srgb, var(--accent) 78%, #fff);
+}
+
+body.battle-theme.spectator-auto:not(.practice-mode) #hud .spec-strip-main {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #c7d6e6;
+  font-weight: 700;
+}
+
+body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter.is-casting .spec-strip-main {
+  color: #fff6d4;
+  font-weight: 900;
+}
+
+body.battle-theme.spectator-auto:not(.practice-mode) #hud .spec-strip-dmg {
+  flex-shrink: 0;
+  color: #9bb3cb;
+  font-size: 9.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter-statuses {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  block-size: auto;
+  gap: 3px;
+  margin-top: 3px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter-statuses:empty {
+  display: none;
+}
+
+@media (orientation: portrait) {
+  body.battle-theme.spectator-auto:not(.practice-mode):not(.multi-player-battle) #hud.duel-hud {
+    margin-top: auto;
+    margin-bottom: 6px;
+  }
+  body.battle-theme.spectator-auto:not(.practice-mode):not(.multi-player-battle) #arena {
+    flex: 0 1 auto;
+    height: min(98vw, 56vh);
+    height: min(98vw, 56dvh);
+    min-height: 240px;
+    margin: 0;
+  }
+  body.battle-theme.spectator-auto:not(.practice-mode):not(.multi-player-battle) .spectator-ticker {
+    margin: 6px auto auto;
+  }
+
+  body.battle-theme.spectator-auto.multi-player-battle:not(.practice-mode) #battle:not(.hidden) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto minmax(210px, 1fr) auto auto auto;
+    gap: 5px;
+    flex: 1 1 0;
+    min-height: 0;
+  }
+  body.battle-theme.spectator-auto.multi-player-battle:not(.practice-mode) #battle > .battle-controls {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    margin: 0;
+  }
+  body.battle-theme.spectator-auto.multi-player-battle:not(.practice-mode) #hud {
+    display: contents;
+  }
+  body.battle-theme.spectator-auto.multi-player-battle:not(.practice-mode) #hud .fighter-hud[data-slot="0"] { grid-column: 1; grid-row: 2; }
+  body.battle-theme.spectator-auto.multi-player-battle:not(.practice-mode) #hud .fighter-hud[data-slot="1"] { grid-column: 2; grid-row: 2; }
+  body.battle-theme.spectator-auto.multi-player-battle:not(.practice-mode) #arena {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    height: min(96vw, 48vh);
+    height: min(96vw, 48dvh);
+    min-height: 210px;
+    align-self: center;
+    margin: 0;
+  }
+  body.battle-theme.spectator-auto.multi-player-battle:not(.practice-mode) #hud .fighter-hud[data-slot="2"] { grid-column: 1; grid-row: 4; }
+  body.battle-theme.spectator-auto.multi-player-battle:not(.practice-mode):not(.four-player-battle) #hud .fighter-hud[data-slot="2"] {
+    grid-column: 1 / -1;
+    width: min(340px, 100%);
+    justify-self: center;
+  }
+  body.battle-theme.spectator-auto.multi-player-battle:not(.practice-mode) #hud .fighter-hud[data-slot="3"] { grid-column: 2; grid-row: 4; }
+  body.battle-theme.spectator-auto.multi-player-battle:not(.practice-mode) .spectator-ticker {
+    grid-column: 1 / -1;
+    grid-row: 5;
+    width: 100%;
+    margin: 0;
+  }
+  body.battle-theme.spectator-auto.multi-player-battle:not(.practice-mode) .arena-zoom-hint {
+    grid-column: 1 / -1;
+    grid-row: 6;
+    margin: 0;
+  }
+}
+
+@media (orientation: landscape) {
+  body.battle-theme.spectator-auto:not(.practice-mode):not(.four-player-battle) #hud.multi-hud {
+    width: min(1040px, 100%);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+}
+
+@media (orientation: landscape) and (min-width: 900px) {
+  body.battle-theme.spectator-auto.four-player-battle:not(.practice-mode) #hud {
+    width: auto;
+    margin: 0;
+  }
+  body.battle-theme.spectator-auto.four-player-battle:not(.practice-mode) #hud .fighter {
+    padding: 9px;
+  }
+  body.battle-theme.spectator-auto.four-player-battle:not(.practice-mode) #hud .fighter-vitals,
+  body.battle-theme.spectator-auto.four-player-battle:not(.practice-mode) #hud .fighter-right .fighter-vitals {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+  }
+  body.battle-theme.spectator-auto.four-player-battle:not(.practice-mode) #hud .fighter-avatar,
+  body.battle-theme.spectator-auto.four-player-battle:not(.practice-mode) #hud .fighter-right .fighter-avatar {
+    width: 54px;
+    height: 54px;
+  }
+  body.battle-theme.spectator-auto.four-player-battle:not(.practice-mode) #hud .gauge-hp .track {
+    height: 21px;
+  }
+  body.battle-theme.spectator-auto.four-player-battle:not(.practice-mode) #hud .gauge-mp .track,
+  body.battle-theme.spectator-auto.four-player-battle:not(.practice-mode) #hud .gauge-sp .track {
+    height: 13px;
+  }
+  body.battle-theme.spectator-auto.four-player-battle:not(.practice-mode) #battle > .spectator-ticker {
+    grid-column: 2;
+    grid-row: 4;
+    width: 100%;
+    margin: 0 0 4px;
+  }
+  body.battle-theme.spectator-auto.four-player-battle:not(.practice-mode) #battle > .arena-zoom-hint {
+    display: none;
+  }
+}
+
+@media (orientation: landscape) and (max-width: 899px) {
+  body.battle-theme.spectator-auto.four-player-battle:not(.practice-mode) #battle > .spectator-ticker {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  body.battle-theme.spectator-auto:not(.practice-mode) #hud.duel-hud {
+    grid-template-columns: minmax(0, 1fr) 22px minmax(0, 1fr);
+    column-gap: 3px;
+  }
+  body.battle-theme.spectator-auto:not(.practice-mode) #hud.duel-hud .hud-versus {
+    font-size: 12px;
+  }
+  body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter {
+    padding: 5px 6px;
+    gap: 3px;
+  }
+  body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter-vitals {
+    grid-template-columns: 38px minmax(0, 1fr);
+    gap: 5px;
+  }
+  body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter-right .fighter-vitals {
+    grid-template-columns: minmax(0, 1fr) 38px;
+  }
+  body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter-avatar {
+    width: 38px;
+    height: 38px;
+  }
+  body.battle-theme.spectator-auto:not(.practice-mode) #hud .gauge-hp .track {
+    height: 18px;
+  }
+  body.battle-theme.spectator-auto:not(.practice-mode) #hud .gauge-hp .gauge-label {
+    left: 4px;
+    font-size: 7.5px;
+  }
+  body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter-right .gauge-hp .gauge-label {
+    right: 4px;
+  }
+  body.battle-theme.spectator-auto:not(.practice-mode) #hud .gauge-hp output {
+    font-size: 9.5px;
+    padding: 0 18px;
+  }
+  body.battle-theme.spectator-auto:not(.practice-mode) #hud .gauge-mp .track,
+  body.battle-theme.spectator-auto:not(.practice-mode) #hud .gauge-sp .track {
+    height: 11px;
+  }
+  body.battle-theme.spectator-auto:not(.practice-mode) #hud .gauge-mp .gauge-label,
+  body.battle-theme.spectator-auto:not(.practice-mode) #hud .gauge-sp .gauge-label,
+  body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter-right .gauge-mp .gauge-label,
+  body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter-right .gauge-sp .gauge-label {
+    left: 2px;
+    font-size: 6.5px;
+  }
+  body.battle-theme.spectator-auto:not(.practice-mode) #hud .gauge-mp output,
+  body.battle-theme.spectator-auto:not(.practice-mode) #hud .gauge-sp output,
+  body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter-right .gauge-mp output,
+  body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter-right .gauge-sp output {
+    padding: 0 2px 0 12px;
+    font-size: 7.5px;
+  }
+  body.battle-theme.spectator-auto:not(.practice-mode) #hud .spec-strip {
+    min-height: 18px;
+    padding: 1px 5px;
+    font-size: 9px;
+  }
+  body.battle-theme.spectator-auto:not(.practice-mode) #hud .spec-strip-dmg {
+    font-size: 8.5px;
+  }
+  body.battle-theme.spectator-auto:not(.practice-mode) .spectator-ticker {
+    padding: 4px 8px;
+    font-size: 10px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   #home .startup-placeholder::after,
   #hud .fighter.is-low-hp,
   #hud .cast-buttons button.skill-ready:not(:disabled),
-  #hud .cast-buttons button[id^="spb"].skill-ready:not(:disabled) {
+  #hud .cast-buttons button[id^="spb"].skill-ready:not(:disabled),
+  body.battle-theme.spectator-auto #hud .gauge-mp .track.is-near-full,
+  body.battle-theme.spectator-auto #hud .gauge-sp .track.is-near-full {
     animation: none;
   }
   .hp-loss {
@@ -4293,6 +4786,7 @@ body.battle-theme.practice-mode #arena {
         <section id="practiceRosterPanel" class="practice-only" aria-label="연습 캐릭터 선택"><div class="practice-roster-heading"><b>캐릭터 선택</b><span>옆으로 넘기기 · 한 번 누르면 교체</span></div><div id="practiceRoster" aria-label="캐릭터 목록"></div></section>
         <div class="hud" id="hud" aria-label="전투 캐릭터 상태"></div>
         <div id="arena" aria-label="전투 아레나. 마우스 휠 또는 두 손가락으로 확대·축소"></div>
+        <div id="spectatorTicker" class="spectator-ticker" aria-live="polite" aria-atomic="true"><span class="spec-ticker-dot" aria-hidden="true"></span><span id="spectatorTickerText">자동 전투 관전 중</span></div>
         <section id="practicePanel" class="practice-only" aria-label="연습 기술 선택"><div class="practice-heading"><div class="practice-identity"><img id="practicePortrait" alt=""><div><h2 id="practiceName"></h2><p id="practiceRole"></p></div></div><aside id="practiceDamageInfo" class="practice-damage-info hidden" aria-live="polite" aria-atomic="true"><span class="practice-damage-label">피해 방식</span><h3 id="practiceDamageName"></h3><p id="practiceDamageText"></p></aside></div><div id="practiceSkills"></div></section>
         <p class="arena-zoom-hint">마우스 휠 · 두 손가락으로 확대/축소</p>
       </section>
@@ -6635,7 +7129,7 @@ function purpleStormOrb(radius){if(headless||!world)return null;const group=new 
 
 function castHollowPurple(e) {
   if (!canCastHollowPurple(e)) return false;
-  ((e.mp = e.sp = 0), (e.castName = "허식 무라사키"));
+  ((e.mp = e.sp = 0), (e.castName = "허식 무라사키"), (e.spectatorCastUntil = t + 1.6));
   const a = (e.x < 0 ? -1 : 1) * (W / 2 - R),
     o = (e.z < 0 ? -1 : 1) * (H / 2 - R);
   ((e.x = a), (e.z = o), enforceRooms(e, !1));
@@ -10829,6 +11323,7 @@ function castSkill(e, a) {
       EMPEROR_NAMES[s] ||
       (a ? e.d.special : e.d.skill)),
     n && (e.castName = "빼앗은 기술 · " + n.name),
+    (e.spectatorCastUntil = t + 1.6),
     note("P" + (e.slot + 1) + " " + e.d.short + " · " + e.castName),
     n && playVoiceAsset("TEACH_STOLEN"),
     "BLACK_FLASH" !== s
@@ -16111,6 +16606,10 @@ function skillEvent(e, a, o, n = {}) {
 
 function note(e) {
   lastLog = e;
+  if (!headless && typeof e === "string" && e) {
+    const ticker = $("spectatorTickerText");
+    if (ticker && ticker.textContent !== e) ticker.textContent = e;
+  }
 }
 
 function updateGuyTransforms() {
@@ -21679,7 +22178,9 @@ function voiceKey(e, a) {
 // ui.js
 function setScreen(e, battleTrack) {
   document.body.classList.toggle("practice-mode",e==="battle"&&practiceActive);
+  document.body.classList.toggle("multi-player-battle", e === "battle" && !practiceActive && actors.length >= 3);
   document.body.classList.toggle("four-player-battle", e === "battle" && !practiceActive && actors.length === 4);
+  document.body.classList.toggle("spectator-auto", e === "battle" && !practiceActive && !manual);
   "selection" !== e && clearSelectionPreviews();
   document.body.classList.toggle("game-home", e === "home");
   for (const a of ["home", "modeSelection", "pveSelection", "selection", "battle"]) $(a).classList.toggle("hidden", a !== e);
@@ -22275,13 +22776,15 @@ function buildHud(fighters = actors, remote = false) {
       const right = e.slot % 2 === 1;
       return `<div class="fighter-hud fighter-hud-${right ? "right" : "left"}" data-slot="${e.slot}">
     <section class="fighter ${right ? "fighter-right" : "fighter-left"}" id="f${e.slot}" style="--accent:${hex(e.d.color)}" aria-label="${e.slot + 1}P ${e.d.short} 상태">
+      <span class="spec-ko-stamp" aria-hidden="true">OUT</span>
       <div class="fighter-vitals">
         <div class="fighter-avatar"><img id="fighterPortrait${e.slot}" src="${rosterPortrait(e.d)}" alt="${e.d.name}" draggable="false"></div>
         <div class="fighter-gauges">${["hp", "mp", "sp"].map((a) => `<div class="gauge gauge-${a}"><div class="track"><div class="fill" id="${a + e.slot}"></div><span class="gauge-label">${a.toUpperCase()}</span><output id="${a}v${e.slot}"></output></div></div>`).join("")}</div>
       </div>
       <div class="fighter-copy">
-        <div class="fighter-head"><b><span class="player-number">${e.slot + 1}P</span> ${e.d.short} <span class="fighter-speed" id="speed${e.slot}"></span></b><small>${mode === 1 && e.slot === 1 ? "AI" : manual ? "수동" : "AUTO"}</small></div>
+        <div class="fighter-head"><b><span class="player-number">${e.slot + 1}P</span> ${e.d.short} <span class="fighter-speed" id="speed${e.slot}"></span></b><span class="spec-lead-tag" id="specLead${e.slot}">LEAD</span><small>${mode === 1 && e.slot === 1 ? "AI" : manual ? "수동" : "AUTO"}</small></div>
         <div class="cast-buttons">${["mp", "sp"].map((a, i) => `<button id="${a}b${e.slot}" title="${i ? e.d.special : e.d.skill}"><span class="skill-kind" aria-hidden="true">${SKILL_KEYS[(onlineSession ? 0 : e.slot * 2) + i].toUpperCase()}</span><span class="skill-name" id="${a}name${e.slot}"></span><span class="skill-ready-label" aria-hidden="true">준비</span></button>`).join("")}</div>
+        <div class="spec-strip" id="specStrip${e.slot}"><span class="spec-strip-main" id="specMain${e.slot}">전투 중</span><span class="spec-strip-dmg" id="specDmg${e.slot}">딜 0</span></div>
       </div>
     </section>
       <div class="fighter-statuses" id="fighterStatuses${e.slot}" role="group" aria-label="지속 효과"></div>
@@ -22363,7 +22866,9 @@ function fighterHudState(actor) {
     });
     return {alive:actor.alive, speed:"속도 "+speedOf(actor).toFixed(1), statuses:running?fighterStatusEffects(actor):[], gauges, skills,
       rare:!!(running && !paused && !cinema.ending && cinema.stop <= 0 && rareAvailable),
-      portrait:fighterPortraitForm(actor)};
+      portrait:fighterPortraitForm(actor),
+      dealt:Math.round(actor.combatStats?.dealt || 0),
+      casting:(actor.alive && actor.spectatorCastUntil > t && actor.castName) ? actor.castName : ""};
 }
 function updateHud(){
   if(practiceActive)return practiceUpdateHud();
@@ -44267,17 +44772,34 @@ function collectOnlineHud() {
 function applyOnlineHud(msg, remote=true) {
   if (!/^\d{2,}:\d{2}$/.test(msg.time) || !Array.isArray(msg.fighters) || (remote && msg.fighters.length !== 2)) return;
   $("timer").textContent = msg.time;
+  const specMode = document.body.classList.contains("spectator-auto");
+  let leaderSlot = -1;
+  if (specMode && msg.fighters.length >= 3) {
+    let bestHp = -1, bestDealt = -1;
+    msg.fighters.forEach((f, idx) => {
+      if (!f?.alive || !Array.isArray(f.gauges)) return;
+      const pct = parseFloat(f.gauges[0]?.[0]) || 0;
+      const dealt = Number.isFinite(f.dealt) ? f.dealt : 0;
+      if (pct > bestHp + 1e-6 || (Math.abs(pct - bestHp) <= 1e-6 && dealt > bestDealt)) {
+        bestHp = pct;
+        bestDealt = dealt;
+        leaderSlot = idx;
+      }
+    });
+  }
   msg.fighters.forEach((fighter, slot) => {
     if (!fighter || !Array.isArray(fighter.gauges) || !Array.isArray(fighter.skills)) return;
     const data = remote ? CHARACTER_DATABASE[onlineFighterIndex(onlineSession.picks[slot])] : actors[slot].d;
-    $("f" + slot).classList.toggle("dead", !fighter.alive);
+    const card = $("f" + slot);
+    card.classList.toggle("dead", !fighter.alive);
     const hpGauge = fighter.gauges[0];
     const hpPct = Array.isArray(hpGauge) ? parseFloat(hpGauge[0]) : 100;
-    $("f" + slot).classList.toggle("is-low-hp", Boolean(fighter.alive && hpPct > 0 && hpPct <= 30));
+    card.classList.toggle("is-low-hp", Boolean(fighter.alive && hpPct > 0 && hpPct <= 30));
     const statuses = fighter.alive && Array.isArray(fighter.statuses) ? fighter.statuses.slice(0, 48) : [];
-    renderFighterStatuses(slot, statuses.filter(row =>
+    const validStatuses = statuses.filter(row =>
       Array.isArray(row) && Object.hasOwn(HUD_STATUS_NAMES, row[0]) && Number.isSafeInteger(row[1]) && row[1] > 0
-    ));
+    );
+    renderFighterStatuses(slot, validStatuses);
     if (typeof fighter.speed === "string") $("speed" + slot).textContent = fighter.speed;
     const portrait = rosterPortrait(data);
     if ($("fighterPortrait" + slot).getAttribute("src") !== portrait) $("fighterPortrait" + slot).src = portrait;
@@ -44306,6 +44828,37 @@ function applyOnlineHud(msg, remote=true) {
       const text = "허식 무라사키 · " + (ready ? "사용 가능" : "사용 불가");
       if (status.textContent !== text) status.textContent = text;
       status.classList.toggle("is-ready", ready);
+    }
+    if (specMode) {
+      const mpPct = parseFloat(fighter.gauges[1]?.[0]) || 0;
+      const spPct = parseFloat(fighter.gauges[2]?.[0]) || 0;
+      const casting = Boolean(fighter.alive && typeof fighter.casting === "string" && fighter.casting.length > 0);
+      card.classList.toggle("is-casting", casting);
+      card.classList.toggle("is-leader", slot === leaderSlot);
+      $("mp" + slot)?.parentElement?.classList.toggle("is-near-full", Boolean(fighter.alive && mpPct >= 85));
+      $("sp" + slot)?.parentElement?.classList.toggle("is-near-full", Boolean(fighter.alive && spPct >= 85));
+      const specMain = $("specMain" + slot);
+      if (specMain) {
+        const statusLabel = !fighter.alive
+          ? "탈락 (OUT)"
+          : casting
+            ? fighter.casting
+            : data.id === "gojo" && fighter.rare
+              ? "허식 무라사키 준비"
+              : spPct >= 85
+                ? "SP 스킬 임박"
+                : mpPct >= 85
+                  ? "MP 스킬 임박"
+                  : validStatuses.length
+                    ? HUD_STATUS_NAMES[validStatuses[0][0]] + (validStatuses.length > 1 ? " 외 " + (validStatuses.length - 1) : "")
+                    : "전투 중";
+        if (specMain.textContent !== statusLabel) specMain.textContent = statusLabel;
+      }
+      const specDmg = $("specDmg" + slot);
+      if (specDmg) {
+        const dealtText = "딜 " + (Number.isFinite(fighter.dealt) ? Math.round(fighter.dealt).toLocaleString() : "0");
+        if (specDmg.textContent !== dealtText) specDmg.textContent = dealtText;
+      }
     }
   });
 }
