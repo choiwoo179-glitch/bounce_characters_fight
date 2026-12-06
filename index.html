@@ -45674,7 +45674,7 @@ function renderArenaGrade(now,visualNow=cinemaVisualNow(now)){
   const dt=(now-gfx.last)/1000;gfx.last=now;
   if(dt>0 && dt<.25 && !document.hidden){
     gfx.samples++;if(dt>.030)gfx.slow++;
-    if(gfx.samples>=100){if(gfx.level && gfx.slow>55)graphicsLevel(gfx.level-1,true);gfx.samples=gfx.slow=0;}
+    if(gfx.samples>=100){if(gfx.level && gfx.slow>55 && !replayState.active)graphicsLevel(gfx.level-1,true);gfx.samples=gfx.slow=0;}
   }
   for(const wall of iceWalls)wall.mesh?.userData.animateIce?.();
   updateParticlePool(visualNow);
@@ -45721,13 +45721,13 @@ const replayState = {
   blob: null,
   mimeType: "",
   ext: "webm",
-  width: 720,
-  height: 1280,
+  width: 1080,
+  height: 1920,
   fps: 30,
   interval: 1000 / 30,
   lastCaptureAt: 0,
   startedAt: 0,
-  slowStreak: 0,
+  boostedPixelRatio: false,
   readyPromise: null,
   resolveReady: null,
   downloadUrl: "",
@@ -45746,11 +45746,15 @@ function replaySupported() {
 
 function selectReplayMimeType() {
   if (typeof MediaRecorder !== "function" || typeof MediaRecorder.isTypeSupported !== "function") return "";
+  // Prefer High/Main Profile H.264 Level 4.0~4.2 (1080p30/60) and VP9 for crisp YouTube uploads.
   const candidates = [
-    "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
-    "video/mp4;codecs=avc1.42E01E",
-    "video/mp4",
+    "video/mp4;codecs=avc1.64002A,mp4a.40.2",
+    "video/mp4;codecs=avc1.640028,mp4a.40.2",
+    "video/mp4;codecs=avc1.4D4028,mp4a.40.2",
     "video/webm;codecs=vp9,opus",
+    "video/mp4;codecs=avc1.64002A",
+    "video/mp4;codecs=avc1.640028",
+    "video/mp4",
     "video/webm;codecs=vp8,opus",
     "video/webm",
   ];
@@ -45796,6 +45800,8 @@ function buildReplayBackground(w, h) {
   bg.height = h;
   const bctx = bg.getContext("2d");
   if (!bctx) return;
+  bctx.imageSmoothingEnabled = true;
+  if ("imageSmoothingQuality" in bctx) bctx.imageSmoothingQuality = "high";
   const grad = bctx.createLinearGradient(0, 0, 0, h);
   grad.addColorStop(0, "#152536");
   grad.addColorStop(0.5, "#101c2a");
@@ -45827,7 +45833,23 @@ function resolveReplayPortrait(actor) {
   return asset && asset.naturalWidth > 0 ? asset : null;
 }
 
+function replayStrokeFillText(ctx, text, x, y, fillStyle, strokeWidth = 2.6, maxWidth) {
+  ctx.lineJoin = "round";
+  ctx.lineWidth = strokeWidth;
+  ctx.strokeStyle = "rgba(10, 16, 26, 0.92)";
+  if (maxWidth !== undefined) {
+    ctx.strokeText(text, x, y, maxWidth);
+    ctx.fillStyle = fillStyle;
+    ctx.fillText(text, x, y, maxWidth);
+  } else {
+    ctx.strokeText(text, x, y);
+    ctx.fillStyle = fillStyle;
+    ctx.fillText(text, x, y);
+  }
+}
+
 function drawReplayCard(ctx, actor, x, y, w, h, rightMirrored, isLeader) {
+  const rFont = typeof BATTLE_CANVAS_FONT === "string" && BATTLE_CANVAS_FONT ? BATTLE_CANVAS_FONT : "sans-serif";
   const accent = hex(actor.d.color);
   const hpRatio = Math.max(0, Math.min(1, actor.hp / Math.max(1, actor.maxHp)));
   const mpMax = opmResourceMax(actor, "mp");
@@ -45842,7 +45864,7 @@ function drawReplayCard(ctx, actor, x, y, w, h, rightMirrored, isLeader) {
 
   // Card shell matching BCF dark navy surface + accent edge
   replayRoundRect(ctx, x, y, w, h, 8);
-  ctx.fillStyle = "rgba(12, 21, 34, 0.92)";
+  ctx.fillStyle = "rgba(12, 21, 34, 0.93)";
   ctx.fill();
   ctx.lineWidth = casting || isLeader || lowHp ? 2 : 1.2;
   ctx.strokeStyle = lowHp ? "#ff5268" : casting ? accent : isLeader ? "#ffd872" : "#526477";
@@ -45876,7 +45898,7 @@ function drawReplayCard(ctx, actor, x, y, w, h, rightMirrored, isLeader) {
   }
   if (!drewPortrait) {
     ctx.fillStyle = accent;
-    ctx.font = `900 ${Math.round(avSize * 0.42)}px sans-serif`;
+    ctx.font = `900 ${Math.round(avSize * 0.42)}px ${rFont}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText((actor.slot + 1) + "P", avX + avSize / 2, avY + avSize / 2);
@@ -45920,15 +45942,13 @@ function drawReplayCard(ctx, actor, x, y, w, h, rightMirrored, isLeader) {
   ctx.stroke();
 
   const hpText = Math.max(0, Math.floor(actor.hp)) + "/" + actor.maxHp;
-  ctx.font = `800 ${Math.max(10, Math.round(hpH * 0.6))}px sans-serif`;
+  ctx.font = `800 ${Math.max(10.5, Math.round(hpH * 0.6))}px ${rFont}`;
   ctx.textBaseline = "middle";
-  ctx.fillStyle = "#ffffff";
   ctx.textAlign = "center";
-  ctx.fillText(hpText, gX + gW / 2, hpY + hpH / 2 + 0.5);
-  ctx.font = `900 ${Math.max(8, Math.round(hpH * 0.45))}px sans-serif`;
+  replayStrokeFillText(ctx, hpText, gX + gW / 2, hpY + hpH / 2 + 0.5, "#ffffff", 2.6);
+  ctx.font = `900 ${Math.max(8, Math.round(hpH * 0.45))}px ${rFont}`;
   ctx.textAlign = rightMirrored ? "right" : "left";
-  ctx.fillStyle = "rgba(255, 240, 224, 0.9)";
-  ctx.fillText("HP", rightMirrored ? gX + gW - 4 : gX + 4, hpY + hpH / 2 + 0.5);
+  replayStrokeFillText(ctx, "HP", rightMirrored ? gX + gW - 5 : gX + 5, hpY + hpH / 2 + 0.5, "rgba(255, 240, 224, 0.95)", 2.2);
 
   // 2-Column MP & SP Sub-Bars
   const subGap = 4;
@@ -45957,22 +45977,20 @@ function drawReplayCard(ctx, actor, x, y, w, h, rightMirrored, isLeader) {
     replayRoundRect(ctx, sb.sx, subY, halfW, subH, 3);
     ctx.stroke();
 
-    ctx.font = `800 ${Math.max(8, Math.round(subH * 0.72))}px sans-serif`;
-    ctx.fillStyle = "#f2f7ff";
+    ctx.font = `800 ${Math.max(8, Math.round(subH * 0.72))}px ${rFont}`;
     ctx.textAlign = "left";
-    ctx.fillText(sb.label, sb.sx + 3, subY + subH / 2 + 0.5);
+    replayStrokeFillText(ctx, sb.label, sb.sx + 3, subY + subH / 2 + 0.5, "#f2f7ff", 2);
     ctx.textAlign = "right";
-    ctx.fillText(sb.val, sb.sx + halfW - 3, subY + subH / 2 + 0.5);
+    replayStrokeFillText(ctx, sb.val, sb.sx + halfW - 3, subY + subH / 2 + 0.5, "#f2f7ff", 2);
   }
 
   // Name row
   const nameY = avY + avSize + Math.max(8, Math.round(h * 0.08));
-  ctx.font = `900 ${Math.max(11, Math.round(h * 0.14))}px sans-serif`;
+  ctx.font = `900 ${Math.max(11.5, Math.round(h * 0.14))}px ${rFont}`;
   ctx.textBaseline = "middle";
   ctx.textAlign = rightMirrored ? "right" : "left";
-  ctx.fillStyle = "#ffffff";
   const nameText = `${actor.slot + 1}P ${actor.d.short}`;
-  ctx.fillText(nameText, rightMirrored ? x + w - pad - 2 : x + pad + 2, nameY, w - pad * 2 - 48);
+  replayStrokeFillText(ctx, nameText, rightMirrored ? x + w - pad - 2 : x + pad + 2, nameY, "#ffffff", 2.4, w - pad * 2 - 48);
 
   if (isLeader && actor.alive) {
     const tagW = 36, tagH = 14;
@@ -45983,7 +46001,7 @@ function drawReplayCard(ctx, actor, x, y, w, h, rightMirrored, isLeader) {
     ctx.strokeStyle = "#ffd872";
     ctx.lineWidth = 1;
     ctx.stroke();
-    ctx.font = "900 9px sans-serif";
+    ctx.font = `900 9px ${rFont}`;
     ctx.fillStyle = "#ffe38e";
     ctx.textAlign = "center";
     ctx.fillText("LEAD", tagX + tagW / 2, nameY + 0.5);
@@ -45995,7 +46013,7 @@ function drawReplayCard(ctx, actor, x, y, w, h, rightMirrored, isLeader) {
   const stripX = x + pad + 2;
   const stripW = w - pad * 2 - 4;
   replayRoundRect(ctx, stripX, stripY, stripW, stripH, 4);
-  ctx.fillStyle = casting ? "rgba(42, 62, 90, 0.92)" : "rgba(8, 16, 28, 0.85)";
+  ctx.fillStyle = casting ? "rgba(42, 62, 90, 0.92)" : "rgba(8, 16, 28, 0.86)";
   ctx.fill();
   ctx.strokeStyle = casting ? accent : "rgba(82, 100, 119, 0.45)";
   ctx.lineWidth = 1;
@@ -46011,13 +46029,13 @@ function drawReplayCard(ctx, actor, x, y, w, h, rightMirrored, isLeader) {
           ? "MP 스킬 임박"
           : "전투 중";
   const dmgText = "딜 " + Math.round(actor.combatStats?.dealt || 0).toLocaleString();
-  ctx.font = `${casting ? "900" : "700"} ${Math.max(9.5, Math.round(stripH * 0.56))}px sans-serif`;
+  ctx.font = `${casting ? "900" : "700"} ${Math.max(9.5, Math.round(stripH * 0.56))}px ${rFont}`;
   ctx.textBaseline = "middle";
-  ctx.fillStyle = casting ? "#fff6d4" : "#c7d6e6";
+  ctx.fillStyle = casting ? "#fff6d4" : "#d0dfee";
   ctx.textAlign = rightMirrored ? "right" : "left";
   ctx.fillText(statusText, rightMirrored ? stripX + stripW - 6 : stripX + 6, stripY + stripH / 2 + 0.5, stripW - 56);
-  ctx.font = `800 ${Math.max(9, Math.round(stripH * 0.52))}px sans-serif`;
-  ctx.fillStyle = "#9bb3cb";
+  ctx.font = `800 ${Math.max(9, Math.round(stripH * 0.52))}px ${rFont}`;
+  ctx.fillStyle = "#a7bed4";
   ctx.textAlign = rightMirrored ? "left" : "right";
   ctx.fillText(dmgText, rightMirrored ? stripX + 6 : stripX + stripW - 6, stripY + stripH / 2 + 0.5);
 
@@ -46032,7 +46050,7 @@ function drawReplayCard(ctx, actor, x, y, w, h, rightMirrored, isLeader) {
     ctx.strokeStyle = "#ff5c72";
     ctx.lineWidth = 1;
     ctx.stroke();
-    ctx.font = "900 9px sans-serif";
+    ctx.font = `900 9px ${rFont}`;
     ctx.fillStyle = "#ff7c8e";
     ctx.textAlign = "center";
     ctx.fillText("OUT", kx + kw / 2, ky + kh / 2 + 0.5);
@@ -46044,37 +46062,31 @@ function drawReplayCard(ctx, actor, x, y, w, h, rightMirrored, isLeader) {
 function drawReplayCompositeFrame(now) {
   const ctx = replayState.ctx;
   if (!ctx || !renderer?.domElement) return;
+  const rFont = typeof BATTLE_CANVAS_FONT === "string" && BATTLE_CANVAS_FONT ? BATTLE_CANVAS_FONT : "sans-serif";
   const Wc = replayState.width;
   const Hc = replayState.height;
+  const uiScale = Math.min(Wc, Hc) / 720;
+  const lw = Wc / uiScale;
+  const lh = Hc / uiScale;
   const isPortrait = Hc >= Wc;
   const count = actors.length;
 
-  // 1. Cached backdrop blit
-  if (replayState.bgCanvas) ctx.drawImage(replayState.bgCanvas, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  if ("imageSmoothingQuality" in ctx) ctx.imageSmoothingQuality = "high";
+
+  // 1. Cached backdrop blit at full native FHD pixels
+  if (replayState.bgCanvas) ctx.drawImage(replayState.bgCanvas, 0, 0, Wc, Hc);
   else {
     ctx.fillStyle = "#0c1522";
     ctx.fillRect(0, 0, Wc, Hc);
   }
 
-  // 2. Top broadcast header (BCF badge + match timer)
+  // 2. Top bar + Fighter HUD + Bottom ticker rendered in native scaled FHD vector coordinates
   const topBarH = isPortrait ? 40 : 38;
-  ctx.fillStyle = "rgba(8, 14, 24, 0.62)";
-  ctx.fillRect(0, 0, Wc, topBarH);
-  ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
-  ctx.fillRect(0, topBarH - 1, Wc, 1);
-
-  ctx.font = "900 14px sans-serif";
-  ctx.textBaseline = "middle";
-  ctx.textAlign = "left";
-  ctx.fillStyle = "#d4fa72";
-  ctx.fillText("BCF REPLAY", 14, topBarH / 2 + 1);
-
-  const mm = String(Math.floor(t / 60)).padStart(2, "0");
-  const ss = String(Math.floor(t % 60)).padStart(2, "0");
-  ctx.font = "900 18px sans-serif";
-  ctx.textAlign = "right";
-  ctx.fillStyle = "#ffffff";
-  ctx.fillText(mm + ":" + ss, Wc - 14, topBarH / 2 + 1);
+  const padX = isPortrait ? 12 : 18;
+  const tickerH = isPortrait ? 42 : 38;
+  const tickerY = lh - tickerH - 10;
+  let arenaX = padX, arenaY = topBarH + 10, arenaW = lw - padX * 2, arenaH = tickerY - arenaY - 10;
 
   // Leader calculation for 3P/4P
   let leaderSlot = -1;
@@ -46092,36 +46104,50 @@ function drawReplayCompositeFrame(now) {
     }
   }
 
-  // 3. Compute Arena & HUD layout geometry
-  const padX = isPortrait ? 12 : 18;
-  const tickerH = isPortrait ? 40 : 36;
-  const tickerY = Hc - tickerH - 10;
-  let arenaX = padX, arenaY = topBarH + 10, arenaW = Wc - padX * 2, arenaH = tickerY - arenaY - 10;
+  ctx.save();
+  ctx.scale(uiScale, uiScale);
 
+  // Top broadcast header
+  ctx.fillStyle = "rgba(8, 14, 24, 0.66)";
+  ctx.fillRect(0, 0, lw, topBarH);
+  ctx.fillStyle = "rgba(255, 255, 255, 0.09)";
+  ctx.fillRect(0, topBarH - 1, lw, 1);
+
+  ctx.font = `900 14px ${rFont}`;
+  ctx.textBaseline = "middle";
+  ctx.textAlign = "left";
+  replayStrokeFillText(ctx, "BCF REPLAY", 14, topBarH / 2 + 1, "#d4fa72", 2.2);
+
+  const mm = String(Math.floor(t / 60)).padStart(2, "0");
+  const ss = String(Math.floor(t % 60)).padStart(2, "0");
+  ctx.font = `900 18px ${rFont}`;
+  ctx.textAlign = "right";
+  replayStrokeFillText(ctx, mm + ":" + ss, lw - 14, topBarH / 2 + 1, "#ffffff", 2.4);
+
+  // Fighter HUD layout
   const cardH = isPortrait ? 104 : 96;
   if (count === 2) {
     const hudY = topBarH + 10;
     const vsW = 34;
-    const cardW = (Wc - padX * 2 - vsW - 8) / 2;
+    const cardW = (lw - padX * 2 - vsW - 8) / 2;
     drawReplayCard(ctx, actors[0], padX, hudY, cardW, cardH, false, false);
     drawReplayCard(ctx, actors[1], padX + cardW + vsW + 8, hudY, cardW, cardH, true, false);
-    ctx.font = "italic 900 18px sans-serif";
+    ctx.font = `italic 900 18px ${rFont}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillStyle = "#ffe3aa";
-    ctx.fillText("VS", Wc / 2, hudY + cardH / 2);
+    replayStrokeFillText(ctx, "VS", lw / 2, hudY + cardH / 2, "#ffe3aa", 3);
     arenaY = hudY + cardH + 8;
     arenaH = tickerY - arenaY - 8;
   } else if (count >= 3 && isPortrait) {
     const topY = topBarH + 8;
     const gap = 8;
-    const cardW = (Wc - padX * 2 - gap) / 2;
+    const cardW = (lw - padX * 2 - gap) / 2;
     const botY = tickerY - cardH - 8;
     if (actors[0]) drawReplayCard(ctx, actors[0], padX, topY, cardW, cardH, false, leaderSlot === 0);
     if (actors[1]) drawReplayCard(ctx, actors[1], padX + cardW + gap, topY, cardW, cardH, true, leaderSlot === 1);
     if (count === 3 && actors[2]) {
-      const c3w = Math.min(cardW * 1.15, Wc - padX * 2);
-      drawReplayCard(ctx, actors[2], (Wc - c3w) / 2, botY, c3w, cardH, false, leaderSlot === 2);
+      const c3w = Math.min(cardW * 1.15, lw - padX * 2);
+      drawReplayCard(ctx, actors[2], (lw - c3w) / 2, botY, c3w, cardH, false, leaderSlot === 2);
     } else {
       if (actors[2]) drawReplayCard(ctx, actors[2], padX, botY, cardW, cardH, false, leaderSlot === 2);
       if (actors[3]) drawReplayCard(ctx, actors[3], padX + cardW + gap, botY, cardW, cardH, true, leaderSlot === 3);
@@ -46131,54 +46157,74 @@ function drawReplayCompositeFrame(now) {
   } else if (count === 3) {
     const hudY = topBarH + 8;
     const gap = 10;
-    const cardW = (Wc - padX * 2 - gap * 2) / 3;
+    const cardW = (lw - padX * 2 - gap * 2) / 3;
     for (let i = 0; i < 3; i++) {
       if (actors[i]) drawReplayCard(ctx, actors[i], padX + i * (cardW + gap), hudY, cardW, cardH, false, leaderSlot === i);
     }
     arenaY = hudY + cardH + 8;
     arenaH = tickerY - arenaY - 8;
   } else if (count >= 4) {
-    const sideW = Math.round(Wc * 0.24);
+    const sideW = Math.round(lw * 0.24);
     const sideCardH = Math.min(132, Math.floor((tickerY - topBarH - 30) / 2));
     const y0 = topBarH + 14;
     const y1 = y0 + sideCardH + 12;
     if (actors[0]) drawReplayCard(ctx, actors[0], padX, y0, sideW, sideCardH, false, leaderSlot === 0);
     if (actors[2]) drawReplayCard(ctx, actors[2], padX, y1, sideW, sideCardH, false, leaderSlot === 2);
-    if (actors[1]) drawReplayCard(ctx, actors[1], Wc - padX - sideW, y0, sideW, sideCardH, true, leaderSlot === 1);
-    if (actors[3]) drawReplayCard(ctx, actors[3], Wc - padX - sideW, y1, sideW, sideCardH, true, leaderSlot === 3);
+    if (actors[1]) drawReplayCard(ctx, actors[1], lw - padX - sideW, y0, sideW, sideCardH, true, leaderSlot === 1);
+    if (actors[3]) drawReplayCard(ctx, actors[3], lw - padX - sideW, y1, sideW, sideCardH, true, leaderSlot === 3);
     arenaX = padX + sideW + 10;
-    arenaW = Wc - (padX + sideW + 10) * 2;
+    arenaW = lw - (padX + sideW + 10) * 2;
     arenaY = topBarH + 8;
     arenaH = tickerY - arenaY - 8;
   }
 
-  // 4. WebGL Arena Blit (preserve exact canvas aspect ratio)
+  // Bottom centered commentary ticker
+  replayRoundRect(ctx, padX, tickerY, lw - padX * 2, tickerH, 8);
+  ctx.fillStyle = "rgba(12, 21, 34, 0.92)";
+  ctx.fill();
+  ctx.strokeStyle = "rgba(82, 100, 119, 0.72)";
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+
+  const commentary = (typeof lastLog === "string" && lastLog) ? lastLog : "BCF 자동 전투 리플레이";
+  ctx.font = `800 16px ${rFont}`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  replayStrokeFillText(ctx, commentary, lw / 2, tickerY + tickerH / 2 + 1, "#edf4fc", 2.2, lw - padX * 2 - 24);
+
+  ctx.restore();
+
+  // 3. WebGL Arena Blit at full native 1080p pixels (preserve exact aspect ratio)
+  const pxArenaX = arenaX * uiScale;
+  const pxArenaY = arenaY * uiScale;
+  const pxArenaW = arenaW * uiScale;
+  const pxArenaH = arenaH * uiScale;
   const srcCanvas = renderer.domElement;
   const sw = srcCanvas.width || 1;
   const sh = srcCanvas.height || 1;
-  let drawX = arenaX, drawY = arenaY, drawW = arenaW, drawH = arenaH;
-  if (arenaW > 0 && arenaH > 0) {
-    const fitScale = Math.min(arenaW / sw, arenaH / sh);
+  let drawX = pxArenaX, drawY = pxArenaY, drawW = pxArenaW, drawH = pxArenaH;
+  if (pxArenaW > 0 && pxArenaH > 0) {
+    const fitScale = Math.min(pxArenaW / sw, pxArenaH / sh);
     drawW = sw * fitScale;
     drawH = sh * fitScale;
-    drawX = arenaX + (arenaW - drawW) / 2;
-    drawY = arenaY + (arenaH - drawH) / 2;
+    drawX = pxArenaX + (pxArenaW - drawW) / 2;
+    drawY = pxArenaY + (pxArenaH - drawH) / 2;
     try {
       ctx.drawImage(srcCanvas, drawX, drawY, drawW, drawH);
     } catch {}
   }
 
-  // 5. Project active skill banners & floating damage numbers into Arena rect
+  // 4. Project active skill banners & floating damage numbers into native 1080p Arena rect
   if (camera && drawW > 20 && drawH > 20) {
     for (let i = 0; i < activeBanners.length; i++) {
       const b = activeBanners[i];
       const age = t - b.born;
       if (age < 0 || age >= 0.4 || !b.image?.complete || !b.image.naturalWidth) continue;
       _replayProj.set(b.x, 4.3, b.z).project(camera);
-      const bw = Math.min(260, Math.max(120, 0.34 * drawW), drawW - 16);
+      const bw = Math.min(260 * uiScale, Math.max(120 * uiScale, 0.34 * drawW), drawW - 16 * uiScale);
       const bh = bw * (b.image.naturalHeight / Math.max(1, b.image.naturalWidth));
-      const bx = drawX + Math.max(8, Math.min(drawW - bw - 8, ((_replayProj.x + 1) * drawW) / 2 - bw / 2));
-      const by = drawY + Math.max(8, Math.min(drawH - bh - 8, ((1 - _replayProj.y) * drawH) / 2 - bh));
+      const bx = drawX + Math.max(8 * uiScale, Math.min(drawW - bw - 8 * uiScale, ((_replayProj.x + 1) * drawW) / 2 - bw / 2));
+      const by = drawY + Math.max(8 * uiScale, Math.min(drawH - bh - 8 * uiScale, ((1 - _replayProj.y) * drawH) / 2 - bh));
       ctx.save();
       ctx.globalAlpha = Math.max(0, 1 - age / 0.4);
       try { ctx.drawImage(b.image, bx, by, bw, bh); } catch {}
@@ -46194,43 +46240,47 @@ function drawReplayCompositeFrame(now) {
         const p = age / ft.life;
         const ease = 1 - Math.pow(1 - p, 2);
         _replayProj.set(ft.x, 3.0, ft.z).project(camera);
-        const fx = drawX + Math.max(20, Math.min(drawW - 20, ((_replayProj.x + 1) * drawW) / 2));
-        const fy = drawY + Math.max(18, Math.min(drawH - 12, ((1 - _replayProj.y) * drawH) / 2 - ease * ft.driftY * (drawH / 420)));
+        const fx = drawX + Math.max(24 * uiScale, Math.min(drawW - 24 * uiScale, ((_replayProj.x + 1) * drawW) / 2));
+        const fy = drawY + Math.max(20 * uiScale, Math.min(drawH - 14 * uiScale, ((1 - _replayProj.y) * drawH) / 2 - ease * ft.driftY * (drawH / 420)));
         const txt = ft.el?.textContent;
         if (!txt) continue;
         ctx.save();
         ctx.globalAlpha = p < 0.65 ? 1 : Math.max(0, (1 - p) / 0.35);
-        const fSize = ft.kind === "crit" ? 20 : 15;
-        ctx.font = `900 ${fSize}px sans-serif`;
+        const fSize = Math.round((ft.kind === "crit" ? 21 : 16) * uiScale);
+        ctx.font = `900 ${fSize}px ${rFont}`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.lineWidth = 4;
-        ctx.strokeStyle = "#101622";
-        ctx.strokeText(txt, fx, fy);
-        ctx.fillStyle = ft.kind === "heal" ? "#66f2a8" : ft.kind === "crit" ? "#ffe066" : "#ff6b7c";
-        ctx.fillText(txt, fx, fy);
+        const color = ft.kind === "heal" ? "#66f2a8" : ft.kind === "crit" ? "#ffe066" : "#ff6b7c";
+        replayStrokeFillText(ctx, txt, fx, fy, color, Math.round(4.5 * uiScale));
         ctx.restore();
       }
     }
   }
+}
 
-  // 6. Bottom centered commentary ticker
-  replayRoundRect(ctx, padX, tickerY, Wc - padX * 2, tickerH, 8);
-  ctx.fillStyle = "rgba(12, 21, 34, 0.9)";
-  ctx.fill();
-  ctx.strokeStyle = "rgba(82, 100, 119, 0.65)";
-  ctx.lineWidth = 1.2;
-  ctx.stroke();
+function boostReplayPixelRatio(targetW, targetH) {
+  if (!renderer || headless || typeof renderer.setPixelRatio !== "function") return;
+  const arenaEl = $("arena");
+  const cw = arenaEl?.clientWidth || 1;
+  const ch = arenaEl?.clientHeight || 1;
+  const needed = Math.max((targetW * 0.96) / cw, (targetH * 0.72) / ch);
+  const boosted = Math.min(2.5, Math.max(window.devicePixelRatio || 1, 2, needed));
+  replayState.boostedPixelRatio = true;
+  renderer.setPixelRatio(boosted);
+  if (typeof resize === "function") resize();
+}
 
-  const commentary = (typeof lastLog === "string" && lastLog) ? lastLog : "BCF 자동 전투 리플레이";
-  ctx.font = `800 ${isPortrait ? 15 : 15}px sans-serif`;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillStyle = "#edf4fc";
-  ctx.fillText(commentary, Wc / 2, tickerY + tickerH / 2 + 1, Wc - padX * 2 - 24);
+function restoreReplayPixelRatio() {
+  if (!replayState.boostedPixelRatio) return;
+  replayState.boostedPixelRatio = false;
+  if (renderer && !headless && typeof renderer.setPixelRatio === "function") {
+    graphicsLevel(gfx.level, true);
+    if (typeof resize === "function") resize();
+  }
 }
 
 function discardReplayRecording() {
+  restoreReplayPixelRatio();
   if (replayState.recorder && replayState.recorder.state !== "inactive") {
     try {
       replayState.recorder.ondataavailable = null;
@@ -46255,18 +46305,16 @@ function discardReplayRecording() {
   replayState.blob = null;
   replayState.readyPromise = null;
   replayState.resolveReady = null;
-  replayState.slowStreak = 0;
 }
 
 function startReplayRecording() {
   discardReplayRecording();
   if (!replaySupported() || practiceActive || !matchOptions?.replay) return false;
   try {
-    const lowTier = gfx.level === 0 || mobileGraphics();
     const isPortrait = window.innerHeight >= window.innerWidth;
-    const w = isPortrait ? (lowTier ? 540 : 720) : (lowTier ? 960 : 1280);
-    const h = isPortrait ? (lowTier ? 960 : 1280) : (lowTier ? 540 : 720);
-    const fps = lowTier ? 24 : 30;
+    const w = isPortrait ? 1080 : 1920;
+    const h = isPortrait ? 1920 : 1080;
+    const fps = 30;
 
     let canvas = replayState.canvas;
     if (!canvas) canvas = replayState.canvas = document.createElement("canvas");
@@ -46274,6 +46322,8 @@ function startReplayRecording() {
     canvas.height = h;
     const ctx = canvas.getContext("2d", { alpha: false });
     if (!ctx) return false;
+    ctx.imageSmoothingEnabled = true;
+    if ("imageSmoothingQuality" in ctx) ctx.imageSmoothingQuality = "high";
 
     replayState.ctx = ctx;
     replayState.width = w;
@@ -46282,35 +46332,32 @@ function startReplayRecording() {
     replayState.interval = 1000 / fps;
     replayState.lastCaptureAt = 0;
     replayState.startedAt = performance.now();
-    replayState.slowStreak = 0;
     replayState.chunks = [];
     replayState.blob = null;
 
+    boostReplayPixelRatio(w, h);
     buildReplayBackground(w, h);
     drawReplayCompositeFrame(performance.now());
 
-    // Prefer captureStream(0) + requestFrame() to avoid duplicate encoding between throttled frames.
-    const testStream = canvas.captureStream(0);
-    const videoTrack = testStream.getVideoTracks()[0] || null;
-    const useManualFrame = Boolean(videoTrack && typeof videoTrack.requestFrame === "function");
-    const stream = useManualFrame ? testStream : canvas.captureStream(fps);
-    if (!useManualFrame && videoTrack) {
-      try { videoTrack.stop(); } catch {}
-    }
+    // Fixed-rate 30fps stream for steady YouTube-grade encoder pacing and crisp keyframes.
+    const stream = canvas.captureStream(fps);
     const audioDest = ensureReplayAudioDestination();
     if (audioDest?.stream) {
       for (const aTrack of audioDest.stream.getAudioTracks()) stream.addTrack(aTrack);
     }
 
     const mimeType = selectReplayMimeType();
-    const recOpts = { videoBitsPerSecond: lowTier ? 1_800_000 : 2_800_000 };
+    const recOpts = {
+      videoBitsPerSecond: 10_000_000,
+      audioBitsPerSecond: 192_000,
+    };
     if (mimeType) recOpts.mimeType = mimeType;
     const recorder = new MediaRecorder(stream, recOpts);
 
     replayState.mimeType = recorder.mimeType || mimeType || "video/webm";
     replayState.ext = replayState.mimeType.includes("mp4") ? "mp4" : "webm";
     replayState.stream = stream;
-    replayState.videoTrack = useManualFrame ? stream.getVideoTracks()[0] : null;
+    replayState.videoTrack = stream.getVideoTracks()[0] || null;
     replayState.recorder = recorder;
     replayState.active = true;
     replayState.paused = false;
@@ -46324,6 +46371,7 @@ function startReplayRecording() {
     };
     recorder.onerror = () => {
       replayState.active = false;
+      restoreReplayPixelRatio();
       replayState.resolveReady?.(null);
     };
     recorder.onstop = () => {
@@ -46337,13 +46385,11 @@ function startReplayRecording() {
       replayState.videoTrack = null;
       replayState.recorder = null;
       replayState.active = false;
+      restoreReplayPixelRatio();
       replayState.resolveReady?.(blob);
     };
 
     recorder.start(1000);
-    if (replayState.videoTrack) {
-      try { replayState.videoTrack.requestFrame(); } catch {}
-    }
     return true;
   } catch {
     discardReplayRecording();
@@ -46368,21 +46414,7 @@ function captureReplayFrame(now = performance.now()) {
   }
   if (now - replayState.lastCaptureAt < replayState.interval) return;
   replayState.lastCaptureAt = now;
-
-  const t0 = performance.now();
   drawReplayCompositeFrame(now);
-  if (replayState.videoTrack) {
-    try { replayState.videoTrack.requestFrame(); } catch {}
-  }
-  const cost = performance.now() - t0;
-  if (cost > 12) {
-    replayState.slowStreak++;
-    if (replayState.slowStreak >= 4 && replayState.interval < 66) {
-      replayState.interval = 1000 / 15;
-    }
-  } else {
-    replayState.slowStreak = 0;
-  }
 }
 
 function stopReplayRecording() {
@@ -46390,11 +46422,11 @@ function stopReplayRecording() {
   if (replayState.active) {
     try {
       drawReplayCompositeFrame(performance.now());
-      if (replayState.videoTrack) replayState.videoTrack.requestFrame();
     } catch {}
   }
   replayState.active = false;
   replayState.paused = false;
+  restoreReplayPixelRatio();
   try {
     if (replayState.recorder.state !== "inactive") replayState.recorder.stop();
   } catch {
