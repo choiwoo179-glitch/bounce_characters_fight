@@ -4848,6 +4848,13 @@ body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter-status {
               <label><input type="radio" name="match-items" value="power"><span>파워 아이템 모드</span></label>
             </div>
           </fieldset>
+          <fieldset>
+            <legend>리플레이 녹화</legend>
+            <div class="match-options-row">
+              <label><input type="radio" name="match-replay" value="on" checked><span>녹화 켜기</span></label>
+              <label><input type="radio" name="match-replay" value="off"><span>녹화 끄기</span></label>
+            </div>
+          </fieldset>
         </div>
         <div class="actions" id="modalActions"></div>
         <pre id="testReport" class="hidden"></pre>
@@ -14330,6 +14337,7 @@ function startBattleNow(track) {
       .catch(() => {});
     primeBattleEndSound();
   } catch {}
+  startReplayRecording();
 }
 
 function requestCast(slot, special) {
@@ -22230,7 +22238,7 @@ function updateSkillModeHint() {
     keys.join(" · ") + " (일반/스페셜)";
 }
 
-const DEFAULT_MATCH_OPTIONS = Object.freeze({ speed: 1, manual: true, items: "basic" });
+const DEFAULT_MATCH_OPTIONS = Object.freeze({ speed: 1, manual: true, items: "basic", replay: true });
 let matchOptions = DEFAULT_MATCH_OPTIONS;
 
 function matchOptionsFrom(value) {
@@ -22238,6 +22246,7 @@ function matchOptionsFrom(value) {
     speed: [1, 1.5, 2].includes(value?.speed) ? value.speed : 1,
     manual: value?.manual !== false,
     items: value?.items === "power" ? "power" : "basic",
+    replay: value?.replay !== false,
   };
 }
 
@@ -22247,6 +22256,7 @@ function showMatchOptions(start, cancel) {
       speed: Number($("matchOptions").querySelector('[name="match-speed"]:checked').value),
       manual: $("manual").checked,
       items: $("matchOptions").querySelector('[name="match-items"]:checked').value,
+      replay: $("matchOptions").querySelector('[name="match-replay"]:checked')?.value !== "off",
     })), true],
     ["취소", cancel, false],
   ]);
@@ -22255,8 +22265,10 @@ function showMatchOptions(start, cancel) {
     ["match-speed", String(matchOptions.speed)],
     ["match-skill", matchOptions.manual ? "manual" : "auto"],
     ["match-items", matchOptions.items],
+    ["match-replay", matchOptions.replay !== false ? "on" : "off"],
   ]) {
-    options.querySelector(`[name="${name}"][value="${value}"]`).checked = true;
+    const input = options.querySelector(`[name="${name}"][value="${value}"]`);
+    if (input) input.checked = true;
   }
   options.hidden = false;
   updateSkillModeHint();
@@ -23004,6 +23016,7 @@ function startNewCombination() {
 }
 
 function finish() {
+  stopReplayRecording();
   clearHigurumaField();
   ((bitesMovement = null),
     setBitesFilter(!1),
@@ -23082,6 +23095,7 @@ function finish() {
     },
     !1,
   ]);
+  if (canOfferReplaySave()) s.push(["리플레이 저장", saveReplayVideo, !1]);
   showModal(
     "BATTLE RESULT",
     n,
@@ -23099,12 +23113,14 @@ function togglePause() {
   if (onlineSession) return;
   if (running) {
     paused = !paused;
+    pauseReplayRecording(paused);
     for (const e of voiceClips) paused ? e.pause() : muted || e.play().catch(() => {});
     (($("pause").textContent = paused ? "계속하기" : "일시정지"), updateHud());
   }
 }
 
 function home(screen = "home") {
+  discardReplayRecording();
   selectionBeforePractice = null;
   $("exit").textContent = "나가기";
   practiceActive = false;
@@ -44914,7 +44930,9 @@ function publishOnlineResult(title, summary) {
     title, summary, topSkill, hud, combatStats, frame: collectOnlineScene(session)
   })
     .catch(error => console.warn("Online result:", error));
-  showModal("온라인 2P · 경기 결과", title, summary, [["모드 선택", () => closeOnlineRoom(session), true]]);
+  const onlineActions = [["모드 선택", () => closeOnlineRoom(session), true]];
+  if (canOfferReplaySave()) onlineActions.push(["리플레이 저장", saveReplayVideo, false]);
+  showModal("온라인 2P · 경기 결과", title, summary, onlineActions);
   renderResultPortraits(actors.map(actor => actor.d), hud);
   renderTopSkillDamage(topSkill);
   renderBattleStatsChart(combatStats);
@@ -45680,6 +45698,754 @@ function renderArenaGrade(now,visualNow=cinemaVisualNow(now)){
     pass.uniforms.bloom.value=bloom?(mobileGraphics()?.055:.105):0;
     renderer.setRenderTarget(old);pass.quad.material=pass.grade;renderer.render(pass.scene,pass.camera);
   }finally{renderer.setRenderTarget(old);camera.position.x-=offset;camera.updateMatrixWorld();}
+  captureReplayFrame(now);
+}
+
+// ============================================================================
+// Low-Overhead Canvas + WebAudio Replay Recorder (HTTPS / MediaRecorder)
+// ============================================================================
+const REPLAY_MAX_SECONDS = 300;
+const _replayProj = new THREE.Vector3();
+const replayState = {
+  active: false,
+  paused: false,
+  recorder: null,
+  stream: null,
+  videoTrack: null,
+  canvas: null,
+  ctx: null,
+  bgCanvas: null,
+  audioDest: null,
+  audioCtxRef: null,
+  chunks: [],
+  blob: null,
+  mimeType: "",
+  ext: "webm",
+  width: 720,
+  height: 1280,
+  fps: 30,
+  interval: 1000 / 30,
+  lastCaptureAt: 0,
+  startedAt: 0,
+  slowStreak: 0,
+  readyPromise: null,
+  resolveReady: null,
+  downloadUrl: "",
+  matchLabel: "",
+};
+
+function replaySupported() {
+  return (
+    !headless &&
+    typeof window !== "undefined" &&
+    typeof MediaRecorder === "function" &&
+    typeof HTMLCanvasElement !== "undefined" &&
+    typeof HTMLCanvasElement.prototype.captureStream === "function"
+  );
+}
+
+function selectReplayMimeType() {
+  if (typeof MediaRecorder !== "function" || typeof MediaRecorder.isTypeSupported !== "function") return "";
+  const candidates = [
+    "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
+    "video/mp4;codecs=avc1.42E01E",
+    "video/mp4",
+    "video/webm;codecs=vp9,opus",
+    "video/webm;codecs=vp8,opus",
+    "video/webm",
+  ];
+  for (const type of candidates) {
+    try {
+      if (MediaRecorder.isTypeSupported(type)) return type;
+    } catch {}
+  }
+  return "";
+}
+
+function ensureReplayAudioDestination() {
+  try {
+    const ctx = ensureGameAudio();
+    if (!ctx || typeof ctx.createMediaStreamDestination !== "function") return null;
+    if (replayState.audioCtxRef !== ctx || !replayState.audioDest) {
+      replayState.audioDest = ctx.createMediaStreamDestination();
+      replayState.audioCtxRef = ctx;
+      if (musicAudioBus) musicAudioBus.connect(replayState.audioDest);
+      if (sfxAudioBus) sfxAudioBus.connect(replayState.audioDest);
+    }
+    return replayState.audioDest;
+  } catch {
+    return null;
+  }
+}
+
+function replayRoundRect(ctx, x, y, w, h, r) {
+  const rad = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rad, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rad);
+  ctx.arcTo(x + w, y + h, x, y + h, rad);
+  ctx.arcTo(x, y + h, x, y, rad);
+  ctx.arcTo(x, y, x + w, y, rad);
+  ctx.closePath();
+}
+
+function buildReplayBackground(w, h) {
+  let bg = replayState.bgCanvas;
+  if (!bg) bg = replayState.bgCanvas = document.createElement("canvas");
+  bg.width = w;
+  bg.height = h;
+  const bctx = bg.getContext("2d");
+  if (!bctx) return;
+  const grad = bctx.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, "#152536");
+  grad.addColorStop(0.5, "#101c2a");
+  grad.addColorStop(1, "#0a121d");
+  bctx.fillStyle = grad;
+  bctx.fillRect(0, 0, w, h);
+
+  const trackImgUrl = musicAssets?.[musicKey]?.image;
+  const imgProbe = trackImgUrl ? startupAssets.get(trackImgUrl)?.probe : null;
+  if (imgProbe && imgProbe.naturalWidth > 0 && imgProbe.naturalHeight > 0) {
+    try {
+      const scale = Math.max(w / imgProbe.naturalWidth, h / imgProbe.naturalHeight);
+      const dw = imgProbe.naturalWidth * scale;
+      const dh = imgProbe.naturalHeight * scale;
+      bctx.drawImage(imgProbe, (w - dw) / 2, (h - dh) / 2, dw, dh);
+      bctx.fillStyle = "rgba(10, 18, 29, 0.56)";
+      bctx.fillRect(0, 0, w, h);
+    } catch {}
+  }
+}
+
+function resolveReplayPortrait(actor) {
+  if (!actor?.d) return null;
+  const domImg = $("fighterPortrait" + actor.slot);
+  if (domImg && domImg.complete && domImg.naturalWidth > 0) return domImg;
+  const form = typeof fighterPortraitForm === "function" ? fighterPortraitForm(actor) : null;
+  const rawUrl = form?.url || actor.d.portrait;
+  const asset = rawUrl ? startupAssets.get(rawUrl)?.probe : null;
+  return asset && asset.naturalWidth > 0 ? asset : null;
+}
+
+function drawReplayCard(ctx, actor, x, y, w, h, rightMirrored, isLeader) {
+  const accent = hex(actor.d.color);
+  const hpRatio = Math.max(0, Math.min(1, actor.hp / Math.max(1, actor.maxHp)));
+  const mpMax = opmResourceMax(actor, "mp");
+  const spMax = opmResourceMax(actor, "sp");
+  const mpRatio = Math.max(0, Math.min(1, actor.mp / Math.max(1, mpMax)));
+  const spRatio = Math.max(0, Math.min(1, actor.sp / Math.max(1, spMax)));
+  const casting = Boolean(actor.alive && actor.spectatorCastUntil > t && actor.castName);
+  const lowHp = Boolean(actor.alive && hpRatio > 0 && hpRatio <= 0.3);
+
+  ctx.save();
+  if (!actor.alive) ctx.globalAlpha = 0.55;
+
+  // Card shell matching BCF dark navy surface + accent edge
+  replayRoundRect(ctx, x, y, w, h, 8);
+  ctx.fillStyle = "rgba(12, 21, 34, 0.92)";
+  ctx.fill();
+  ctx.lineWidth = casting || isLeader || lowHp ? 2 : 1.2;
+  ctx.strokeStyle = lowHp ? "#ff5268" : casting ? accent : isLeader ? "#ffd872" : "#526477";
+  ctx.stroke();
+
+  // Side accent bar
+  ctx.fillStyle = accent;
+  if (rightMirrored) ctx.fillRect(x + w - 4, y + 2, 4, h - 4);
+  else ctx.fillRect(x, y + 2, 4, h - 4);
+
+  const pad = Math.max(6, Math.round(h * 0.08));
+  const avSize = Math.max(30, Math.min(48, Math.round(h * 0.44)));
+  const avX = rightMirrored ? x + w - pad - avSize : x + pad + 2;
+  const avY = y + pad;
+
+  // Circular portrait
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(avX + avSize / 2, avY + avSize / 2, avSize / 2, 0, Math.PI * 2);
+  ctx.closePath();
+  ctx.fillStyle = "#172434";
+  ctx.fill();
+  ctx.clip();
+  const img = resolveReplayPortrait(actor);
+  let drewPortrait = false;
+  if (img) {
+    try {
+      ctx.drawImage(img, avX, avY, avSize, avSize);
+      drewPortrait = true;
+    } catch {}
+  }
+  if (!drewPortrait) {
+    ctx.fillStyle = accent;
+    ctx.font = `900 ${Math.round(avSize * 0.42)}px sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText((actor.slot + 1) + "P", avX + avSize / 2, avY + avSize / 2);
+  }
+  ctx.restore();
+  ctx.beginPath();
+  ctx.arc(avX + avSize / 2, avY + avSize / 2, avSize / 2, 0, Math.PI * 2);
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = accent;
+  ctx.stroke();
+
+  // Gauge block beside avatar
+  const gX = rightMirrored ? x + pad + 2 : avX + avSize + 7;
+  const gW = Math.max(50, w - pad * 2 - avSize - 11);
+  const hpH = Math.max(16, Math.round(h * 0.22));
+  const subH = Math.max(10, Math.round(h * 0.13));
+  const hpY = avY + 2;
+  const subY = hpY + hpH + 4;
+
+  // HP Track & Fill
+  replayRoundRect(ctx, gX, hpY, gW, hpH, 4);
+  ctx.fillStyle = "#09111d";
+  ctx.fill();
+  const hpFillW = gW * hpRatio;
+  if (hpFillW > 0.5) {
+    const hpGrad = rightMirrored
+      ? ctx.createLinearGradient(gX + gW, hpY, gX, hpY)
+      : ctx.createLinearGradient(gX, hpY, gX + gW, hpY);
+    hpGrad.addColorStop(0, "#a9404e");
+    hpGrad.addColorStop(1, "#bba65c");
+    ctx.save();
+    replayRoundRect(ctx, gX, hpY, gW, hpH, 4);
+    ctx.clip();
+    ctx.fillStyle = hpGrad;
+    ctx.fillRect(rightMirrored ? gX + gW - hpFillW : gX, hpY, hpFillW, hpH);
+    ctx.restore();
+  }
+  ctx.strokeStyle = lowHp ? "#ff5b6c" : "rgba(101, 115, 129, 0.55)";
+  ctx.lineWidth = 1;
+  replayRoundRect(ctx, gX, hpY, gW, hpH, 4);
+  ctx.stroke();
+
+  const hpText = Math.max(0, Math.floor(actor.hp)) + "/" + actor.maxHp;
+  ctx.font = `800 ${Math.max(10, Math.round(hpH * 0.6))}px sans-serif`;
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = "#ffffff";
+  ctx.textAlign = "center";
+  ctx.fillText(hpText, gX + gW / 2, hpY + hpH / 2 + 0.5);
+  ctx.font = `900 ${Math.max(8, Math.round(hpH * 0.45))}px sans-serif`;
+  ctx.textAlign = rightMirrored ? "right" : "left";
+  ctx.fillStyle = "rgba(255, 240, 224, 0.9)";
+  ctx.fillText("HP", rightMirrored ? gX + gW - 4 : gX + 4, hpY + hpH / 2 + 0.5);
+
+  // 2-Column MP & SP Sub-Bars
+  const subGap = 4;
+  const halfW = (gW - subGap) / 2;
+  const subBars = [
+    { label: "MP", ratio: mpRatio, val: Math.floor(actor.mp) + "/" + mpMax, c0: "#365c94", c1: "#699eaf", sx: gX },
+    { label: "SP", ratio: spRatio, val: Math.floor(actor.sp) + "/" + spMax, c0: "#644586", c1: "#aa8bbc", sx: gX + halfW + subGap },
+  ];
+  for (const sb of subBars) {
+    replayRoundRect(ctx, sb.sx, subY, halfW, subH, 3);
+    ctx.fillStyle = "#09111d";
+    ctx.fill();
+    if (sb.ratio > 0.005) {
+      const sg = ctx.createLinearGradient(sb.sx, subY, sb.sx + halfW, subY);
+      sg.addColorStop(0, sb.c0);
+      sg.addColorStop(1, sb.c1);
+      ctx.save();
+      replayRoundRect(ctx, sb.sx, subY, halfW, subH, 3);
+      ctx.clip();
+      ctx.fillStyle = sg;
+      ctx.fillRect(sb.sx, subY, halfW * sb.ratio, subH);
+      ctx.restore();
+    }
+    ctx.strokeStyle = sb.ratio >= 0.85 && actor.alive ? (sb.label === "MP" ? "#8ce4ff" : "#e4b4ff") : "rgba(101, 115, 129, 0.5)";
+    ctx.lineWidth = sb.ratio >= 0.85 && actor.alive ? 1.4 : 0.8;
+    replayRoundRect(ctx, sb.sx, subY, halfW, subH, 3);
+    ctx.stroke();
+
+    ctx.font = `800 ${Math.max(8, Math.round(subH * 0.72))}px sans-serif`;
+    ctx.fillStyle = "#f2f7ff";
+    ctx.textAlign = "left";
+    ctx.fillText(sb.label, sb.sx + 3, subY + subH / 2 + 0.5);
+    ctx.textAlign = "right";
+    ctx.fillText(sb.val, sb.sx + halfW - 3, subY + subH / 2 + 0.5);
+  }
+
+  // Name row
+  const nameY = avY + avSize + Math.max(8, Math.round(h * 0.08));
+  ctx.font = `900 ${Math.max(11, Math.round(h * 0.14))}px sans-serif`;
+  ctx.textBaseline = "middle";
+  ctx.textAlign = rightMirrored ? "right" : "left";
+  ctx.fillStyle = "#ffffff";
+  const nameText = `${actor.slot + 1}P ${actor.d.short}`;
+  ctx.fillText(nameText, rightMirrored ? x + w - pad - 2 : x + pad + 2, nameY, w - pad * 2 - 48);
+
+  if (isLeader && actor.alive) {
+    const tagW = 36, tagH = 14;
+    const tagX = rightMirrored ? x + pad + 2 : x + w - pad - tagW - 2;
+    replayRoundRect(ctx, tagX, nameY - tagH / 2, tagW, tagH, 3);
+    ctx.fillStyle = "rgba(255, 212, 92, 0.24)";
+    ctx.fill();
+    ctx.strokeStyle = "#ffd872";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.font = "900 9px sans-serif";
+    ctx.fillStyle = "#ffe38e";
+    ctx.textAlign = "center";
+    ctx.fillText("LEAD", tagX + tagW / 2, nameY + 0.5);
+  }
+
+  // Bottom live strip (active cast / status + cumulative damage)
+  const stripH = Math.max(18, Math.round(h * 0.2));
+  const stripY = y + h - pad - stripH + 2;
+  const stripX = x + pad + 2;
+  const stripW = w - pad * 2 - 4;
+  replayRoundRect(ctx, stripX, stripY, stripW, stripH, 4);
+  ctx.fillStyle = casting ? "rgba(42, 62, 90, 0.92)" : "rgba(8, 16, 28, 0.85)";
+  ctx.fill();
+  ctx.strokeStyle = casting ? accent : "rgba(82, 100, 119, 0.45)";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  const statusText = !actor.alive
+    ? "탈락 (OUT)"
+    : casting
+      ? actor.castName
+      : spRatio >= 0.85
+        ? "SP 스킬 임박"
+        : mpRatio >= 0.85
+          ? "MP 스킬 임박"
+          : "전투 중";
+  const dmgText = "딜 " + Math.round(actor.combatStats?.dealt || 0).toLocaleString();
+  ctx.font = `${casting ? "900" : "700"} ${Math.max(9.5, Math.round(stripH * 0.56))}px sans-serif`;
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = casting ? "#fff6d4" : "#c7d6e6";
+  ctx.textAlign = rightMirrored ? "right" : "left";
+  ctx.fillText(statusText, rightMirrored ? stripX + stripW - 6 : stripX + 6, stripY + stripH / 2 + 0.5, stripW - 56);
+  ctx.font = `800 ${Math.max(9, Math.round(stripH * 0.52))}px sans-serif`;
+  ctx.fillStyle = "#9bb3cb";
+  ctx.textAlign = rightMirrored ? "left" : "right";
+  ctx.fillText(dmgText, rightMirrored ? stripX + 6 : stripX + stripW - 6, stripY + stripH / 2 + 0.5);
+
+  // KO Stamp
+  if (!actor.alive) {
+    const kw = 34, kh = 15;
+    const kx = rightMirrored ? x + 8 : x + w - kw - 8;
+    const ky = y + 6;
+    replayRoundRect(ctx, kx, ky, kw, kh, 4);
+    ctx.fillStyle = "rgba(20, 8, 13, 0.94)";
+    ctx.fill();
+    ctx.strokeStyle = "#ff5c72";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.font = "900 9px sans-serif";
+    ctx.fillStyle = "#ff7c8e";
+    ctx.textAlign = "center";
+    ctx.fillText("OUT", kx + kw / 2, ky + kh / 2 + 0.5);
+  }
+
+  ctx.restore();
+}
+
+function drawReplayCompositeFrame(now) {
+  const ctx = replayState.ctx;
+  if (!ctx || !renderer?.domElement) return;
+  const Wc = replayState.width;
+  const Hc = replayState.height;
+  const isPortrait = Hc >= Wc;
+  const count = actors.length;
+
+  // 1. Cached backdrop blit
+  if (replayState.bgCanvas) ctx.drawImage(replayState.bgCanvas, 0, 0);
+  else {
+    ctx.fillStyle = "#0c1522";
+    ctx.fillRect(0, 0, Wc, Hc);
+  }
+
+  // 2. Top broadcast header (BCF badge + match timer)
+  const topBarH = isPortrait ? 40 : 38;
+  ctx.fillStyle = "rgba(8, 14, 24, 0.62)";
+  ctx.fillRect(0, 0, Wc, topBarH);
+  ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
+  ctx.fillRect(0, topBarH - 1, Wc, 1);
+
+  ctx.font = "900 14px sans-serif";
+  ctx.textBaseline = "middle";
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#d4fa72";
+  ctx.fillText("BCF REPLAY", 14, topBarH / 2 + 1);
+
+  const mm = String(Math.floor(t / 60)).padStart(2, "0");
+  const ss = String(Math.floor(t % 60)).padStart(2, "0");
+  ctx.font = "900 18px sans-serif";
+  ctx.textAlign = "right";
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(mm + ":" + ss, Wc - 14, topBarH / 2 + 1);
+
+  // Leader calculation for 3P/4P
+  let leaderSlot = -1;
+  if (count >= 3) {
+    let bestHp = -1, bestDealt = -1;
+    for (const a of actors) {
+      if (!a?.alive) continue;
+      const pct = a.hp / Math.max(1, a.maxHp);
+      const dealt = a.combatStats?.dealt || 0;
+      if (pct > bestHp + 1e-6 || (Math.abs(pct - bestHp) <= 1e-6 && dealt > bestDealt)) {
+        bestHp = pct;
+        bestDealt = dealt;
+        leaderSlot = a.slot;
+      }
+    }
+  }
+
+  // 3. Compute Arena & HUD layout geometry
+  const padX = isPortrait ? 12 : 18;
+  const tickerH = isPortrait ? 40 : 36;
+  const tickerY = Hc - tickerH - 10;
+  let arenaX = padX, arenaY = topBarH + 10, arenaW = Wc - padX * 2, arenaH = tickerY - arenaY - 10;
+
+  const cardH = isPortrait ? 104 : 96;
+  if (count === 2) {
+    const hudY = topBarH + 10;
+    const vsW = 34;
+    const cardW = (Wc - padX * 2 - vsW - 8) / 2;
+    drawReplayCard(ctx, actors[0], padX, hudY, cardW, cardH, false, false);
+    drawReplayCard(ctx, actors[1], padX + cardW + vsW + 8, hudY, cardW, cardH, true, false);
+    ctx.font = "italic 900 18px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#ffe3aa";
+    ctx.fillText("VS", Wc / 2, hudY + cardH / 2);
+    arenaY = hudY + cardH + 8;
+    arenaH = tickerY - arenaY - 8;
+  } else if (count >= 3 && isPortrait) {
+    const topY = topBarH + 8;
+    const gap = 8;
+    const cardW = (Wc - padX * 2 - gap) / 2;
+    const botY = tickerY - cardH - 8;
+    if (actors[0]) drawReplayCard(ctx, actors[0], padX, topY, cardW, cardH, false, leaderSlot === 0);
+    if (actors[1]) drawReplayCard(ctx, actors[1], padX + cardW + gap, topY, cardW, cardH, true, leaderSlot === 1);
+    if (count === 3 && actors[2]) {
+      const c3w = Math.min(cardW * 1.15, Wc - padX * 2);
+      drawReplayCard(ctx, actors[2], (Wc - c3w) / 2, botY, c3w, cardH, false, leaderSlot === 2);
+    } else {
+      if (actors[2]) drawReplayCard(ctx, actors[2], padX, botY, cardW, cardH, false, leaderSlot === 2);
+      if (actors[3]) drawReplayCard(ctx, actors[3], padX + cardW + gap, botY, cardW, cardH, true, leaderSlot === 3);
+    }
+    arenaY = topY + cardH + 8;
+    arenaH = botY - arenaY - 8;
+  } else if (count === 3) {
+    const hudY = topBarH + 8;
+    const gap = 10;
+    const cardW = (Wc - padX * 2 - gap * 2) / 3;
+    for (let i = 0; i < 3; i++) {
+      if (actors[i]) drawReplayCard(ctx, actors[i], padX + i * (cardW + gap), hudY, cardW, cardH, false, leaderSlot === i);
+    }
+    arenaY = hudY + cardH + 8;
+    arenaH = tickerY - arenaY - 8;
+  } else if (count >= 4) {
+    const sideW = Math.round(Wc * 0.24);
+    const sideCardH = Math.min(132, Math.floor((tickerY - topBarH - 30) / 2));
+    const y0 = topBarH + 14;
+    const y1 = y0 + sideCardH + 12;
+    if (actors[0]) drawReplayCard(ctx, actors[0], padX, y0, sideW, sideCardH, false, leaderSlot === 0);
+    if (actors[2]) drawReplayCard(ctx, actors[2], padX, y1, sideW, sideCardH, false, leaderSlot === 2);
+    if (actors[1]) drawReplayCard(ctx, actors[1], Wc - padX - sideW, y0, sideW, sideCardH, true, leaderSlot === 1);
+    if (actors[3]) drawReplayCard(ctx, actors[3], Wc - padX - sideW, y1, sideW, sideCardH, true, leaderSlot === 3);
+    arenaX = padX + sideW + 10;
+    arenaW = Wc - (padX + sideW + 10) * 2;
+    arenaY = topBarH + 8;
+    arenaH = tickerY - arenaY - 8;
+  }
+
+  // 4. WebGL Arena Blit (preserve exact canvas aspect ratio)
+  const srcCanvas = renderer.domElement;
+  const sw = srcCanvas.width || 1;
+  const sh = srcCanvas.height || 1;
+  let drawX = arenaX, drawY = arenaY, drawW = arenaW, drawH = arenaH;
+  if (arenaW > 0 && arenaH > 0) {
+    const fitScale = Math.min(arenaW / sw, arenaH / sh);
+    drawW = sw * fitScale;
+    drawH = sh * fitScale;
+    drawX = arenaX + (arenaW - drawW) / 2;
+    drawY = arenaY + (arenaH - drawH) / 2;
+    try {
+      ctx.drawImage(srcCanvas, drawX, drawY, drawW, drawH);
+    } catch {}
+  }
+
+  // 5. Project active skill banners & floating damage numbers into Arena rect
+  if (camera && drawW > 20 && drawH > 20) {
+    for (let i = 0; i < activeBanners.length; i++) {
+      const b = activeBanners[i];
+      const age = t - b.born;
+      if (age < 0 || age >= 0.4 || !b.image?.complete || !b.image.naturalWidth) continue;
+      _replayProj.set(b.x, 4.3, b.z).project(camera);
+      const bw = Math.min(260, Math.max(120, 0.34 * drawW), drawW - 16);
+      const bh = bw * (b.image.naturalHeight / Math.max(1, b.image.naturalWidth));
+      const bx = drawX + Math.max(8, Math.min(drawW - bw - 8, ((_replayProj.x + 1) * drawW) / 2 - bw / 2));
+      const by = drawY + Math.max(8, Math.min(drawH - bh - 8, ((1 - _replayProj.y) * drawH) / 2 - bh));
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, 1 - age / 0.4);
+      try { ctx.drawImage(b.image, bx, by, bw, bh); } catch {}
+      ctx.restore();
+    }
+
+    if (damageTextEnabled && activeFloatingTexts.length) {
+      const visualNow = cinemaVisualNow(now);
+      for (let i = 0; i < activeFloatingTexts.length; i++) {
+        const ft = activeFloatingTexts[i];
+        const age = visualNow - ft.born;
+        if (age < 0 || age >= ft.life) continue;
+        const p = age / ft.life;
+        const ease = 1 - Math.pow(1 - p, 2);
+        _replayProj.set(ft.x, 3.0, ft.z).project(camera);
+        const fx = drawX + Math.max(20, Math.min(drawW - 20, ((_replayProj.x + 1) * drawW) / 2));
+        const fy = drawY + Math.max(18, Math.min(drawH - 12, ((1 - _replayProj.y) * drawH) / 2 - ease * ft.driftY * (drawH / 420)));
+        const txt = ft.el?.textContent;
+        if (!txt) continue;
+        ctx.save();
+        ctx.globalAlpha = p < 0.65 ? 1 : Math.max(0, (1 - p) / 0.35);
+        const fSize = ft.kind === "crit" ? 20 : 15;
+        ctx.font = `900 ${fSize}px sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = "#101622";
+        ctx.strokeText(txt, fx, fy);
+        ctx.fillStyle = ft.kind === "heal" ? "#66f2a8" : ft.kind === "crit" ? "#ffe066" : "#ff6b7c";
+        ctx.fillText(txt, fx, fy);
+        ctx.restore();
+      }
+    }
+  }
+
+  // 6. Bottom centered commentary ticker
+  replayRoundRect(ctx, padX, tickerY, Wc - padX * 2, tickerH, 8);
+  ctx.fillStyle = "rgba(12, 21, 34, 0.9)";
+  ctx.fill();
+  ctx.strokeStyle = "rgba(82, 100, 119, 0.65)";
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+
+  const commentary = (typeof lastLog === "string" && lastLog) ? lastLog : "BCF 자동 전투 리플레이";
+  ctx.font = `800 ${isPortrait ? 15 : 15}px sans-serif`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = "#edf4fc";
+  ctx.fillText(commentary, Wc / 2, tickerY + tickerH / 2 + 1, Wc - padX * 2 - 24);
+}
+
+function discardReplayRecording() {
+  if (replayState.recorder && replayState.recorder.state !== "inactive") {
+    try {
+      replayState.recorder.ondataavailable = null;
+      replayState.recorder.onstop = null;
+      replayState.recorder.onerror = null;
+      replayState.recorder.stop();
+    } catch {}
+  }
+  if (replayState.stream) {
+    try { replayState.stream.getVideoTracks().forEach(tr => tr.stop()); } catch {}
+  }
+  if (replayState.downloadUrl) {
+    try { URL.revokeObjectURL(replayState.downloadUrl); } catch {}
+    replayState.downloadUrl = "";
+  }
+  replayState.active = false;
+  replayState.paused = false;
+  replayState.recorder = null;
+  replayState.stream = null;
+  replayState.videoTrack = null;
+  replayState.chunks = [];
+  replayState.blob = null;
+  replayState.readyPromise = null;
+  replayState.resolveReady = null;
+  replayState.slowStreak = 0;
+}
+
+function startReplayRecording() {
+  discardReplayRecording();
+  if (!replaySupported() || practiceActive || !matchOptions?.replay) return false;
+  try {
+    const lowTier = gfx.level === 0 || mobileGraphics();
+    const isPortrait = window.innerHeight >= window.innerWidth;
+    const w = isPortrait ? (lowTier ? 540 : 720) : (lowTier ? 960 : 1280);
+    const h = isPortrait ? (lowTier ? 960 : 1280) : (lowTier ? 540 : 720);
+    const fps = lowTier ? 24 : 30;
+
+    let canvas = replayState.canvas;
+    if (!canvas) canvas = replayState.canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d", { alpha: false });
+    if (!ctx) return false;
+
+    replayState.ctx = ctx;
+    replayState.width = w;
+    replayState.height = h;
+    replayState.fps = fps;
+    replayState.interval = 1000 / fps;
+    replayState.lastCaptureAt = 0;
+    replayState.startedAt = performance.now();
+    replayState.slowStreak = 0;
+    replayState.chunks = [];
+    replayState.blob = null;
+
+    buildReplayBackground(w, h);
+    drawReplayCompositeFrame(performance.now());
+
+    // Prefer captureStream(0) + requestFrame() to avoid duplicate encoding between throttled frames.
+    const testStream = canvas.captureStream(0);
+    const videoTrack = testStream.getVideoTracks()[0] || null;
+    const useManualFrame = Boolean(videoTrack && typeof videoTrack.requestFrame === "function");
+    const stream = useManualFrame ? testStream : canvas.captureStream(fps);
+    if (!useManualFrame && videoTrack) {
+      try { videoTrack.stop(); } catch {}
+    }
+    const audioDest = ensureReplayAudioDestination();
+    if (audioDest?.stream) {
+      for (const aTrack of audioDest.stream.getAudioTracks()) stream.addTrack(aTrack);
+    }
+
+    const mimeType = selectReplayMimeType();
+    const recOpts = { videoBitsPerSecond: lowTier ? 1_800_000 : 2_800_000 };
+    if (mimeType) recOpts.mimeType = mimeType;
+    const recorder = new MediaRecorder(stream, recOpts);
+
+    replayState.mimeType = recorder.mimeType || mimeType || "video/webm";
+    replayState.ext = replayState.mimeType.includes("mp4") ? "mp4" : "webm";
+    replayState.stream = stream;
+    replayState.videoTrack = useManualFrame ? stream.getVideoTracks()[0] : null;
+    replayState.recorder = recorder;
+    replayState.active = true;
+    replayState.paused = false;
+
+    replayState.readyPromise = new Promise(resolve => {
+      replayState.resolveReady = resolve;
+    });
+
+    recorder.ondataavailable = ev => {
+      if (ev?.data && ev.data.size > 0) replayState.chunks.push(ev.data);
+    };
+    recorder.onerror = () => {
+      replayState.active = false;
+      replayState.resolveReady?.(null);
+    };
+    recorder.onstop = () => {
+      const blob = replayState.chunks.length
+        ? new Blob(replayState.chunks, { type: replayState.mimeType })
+        : null;
+      replayState.blob = blob;
+      replayState.chunks = [];
+      try { replayState.stream?.getVideoTracks().forEach(tr => tr.stop()); } catch {}
+      replayState.stream = null;
+      replayState.videoTrack = null;
+      replayState.recorder = null;
+      replayState.active = false;
+      replayState.resolveReady?.(blob);
+    };
+
+    recorder.start(1000);
+    if (replayState.videoTrack) {
+      try { replayState.videoTrack.requestFrame(); } catch {}
+    }
+    return true;
+  } catch {
+    discardReplayRecording();
+    return false;
+  }
+}
+
+function pauseReplayRecording(isPaused) {
+  if (!replayState.active || !replayState.recorder) return;
+  replayState.paused = !!isPaused;
+  try {
+    if (isPaused && replayState.recorder.state === "recording") replayState.recorder.pause();
+    else if (!isPaused && replayState.recorder.state === "paused") replayState.recorder.resume();
+  } catch {}
+}
+
+function captureReplayFrame(now = performance.now()) {
+  if (!replayState.active || replayState.paused || !replayState.recorder || replayState.recorder.state !== "recording") return;
+  if (now - replayState.startedAt >= REPLAY_MAX_SECONDS * 1000) {
+    stopReplayRecording();
+    return;
+  }
+  if (now - replayState.lastCaptureAt < replayState.interval) return;
+  replayState.lastCaptureAt = now;
+
+  const t0 = performance.now();
+  drawReplayCompositeFrame(now);
+  if (replayState.videoTrack) {
+    try { replayState.videoTrack.requestFrame(); } catch {}
+  }
+  const cost = performance.now() - t0;
+  if (cost > 12) {
+    replayState.slowStreak++;
+    if (replayState.slowStreak >= 4 && replayState.interval < 66) {
+      replayState.interval = 1000 / 15;
+    }
+  } else {
+    replayState.slowStreak = 0;
+  }
+}
+
+function stopReplayRecording() {
+  if (!replayState.recorder) return replayState.readyPromise || Promise.resolve(replayState.blob);
+  if (replayState.active) {
+    try {
+      drawReplayCompositeFrame(performance.now());
+      if (replayState.videoTrack) replayState.videoTrack.requestFrame();
+    } catch {}
+  }
+  replayState.active = false;
+  replayState.paused = false;
+  try {
+    if (replayState.recorder.state !== "inactive") replayState.recorder.stop();
+  } catch {
+    replayState.resolveReady?.(replayState.blob || null);
+  }
+  return replayState.readyPromise || Promise.resolve(replayState.blob);
+}
+
+function canOfferReplaySave() {
+  return Boolean(replayState.active || replayState.blob || replayState.readyPromise);
+}
+
+async function saveReplayVideo(event) {
+  const btn = event?.currentTarget || null;
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = "리플레이 생성 중...";
+  }
+  try {
+    const blob = replayState.blob || (await stopReplayRecording());
+    if (!blob || !blob.size) {
+      if (btn) btn.textContent = "저장할 영상 없음";
+      return false;
+    }
+    if (replayState.downloadUrl) {
+      try { URL.revokeObjectURL(replayState.downloadUrl); } catch {}
+    }
+    const url = URL.createObjectURL(blob);
+    replayState.downloadUrl = url;
+    const d = new Date();
+    const pad2 = n => String(n).padStart(2, "0");
+    const stamp = `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}_${pad2(d.getHours())}${pad2(d.getMinutes())}${pad2(d.getSeconds())}`;
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `BCF_replay_${stamp}.${replayState.ext}`;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    if (btn) btn.textContent = "리플레이 저장 완료";
+    return true;
+  } catch {
+    if (btn) btn.textContent = "리플레이 저장 실패";
+    return false;
+  } finally {
+    if (btn) {
+      setTimeout(() => {
+        btn.disabled = false;
+        btn.textContent = "리플레이 저장";
+      }, 1400);
+    }
+  }
 }
 function particleBurst(x,y,z,color,count=9,radius=1){
   if(headless||!world)return;
