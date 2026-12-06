@@ -21937,7 +21937,7 @@ function playVoiceAsset(e, owner = null) {
   if (owner?.d.id === "yuta" && e !== "COPY_TECHNIQUE" && e !== "RIKA_MANIFESTATION") return null;
   if (e && Object.hasOwn(skillVoices, e)) recordOnlineVoice(e);
   if (headless || muted || !e || !skillVoices[e]) return null;
-  const src = startupAssetUrl(skillVoices[e]);
+  const src = startupAssetUrl(skillVoices[e]) || skillVoices[e];
   if (!src) return null;
   const a = new GameAudioClip("sfx", src);
   a.mixGain = skillVoiceGain.get(e) ?? 1;
@@ -22005,6 +22005,7 @@ function preloadFighterBanners(character) {
   if (!character || headless) return;
   for (const skill of practiceSkills(character)) preloadSkillBanner(skill.type);
   if (character.id === "aki_gun_fiend") preloadSkillBanner("AKI_HEADSHOT");
+  if (character.id === "dio") preloadSkillBanner("DIO_ROAD_ROLLER");
   if (character.id === "higuruma") {
     preloadSkillBanner("HIGURUMA_CONFISCATION");
     preloadSkillBanner("HIGURUMA_DEATH_PENALTY");
@@ -22035,7 +22036,7 @@ function showBanner(e, a) {
   ((o.className = "skill-banner"),
     (o.alt = e.castName),
     $("arena").append(o),
-    activeBanners.push({ x: e.x, z: e.z, image: o, born: t, key: a, slot: e.slot }));
+    activeBanners.push({ x: e.x, z: e.z, image: o, born: t, stopBorn: timeStop ? timeStop.elapsed : null, key: a, slot: e.slot }));
 }
 
 function updateBanners() {
@@ -22044,7 +22045,7 @@ function updateBanners() {
     o = e.clientHeight;
   for (let e = activeBanners.length - 1; e >= 0; e--) {
     const n = activeBanners[e],
-      s = t - n.born;
+      s = n.stopBorn != null ? (timeStop ? timeStop.elapsed - n.stopBorn : 0.4) : t - n.born;
     if (s >= 0.4) {
       (n.image.remove(), activeBanners.splice(e, 1));
       continue;
@@ -38630,6 +38631,9 @@ function advanceDioTimeStop(dt) {
   if (!state.announced && state.elapsed >= 1.5-1e-8) {
     state.announced = true;
     const key = state.roller ? "DIO_ROAD_ROLLER" : "MUDA_RUSH";
+    state.a.castName = state.roller ? "로드롤러다!!" : "더 월드 · 무다무다 러쉬";
+    state.a.spectatorCastUntil = t + 1.6;
+    note("P" + (state.a.slot + 1) + " " + state.a.d.short + " · " + state.a.castName);
     showBanner(state.a,key); playVoiceAsset(key,state.a);
     if (state.roller) dioRoadRoller(state.a);
   }
@@ -43701,6 +43705,7 @@ function randomBattleTrack() {
 const MATCH_VOICE_VARIANTS = {
   aki: ["AKI_COUNT_0", "AKI_COUNT_1", "AKI_COUNT_2", "AKI_COUNT_3"],
   dark_deku: ["DARK_DEKU_SMASH"],
+  dio: ["DIO_ROAD_ROLLER"],
   guy: ["EIGHT_GATES"],
   hakari: ["HAKARI_JACKPOT", "SLOT_MACHINE"],
   higuruma: ["HIGURUMA_CONFISCATION", "HIGURUMA_DEATH_PENALTY"],
