@@ -5136,6 +5136,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   "GETSUGA": "./assets/sfx/GETSUGA.mp3",
   "ICHIGO_SHUNPO": "./assets/sfx/ICHIGO_SHUNPO.mp3",
   "TENSA_ZANGETSU": "./assets/sfx/TENSA_ZANGETSU.mp3",
+  "ICHIGO_HOLLOW": "./assets/sfx/ichigo_horo.mp3",
+  "HOLLOW_GETSUGA": "./assets/sfx/ichigo_horo_ketsuga.mp3",
+  "HOLLOW_SHUNPO": {
+    "$assetRef": "ICHIGO_SHUNPO"
+  },
   "TENSO_JURIN": "./assets/sfx/TENSO_JURIN.mp3",
   "RYOJIN_HYOHEKI": "./assets/sfx/RYOJIN_HYOHEKI.mp3",
   "RYUSENKA": "./assets/sfx/RYUSENKA.mp3",
@@ -5412,6 +5417,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   "BLACK_GETSUGA": "./assets/skill-banners/BLACK_GETSUGA.webp",
   "ICHIGO_SHUNPO": "./assets/skill-banners/ICHIGO_SHUNPO.webp",
   "TENSA_ZANGETSU": "./assets/skill-banners/TENSA_ZANGETSU.webp",
+  "ICHIGO_HOLLOW": "./assets/skill-banners/ichigo_horo.webp",
+  "HOLLOW_GETSUGA": "./assets/skill-banners/ichigo_horo_ketsuga.webp",
+  "HOLLOW_SHUNPO": "./assets/skill-banners/ICHIGO_SHUNPO.webp",
   "SENBONZAKURA": "./assets/skill-banners/SENBONZAKURA.webp",
   "BYAKUYA_SHUNPO": "./assets/skill-banners/BYAKUYA_SHUNPO.webp",
   "SENBONZAKURA_KAGEYOSHI": "./assets/skill-banners/SENBONZAKURA_KAGEYOSHI.webp",
@@ -6470,6 +6478,7 @@ function clearBattleObjects() {
     actor.bleachLockUntil = 0;
     actor.bleachAnchor = null;
     actor.bankaiUntil = 0;
+    actor.hollowUntil = 0;
   }
   clearKuzan();
   clearKira();
@@ -10194,6 +10203,7 @@ function collisionDamage(e, a = null) {
         nikaGigantActive(e) ? "NIKA_GIGANT" :
         e.higurumaSwordUntil > t ? "HIGURUMA_DEATH_PENALTY" :
         e.higurumaGavelUntil > t ? "HIGURUMA_GAVEL_GIANT" :
+        ichigoHollowActive(e) ? "ICHIGO_HOLLOW" :
         e.bankaiUntil > t ? "TENSA_ZANGETSU" :
         e.renjiShikai?.until > t ? "RENJI_ZABIMARU" :
         e.powerHammerUntil > t ? "POWER_WEAPON" :
@@ -10365,7 +10375,7 @@ function speedOf(e) {
     (e.pveHardcore ? 2.5 : 0) +
     banFestSpeedDelta(e);
   const movementSpeed=Math.max(0, (e.dash ? e.dash.speed : a) + iceSpeedOffset(e)) *
-    (e.slow > t ? 0.8 : 1) * (e.bankaiUntil>t?1.25:1) *
+    (e.slow > t ? 0.8 : 1) * (e.bankaiUntil>t||ichigoHollowActive(e)?1.25:1) *
     (kenpachiBankaiActive(e) ? 1.2 : 1) * (opmPhasing(e)?1.5:1) * (bleachSnowSlow(e)?.75:1);
   return itemAdjustedSpeed(e,movementSpeed);
 }
@@ -10373,6 +10383,7 @@ function speedOf(e) {
 function reduction(e) {
   if (e.higurumaSwordUntil > t + 1e-8) return .3;
   const a = Math.max(braveActive(e)?.2:0,metalStacks(e)*OPM_BALANCE.spirit.reduction,e.d.id === "tatsumaki" ? .2 : 0,
+      ichigoHollowActive(e) ? .2 : 0,
       e.shadowState?.armorUntil > t && e.shadowState.charges > 0 ? 0.5 : 0,
       deadCalmActive(e) ? 0.75 : 0,
       e.nika ? 0.1 : 0,
@@ -11303,7 +11314,7 @@ function castSkill(e, a) {
     e[i] < r ||
     ((e[i] = 0),
     !a && e.d.id==='child_emperor' && spGain(e,25),
-    s.endsWith('_CHOICE') && BLEACH_IDS.includes(e.d.id) && (s = e.d.id==='ichigo'&&e.bankaiUntil>t ? 'BLACK_GETSUGA' : ({ichigo:['GETSUGA','ICHIGO_SHUNPO'],byakuya:['SENBONZAKURA','BYAKUYA_SHUNPO'],aizen:['KYOKA_SUIGETSU','SOKATSUI'],toshiro:['RYOJIN_HYOHEKI','TENSO_JURIN']})[e.d.id][Math.random()<.5?0:1]),
+    s.endsWith('_CHOICE') && BLEACH_IDS.includes(e.d.id) && (s = e.d.id==='ichigo'&&ichigoHollowActive(e) ? (Math.random()<.6?'HOLLOW_GETSUGA':'HOLLOW_SHUNPO') : e.d.id==='ichigo'&&e.bankaiUntil>t ? 'BLACK_GETSUGA' : ({ichigo:['GETSUGA','ICHIGO_SHUNPO'],byakuya:['SENBONZAKURA','BYAKUYA_SHUNPO'],aizen:['KYOKA_SUIGETSU','SOKATSUI'],toshiro:['RYOJIN_HYOHEKI','TENSO_JURIN']})[e.d.id][Math.random()<.5?0:1]),
     "KENPACHI_CHOICE" === s && (s = chooseKenpachiSkill()),
     s === "KAFKA_CHOICE" && (s = kafkaRegularSkill(e)),
     e.d?.isPveBoss && !a && (s = pveChooseSkill(e, o, pveState)),
@@ -11330,6 +11341,9 @@ function castSkill(e, a) {
     "kira" === e.d.id &&
       a &&
       (s = 2 * e.hp <= e.maxHp && !e.bitesUsed ? "BITES_THE_DUST" : "SHEER_HEART_ATTACK"),
+    "ichigo" === e.d.id &&
+      a &&
+      (s = 2 * e.hp <= e.maxHp ? "ICHIGO_HOLLOW" : "TENSA_ZANGETSU"),
     "DIVINE_DOG" === s && (s = randomMegumiSummon()),
     !n && "GUM_GUM_GATLING" === s && (s = Math.random() < 0.5 ? "GUM_GUM_GATLING" : "GUM_GUM_BAZOOKA"),
     !n && "STONE_FLAIL" === s && (s = Math.random() < 0.5 ? "STONE_FLAIL" : "STONE_DUAL_CHAIN"),
@@ -19586,7 +19600,7 @@ function akiFoxModel(trail = false) {
 function reuseEffectGeometry(key, build) {
   if (reusableEffectGeometries.has(key)) return reusableEffectGeometries.get(key);
   const geometry = build();
-  if (reusableEffectGeometries.size < 96) {
+  if (reusableEffectGeometries.size < 160) {
     geometry.userData.akiCached = true;
     reusableEffectGeometries.set(key, geometry);
   }
@@ -22027,6 +22041,11 @@ function preloadFighterBanners(character) {
   for (const skill of practiceSkills(character)) preloadSkillBanner(skill.type);
   if (character.id === "aki_gun_fiend") preloadSkillBanner("AKI_HEADSHOT");
   if (character.id === "dio") preloadSkillBanner("DIO_ROAD_ROLLER");
+  if (character.id === "ichigo") {
+    preloadSkillBanner("ICHIGO_HOLLOW");
+    preloadSkillBanner("HOLLOW_GETSUGA");
+    preloadSkillBanner("HOLLOW_SHUNPO");
+  }
   if (character.id === "higuruma") {
     preloadSkillBanner("HIGURUMA_CONFISCATION");
     preloadSkillBanner("HIGURUMA_DEATH_PENALTY");
@@ -22631,6 +22650,7 @@ const HUD_STATUS_NAMES = Object.freeze({
   STONE_WHIRLWIND: "바위의 호흡 · 암구의 살갗",
   POWER_WEAPON: "피의 무기 · 망치",
   TENSA_ZANGETSU: "천쇄참월",
+  ICHIGO_HOLLOW: "호로화 · 이동 +25% · 피해 -20%",
   KENPACHI_BANKAI: "만해",
   ALPHONSE_GUARD: "갑옷 방어",
   BRAVE_GIANT: "브레이브 자이언트",
@@ -22715,6 +22735,7 @@ function fighterStatusEffects(actor) {
   timed(actor.hawksSwordUntil, "FIERCE_WINGS_SWORD");
   timed(actor.powerHammerUntil, "POWER_WEAPON");
   timed(actor.bankaiUntil, "TENSA_ZANGETSU");
+  timed(actor.hollowUntil, "ICHIGO_HOLLOW");
   if (kenpachiBankaiActive(actor)) add("KENPACHI_BANKAI");
   if (alchemyGuardActive(actor)) add("ALPHONSE_GUARD");
   if (braveActive(actor)) add("BRAVE_GIANT");
@@ -22917,7 +22938,10 @@ function fighterHudState(actor) {
     if (actor.d.id === "kira") names[1] = KIRA_NAMES[2 * actor.hp <= actor.maxHp && !actor.bitesUsed ? "BITES_THE_DUST" : "SHEER_HEART_ATTACK"];
     if (actor.d.id === "teach" && actor.teachCopied) names[0] = actor.teachCopied.name;
     if (actor.d.id === "kafka" && actor.hp > actor.maxHp*.5) names[0]=DEFENSE_SKILLS.KAFKA_PUNCH[0];
-    if(actor.d.id==="ichigo") names[0]=actor.bankaiUntil>t?"검붉은 월아천충":actor.d.skill;
+    if (actor.d.id === "ichigo") {
+      names[0] = ichigoHollowActive(actor) ? "호로화 월아천충 / 호로 순보" : actor.bankaiUntil > t ? "검붉은 월아천충" : actor.d.skill;
+      names[1] = 2 * actor.hp <= actor.maxHp ? "호로화" : actor.d.special;
+    }
     const gauges = ["hp","mp","sp"].map(resource => {
       const max = resource === "hp" ? actor.maxHp : opmResourceMax(actor, resource);
       const value = actor[resource];
@@ -26980,7 +27004,7 @@ const MOVEMENT_SCALE = 1.6,
     PSYCHIC_THROW:usePsychicThrow,PSYCHIC_SPEED:usePsychicSpeed,PSYCHOKINESIS:usePsychokinesis,
     BANG_ASSAULT:useBangAssault,BANG_WALL_ART:useBangWallArt,BANG_GUARD:useBangGuard,
     ICHIGO_CHOICE:(a,b)=>bleachChoice(a,b,'ichigo'), BYAKUYA_CHOICE:(a,b)=>bleachChoice(a,b,'byakuya'), AIZEN_CHOICE:(a,b)=>bleachChoice(a,b,'aizen'), TOSHIRO_CHOICE:(a,b)=>bleachChoice(a,b,'toshiro'),
-    GETSUGA:useGetsuga, BLACK_GETSUGA:(a,b)=>useGetsuga(a,b,true), ICHIGO_SHUNPO:(a,b)=>useBleachShunpo(a,b,false), TENSA_ZANGETSU:useIchigoBankai,
+    GETSUGA:useGetsuga, BLACK_GETSUGA:(a,b)=>useGetsuga(a,b,true), ICHIGO_SHUNPO:(a,b)=>useBleachShunpo(a,b,false), TENSA_ZANGETSU:useIchigoBankai, ICHIGO_HOLLOW:useIchigoHollow, HOLLOW_GETSUGA:useHollowGetsuga, HOLLOW_SHUNPO:useHollowShunpo,
     SENBONZAKURA:useSenbonzakura, BYAKUYA_SHUNPO:(a,b)=>useBleachShunpo(a,b,true), SENBONZAKURA_KAGEYOSHI:useSenbonzakuraKageyoshi,
     KYOKA_SUIGETSU:useKyoka, SOKATSUI:useSokatsui, KUROHITSUGI:useKurohitsugi,
     RYOJIN_HYOHEKI:useToshiroWall, TENSO_JURIN:useTensoJurin, RYUSENKA:useRyusenka,
@@ -28502,22 +28526,27 @@ function updateKenpachiVisual(actor, mesh = actor.mesh) {
 
 const BLEACH_NAMES = {
  KENPACHI_CHOICE:"양손 베기 / 노자라시", KENPACHI_TWO_HANDED_SLASH:"검도 · 양손 베기", KENPACHI_NOZARASHI:"시해 · 노자라시", KENPACHI_BANKAI:"만해",
- ICHIGO_CHOICE:'월아천충 / 순보 베기', GETSUGA:'월아천충', BLACK_GETSUGA:'검붉은 월아천충', ICHIGO_SHUNPO:'순보 베기', TENSA_ZANGETSU:'천쇄참월',
+ ICHIGO_CHOICE:'월아천충 / 순보 베기', GETSUGA:'월아천충', BLACK_GETSUGA:'검붉은 월아천충', ICHIGO_SHUNPO:'순보 베기', TENSA_ZANGETSU:'천쇄참월', ICHIGO_HOLLOW:'호로화', HOLLOW_GETSUGA:'호로화 월아천충', HOLLOW_SHUNPO:'호로 순보 베기',
  BYAKUYA_CHOICE:'천본앵 / 순보 베기', SENBONZAKURA:'천본앵', BYAKUYA_SHUNPO:'순보 베기', SENBONZAKURA_KAGEYOSHI:'천본앵경엄',
  AIZEN_CHOICE:'경화수월 / 창화추', KYOKA_SUIGETSU:'경화수월', SOKATSUI:'창화추', KUROHITSUGI:'흑관',
  TOSHIRO_CHOICE:'능진빙벽 / 천상종림', RYOJIN_HYOHEKI:'능진빙벽', TENSO_JURIN:'천상종림', RYUSENKA:'용산가'
 };
 const BLEACH_IDS = ['ichigo','byakuya','aizen','toshiro'];
 const BLEACH_CHARACTERS = [
- {id:'ichigo',name:'쿠로사키 이치고',short:'이치고',color:0xef653b,maxHp:1200,maxMp:70,maxSp:115,baseDamage:49,speed:40,battleType:'밸런스형',skillType:'ICHIGO_CHOICE',specialType:'TENSA_ZANGETSU',skill:'월아천충 / 순보 베기',special:'천쇄참월',role:'초승달 검기 · 순보 · 만해 강화',desc:'일반기 각 50%. 월아천충: 속력 60·거리 32·폭 12의 초승달 검기. 중심 폭 5는 130, 가장자리는 85 피해(대상당 1회). 순보 베기: 0.25초 준비 후 가까운 상대 옆으로 최대 거리 20을 이동해 반경 5.5에 115 피해를 1회 줍니다. 검은 잔상이 남습니다.',spDesc:'8초간 천쇄참월로 검과 의상이 바뀝니다. 이동속도 25% 증가, 충돌 피해 49→69. 지속 중 두 일반기가 모두 검붉은 월아천충으로 바뀝니다(중심 190 / 가장자리 140 피해).'},
+ {id:'ichigo',name:'쿠로사키 이치고',short:'이치고',color:0xef653b,maxHp:1200,maxMp:70,maxSp:115,baseDamage:49,speed:40,battleType:'밸런스형',skillType:'ICHIGO_CHOICE',specialType:'TENSA_ZANGETSU',skill:'월아천충 / 순보 베기',special:'천쇄참월 / 호로화',role:'초승달 검기 · 순보 · 만해 · 호로화',desc:'일반기 각 50%. 월아천충: 속력 60·거리 32·폭 12의 초승달 검기. 중심 폭 5는 130, 가장자리는 85 피해(대상당 1회). 순보 베기: 0.25초 준비 후 가까운 상대 옆으로 최대 거리 20을 이동해 반경 5.5에 115 피해를 1회 줍니다. 검은 잔상이 남습니다.',spDesc:'HP 50% 초과 시 천쇄참월(8초간 이동속도 +25%, 충돌 피해 +20, 검붉은 월아천충). HP 50% 이하 시 호로화(12초간 이동속도 +25%, 받는 피해 -20%, 호로화 월아천충 60% / 호로 순보 베기 40%).'},
  {id:'byakuya',name:'쿠치키 뱌쿠야',short:'뱌쿠야',color:0xf298c6,maxHp:1230,maxMp:98,maxSp:110,baseDamage:45,speed:39,battleType:'원거리형',skillType:'BYAKUYA_CHOICE',specialType:'SENBONZAKURA_KAGEYOSHI',skill:'천본앵 / 순보 베기',special:'천본앵경엄',role:'꽃잎 칼날 · 순보 · 구역 집중 공격',desc:'일반기 각 50%. 천본앵: 꽃잎 칼날 8무리를 곡선으로 발사합니다. 0.7초간 추적, 속력 32·거리 30. 대상별 최대 4회, 1회 32·최대 128 피해. 순보 베기: 0.25초 준비 후 상대 옆으로 최대 거리 16을 이동해 반경 4.5에 110 피해를 1회 주고 벚꽃 잔상을 남깁니다.',spDesc:'0.55초 준비 후 지정 위치 반경 9에서 거대한 칼날들이 솟아 꽃잎으로 흩어집니다. 고정 구역을 0.5초 간격으로 35 피해씩 4회 휩쓴 뒤, 중심 반경 5에 110 마무리 피해를 줍니다. 최대 250 피해.'},
  {id:'aizen',name:'아이젠 소스케',short:'아이젠',color:0x9769db,maxHp:1270,maxMp:105,maxSp:140,baseDamage:46,speed:38,battleType:'통제형',skillType:'AIZEN_CHOICE',specialType:'KUROHITSUGI',skill:'경화수월 / 창화추',special:'흑관',role:'가짜 위치 · 환영 파괴 · 귀도',desc:'일반기 각 50%. 경화수월: 6초간 가짜 위치에 환영을 남깁니다. 다음 직접 공격 1회를 환영이 대신 맞으며, 깨지는 순간 옆으로 거리 5를 이동하고 공격자에게 100 반격 피해를 줍니다. 지속 피해에는 발동하지 않습니다. 창화추: 속력 40·거리 30의 푸른 귀도 화염을 발사해 반경 4에 125 피해(직격 포함 1회).',spDesc:'상대 위치에 반경 4의 예고 표시. 0.8초 동안 검은 직육면체가 형성됩니다. 완성 순간 안에 있는 상대를 0.6초 가두고, 검은 창이 관을 꿰뚫으며 240 피해를 1회 줍니다. 예고 중 탈출할 수 있습니다.'},
  {id:'toshiro',name:'히츠가야 토시로',short:'토시로',color:0x93e8ff,maxHp:1160,maxMp:108,maxSp:120,baseDamage:44,speed:39,battleType:'통제형',skillType:'TOSHIRO_CHOICE',specialType:'RYUSENKA',skill:'능진빙벽 / 천상종림',special:'용산가',role:'빙벽 방어 · 눈보라 · 단일 포획',desc:'일반기 각 50%. 능진빙벽: 0.3초 준비 후 전방 거리 3에 폭 10·두께 1.5의 빙벽을 3초 생성합니다. 상대는 통과 불가, 첫 충돌에 60 피해·0.3초 정지(대상당 1회). 적 투사체를 제거하며 본인은 통과합니다. 천상종림: 0.4초 준비 후 가까운 상대의 현재 위치에 반경 9의 고정 눈보라를 4초 생성합니다. 구역 내 이동속도 25% 감소(중첩 불가), 생성 즉시부터 1초 간격 25 피해·최대 4회(100). 이탈 시 감속 즉시 해제.',spDesc:'0.4초 제자리 준비 후 다시 조준해 속력 75·거리 22·폭 4로 돌진합니다. 돌진 중 피해 25% 감소. 처음 명중한 한 명에게 60 피해를 주고 정지, 십자가 얼음에 0.6초 가둔 뒤 180 추가 피해(총 240). 빗나가면 포획·추가 피해 없음. 파편에는 피해 판정이 없습니다.'}
 ].map(c=>({...c,radius:1.2,anime:'블리치'}));
 
+function ichigoHollowActive(a) { return Boolean(a && (a.hollowUntil || 0) > t + 1e-8); }
 function bleachChoice(a, b, identity=a.d.id) {
  const choices={ichigo:['GETSUGA','ICHIGO_SHUNPO'],byakuya:['SENBONZAKURA','BYAKUYA_SHUNPO'],aizen:['KYOKA_SUIGETSU','SOKATSUI'],toshiro:['RYOJIN_HYOHEKI','TENSO_JURIN']};
- const type=identity==='ichigo'&&a.bankaiUntil>t?'BLACK_GETSUGA':choices[identity][Math.random()<.5?0:1];
+ const type = identity === 'ichigo' && ichigoHollowActive(a)
+  ? (Math.random() < 0.6 ? 'HOLLOW_GETSUGA' : 'HOLLOW_SHUNPO')
+  : identity === 'ichigo' && a.bankaiUntil > t
+   ? 'BLACK_GETSUGA'
+   : choices[identity][Math.random() < .5 ? 0 : 1];
  presentSkillVariant(a,type,BLEACH_NAMES[type],true); executeSkill(a,type,b);
 }
 function bleachLocked(a) { return (a.bleachLockUntil||0)>t+1e-8; }
@@ -28531,9 +28560,11 @@ function bleachEffect(g,life,animate){if(headless||!world)return;akiEffect(g,lif
 function bleachRing(x,z,r,color,life=.5){if(headless)return;const g=new THREE.Group();g.position.set(x,.06,z);const m=bleachPart(g,new THREE.RingGeometry(r-.08,r,64),color,0,0,0,.65);m.rotation.x=-Math.PI/2;bleachEffect(g,life,p=>m.material.opacity=.65*(1-p));return g;}
 function bleachShards(x,z,color,count=16){if(headless)return;const g=new THREE.Group();g.position.set(x,1.5,z);for(let i=0;i<count;i++){const m=bleachPart(g,new THREE.OctahedronGeometry(.12+(i%3)*.07),color,0,0,0,.85);m.userData.angle=i*2.39996;m.userData.rise=.8+(i%5)*.35;}bleachEffect(g,.55,p=>{for(const m of g.children){const q=m.userData.angle;m.position.set(Math.cos(q)*p*3,Math.sin(p*Math.PI)*m.userData.rise-p,Math.sin(q)*p*3);m.rotation.set(p*5,q,p*4);m.material.opacity=.85*(1-p);}});}
 function bleachPetals(x,z,r,life,converge=false){if(headless)return;const g=new THREE.Group();g.position.set(x,0,z);for(let i=0;i<48;i++){const m=bleachPart(g,new THREE.OctahedronGeometry(.18),i%3?0xffa8d3:0xffe5f4,0,0,0,.8);m.scale.set(.5,1.6,.22);}bleachEffect(g,life,p=>{g.children.forEach((m,i)=>{const q=i*2.39996+p*8,rr=converge?r*(1-p):r*(.25+.75*((i%7)/7));m.position.set(Math.cos(q)*rr,1.1+Math.sin(p*6+i)*.7+(i%5)*.2,Math.sin(q)*rr);m.rotation.set(q,p*9,i);m.material.opacity=.8*Math.min(1,(1-p)*6);});});}
-function bleachCrescentMesh(dark) {
+function bleachCrescentMesh(mode) {
+  const hollow = mode === "hollow";
+  const dark = hollow || mode === true;
   const g = new THREE.Group();
-  g.name = dark ? "ichigo-black-getsuga" : "ichigo-getsuga";
+  g.name = hollow ? "ichigo-hollow-getsuga" : dark ? "ichigo-black-getsuga" : "ichigo-getsuga";
 
   const coreGeo = reuseEffectGeometry("ichigo:getsuga-core", () => {
     const shape = new THREE.Shape();
@@ -28568,75 +28599,100 @@ function bleachCrescentMesh(dark) {
 
   // Inner sculpted 3D crescent blade
   const coreMat = celMaterial({
-    color: dark ? 0x07040e : 0xfff3d4,
-    emissive: dark ? 0x2a030f : 0xffb347,
-    emissiveIntensity: dark ? 0.5 : 0.92,
-    roughness: 0.2,
-    metalness: dark ? 0.42 : 0.15,
+    color: hollow ? 0x050209 : dark ? 0x07040e : 0xfff3d4,
+    emissive: hollow ? 0x450314 : dark ? 0x2a030f : 0xffb347,
+    emissiveIntensity: hollow ? 0.72 : dark ? 0.5 : 0.92,
+    roughness: hollow ? 0.16 : 0.2,
+    metalness: hollow ? 0.55 : dark ? 0.42 : 0.15,
     transparent: true,
-    opacity: 0.96,
+    opacity: 0.97,
   });
   const core = new THREE.Mesh(coreGeo, coreMat);
   core.rotation.x = Math.PI / 2;
   core.position.y = 0.18;
+  if (hollow) core.scale.set(1.04, 1.08, 1.25);
   g.add(core);
 
   // Outer volumetric reiatsu aura shell
   const shellMat = celMaterial({
-    color: dark ? 0xff163b : 0xff9436,
-    emissive: dark ? 0xff0d35 : 0xff7b1c,
-    emissiveIntensity: dark ? 1.15 : 0.85,
-    roughness: 0.25,
-    metalness: 0.1,
+    color: hollow ? 0xff0d32 : dark ? 0xff163b : 0xff9436,
+    emissive: hollow ? 0xff002a : dark ? 0xff0d35 : 0xff7b1c,
+    emissiveIntensity: hollow ? 1.55 : dark ? 1.15 : 0.85,
+    roughness: 0.22,
+    metalness: 0.12,
     transparent: true,
-    opacity: dark ? 0.48 : 0.42,
+    opacity: hollow ? 0.62 : dark ? 0.48 : 0.42,
     depthWrite: false,
   });
   const shell = new THREE.Mesh(shellGeo, shellMat);
   shell.rotation.x = Math.PI / 2;
-  shell.position.y = 0.31;
+  shell.position.y = 0.34;
+  if (hollow) shell.scale.set(1.06, 1.12, 1.38);
   g.add(shell);
 
-  // Razor leading-edge energy ridge + secondary dorsal rim
+  // Razor leading-edge energy ridge
   const arc = [];
   for (let i = 0; i <= 28; i++) {
-    const x = -5.1 + (i * 10.2) / 28;
-    arc.push([x, 0.08, 2.88 * (1 - (x * x) / 26.5)]);
+    const x = -5.15 + (i * 10.3) / 28;
+    arc.push([x, 0.08, (hollow ? 3.12 : 2.88) * (1 - (x * x) / 26.8)]);
   }
-  bleachLine(g, arc, dark ? 0xff284d : 0xfff9e6, dark ? 0.16 : 0.14, 0.96);
+  bleachLine(g, arc, hollow ? 0xffd8df : dark ? 0xff284d : 0xfff9e6, hollow ? 0.2 : dark ? 0.16 : 0.14, 0.98);
+
+  // Hollow Getsuga: secondary outer crimson-scarlet Cero rim & jagged reiatsu lightning arcs
+  if (hollow) {
+    const outerArc = [];
+    for (let i = 0; i <= 24; i++) {
+      const x = -5.4 + (i * 10.8) / 24;
+      const jitter = (i % 2 ? 0.22 : -0.18);
+      outerArc.push([x, 0.28 + jitter * 0.6, 3.32 * (1 - (x * x) / 29.5) + jitter]);
+    }
+    bleachLine(g, outerArc, 0xff173c, 0.14, 0.92);
+
+    const boltArc = [];
+    for (let i = 0; i <= 18; i++) {
+      const x = -4.6 + (i * 9.2) / 18;
+      const zig = (i % 2 ? 0.42 : -0.36);
+      boltArc.push([x, 0.36 + (i % 3 === 0 ? 0.22 : -0.12), 2.15 * (1 - (x * x) / 22) + zig]);
+    }
+    bleachLine(g, boltArc, 0x0a0410, 0.11, 0.94);
+  }
 
   // Jagged trailing reiatsu flames / energy wakes licking backward off the crescent
   const wakeMat = new THREE.MeshBasicMaterial({
-    color: dark ? 0xff1f45 : 0xffb85c,
+    color: hollow ? 0xff1236 : dark ? 0xff1f45 : 0xffb85c,
     transparent: true,
-    opacity: 0.72,
+    opacity: hollow ? 0.85 : 0.72,
     depthWrite: false,
   });
-  const wakeCount = mobileGraphics() ? 5 : 8;
+  const darkWakeMat = hollow
+    ? new THREE.MeshBasicMaterial({ color: 0x0c0512, transparent: true, opacity: 0.88, depthWrite: false })
+    : wakeMat;
+  const wakeCount = mobileGraphics() ? (hollow ? 7 : 5) : (hollow ? 11 : 8);
   for (let i = 0; i < wakeCount; i++) {
     const f = i / Math.max(1, wakeCount - 1);
-    const x = -4.2 + f * 8.4;
-    const zBase = 1.45 * (1 - (x * x) / 22);
-    const w = new THREE.Mesh(wakeGeo, wakeMat);
+    const x = -4.5 + f * 9.0;
+    const zBase = (hollow ? 1.65 : 1.45) * (1 - (x * x) / 23);
+    const w = new THREE.Mesh(wakeGeo, hollow && i % 3 === 0 ? darkWakeMat : wakeMat);
     w.rotation.x = -Math.PI / 2;
-    w.rotation.z = (f - 0.5) * 0.35;
-    w.scale.set(0.75 + (i % 2) * 0.4, 0.9 + (1 - Math.abs(f - 0.5) * 1.4) * 0.7, 0.5);
-    w.position.set(x, (i % 2 ? 0.24 : -0.14), zBase - 0.95);
+    w.rotation.z = (f - 0.5) * 0.42;
+    const lenMul = hollow ? 1.35 : 0.9;
+    w.scale.set(0.85 + (i % 2) * 0.45, lenMul + (1 - Math.abs(f - 0.5) * 1.3) * 0.85, hollow ? 0.7 : 0.5);
+    w.position.set(x, (i % 2 ? 0.3 : -0.18), zBase - (hollow ? 1.25 : 0.95));
     g.add(w);
   }
 
-  // Subtle floor reiatsu glow underneath the traveling crescent
+  // Floor reiatsu scorch glow underneath the traveling crescent
   const floorMat = new THREE.MeshBasicMaterial({
-    color: dark ? 0xff1236 : 0xff9a3d,
+    color: hollow ? 0xff0d32 : dark ? 0xff1236 : 0xff9a3d,
     transparent: true,
-    opacity: 0.28,
+    opacity: hollow ? 0.42 : 0.28,
     depthWrite: false,
     side: THREE.DoubleSide,
   });
   const floorGlow = new THREE.Mesh(glowPlaneGeo, floorMat);
   floorGlow.rotation.x = -Math.PI / 2;
-  floorGlow.scale.set(1.65, 0.75, 1);
-  floorGlow.position.set(0, -1.28, 1.1);
+  floorGlow.scale.set(hollow ? 1.85 : 1.65, hollow ? 0.92 : 0.75, 1);
+  floorGlow.position.set(0, -1.28, 1.15);
   g.add(floorGlow);
 
   return g;
@@ -28651,6 +28707,7 @@ function useGetsuga(a, b, dark = false) {
     const s = {
       a,
       bleachKind: "getsuga",
+      statsSkill: dark ? "BLACK_GETSUGA" : "GETSUGA",
       damageLabel: dark ? "검붉은 월아천충" : "월아천충",
       specialSource: specialSourceOf(a),
       x: a.x,
@@ -28679,7 +28736,49 @@ function useGetsuga(a, b, dark = false) {
   });
 }
 
+function useHollowGetsuga(a, b) {
+  bleachPrepare(a, 0.15, () => {
+    b = nearest(a);
+    if (!b) return;
+    const d = unit(b.x - a.x, b.z - a.z);
+    const missing = Math.max(0, Math.min(1, 1 - a.hp / Math.max(1, a.maxHp)));
+    const centerDmg = Math.round(200 + 80 * missing);
+    const edgeDmg = Math.round(150 + 50 * missing);
+    const s = {
+      a,
+      bleachKind: "getsuga",
+      statsSkill: "HOLLOW_GETSUGA",
+      damageLabel: "호로화 월아천충",
+      specialSource: specialSourceOf(a),
+      x: a.x,
+      z: a.z,
+      dx: d.x,
+      dz: d.z,
+      speed: 65,
+      remaining: 32,
+      r: 0.3,
+      width: 12,
+      damage: centerDmg,
+      edge: edgeDmg,
+      hit: new Set(),
+      until: t + 2,
+    };
+    if (!headless && world) {
+      s.mesh = bleachCrescentMesh("hollow");
+      s.mesh.scale.set(1.22, 1.15, 1.15);
+      s.mesh.rotation.y = Math.atan2(d.x, d.z);
+      s.mesh.position.set(a.x, 1.45, a.z);
+      world.add(s.mesh);
+      bleachRing(a.x, a.z, 3.4, 0xff1236, 0.34);
+      bleachRing(a.x, a.z, 2.1, 0x0b0412, 0.28);
+      particleBurst(a.x + d.x * 1.6, 1.5, a.z + d.z * 1.6, 0xff1236, mobileGraphics() ? 9 : 16, 2.0);
+    }
+    shots.push(s);
+  });
+}
+
 function useIchigoBankai(a) {
+  a.hollowUntil = 0;
   a.bankaiUntil = t + 8;
   bleachRing(a.x, a.z, 4.6, 0xfa183b, 0.65);
   if (headless || !world) return;
@@ -28836,6 +28935,208 @@ function useBleachShunpo(a, b, pink = false) {
       particleBurst(a.x, 1.4, a.z, streakColor, mobileGraphics() ? 6 : 11, 1.8);
     }
     area(a, a.x, a.z, pink ? 4.5 : 5.5, pink ? 110 : 115, pink ? 0xffa9d2 : 0x222233);
+  });
+}
+
+function useIchigoHollow(a) {
+  a.bankaiUntil = 0;
+  a.hollowUntil = t + 12;
+  bleachRing(a.x, a.z, 5.6, 0xff1236, 0.78);
+  bleachRing(a.x, a.z, 3.6, 0xf2efe8, 0.52);
+  if (headless || !world) return;
+
+  const g = new THREE.Group();
+  g.name = "ichigo-hollow-transformation";
+  g.position.set(a.x, 0, a.z);
+
+  const innerColGeo = reuseEffectGeometry("ichigo:hollow-inner", () => new THREE.CylinderGeometry(1.15, 2.35, 10.2, 16, 1, true));
+  const outerColGeo = reuseEffectGeometry("ichigo:hollow-outer", () => new THREE.CylinderGeometry(2.15, 3.55, 9.6, 16, 1, true));
+  const shockGeo = reuseEffectGeometry("ichigo:hollow-shock", () => new THREE.RingGeometry(0.65, 1.32, 36));
+  const maskRingGeo = reuseEffectGeometry("ichigo:hollow-mask-ring", () => new THREE.TorusGeometry(1.85, 0.12, 8, 28));
+  const shardGeo = reuseEffectGeometry("ichigo:bankai-shard", () => new THREE.OctahedronGeometry(0.24, 0));
+
+  const innerMat = celMaterial({
+    color: 0x05020a,
+    emissive: 0x450312,
+    emissiveIntensity: 0.85,
+    roughness: 0.25,
+    transparent: true,
+    opacity: 0.94,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+  const innerCol = new THREE.Mesh(innerColGeo, innerMat);
+  innerCol.position.y = 5.1;
+  g.add(innerCol);
+
+  const outerMat = new THREE.MeshBasicMaterial({
+    color: 0xff0d32,
+    transparent: true,
+    opacity: 0.7,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+  const outerCol = new THREE.Mesh(outerColGeo, outerMat);
+  outerCol.position.y = 4.8;
+  g.add(outerCol);
+
+  // Spiraling Cero-crimson & obsidian lightning helices
+  const helixGroup = new THREE.Group();
+  const helixCount = mobileGraphics() ? 5 : 8;
+  for (let i = 0; i < helixCount; i++) {
+    const baseQ = (i * Math.PI * 2) / helixCount;
+    const pts = [];
+    for (let j = 0; j <= 12; j++) {
+      const f = j / 12;
+      const q = baseQ + f * Math.PI * 2.8;
+      const rad = (3.1 - f * 1.45) + (j % 2 ? 0.24 : -0.18);
+      pts.push([Math.cos(q) * rad, f * 9.2, Math.sin(q) * rad]);
+    }
+    bleachLine(helixGroup, pts, i % 3 === 0 ? 0xf5f1e8 : i % 2 === 0 ? 0xff1236 : 0x09040f, 0.14, 0.92);
+  }
+  g.add(helixGroup);
+
+  const shockMat = new THREE.MeshBasicMaterial({ color: 0xff1a3e, transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide });
+  const shockRing = new THREE.Mesh(shockGeo, shockMat);
+  shockRing.rotation.x = -Math.PI / 2;
+  shockRing.position.y = 0.09;
+  g.add(shockRing);
+
+  const maskMat = new THREE.MeshBasicMaterial({ color: 0xf6f2e8, transparent: true, opacity: 0.85, depthWrite: false });
+  const maskRing = new THREE.Mesh(maskRingGeo, maskMat);
+  maskRing.rotation.x = Math.PI / 2;
+  maskRing.position.y = 1.6;
+  g.add(maskRing);
+
+  const embers = [];
+  const emberCount = mobileGraphics() ? 10 : 18;
+  for (let i = 0; i < emberCount; i++) {
+    const eMat = new THREE.MeshBasicMaterial({
+      color: i % 4 === 0 ? 0xffe048 : i % 2 === 0 ? 0xff1236 : 0x100516,
+      transparent: true,
+      opacity: 0.94,
+      depthWrite: false,
+    });
+    const em = new THREE.Mesh(shardGeo, eMat);
+    g.add(em);
+    embers.push({ mesh: em, mat: eMat, ang: i * 2.39996, rad: 1.5 + (i % 5) * 0.6, speed: 4.2 + (i % 3) * 1.5 });
+  }
+
+  bleachShards(a.x, a.z, 0xff1236, mobileGraphics() ? 12 : 22);
+  particleBurst(a.x, 1.9, a.z, 0xff0d32, mobileGraphics() ? 12 : 20, 2.8);
+
+  bleachEffect(g, 0.88, p => {
+    g.position.set(a.x, 0, a.z);
+    const rise = Math.min(1, p * 5.2);
+    const compress = p < 0.45 ? 1.38 - p * 0.72 : 1.05 - (p - 0.45) * 1.25;
+    const fade = Math.pow(Math.max(0, 1 - p), 1.15);
+
+    innerCol.scale.set(Math.max(0.22, compress), 0.14 + 0.9 * rise, Math.max(0.22, compress));
+    innerCol.rotation.y = p * 12;
+    innerMat.opacity = 0.94 * fade;
+
+    outerCol.scale.set(Math.max(0.3, compress * 1.18), 0.18 + 0.9 * rise, Math.max(0.3, compress * 1.18));
+    outerCol.rotation.y = -p * 15;
+    outerMat.opacity = 0.7 * fade;
+
+    helixGroup.rotation.y = p * 14;
+    helixGroup.scale.set(Math.max(0.32, compress), 0.18 + 0.9 * rise, Math.max(0.32, compress));
+
+    shockRing.scale.setScalar(1 + p * 5.2);
+    shockMat.opacity = 0.9 * fade;
+
+    maskRing.scale.setScalar(0.65 + p * 2.6);
+    maskRing.position.y = 1.4 + p * 2.8;
+    maskMat.opacity = 0.85 * Math.pow(Math.max(0, 1 - p), 1.5);
+
+    for (const em of embers) {
+      const q = em.ang + p * 7.5;
+      const rr = em.rad * (1.3 - p * 0.45);
+      em.mesh.position.set(Math.cos(q) * rr, 0.4 + p * em.speed * 1.5, Math.sin(q) * rr);
+      em.mesh.rotation.set(p * 10, q, p * 7);
+      em.mat.opacity = 0.94 * fade;
+    }
+  });
+}
+
+function useHollowShunpo(a, b) {
+  bleachPrepare(a, 0.2, () => {
+    b = nearest(a);
+    if (!b) return;
+    const ox = a.x, oz = a.z;
+    const d = unit(b.x - a.x, b.z - a.z);
+    const goal = { x: b.x - d.z * 2.8, z: b.z + d.x * 2.8 };
+    const dist = Math.hypot(goal.x - a.x, goal.z - a.z);
+    const ratio = Math.min(1, 22 / Math.max(0.001, dist));
+    a.x += (goal.x - a.x) * ratio;
+    a.z += (goal.z - a.z) * ratio;
+    bleachClamp(a);
+    resolveBleachWalls(a, { x: ox, z: oz });
+    animeTeleport(a, "HOLLOW_SHUNPO", ox, oz);
+    if (!headless && world) {
+      // Enhanced crimson-black Sonido/Shunpo warp trail & departing shockwave
+      bleachRing(ox, oz, 2.8, 0xff1236, 0.34);
+      bleachRing(ox, oz, 1.8, 0x0a0410, 0.28);
+      beam(ox, oz, a.x, a.z, 0x090410, 0.62, 0.28);
+      beam(ox, oz, a.x, a.z, 0xff1236, 0.34, 0.26);
+      beam(ox, oz, a.x, a.z, 0xffd4dc, 0.11, 0.2);
+
+      // Jagged crimson-black reiatsu lightning ribbon along dash path
+      const dashLen = Math.hypot(a.x - ox, a.z - oz);
+      if (dashLen > 1) {
+        const boltGroup = new THREE.Group();
+        const dirX = (a.x - ox) / dashLen, dirZ = (a.z - oz) / dashLen;
+        const perpX = -dirZ, perpZ = dirX;
+        const pts = [];
+        for (let i = 0; i <= 10; i++) {
+          const f = i / 10;
+          const jitter = (i === 0 || i === 10) ? 0 : (i % 2 ? 0.65 : -0.65);
+          pts.push([ox + (a.x - ox) * f + perpX * jitter, 1.3 + (i % 3 - 1) * 0.25, oz + (a.z - oz) * f + perpZ * jitter]);
+        }
+        bleachLine(boltGroup, pts, 0xff163b, 0.12, 0.92);
+        bleachEffect(boltGroup, 0.3, p => {
+          boltGroup.traverse(m => { if (m.material) m.material.opacity = 0.92 * (1 - p); });
+        });
+      }
+
+      // 4-layer enhanced crimson-black volumetric X-slash at arrival point
+      const slashGroup = new THREE.Group();
+      slashGroup.name = "ichigo-hollow-shunpo-slash";
+      slashGroup.position.set(a.x, 1.38, a.z);
+      const aimY = Math.atan2(b.x - a.x, b.z - a.z);
+      slashGroup.rotation.y = aimY;
+
+      const abyssSlash = crescentSlash(5.8, 125, 0x090410);
+      abyssSlash.scale.set(1.06, 1.6, 1.06);
+      slashGroup.add(abyssSlash);
+
+      const crimsonSlash = crescentSlash(5.5, 118, 0xff1236);
+      crimsonSlash.position.y = 0.16;
+      crimsonSlash.scale.set(1.02, 1.45, 1.02);
+      crimsonSlash.rotation.z = 0.22;
+      slashGroup.add(crimsonSlash);
+
+      const crossSlash = crescentSlash(4.9, 105, 0xff284d);
+      crossSlash.position.y = -0.14;
+      crossSlash.rotation.z = -0.34;
+      crossSlash.rotation.y = 0.36;
+      slashGroup.add(crossSlash);
+
+      const razorSlash = crescentSlash(4.5, 96, 0xffe0e6);
+      razorSlash.position.y = 0.24;
+      razorSlash.rotation.z = 0.14;
+      slashGroup.add(razorSlash);
+
+      bleachEffect(slashGroup, 0.38, p => {
+        slashGroup.rotation.y = aimY - 0.65 + p * 1.65;
+        const sc = 0.75 + Math.sin(Math.min(1, p * 2.2) * Math.PI * 0.5) * 0.4;
+        slashGroup.scale.setScalar(sc);
+      });
+      bleachRing(a.x, a.z, 5.5, 0xff1236, 0.34);
+      bleachShards(a.x, a.z, 0xff173b, mobileGraphics() ? 8 : 14);
+      particleBurst(a.x, 1.5, a.z, 0xff1236, mobileGraphics() ? 9 : 16, 2.2);
+    }
+    area(a, a.x, a.z, 5.5, 160, 0xff1236);
   });
 }
 // Decorative petals follow the existing projectiles without collision or damage logic.
@@ -29491,7 +29792,7 @@ function advanceBleachShot(s,dt){if(s.bleachKind==='kageBlade')return advanceKag
 const lateral=Math.abs((b.x-ox)*-s.dz+(b.z-oz)*s.dx);
 const impactDamage=s.bleachKind==='getsuga'?(lateral<=2.5?s.damage:s.edge):s.bleachKind==='petal'?34:125;
 if((s.bleachKind!=='petal'||(s.cast.counts.get(b)||0)<5)&&reflectAlchemyShot(s,b,ox,oz,impactDamage,r))return false;
-if(s.bleachKind==='getsuga'){const lateral=Math.abs((b.x-ox)*-s.dz+(b.z-oz)*s.dx);s.hit.add(b);hurt(s.a,b,lateral<=2.5?s.damage:s.edge, "skill", 0, {statsSkill:s.damage === 190 ? "BLACK_GETSUGA" : "GETSUGA"});}else if(s.bleachKind==='petal'){const count=s.cast.counts.get(b)||0;if(count<5){s.cast.counts.set(b,count+1);hurt(s.a,b,34, "skill", 0, {statsSkill:"SENBONZAKURA"});}senbonzakuraImpactPetals(s.cast,b);impact=true;break;}else{impact=true;s.x=b.x;s.z=b.z;break;}}
+if(s.bleachKind==='getsuga'){const lateral=Math.abs((b.x-ox)*-s.dz+(b.z-oz)*s.dx);s.hit.add(b);hurt(s.a,b,lateral<=2.5?s.damage:s.edge, "skill", 0, {statsSkill:s.statsSkill || (s.damage === 190 ? "BLACK_GETSUGA" : "GETSUGA")});}else if(s.bleachKind==='petal'){const count=s.cast.counts.get(b)||0;if(count<5){s.cast.counts.set(b,count+1);hurt(s.a,b,34, "skill", 0, {statsSkill:"SENBONZAKURA"});}senbonzakuraImpactPetals(s.cast,b);impact=true;break;}else{impact=true;s.x=b.x;s.z=b.z;break;}}
 const expired=s.remaining<=0||Math.abs(s.x)>W/2||Math.abs(s.z)>H/2;
 if(s.bleachKind==='sokatsui'&&(impact||expired)){withDamageOrigin(s.a,false,()=>area(s.a,s.x,s.z,4,90,0x408fff),undefined,"SOKATSUI");bleachShards(s.x,s.z,0x3eaaff,14);bleachRing(s.x,s.z,4,0x6cd5ff,.4);}
 if(impact||expired){removeMesh(s.mesh);return false;}if(s.mesh){s.mesh.position.set(s.x,1.4,s.z);if(s.bleachKind!=='getsuga')s.mesh.rotation.y+=dt*8;}return true;}
@@ -29534,11 +29835,133 @@ function addBleachDetails(a,g){if(!BLEACH_IDS.includes(a.d.id))return;const id=a
    bankaiAura.rotation.x = -Math.PI / 2;
    bankai.userData.auraRing = bankaiAura;
 
+   // Vasto Lorde Hollow Ichigo 3D model (matching reference image: skull mask, huge forward-curving striped horns, wild orange hair, crimson fur collar/cuffs, chalk-white chest with black Hollow hole & stripes, tattered black robe + white sash, Tensa Zangetsu)
+   const hollow = new THREE.Group();
+   hollow.name = "ichigo-vasto-lorde";
+   hollow.visible = false;
+   parts.add(hollow);
+
+   // Pale chalk-white Hollow torso shell with iconic black Hollow chest hole & 4 radiating stripes
+   bleachPart(hollow, new THREE.SphereGeometry(1.23, 20, 16), 0xedeae2, 0, -0.02, 0);
+   const hollowHole = bleachPart(hollow, new THREE.CylinderGeometry(0.32, 0.32, 0.14, 18), 0x07050b, 0, -0.14, 1.18);
+   hollowHole.rotation.x = Math.PI / 2;
+   for (const side of [-1, 1]) {
+     const upperStripe = bleachPart(hollow, new THREE.BoxGeometry(0.74, 0.11, 0.12), 0x100d14, side * 0.44, 0.02, 1.12);
+     upperStripe.rotation.z = side * 0.34;
+     upperStripe.rotation.y = -side * 0.32;
+     const lowerStripe = bleachPart(hollow, new THREE.BoxGeometry(0.68, 0.1, 0.12), 0x100d14, side * 0.42, -0.32, 1.12);
+     lowerStripe.rotation.z = -side * 0.28;
+     lowerStripe.rotation.y = -side * 0.32;
+   }
+
+   // Bone-white Vasto Lorde skull mask + 3 vertical black forehead stripes + dark sockets + glowing golden eyes
+   const maskGroup = new THREE.Group();
+   maskGroup.position.set(0, 0.42, 0.52);
+   bleachPart(maskGroup, new THREE.SphereGeometry(0.72, 16, 14), 0xf6f3ec, 0, 0.06, 0.24);
+   bleachPart(maskGroup, new THREE.BoxGeometry(0.62, 0.42, 0.45), 0xf2efe7, 0, -0.32, 0.48);
+   // 3 bold vertical black forehead stripes
+   for (const fx of [-0.22, 0, 0.22]) {
+     bleachPart(maskGroup, new THREE.BoxGeometry(0.085, 0.48, 0.12), 0x110e15, fx, 0.38, 0.84);
+   }
+   // Dark eye sockets & glowing golden-yellow Hollow eyes
+   for (const side of [-1, 1]) {
+     bleachPart(maskGroup, new THREE.BoxGeometry(0.26, 0.14, 0.12), 0x0b090e, side * 0.24, 0.06, 0.87);
+     const eye = new THREE.Mesh(
+       new THREE.SphereGeometry(0.075, 8, 6),
+       new THREE.MeshBasicMaterial({ color: 0xffe436 }),
+     );
+     eye.position.set(side * 0.24, 0.06, 0.93);
+     maskGroup.add(eye);
+   }
+   // Grim bone jaw teeth ridge
+   bleachPart(maskGroup, new THREE.BoxGeometry(0.46, 0.06, 0.12), 0x15121a, 0, -0.32, 0.72);
+   for (let ti = -2; ti <= 2; ti++) {
+     bleachPart(maskGroup, new THREE.BoxGeometry(0.035, 0.14, 0.1), 0x15121a, ti * 0.095, -0.32, 0.73);
+   }
+
+   // Two iconic huge forward-curving bone-white striped horns
+   for (const side of [-1, 1]) {
+     const hornBase = new THREE.Group();
+     hornBase.position.set(side * 0.56, 0.56, 0.34);
+     const seg1 = bleachPart(hornBase, new THREE.CylinderGeometry(0.16, 0.24, 1.05, 6), 0xf4f0e8, side * 0.32, 0.28, 0.05);
+     seg1.rotation.z = -side * 0.82;
+     seg1.rotation.x = 0.22;
+     const seg2 = bleachPart(hornBase, new THREE.ConeGeometry(0.18, 1.35, 6), 0xf4f0e8, side * 0.66, 0.38, 0.66);
+     seg2.rotation.x = Math.PI / 2 + 0.14;
+     seg2.rotation.z = side * 0.32;
+     // Dark stripe markings along each horn
+     const stripe1 = bleachPart(hornBase, new THREE.BoxGeometry(0.06, 0.92, 0.32), 0x19151e, side * 0.32, 0.28, 0.08);
+     stripe1.rotation.copy(seg1.rotation);
+     const stripe2 = bleachPart(hornBase, new THREE.BoxGeometry(0.055, 1.05, 0.24), 0x19151e, side * 0.66, 0.38, 0.64);
+     stripe2.rotation.copy(seg2.rotation);
+     maskGroup.add(hornBase);
+   }
+   hollow.add(maskGroup);
+
+   // Long wild flowing orange Vasto Lorde hair plumes cascading sideways & backward
+   const hairPlumes = [];
+   for (const side of [-1, 1]) {
+     for (let hi = 0; hi < 4; hi++) {
+       const hMesh = bleachPart(
+         hollow,
+         new THREE.ConeGeometry(0.44 - hi * 0.05, 2.35 + (hi % 2) * 0.45, 5),
+         hi % 2 === 0 ? 0xf58a1f : 0xffaa33,
+         side * (0.95 + hi * 0.34),
+         0.52 - hi * 0.22,
+         -0.38 - hi * 0.24,
+       );
+       hMesh.rotation.z = side * (1.05 + hi * 0.18);
+       hMesh.rotation.x = -0.35 - hi * 0.12;
+       hairPlumes.push(hMesh);
+     }
+   }
+   const backHair = bleachPart(hollow, new THREE.ConeGeometry(0.95, 2.45, 6), 0xee7e1a, 0, 0.28, -1.05);
+   backHair.rotation.x = -0.68;
+   hairPlumes.push(backHair);
+
+   // Crimson fur collar ruff & wrist fur cuffs
+   const ruff = bleachPart(hollow, new THREE.TorusGeometry(0.94, 0.24, 7, 22), 0xcf202c, 0, 0.26, 0.12);
+   ruff.rotation.x = Math.PI / 2;
+   for (let ri = 0; ri < 6; ri++) {
+     const rq = (ri * Math.PI) / 3;
+     const tuft = bleachPart(hollow, new THREE.ConeGeometry(0.22, 0.55, 5), 0xd92634, Math.cos(rq) * 1.02, 0.32, Math.sin(rq) * 0.92 + 0.08);
+     tuft.rotation.z = -Math.cos(rq) * 0.55;
+   }
+   // Crimson wrist cuffs & tattered black right sleeve
+   bleachPart(hollow, new THREE.CylinderGeometry(0.24, 0.28, 0.85, 8), 0x100e16, 1.18, -0.22, 0.18);
+   for (const side of [-1, 1]) {
+     const cuff = bleachPart(hollow, new THREE.TorusGeometry(0.28, 0.11, 6, 12), 0xd4222f, side * 1.24, -0.58, 0.28);
+     cuff.rotation.x = Math.PI / 2;
+   }
+
+   // White waist sash & tattered black lower shihakusho robe
+   const sash = bleachPart(hollow, new THREE.TorusGeometry(1.06, 0.13, 6, 24), 0xf0ede4, 0, -0.78, 0);
+   sash.rotation.x = Math.PI / 2;
+   for (let ti = 0; ti < 5; ti++) {
+     const tq = (ti * Math.PI * 2) / 5 + 0.3;
+     const robeTail = bleachPart(hollow, new THREE.ConeGeometry(0.62, 1.55, 4), 0x0d0b14, Math.cos(tq) * 0.82, -1.18, Math.sin(tq) * 0.72);
+     robeTail.rotation.z = -Math.cos(tq) * 0.26;
+   }
+
+   // Tensa Zangetsu black blade in Hollow form
+   const hKatana = katana.clone(true);
+   hollow.add(hKatana);
+
+   // Double counter-rotating crimson-black Hollow reiatsu aura rings at feet
+   const hAuraOuter = bleachPart(hollow, new THREE.RingGeometry(1.32, 1.92, 32), 0xff1236, 0, -1.16, 0, 0.76);
+   hAuraOuter.rotation.x = -Math.PI / 2;
+   const hAuraInner = bleachPart(hollow, new THREE.RingGeometry(0.92, 1.24, 28), 0x0b0410, 0, -1.14, 0, 0.82);
+   hAuraInner.rotation.x = -Math.PI / 2;
+   hollow.userData.auraOuter = hAuraOuter;
+   hollow.userData.auraInner = hAuraInner;
+   hollow.userData.hairPlumes = hairPlumes;
+
    a.bleachBankaiParts = bankai;
+   a.bleachHollowParts = hollow;
    a.bleachNormalSword = sword;
  }
 }
-function updateBleachVisual(a){if(a.d.id==='aizen'&&a.mesh){const illusion=a.bleachIllusion?.until>t;a.mesh.traverse(m=>{if(!m.material||m.isSprite)return;const mat=m.material;mat.userData.bleachOpacity??=mat.opacity;mat.userData.bleachTransparent??=mat.transparent;mat.opacity=illusion?mat.userData.bleachOpacity*.2:mat.userData.bleachOpacity;mat.transparent=illusion||mat.userData.bleachTransparent;});}if(a.bleachBankaiParts){const active=a.bankaiUntil>t;a.bleachBankaiParts.visible=active;a.bleachNormalSword.visible=!active;const aura=a.bleachBankaiParts.userData?.auraRing;if(active&&aura){aura.rotation.z=t*5.5;const s=0.94+0.12*Math.sin(t*14);aura.scale.setScalar(s);}}}
+function updateBleachVisual(a){if(a.d.id==='aizen'&&a.mesh){const illusion=a.bleachIllusion?.until>t;a.mesh.traverse(m=>{if(!m.material||m.isSprite)return;const mat=m.material;mat.userData.bleachOpacity??=mat.opacity;mat.userData.bleachTransparent??=mat.transparent;mat.opacity=illusion?mat.userData.bleachOpacity*.2:mat.userData.bleachOpacity;mat.transparent=illusion||mat.userData.bleachTransparent;});}if(a.bleachBankaiParts||a.bleachHollowParts){const hollowOn=ichigoHollowActive(a);const bankaiOn=!hollowOn&&a.bankaiUntil>t;if(a.bleachHollowParts){a.bleachHollowParts.visible=hollowOn;if(hollowOn){const ao=a.bleachHollowParts.userData?.auraOuter,ai=a.bleachHollowParts.userData?.auraInner;if(ao){ao.rotation.z=-t*7.2;ao.scale.setScalar(0.95+0.14*Math.sin(t*16));}if(ai){ai.rotation.z=t*5.4;ai.scale.setScalar(0.96+0.1*Math.cos(t*13));}}}if(a.bleachBankaiParts){a.bleachBankaiParts.visible=bankaiOn;const aura=a.bleachBankaiParts.userData?.auraRing;if(bankaiOn&&aura){aura.rotation.z=t*5.5;aura.scale.setScalar(0.94+0.12*Math.sin(t*14));}}if(a.bleachNormalSword)a.bleachNormalSword.visible=!bankaiOn&&!hollowOn;}}
 
 CHARACTER_DATABASE.push(...BLEACH_CHARACTERS);
 const OPM_CHARACTERS=[
@@ -40764,7 +41187,7 @@ const PRACTICE_VARIANTS={
  tokoyami:['SHADOW_SMASH','BLACK_ANKH','BLACK_ANKH_BALDUR'],dark_deku:['BLACK_WHIP','FA_JIN','DETROIT_120'],shoto:['HEAVEN_ICE_WALL','FLASHFIRE_FIST','FLASHFREEZE_HEATWAVE'],
  hawks:['FIERCE_WINGS_SHOT','FIERCE_WINGS_SWORD','FIERCE_WINGS_BARRAGE'],aki:['AKI_FOX','AKI_FUTURE','AKI_CURSE'],reze:['REZE_SHOT','REZE_DASH','REZE_BOMB'],
  pain:['SHINRA_TENSEI','BANSHO_TENIN','CHIBAKU_TENSEI'],kakashi:['RAIKIRI','LIGHTNING_CLONE','KAMUI'],
- ichigo:['GETSUGA','ICHIGO_SHUNPO','TENSA_ZANGETSU','BLACK_GETSUGA'],byakuya:['SENBONZAKURA','BYAKUYA_SHUNPO','SENBONZAKURA_KAGEYOSHI'],
+ ichigo:['GETSUGA','ICHIGO_SHUNPO','TENSA_ZANGETSU','BLACK_GETSUGA','ICHIGO_HOLLOW','HOLLOW_GETSUGA','HOLLOW_SHUNPO'],byakuya:['SENBONZAKURA','BYAKUYA_SHUNPO','SENBONZAKURA_KAGEYOSHI'],
  aizen:['KYOKA_SUIGETSU','SOKATSUI','KUROHITSUGI'],toshiro:['RYOJIN_HYOHEKI','TENSO_JURIN','RYUSENKA'],bucciarati:['ZIP_AMBUSH','ARI_RUSH','ARRIVEDERCI']
 };
 const PRACTICE_LABELS={...AKI_GUN_NAMES,GUM_GUM_GATLING:'고무고무 개틀링건',GUM_GUM_BAZOOKA:'고무고무 바주카포',STONE_FLAIL:'바위의 호흡 · 천면 부수기',STONE_DUAL_CHAIN:'사문암 쌍극',AKI_FOX:'여우의 악마',AKI_FUTURE:'미래의 악마',REZE_SHOT:'원거리 폭발',REZE_DASH:'폭발 돌진',WATER_SLASH:'물의 호흡',RASENGAN_AURA:'나선환',CHIDORI_AURA:'치도리',DIVINE_DOG:'옥견',HOLLOW_PURPLE:'허식 무라사키',SUSANOO:'스사노오',KILLER_QUEEN_RUSH:'킬러퀸 · 러시',FIRST_BOMB:'제1의 폭탄',SHADOW_SMASH:'다크 섀도',BLACK_ANKH:'블랙 앙크',LOTUS_ICE:'연잎 얼음',SCATTERING_LOTUSES:'흩날리는 연꽃',MORNING_PEACOCK:'아침공작',DAYTIME_TIGER:'점심 호랑이',EVENING_ELEPHANT:'저녁 코끼리',NIGHT_GUY:'밤 가이',SHINRA_TENSEI:'신라천정',BANSHO_TENIN:'만상천인',RAIKIRI:'뇌절',LIGHTNING_CLONE:'뇌둔 그림자 분신',ZIP_AMBUSH:'지퍼 기습',ARI_RUSH:'아리아리 러쉬',ARRIVEDERCI:'아리베데르치'};
@@ -40850,7 +41273,7 @@ function practiceName(type, character) {
       ? character.special
       : type;
 }
-function practiceSkills(character){const list=PRACTICE_VARIANTS[character.id]||[character.skillType,character.specialType];return list.map(type=>({type,name:practiceName(type,character),special:NEWCOMER_SKILLS[type]?.[3]===true||type===character.specialType||['MILLENNIUM_EMPEROR_NOVA','HINOKAMI_ENBU','THUNDERCLAP_SIXFOLD','KURAMA_RASENGAN','AMATERASU','BLUE_SILVER_CHAOTIC_AFTERGLOW','MAHORAGA','HOLLOW_PURPLE','BOUND_MAN','GEAR_FIFTH','NIKA_GIGANT','SHEER_HEART_ATTACK','BITES_THE_DUST','ICE_BALL','AMA_NO_MURAKUMO','RYUSEI_KAZAN','GURASHI','RENGOKU','DEAD_CALM','STRING_PERFORMANCE','DAYTIME_TIGER','NIGHT_GUY','FROZEN_WATER_LILY_BODHISATTVA','BLACK_ANKH_BALDUR','DETROIT_120','FLASHFREEZE_HEATWAVE','FIERCE_WINGS_BARRAGE','AKI_CURSE','REZE_BOMB','CHIBAKU_TENSEI','KAMUI','TENSA_ZANGETSU','SENBONZAKURA_KAGEYOSHI','KUROHITSUGI','RYUSENKA','ARRIVEDERCI'].includes(type)}));}
+function practiceSkills(character){const list=PRACTICE_VARIANTS[character.id]||[character.skillType,character.specialType];return list.map(type=>({type,name:practiceName(type,character),special:NEWCOMER_SKILLS[type]?.[3]===true||type===character.specialType||['MILLENNIUM_EMPEROR_NOVA','HINOKAMI_ENBU','THUNDERCLAP_SIXFOLD','KURAMA_RASENGAN','AMATERASU','BLUE_SILVER_CHAOTIC_AFTERGLOW','MAHORAGA','HOLLOW_PURPLE','BOUND_MAN','GEAR_FIFTH','NIKA_GIGANT','SHEER_HEART_ATTACK','BITES_THE_DUST','ICE_BALL','AMA_NO_MURAKUMO','RYUSEI_KAZAN','GURASHI','RENGOKU','DEAD_CALM','STRING_PERFORMANCE','DAYTIME_TIGER','NIGHT_GUY','FROZEN_WATER_LILY_BODHISATTVA','BLACK_ANKH_BALDUR','DETROIT_120','FLASHFREEZE_HEATWAVE','FIERCE_WINGS_BARRAGE','AKI_CURSE','REZE_BOMB','CHIBAKU_TENSEI','KAMUI','TENSA_ZANGETSU','ICHIGO_HOLLOW','SENBONZAKURA_KAGEYOSHI','KUROHITSUGI','RYUSENKA','ARRIVEDERCI'].includes(type)}));}
 let skillNamesByType;
 function rosterSkillName(type) {
   skillNamesByType ??= new Map(CHARACTER_DATABASE.flatMap(character =>
@@ -40859,12 +41282,12 @@ function rosterSkillName(type) {
 }
 
 function practiceSetup(index,preserve=false){
- const old=actors[0],previous=preserve&&old?.d===CHARACTER_DATABASE[index]?{bankai:Math.max(0,(old.bankaiUntil||0)-t),nika:old.nika,gates:old.guyGates,buff:old.buff?.until>t?{...old.buff,until:old.buff.until-t}:null}:null;
+ const old=actors[0],previous=preserve&&old?.d===CHARACTER_DATABASE[index]?{bankai:Math.max(0,(old.bankaiUntil||0)-t),hollow:Math.max(0,(old.hollowUntil||0)-t),nika:old.nika,gates:old.guyGates,buff:old.buff?.until>t?{...old.buff,until:old.buff.until-t}:null}:null;
  clearWorld();practiceIndex=index;practiceUiSignature='';
  const a=makeActor(index,0),b=makeActor(index,1);a.x=-5;a.z=0;a.dx=1;a.dz=.12;b.x=5;b.z=0;b.dx=-.68;b.dz=.73;
  b.d={id:'practice_dummy',name:'연습 더미',short:'더미',color:0xffffff,maxHp:1,maxMp:0,maxSp:0,baseDamage:0,speed:23,radius:R,skillType:'WATER_SLASH',specialType:'WATER_SLASH',skill:'물의 호흡',special:'물의 호흡'};b.practiceDummy=true;
  resetState([a,b]);a.hp=a.maxHp=b.hp=b.maxHp=1e9;a.mp=a.d.maxMp;a.sp=a.d.maxSp;stormUntil=0;
- if(previous){a.bankaiUntil=previous.bankai;a.nika=previous.nika;a.guyGates=previous.gates;a.buff=previous.buff;}
+ if(previous){a.bankaiUntil=previous.bankai;a.hollowUntil=previous.hollow;a.nika=previous.nika;a.guyGates=previous.gates;a.buff=previous.buff;}
  if(!headless){model(a,true);practiceDummyModel(b);preloadFighterBanners(a.d);}
  return a;
 }
@@ -40916,7 +41339,8 @@ function practiceCast(type){
  paused=false;practiceSelectedType=type;
  if(['DELTA_SCALE_SABER','MILLENNIUM_EMPEROR_NOVA'].includes(type))a.braveUntil=t+10;
  if(['ROBOT_ARMS','OCTOPUS_TANK','BRAVE_GIANT'].includes(type)){a.braveUntil=a.braveAssembleUntil=0;a.braveDismantle=null;}
- if(type==='BLACK_GETSUGA')a.bankaiUntil=t+8;
+ if(type==='BLACK_GETSUGA'){a.hollowUntil=0;a.bankaiUntil=t+8;}
+ if(type==='HOLLOW_GETSUGA'||type==='HOLLOW_SHUNPO'){a.bankaiUntil=0;a.hollowUntil=t+12;}
  if(['NIKA_LIGHTNING','NIKA_GIGANT'].includes(type))a.nika=true;
  if(type==='BOUND_MAN')a.nika=false;
  if(['EVENING_ELEPHANT','NIGHT_GUY'].includes(type))a.guyGates=true;
@@ -41142,8 +41566,11 @@ const SKILL_DESCRIPTIONS = Object.freeze({
   // 쿠로사키 이치고
   GETSUGA: "전방으로 초승달 검기를 날립니다. 대상마다 한 번 맞으며 중심은 130, 가장자리는 85 피해를 줍니다.",
   ICHIGO_SHUNPO: "0.25초 준비 후 적의 옆으로 순간 이동해 주변을 한 번 벱니다. 맞은 적에게 115 피해를 줍니다.",
-  TENSA_ZANGETSU: "8초간 이동 속도가 25% 오르고 충돌 피해가 20 증가합니다. 일반기는 중심 190, 가장자리 140 피해의 검붉은 월아천충으로 바뀝니다.",
+  TENSA_ZANGETSU: "HP 50% 초과 시 발동합니다. 8초간 이동 속도가 25% 오르고 충돌 피해가 20 증가하며 일반기가 검붉은 월아천충으로 바뀝니다.",
   BLACK_GETSUGA: "천쇄참월 상태에서 검붉은 초승달 검기를 날립니다. 대상마다 한 번 맞으며 중심은 190, 가장자리는 140 피해를 줍니다.",
+  ICHIGO_HOLLOW: "HP 50% 이하 시 발동합니다. 12초간 호로화하여 이동 속도가 25% 오르고 받는 피해가 20% 감소합니다. 일반기가 호로화 월아천충(60%)과 호로 순보 베기(40%)로 바뀝니다.",
+  HOLLOW_GETSUGA: "호로화 상태에서 강화된 검붉은 초승달 검기를 날립니다. 중심 200·가장자리 150 피해이며 잃은 체력에 비례해 최대 중심 280·가장자리 200까지 증가합니다.",
+  HOLLOW_SHUNPO: "호로화 상태에서 0.2초 준비 후 적의 옆으로 최대 거리 22만큼 이동해 반경 5.5를 베며 160 피해를 줍니다.",
 
   // 쿠치키 뱌쿠야
   SENBONZAKURA: "꽃잎 칼날을 흩뿌려 1초간 적을 추적합니다. 칼날당 34, 대상당 최대 170 피해를 줍니다.",
@@ -42020,6 +42447,7 @@ const ANIME_FLIGHT_STYLES = Object.freeze({
   MOONLIGHT_BARRAGE: [0xba81ff,.42,.27],
   GETSUGA: [0xffbc65,1.1,.32],
   BLACK_GETSUGA: [0xfa3658,1.15,.34],
+  HOLLOW_GETSUGA: [0xff1236,1.35,.38],
   SENBONZAKURA_KAGEYOSHI: [0xffa5d3,.65,.30],
   SAGE_RASENSHURIKEN: [0x90eaff,.77,.32],
   KURAMA_RASENGAN: [0xffac43,.76,.34],
@@ -42128,7 +42556,7 @@ const ANIME_DASH_STYLES = Object.freeze({
   KAMUI: [0x9caaff,false,false],
 });
 const ANIME_TELEPORT_COLORS = Object.freeze({
-  ICHIGO_SHUNPO:0x292338, BYAKUYA_SHUNPO:0xfba8d5, YATA_MIRROR:0xffd96b,
+  ICHIGO_SHUNPO:0x292338, HOLLOW_SHUNPO:0xff163b, BYAKUYA_SHUNPO:0xfba8d5, YATA_MIRROR:0xffd96b,
   KAMUI:0x9caaff, SHAMBLES:0x62c7ff, BOOGIE_WOOGIE:0xf6dfba,
   BOOGIE_BLACK_FLASH:0xff4248, ZIP_AMBUSH:0xc6e5ff, ARRIVEDERCI:0xc6e5ff,
   KYOKA_SUIGETSU:0x30243f, PVE_REAPER_SHADOW_LEAP:0x8c0e28,
@@ -42481,7 +42909,7 @@ function animeFlightType(shot, fallback) {
   if (shot.zipHand) return "ARI_RUSH";
   if (shot.kind === "flail") return "STONE_FLAIL";
   if (shot.kind === "dualChain") return "STONE_DUAL_CHAIN";
-  if (shot.bleachKind === "getsuga") return shot.damageLabel === "검붉은 월아천충" ? "BLACK_GETSUGA" : "GETSUGA";
+  if (shot.bleachKind === "getsuga") return shot.statsSkill || (shot.damageLabel === "검붉은 월아천충" ? "BLACK_GETSUGA" : "GETSUGA");
   if (shot.bleachKind === "kageBlade") return "SENBONZAKURA_KAGEYOSHI";
   if (shot.bleachKind === "sokatsui") return "SOKATSUI";
   if (shot.emperorType === "NIKA_LIGHTNING") return "NIKA_LIGHTNING";
@@ -42516,7 +42944,7 @@ function animeFinishFlights(before) {
 function animeSilhouetteVertices(actor) {
   const root=actor.mesh;
   if (!root) return null;
-  const key=[root,actor.avatarGroup,!!actor.nika,actor.bankaiUntil>t,braveActive(actor),!!actor.guyGates,defenseActive(actor,"kaijuUntil"),kenpachiBankaiActive(actor)];
+  const key=[root,actor.avatarGroup,!!actor.nika,actor.bankaiUntil>t,ichigoHollowActive(actor),braveActive(actor),!!actor.guyGates,defenseActive(actor,"kaijuUntil"),kenpachiBankaiActive(actor)];
   const cached=animeSilhouetteCache.get(actor);
   if (cached && key.every((value,i)=>value===cached.key[i])) return cached.vertices;
   root.updateMatrixWorld(true);
@@ -42832,6 +43260,7 @@ for(const [color,accent,strength,skills] of [
   [0x83c5e0,0xe6f9ff,1.03,"BEAST_FANG_SLASH"],
   [0x687ca4,0xe3efff,1.04,"GETSUGA ICHIGO_SHUNPO"],
   [0xdd4966,0x786478,1.09,"BLACK_GETSUGA"],
+  [0xff173b,0x240710,1.18,"ICHIGO_HOLLOW HOLLOW_GETSUGA HOLLOW_SHUNPO"],
   [0xe4aa63,0xffecd0,1.17,"SERIOUS_PUNCH"],
   [0xf5a052,0xffede0,.91,"GUM_GUM_GATLING"],
   [0xef9d32,0xffe8ae,1.06,"GUM_GUM_BAZOOKA"],
@@ -42920,7 +43349,7 @@ for (const [index,skills] of [
   [11,"URYU_SPRENGER URYU_REGEN URYU_ANTITHESIS DUEL_BLUE_EYES DUEL_XYZ DUEL_ULTIMATE DUEL_MAGICIAN_GIRL RASENGAN_AURA SAGE_RASENSHURIKEN KURAMA_RASENGAN CURSED_BLUE"],
   [12,"SMASH_KICK DELAWARE_SMASH DETROIT_120 MORNING_PEACOCK DAYTIME_TIGER EVENING_ELEPHANT SHINRA_TENSEI PSYCHIC_THROW PSYCHOKINESIS MACHINEGUN_BLOW DELTA_SCALE_SABER BANG_GUARD PROJECTION_BARRAGE"],
   [13,"KING_SUNFLOWER KING_TRUE_CHASTIEFOL YASAKANI_MAGATAMA AMA_NO_MURAKUMO MAHORAGA MILLENNIUM_EMPEROR_NOVA"],
-  [14,"BAN_FOX_HUNT BAN_ASSAULT_HUNT BAN_HUNTER_FEST POWER_WEAPON POWER_BLOOD FIERCE_WINGS_SHOT FIERCE_WINGS_SWORD FIERCE_WINGS_BARRAGE BUGGY_ESCAPE BUGGY_FESTIVAL PVE_REAPER_SCYTHE PVE_REAPER_SHADOW_LEAP PVE_REAPER_BLOOD_ECLIPSE"],
+  [14,"BAN_FOX_HUNT BAN_ASSAULT_HUNT BAN_HUNTER_FEST POWER_WEAPON POWER_BLOOD FIERCE_WINGS_SHOT FIERCE_WINGS_SWORD FIERCE_WINGS_BARRAGE BUGGY_ESCAPE BUGGY_FESTIVAL PVE_REAPER_SCYTHE PVE_REAPER_SHADOW_LEAP PVE_REAPER_BLOOD_ECLIPSE ICHIGO_HOLLOW HOLLOW_GETSUGA HOLLOW_SHUNPO"],
   [15,"BLACK_FLASH BOOGIE_BLACK_FLASH NIGHT_GUY MALEVOLENT_SHRINE DUEL_OSIRIS CURSED_RED"],
   [9,"HOLLOW_PURPLE DUEL_BLACK_MAGICIAN"],
   // The same drawing family retains each character's signature energy colors.
@@ -45146,6 +45575,7 @@ const MATCH_VOICE_VARIANTS = {
   guy: ["EIGHT_GATES"],
   hakari: ["HAKARI_JACKPOT", "SLOT_MACHINE"],
   higuruma: ["HIGURUMA_CONFISCATION", "HIGURUMA_DEATH_PENALTY"],
+  ichigo: ["ICHIGO_HOLLOW", "HOLLOW_GETSUGA", "HOLLOW_SHUNPO"],
   naruto: ["RASENGAN_IMPACT"],
   power: ["POWER_HEAL"],
   reze: ["REZE_BOMB_2"],
