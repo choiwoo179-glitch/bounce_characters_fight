@@ -419,9 +419,27 @@ p {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
   align-items: center;
-  width: min(100%, 660px);
+  width: min(100%, 820px);
   gap: clamp(6px, 2vw, 14px);
   padding: 2px 0;
+}
+
+.header-toggles {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 560px) {
+  .music-control {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 4px;
+  }
+  .header-toggles {
+    grid-column: 1 / -1;
+    justify-self: end;
+  }
 }
 
 .damage-text-toggle {
@@ -4595,7 +4613,10 @@ body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter-status {
     <div class="music-control" role="group" aria-label="소리 설정">
       <div class="audio-control-row"><button type="button" id="bgmToggle" class="audio-toggle" aria-pressed="true" aria-label="배경음악 끄기"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="speaker-body" d="M4 12h6l8-7v22l-8-7H4z"/><path class="speaker-waves" d="M22 11c3 3 3 7 0 10m4-14c5 5 5 13 0 18"/><path class="speaker-cross" d="M6 5l21 22M27 5L6 27"/></svg></button><label id="musicHint" for="bgmVolume">배경음악</label><input id="bgmVolume" aria-label="배경음악 음량" type="range" min="0" max="100" step="1" value="50"><output id="bgmPercent" for="bgmVolume">50%</output></div>
       <div class="audio-control-row"><button type="button" id="sfxToggle" class="audio-toggle" aria-pressed="true" aria-label="효과음 끄기"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="speaker-body" d="M4 12h6l8-7v22l-8-7H4z"/><path class="speaker-waves" d="M22 11c3 3 3 7 0 10m4-14c5 5 5 13 0 18"/><path class="speaker-cross" d="M6 5l21 22M27 5L6 27"/></svg></button><label for="sfxVolume">효과음</label><input id="sfxVolume" aria-label="효과음 음량" type="range" min="0" max="100" step="1" value="100"><output id="sfxPercent" for="sfxVolume">100%</output></div>
-      <button type="button" id="damageTextToggle" class="damage-text-toggle" aria-pressed="true" aria-label="데미지 숫자 표시 끄기">피해량 ON</button>
+      <div class="header-toggles">
+        <button type="button" id="damageTextToggle" class="damage-text-toggle" aria-pressed="true" aria-label="데미지 숫자 표시 끄기">피해량 ON</button>
+        <button type="button" id="fixedCameraToggle" class="damage-text-toggle" aria-pressed="false" aria-label="고정 카메라 켜기">고정 카메라 OFF</button>
+      </div>
     </div>
     </header>
     <div id="error" class="error hidden" role="alert"></div>
@@ -8252,7 +8273,7 @@ function triggerArenaShake(damage) {
 function updateArenaShake(dt){
   if(!arenaShake.remaining)return 0;
   arenaShake.age+=dt;arenaShake.remaining=Math.max(0,arenaShake.remaining-dt);
-  const x=.075*arenaShake.strength*Math.sin(arenaShake.age*131)*Math.pow(arenaShake.remaining/.17,2);
+  const x=fixedCameraEnabled?0:.075*arenaShake.strength*Math.sin(arenaShake.age*131)*Math.pow(arenaShake.remaining/.17,2);
   if(!arenaShake.remaining)arenaShake.strength=0;
   return x;
 }
@@ -22080,6 +22101,34 @@ function setDamageTextEnabled(enabled) {
   try { localStorage.setItem(DAMAGE_TEXT_KEY, damageTextEnabled ? "1" : "0"); } catch {}
   if (!damageTextEnabled) clearFloatingTexts();
   updateDamageTextSwitch();
+}
+
+const FIXED_CAMERA_KEY = "bcf_fixed_camera_v1";
+let fixedCameraEnabled = (() => {
+  try { return localStorage.getItem(FIXED_CAMERA_KEY) === "1"; } catch { return false; }
+})();
+
+function updateFixedCameraSwitch() {
+  const btn = $("fixedCameraToggle");
+  if (!btn) return;
+  btn.setAttribute("aria-pressed", String(fixedCameraEnabled));
+  btn.setAttribute("aria-label", fixedCameraEnabled ? "고정 카메라 끄기" : "고정 카메라 켜기");
+  btn.textContent = fixedCameraEnabled ? "고정 카메라 ON" : "고정 카메라 OFF";
+}
+
+function setFixedCameraEnabled(enabled) {
+  fixedCameraEnabled = !!enabled;
+  try { localStorage.setItem(FIXED_CAMERA_KEY, fixedCameraEnabled ? "1" : "0"); } catch {}
+  if (fixedCameraEnabled) {
+    cinema.centerX = 0;
+    cinema.centerZ = 0;
+    cinema.zoom = 1;
+    cinema.dim = 0;
+    cinema.ready = false;
+    if (!headless && cinemaShade) cinemaShade.style.opacity = "0";
+    if (!headless && typeof updateCinemaCamera === "function") updateCinemaCamera(0, true);
+  }
+  updateFixedCameraSwitch();
 }
 
 const activeFloatingTexts = [];
@@ -43501,6 +43550,28 @@ function updateCinemaCamera(realDt, viewOnly = false) {
   const live=actors.filter(a=>a.alive), end=cinema.ending;
   const active=(running||viewOnly)&&!practiceActive;
   if(!active && !end)return;
+  if (fixedCameraEnabled) {
+    const tilt = Math.PI / 3;
+    const base = cinemaFit(cinemaBoardPoints(), 0, 0, tilt, 1, camera.aspect, camera.fov) * 1.035;
+    cinema.centerX = 0;
+    cinema.centerZ = 0;
+    cinema.zoom = 1;
+    cinema.distance = base;
+    cinema.ready = true;
+    cinema.dim = 0;
+    camera.zoom = arenaZoom;
+    camera.far = Math.max(180, base + H + 40);
+    if (scene?.fog?.isFog) {
+      scene.fog.near = Math.max(85, base + 20);
+      scene.fog.far = scene.fog.near + 70;
+    }
+    camera.position.set(0, Math.sin(tilt) * base, Math.cos(tilt) * base);
+    camera.lookAt(0, 0, 0);
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+    if (!headless && cinemaShade) cinemaShade.style.opacity = "0";
+    return;
+  }
   const follow=end?.hit ? [...live,end.hit.victim] : live;
   if(!follow.length)return;
   const xs=follow.map(a=>a.x),zs=follow.map(a=>a.z);
@@ -47366,8 +47437,10 @@ function showBalanceSimReport(options = {}) {
   $("homeBgmToggle") && ($("homeBgmToggle").onclick = () => setMusicEnabled(!musicEnabled)),
   $("homeSfxToggle") && ($("homeSfxToggle").onclick = () => setEffectsEnabled(muted)),
   $("damageTextToggle") && ($("damageTextToggle").onclick = () => setDamageTextEnabled(!damageTextEnabled)),
+  $("fixedCameraToggle") && ($("fixedCameraToggle").onclick = () => setFixedCameraEnabled(!fixedCameraEnabled)),
   updateAudioSwitches(),
   updateDamageTextSwitch(),
+  updateFixedCameraSwitch(),
   configureGameAudioSession(),
   document.addEventListener("pointerdown", unlockGameAudio),
   document.addEventListener("keydown", unlockGameAudio),
