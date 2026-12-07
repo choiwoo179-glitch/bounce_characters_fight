@@ -5562,6 +5562,26 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   "brassAndSwing": {
     "audio": "./assets/music/brassAndSwing.ogg",
     "image": "./assets/backgrounds/brassAndSwing.webp"
+  },
+  "slime-king": {
+    "audio": "./assets/music/slime-king.ogg",
+    "image": "./assets/backgrounds/slime-king.webp"
+  },
+  "obsidian-golem": {
+    "audio": "./assets/music/obsidian-golem.ogg",
+    "image": "./assets/backgrounds/obsidian-golem.webp"
+  },
+  "volt-wyvern": {
+    "audio": "./assets/music/volt-wyvern.ogg",
+    "image": "./assets/backgrounds/volt-wyvern.webp"
+  },
+  "crimson-reaper": {
+    "audio": "./assets/music/crimson-reaper.ogg",
+    "image": "./assets/backgrounds/crimson-reaper.webp"
+  },
+  "astral-overlord": {
+    "audio": "./assets/music/astral-overlord.ogg",
+    "image": "./assets/backgrounds/astral-overlord.webp"
   }
 }
 </script>
@@ -14237,7 +14257,7 @@ function warmSelectedModels(id) {
 function drawSelection() {
   previewLayoutDirty = true;
   const selected = selectionChoices.filter(index => index >= 0);
-  prepareMatchAssets(chosen.filter(index => index >= 0));
+  prepareMatchAssets(chosen.filter(index => index >= 0), pveState.active && mode === 1 ? pveBattleTrack() : undefined);
   for (const index of new Set(selected)) warmSelectedModels(CHARACTER_DATABASE[index].id);
   for (const index of selectionChoices) if(index!==RANDOM_PICK) preloadFighterBanners(CHARACTER_DATABASE[index]);
   const e = chosen.length,
@@ -14317,7 +14337,7 @@ function drawSelection() {
     resize());
 }
 
-function startBattle(track = randomBattleTrack(), cancel, options = matchOptions) {
+function startBattle(track = battleTrackForCurrentMatch(), cancel, options = matchOptions) {
   const indices = mode === 1 ? (pveState.active ? [chosen[0]] : [chosen[0], opponents[stage - 1]]) : chosen;
   return withMatchResources(indices, track, () => {
     matchOptions = options;
@@ -22013,7 +22033,7 @@ function tryMusic() {
 
 function setMusicScreen(screen, battleTrack, refreshAssets = false) {
   const battle = screen === "battle";
-  const key = battle ? battleTrack ?? randomBattleTrack() : "select";
+  const key = battle ? battleTrack ?? battleTrackForCurrentMatch() : "select";
   const track = musicAssets[key];
   const background = battle && startupAssetUrl(track?.image);
   if (!headless) celApplyMapMood(background || "");
@@ -22338,7 +22358,7 @@ function showMatchOptions(start, cancel) {
 
 function localMatchSetup(slot) {
   const indices = mode === 1 ? (pveState.active ? [chosen[0]] : [chosen[0], opponents[stage - 1]]) : chosen;
-  const track = randomBattleTrack();
+  const track = battleTrackForCurrentMatch();
   prepareMatchAssets(indices, track);
   const cancel = () => {
     $("matchOptions").hidden = true;
@@ -34956,7 +34976,7 @@ const PVE_SKILLS = Object.freeze({
 
 const PVE_MONSTERS = Object.freeze([
   {
-    id: "pve_slime_king", isPveBoss: true, stage: 1,
+    id: "pve_slime_king", isPveBoss: true, stage: 1, musicTrack: "slime-king",
     name: "슬라임 킹", short: "슬라임 킹", anime: "BCF PvE",
     difficulty: "★☆☆☆☆ 입문", accentHex: "#26eedc",
     passiveName: "점액 분열 (HP 50% 이하 시 소형 슬라임 2기 소환)",
@@ -34971,7 +34991,7 @@ const PVE_MONSTERS = Object.freeze([
     spDesc: PVE_SKILLS.PVE_SLIME_KING_SPLASH[1],
   },
   {
-    id: "pve_obsidian_golem", isPveBoss: true, stage: 2,
+    id: "pve_obsidian_golem", isPveBoss: true, stage: 2, musicTrack: "obsidian-golem",
     name: "옵시디언 골렘", short: "옵시디언 골렘", anime: "BCF PvE",
     difficulty: "★★☆☆☆ 보통", accentHex: "#ff8624",
     passiveName: "단단한 외피 (피해 10% 감소 · 벽 충돌 SP +5)",
@@ -34986,7 +35006,7 @@ const PVE_MONSTERS = Object.freeze([
     spDesc: PVE_SKILLS.PVE_GOLEM_TECTONIC_SHATTER[1],
   },
   {
-    id: "pve_volt_wyvern", isPveBoss: true, stage: 3,
+    id: "pve_volt_wyvern", isPveBoss: true, stage: 3, musicTrack: "volt-wyvern",
     name: "볼트 와이번", short: "볼트 와이번", anime: "BCF PvE",
     difficulty: "★★★☆☆ 어려움", accentHex: "#48e6ff",
     passiveName: "정전기 가속 (벽 반사 시 3초 속도 +6, 최대 2중첩)",
@@ -35001,7 +35021,7 @@ const PVE_MONSTERS = Object.freeze([
     spDesc: PVE_SKILLS.PVE_WYVERN_THUNDER_STORM[1],
   },
   {
-    id: "pve_crimson_reaper", isPveBoss: true, stage: 4,
+    id: "pve_crimson_reaper", isPveBoss: true, stage: 4, musicTrack: "crimson-reaper",
     name: "크림슨 리퍼", short: "크림슨 리퍼", anime: "BCF PvE",
     difficulty: "★★★★☆ 매우 어려움", accentHex: "#f43358",
     passiveName: "수확 (스킬 피해 15% 흡혈)",
@@ -35016,7 +35036,7 @@ const PVE_MONSTERS = Object.freeze([
     spDesc: PVE_SKILLS.PVE_REAPER_BLOOD_ECLIPSE[1],
   },
   {
-    id: "pve_astral_overlord", isPveBoss: true, stage: 5,
+    id: "pve_astral_overlord", isPveBoss: true, stage: 5, musicTrack: "astral-overlord",
     name: "아스트랄 오버로드", short: "아스트랄 오버로드", anime: "BCF PvE",
     difficulty: "★★★★★ 최상", accentHex: "#c270ff",
     passiveName: "성좌 각성 (HP 50% 이하 2페이즈: 속도 +5·충돌 +10·전 스킬 강화)",
@@ -45567,8 +45587,25 @@ function queueResources(urls, priority = ASSET_PRIORITY.background, retry = fals
   return pending;
 }
 
+const PVE_BOSS_TRACK_KEYS = new Set([
+  "slime-king",
+  "obsidian-golem",
+  "volt-wyvern",
+  "crimson-reaper",
+  "astral-overlord",
+]);
+
+function pveBattleTrack(stageNum = pveState.stage) {
+  const key = pveBossByStage(stageNum)?.musicTrack;
+  return key && Object.hasOwn(musicAssets, key) ? key : null;
+}
+
+function battleTrackForCurrentMatch() {
+  return pveState.active && mode === 1 ? (pveBattleTrack() || randomBattleTrack()) : randomBattleTrack();
+}
+
 function randomBattleTrack() {
-  const keys = Object.keys(musicAssets).filter(key => key !== "select");
+  const keys = Object.keys(musicAssets).filter(key => key !== "select" && !PVE_BOSS_TRACK_KEYS.has(key));
   return keys[Math.floor(Math.random() * keys.length)];
 }
 
@@ -47931,4 +47968,3 @@ requestAnimationFrame(() => requestAnimationFrame(startGameAfterLoading));
 </script>
   </body>
 </html>
-
