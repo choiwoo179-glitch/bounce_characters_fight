@@ -4606,8 +4606,12 @@ body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter-status {
     transition: none;
   }
   .tag-cutin,
+  .tag-cutin-stage,
   .tag-cutin-inner,
-  .tag-cutin-banner-img {
+  .tag-cutin-inner::after,
+  .tag-cutin-banner-img,
+  .tag-cutin-body,
+  .tag-cutin-geo * {
     animation: none !important;
   }
 }
@@ -4837,72 +4841,312 @@ body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter-status {
   justify-content: center;
   pointer-events: none;
   padding: 16px;
+  overflow: hidden;
+}
+.tag-cutin-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: tagCutinPop 1.0s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.tag-cutin-geo {
+  position: absolute;
+  inset: -44px -68px;
+  pointer-events: none;
+  z-index: 0;
+}
+.tag-geo-bar {
+  position: absolute;
+  left: -18%;
+  right: -18%;
+  transform: skewX(-24deg);
+  background: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--cutin-accent, #ff8c2e) 78%, #fff) 32%, var(--cutin-accent, #ff8c2e) 58%, transparent 100%);
+  opacity: 0;
+}
+.tag-geo-bar.b1 {
+  top: 14%;
+  height: 6px;
+  animation: tagGeoSlashL 1.0s cubic-bezier(0.18, 0.9, 0.24, 1) forwards;
+}
+.tag-geo-bar.b2 {
+  bottom: 16%;
+  height: 4px;
+  background: linear-gradient(90deg, transparent 0%, #ffffffcc 35%, color-mix(in srgb, var(--cutin-accent, #ff8c2e) 70%, #7ce4ff) 68%, transparent 100%);
+  animation: tagGeoSlashR 1.0s cubic-bezier(0.18, 0.9, 0.24, 1) forwards;
+}
+.tag-geo-bar.b3 {
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  animation: tagGeoSlashL 0.96s cubic-bezier(0.18, 0.9, 0.24, 1) 0.04s forwards;
+}
+.tag-geo-diamond {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border: 2.5px solid color-mix(in srgb, var(--cutin-accent, #ff8c2e) 75%, #fff);
+  background: color-mix(in srgb, var(--cutin-accent, #ff8c2e) 28%, transparent);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--cutin-accent, #ff8c2e) 75%, transparent);
+}
+.tag-geo-diamond.d1 {
+  top: 8px;
+  left: 28px;
+  animation: tagGeoBurstTL 1.0s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.tag-geo-diamond.d2 {
+  bottom: 6px;
+  right: 32px;
+  width: 16px;
+  height: 16px;
+  background: #fff;
+  animation: tagGeoBurstBR 1.0s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.tag-geo-hex {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  clip-path: polygon(25% 6%, 75% 6%, 100% 50%, 75% 94%, 25% 94%, 0% 50%);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--cutin-accent, #ff8c2e) 55%, #fff), color-mix(in srgb, var(--cutin-accent, #ff8c2e) 18%, transparent));
+  opacity: 0;
+}
+.tag-geo-hex.h1 {
+  top: 18%;
+  right: 12px;
+  animation: tagGeoHexSpin 1.0s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.tag-geo-hex.h2 {
+  bottom: 14%;
+  left: 14px;
+  width: 34px;
+  height: 34px;
+  animation: tagGeoHexSpin 1.0s cubic-bezier(0.16, 1, 0.3, 1) 0.04s forwards;
+}
+.tag-geo-tri {
+  position: absolute;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  opacity: 0;
+}
+.tag-geo-tri.t1 {
+  top: 26%;
+  left: 4px;
+  border-width: 10px 0 10px 18px;
+  border-color: transparent transparent transparent color-mix(in srgb, var(--cutin-accent, #ff8c2e) 85%, #fff);
+  animation: tagGeoDartR 1.0s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.tag-geo-tri.t2 {
+  bottom: 24%;
+  right: 6px;
+  border-width: 9px 16px 9px 0;
+  border-color: transparent #fff transparent transparent;
+  animation: tagGeoDartL 1.0s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.tag-geo-chev {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border-top: 3px solid color-mix(in srgb, var(--cutin-accent, #ff8c2e) 85%, #fff);
+  border-right: 3px solid color-mix(in srgb, var(--cutin-accent, #ff8c2e) 85%, #fff);
+  opacity: 0;
+}
+.tag-geo-chev.c1 {
+  top: 50%;
+  left: 20px;
+  margin-top: -12px;
+  animation: tagGeoChevR 1.0s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.tag-geo-chev.c2 {
+  top: 50%;
+  right: 20px;
+  margin-top: -12px;
+  animation: tagGeoChevL 1.0s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.tag-geo-bracket {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border-color: color-mix(in srgb, var(--cutin-accent, #ff8c2e) 80%, #fff);
+  border-style: solid;
+  opacity: 0;
+}
+.tag-geo-bracket.tl {
+  top: 26px;
+  left: 48px;
+  border-width: 3px 0 0 3px;
+  animation: tagGeoBracket 1.0s ease-out forwards;
+}
+.tag-geo-bracket.br {
+  bottom: 26px;
+  right: 48px;
+  border-width: 0 3px 3px 0;
+  animation: tagGeoBracket 1.0s ease-out forwards;
 }
 .tag-cutin-inner {
   position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  max-width: min(560px, 94vw);
-  padding: 14px 24px 16px;
-  border-radius: 20px;
-  background: radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--cutin-accent, #ff8c2e) 32%, #0d1624e8), #080d16ee 78%);
-  border: 2px solid color-mix(in srgb, var(--cutin-accent, #ff8c2e) 75%, #fff);
-  box-shadow: 0 0 36px color-mix(in srgb, var(--cutin-accent, #ff8c2e) 55%, transparent), 0 14px 40px #000b;
-  animation: tagCutinPop 1.25s cubic-bezier(0.2, 0.9, 0.25, 1) forwards;
+  max-width: min(560px, 92vw);
+  padding: 15px 30px 17px;
+  clip-path: polygon(22px 0, 100% 0, calc(100% - 22px) 100%, 0 100%);
+  background:
+    linear-gradient(125deg, color-mix(in srgb, var(--cutin-accent, #ff8c2e) 36%, #0d1624f2) 0%, #090f1cf4 56%, color-mix(in srgb, var(--cutin-accent, #ff8c2e) 22%, #070b14f6) 100%);
+  border-top: 2px solid color-mix(in srgb, var(--cutin-accent, #ff8c2e) 82%, #fff);
+  border-bottom: 2px solid color-mix(in srgb, var(--cutin-accent, #ff8c2e) 82%, #fff);
+  box-shadow: 0 0 42px color-mix(in srgb, var(--cutin-accent, #ff8c2e) 58%, transparent), 0 16px 40px #000c;
+  overflow: hidden;
+}
+.tag-cutin-inner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(-32deg, transparent 0 18px, color-mix(in srgb, var(--cutin-accent, #ff8c2e) 12%, transparent) 18px 22px);
+  pointer-events: none;
+}
+.tag-cutin-inner::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  width: 44%;
+  left: -55%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.36), transparent);
+  transform: skewX(-24deg);
+  pointer-events: none;
+  animation: tagCutinSheen 0.62s cubic-bezier(0.2, 0.85, 0.25, 1) 0.06s forwards;
 }
 .tag-cutin-banner-img {
-  width: min(370px, 78vw);
+  position: relative;
+  z-index: 1;
+  width: min(370px, 76vw);
   height: auto;
   display: block;
   filter: drop-shadow(0 6px 16px #000a);
-  animation: tagCutinBannerSlash 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: tagCutinBannerSlash 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 .tag-cutin-body {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 7px 16px;
-  border-radius: 999px;
-  background: #09101ae6;
-  border: 1px solid color-mix(in srgb, var(--cutin-accent, #4cb8ff) 65%, #fff);
+  padding: 7px 18px;
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  background: #080f1ae8;
+  border-left: 3px solid var(--cutin-accent, #4cb8ff);
+  border-right: 3px solid color-mix(in srgb, var(--cutin-accent, #4cb8ff) 70%, #fff);
+  animation: tagCutinTextSnap 0.28s cubic-bezier(0.16, 1, 0.3, 1) 0.04s both;
 }
 .tag-cutin-portrait {
   width: 44px;
   height: 44px;
-  border-radius: 10px;
+  border-radius: 6px;
   image-rendering: pixelated;
   object-fit: cover;
   border: 2px solid var(--cutin-accent, #ffd35a);
   background: #101824;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--cutin-accent, #ffd35a) 55%, transparent);
 }
 .tag-cutin-text {
   font-family: var(--battle-font);
   font-size: clamp(14px, 2.8vw, 20px);
   font-weight: 900;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.03em;
   color: #fff;
-  text-shadow: 0 2px 8px #000c;
+  text-shadow: 0 2px 10px #000d, 0 0 14px color-mix(in srgb, var(--cutin-accent, #ff8c2e) 50%, transparent);
   white-space: nowrap;
 }
 .tag-cutin-sub {
   display: block;
   font-size: 11px;
-  font-weight: 700;
-  color: #a8d8ff;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #b4e0ff;
   margin-top: 2px;
 }
 @keyframes tagCutinPop {
-  0% { opacity: 0; transform: scale(0.76) skewX(-6deg); }
-  14% { opacity: 1; transform: scale(1.04) skewX(-1deg); }
-  22% { opacity: 1; transform: scale(1) skewX(0); }
-  82% { opacity: 1; transform: scale(1); }
-  100% { opacity: 0; transform: scale(1.08) translateY(-10px); }
+  0% { opacity: 0; transform: scale(0.82) skewX(-8deg) translateX(-32px); }
+  14% { opacity: 1; transform: scale(1.03) skewX(-1.5deg) translateX(0); }
+  22% { opacity: 1; transform: scale(1) skewX(0) translateX(0); }
+  74% { opacity: 1; transform: scale(1) skewX(0) translateX(0); }
+  100% { opacity: 0; transform: scale(1.06) skewX(6deg) translateX(42px); }
 }
 @keyframes tagCutinBannerSlash {
-  0% { transform: translateX(-28px) scale(0.92); opacity: 0.2; }
+  0% { transform: translateX(-34px) scale(0.9); opacity: 0; }
   100% { transform: translateX(0) scale(1); opacity: 1; }
+}
+@keyframes tagCutinTextSnap {
+  0% { transform: translateX(24px) scale(0.94); opacity: 0; }
+  100% { transform: translateX(0) scale(1); opacity: 1; }
+}
+@keyframes tagCutinSheen {
+  0% { left: -55%; opacity: 0; }
+  25% { opacity: 0.9; }
+  100% { left: 125%; opacity: 0; }
+}
+@keyframes tagGeoSlashL {
+  0% { opacity: 0; transform: translateX(-70px) skewX(-24deg) scaleX(0.4); }
+  18% { opacity: 0.9; transform: translateX(0) skewX(-24deg) scaleX(1); }
+  72% { opacity: 0.72; transform: translateX(10px) skewX(-24deg) scaleX(1.04); }
+  100% { opacity: 0; transform: translateX(95px) skewX(-24deg) scaleX(0.5); }
+}
+@keyframes tagGeoSlashR {
+  0% { opacity: 0; transform: translateX(70px) skewX(-24deg) scaleX(0.4); }
+  18% { opacity: 0.85; transform: translateX(0) skewX(-24deg) scaleX(1); }
+  72% { opacity: 0.68; transform: translateX(-10px) skewX(-24deg) scaleX(1.04); }
+  100% { opacity: 0; transform: translateX(-95px) skewX(-24deg) scaleX(0.5); }
+}
+@keyframes tagGeoBurstTL {
+  0% { opacity: 0; transform: translate(28px, 18px) rotate(0deg) scale(0.3); }
+  20% { opacity: 0.95; transform: translate(-6px, -6px) rotate(45deg) scale(1.1); }
+  74% { opacity: 0.88; transform: translate(-12px, -10px) rotate(90deg) scale(1); }
+  100% { opacity: 0; transform: translate(-34px, -22px) rotate(150deg) scale(0.5); }
+}
+@keyframes tagGeoBurstBR {
+  0% { opacity: 0; transform: translate(-26px, -16px) rotate(0deg) scale(0.3); }
+  20% { opacity: 0.95; transform: translate(6px, 6px) rotate(-45deg) scale(1.1); }
+  74% { opacity: 0.88; transform: translate(12px, 10px) rotate(-90deg) scale(1); }
+  100% { opacity: 0; transform: translate(34px, 22px) rotate(-150deg) scale(0.5); }
+}
+@keyframes tagGeoHexSpin {
+  0% { opacity: 0; transform: scale(0.35) rotate(-40deg); }
+  20% { opacity: 0.65; transform: scale(1.06) rotate(8deg); }
+  72% { opacity: 0.52; transform: scale(1) rotate(28deg); }
+  100% { opacity: 0; transform: scale(1.32) rotate(72deg); }
+}
+@keyframes tagGeoDartR {
+  0% { opacity: 0; transform: translateX(-28px) scale(0.5); }
+  20% { opacity: 0.95; transform: translateX(4px) scale(1.05); }
+  74% { opacity: 0.85; transform: translateX(10px) scale(1); }
+  100% { opacity: 0; transform: translateX(44px) scale(0.6); }
+}
+@keyframes tagGeoDartL {
+  0% { opacity: 0; transform: translateX(28px) scale(0.5); }
+  20% { opacity: 0.95; transform: translateX(-4px) scale(1.05); }
+  74% { opacity: 0.85; transform: translateX(-10px) scale(1); }
+  100% { opacity: 0; transform: translateX(-44px) scale(0.6); }
+}
+@keyframes tagGeoChevR {
+  0% { opacity: 0; transform: translateX(-24px) rotate(45deg) scale(0.5); }
+  22% { opacity: 0.9; transform: translateX(0) rotate(45deg) scale(1); }
+  74% { opacity: 0.78; transform: translateX(6px) rotate(45deg) scale(1); }
+  100% { opacity: 0; transform: translateX(36px) rotate(45deg) scale(0.6); }
+}
+@keyframes tagGeoChevL {
+  0% { opacity: 0; transform: translateX(24px) rotate(-135deg) scale(0.5); }
+  22% { opacity: 0.9; transform: translateX(0) rotate(-135deg) scale(1); }
+  74% { opacity: 0.78; transform: translateX(-6px) rotate(-135deg) scale(1); }
+  100% { opacity: 0; transform: translateX(-36px) rotate(-135deg) scale(0.6); }
+}
+@keyframes tagGeoBracket {
+  0% { opacity: 0; transform: scale(1.45); }
+  18% { opacity: 0.92; transform: scale(1); }
+  74% { opacity: 0.85; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.72); }
 }
 
 /* Result Screen 3v3 MVP Banner & Team Stats */
@@ -6669,11 +6913,533 @@ function ninjaPullRocks(actor, life) {
 function useShinra(a){a.shinraReady=t+5;const b=nearest(a);if(!b)return;dash(a,b,10,62.5,2*R,0,0,false,()=>shinraBurst(a));}
 function shinraBurst(a){ninjaFx('push',a.x,a.z,13,.45);ninjaRemoveShots(a,a.x,a.z,13);for(const b of actors)if(b!==a&&b.alive&&Math.hypot(b.x-a.x,b.z-a.z)<=13){hurt(a,b,96);const d=unit(b.x-a.x,b.z-a.z);b.ninjaForce={owner:a,dx:d.x,dz:d.z,left:12,speed:70,until:t+1};b.ninjaWall={owner:a,until:t+1};}}
 function useBansho(a){ninjaPrep(a,.3,()=>{const b=nearest(a);if(!b||Math.hypot(b.x-a.x,b.z-a.z)>26)return;b.ninjaForce={owner:a,pull:true,left:12,speed:55,until:t+1};a.ninjaStab={target:b,until:t+1};ninjaPullRocks(b,1);ninjaFx('gravity',b.x,b.z,2,1,()=>b);});}
-function useChibaku(a){ninjaPrep(a,.8,()=>{const b=nearest(a);if(!b)return;const field={kind:'chibaku',x:b.x,z:b.z,until:t+5,pullSpeed:40};(a.ninjaFields??=[]).push(field);ninjaFx('gravity',field.x,field.z,10,6);});}
+function chibakuTenseiVisual(owner, field) {
+  if (headless || !world) return null;
+  const lowFx = typeof reducedGraphics === "function" && reducedGraphics();
+  const life = 5;
+  const g = new THREE.Group();
+  g.name = "chibaku-tensei-planetoid";
+  g.position.set(field.x, 0.08, field.z);
+
+  const basicMat = (color, opacity, additive = false) => new THREE.MeshBasicMaterial({
+    color, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide,
+    ...(additive ? { blending: THREE.AdditiveBlending } : {})
+  });
+
+  // Ground gravity well (r=10 pull zone, r=5.5 detonation crush zone)
+  const wellDisc = new THREE.Mesh(
+    reuseEffectGeometry("chibaku-well-disc-v1", () => new THREE.CircleGeometry(10, 48)),
+    basicMat(0x110722, 0.34)
+  );
+  wellDisc.rotation.x = -Math.PI / 2;
+  wellDisc.position.y = 0.02;
+  g.add(wellDisc);
+
+  const outerRing = new THREE.Mesh(
+    reuseEffectGeometry("chibaku-outer-ring-v1", () => new THREE.RingGeometry(9.68, 10.0, 64)),
+    basicMat(0x9a68ff, 0.72, true)
+  );
+  outerRing.rotation.x = -Math.PI / 2;
+  outerRing.position.y = 0.05;
+  g.add(outerRing);
+
+  const crushRing = new THREE.Mesh(
+    reuseEffectGeometry("chibaku-crush-ring-v1", () => new THREE.RingGeometry(5.24, 5.54, 56)),
+    basicMat(0xd494ff, 0.66, true)
+  );
+  crushRing.rotation.x = -Math.PI / 2;
+  crushRing.position.y = 0.07;
+  g.add(crushRing);
+
+  // Spiraling inward gravity streamlines rising toward the core
+  const streamGroup = new THREE.Group();
+  g.add(streamGroup);
+  const streamCount = lowFx ? 2 : 4;
+  for (let s = 0; s < streamCount; s++) {
+    const pts = [];
+    for (let j = 0; j < 48; j++) {
+      const u = j / 47;
+      const ang = u * Math.PI * 4.2 + s * (Math.PI * 2 / streamCount);
+      const rad = 10 * (1 - u * 0.92);
+      const y = 0.15 + Math.pow(u, 1.55) * 5.8;
+      pts.push(new THREE.Vector3(Math.cos(ang) * rad, y, Math.sin(ang) * rad));
+    }
+    const line = new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(pts),
+      new THREE.LineBasicMaterial({
+        color: s % 2 === 0 ? 0xc8a2ff : 0x7b4dff,
+        transparent: true, opacity: 0.62, depthWrite: false, blending: THREE.AdditiveBlending
+      })
+    );
+    streamGroup.add(line);
+  }
+
+  // Rising gravitational singularity & accreting planetary core
+  const coreGroup = new THREE.Group();
+  coreGroup.position.y = 1.4;
+  g.add(coreGroup);
+
+  const blackOrb = new THREE.Mesh(
+    reuseEffectGeometry("chibaku-core-sphere-v1", () => new THREE.SphereGeometry(1, 24, 18)),
+    new THREE.MeshBasicMaterial({ color: 0x05020a, transparent: true, opacity: 0.98 })
+  );
+  coreGroup.add(blackOrb);
+
+  const horizonHalo = new THREE.Mesh(
+    reuseEffectGeometry("chibaku-core-sphere-v1", () => new THREE.SphereGeometry(1, 24, 18)),
+    basicMat(0x7c3eff, 0.42, true)
+  );
+  horizonHalo.scale.setScalar(1.24);
+  coreGroup.add(horizonHalo);
+
+  const fissureGlow = new THREE.Mesh(
+    reuseEffectGeometry("chibaku-fissure-ico-v1", () => new THREE.IcosahedronGeometry(1, 1)),
+    basicMat(0xc36cff, 0.52, true)
+  );
+  coreGroup.add(fissureGlow);
+
+  const orbitRings = [];
+  const ringColors = [0xb98aff, 0x6f42f5, 0xead8ff];
+  for (let i = 0; i < 3; i++) {
+    const ring = new THREE.Mesh(
+      reuseEffectGeometry("chibaku-orbit-torus-v1", () => new THREE.TorusGeometry(1, 0.032, 8, 48)),
+      basicMat(ringColors[i], 0.72, true)
+    );
+    ring.rotation.set(Math.PI / 2 + (i - 1) * 0.58, i * 0.95, 0);
+    coreGroup.add(ring);
+    orbitRings.push(ring);
+  }
+
+  // Sculpted craggy boulders tearing up from ground & fusing into floating moon
+  const rockPalette = [0x5d544d, 0x72675d, 0x46414b, 0x847667, 0x3b3640];
+  const rockCount = lowFx ? 16 : 28;
+  const rockGroup = new THREE.Group();
+  g.add(rockGroup);
+  const rocks = [];
+  for (let i = 0; i < rockCount; i++) {
+    const geom = i % 2 === 0
+      ? reuseEffectGeometry("chibaku-rock-dodec-v1", () => new THREE.DodecahedronGeometry(1, 0))
+      : reuseEffectGeometry("chibaku-rock-ico-v1", () => new THREE.IcosahedronGeometry(1, 0));
+    const mat = celMaterial({ color: rockPalette[i % rockPalette.length], roughness: 0.95, transparent: true, opacity: 1 });
+    const mesh = new THREE.Mesh(geom, mat);
+    const phi = Math.acos(1 - 2 * ((i + 0.5) / rockCount));
+    const theta = i * 2.399963229728653;
+    const shellDir = new THREE.Vector3(
+      Math.sin(phi) * Math.cos(theta),
+      Math.cos(phi),
+      Math.sin(phi) * Math.sin(theta)
+    );
+    const startRadius = 4.6 + ((i * 37) % 52) * 0.1;
+    const startAngle = i * 1.91 + 0.4;
+    const attachAt = 0.12 + (i / rockCount) * 0.56;
+    const sx = 0.52 + ((i * 19) % 5) * 0.13;
+    const sy = 0.44 + ((i * 13) % 5) * 0.11;
+    const sz = 0.54 + ((i * 23) % 5) * 0.12;
+    mesh.scale.set(sx, sy, sz);
+    rockGroup.add(mesh);
+    rocks.push({ mesh, shellDir, startRadius, startAngle, attachAt, sx, sy, sz, spin: (i % 2 ? 1 : -1) * (1.8 + (i % 4) * 0.5) });
+  }
+
+  akiEffect(g, life, p => {
+    if (owner && !owner.alive) {
+      g.visible = false;
+      return;
+    }
+    g.visible = true;
+    const age = p * life;
+    const fadeIn = Math.min(1, p / 0.08);
+    const coreY = 1.4 + 4.7 * Math.pow(p, 0.72);
+    const planetRadius = 0.55 + 2.15 * Math.pow(Math.min(1, p / 0.82), 0.78);
+    const tremble = p > 0.84 ? Math.sin(age * 68) * 0.14 * ((p - 0.84) / 0.16) : 0;
+
+    coreGroup.position.set(tremble, coreY + tremble * 0.5, -tremble * 0.7);
+    const orbRadius = 0.42 + 1.05 * Math.min(1, p * 1.35);
+    blackOrb.scale.setScalar(orbRadius);
+    blackOrb.userData.akiCustomOpacity = 0.98 * fadeIn;
+    horizonHalo.scale.setScalar(orbRadius * (1.28 + 0.12 * Math.sin(age * 9)));
+    horizonHalo.userData.akiCustomOpacity = (0.36 + 0.16 * Math.sin(age * 11)) * fadeIn;
+    fissureGlow.scale.setScalar(planetRadius * (0.94 + 0.05 * Math.sin(age * 14)));
+    fissureGlow.rotation.set(age * 0.55, age * 0.9, 0);
+    fissureGlow.userData.akiCustomOpacity = (0.28 + 0.45 * p) * fadeIn;
+
+    orbitRings.forEach((ring, idx) => {
+      ring.scale.setScalar(planetRadius * (1.32 + idx * 0.28));
+      ring.rotation.z = age * (idx % 2 === 0 ? 2.6 : -2.2) + idx;
+      ring.rotation.y = age * (0.9 + idx * 0.35);
+      ring.userData.akiCustomOpacity = (0.68 - idx * 0.12) * fadeIn;
+    });
+
+    wellDisc.userData.akiCustomOpacity = (0.24 + 0.18 * p) * fadeIn;
+    outerRing.userData.akiCustomOpacity = (0.55 + 0.25 * Math.sin(age * 7)) * fadeIn;
+    outerRing.rotation.z = -age * 0.6;
+    crushRing.userData.akiCustomOpacity = (0.48 + 0.42 * p + 0.12 * Math.sin(age * 18)) * fadeIn;
+    crushRing.scale.setScalar(1 + (p > 0.78 ? 0.04 * Math.sin(age * 30) : 0));
+
+    streamGroup.rotation.y = -age * 2.1;
+    streamGroup.children.forEach((line, idx) => {
+      line.userData.akiCustomOpacity = (0.55 + 0.2 * Math.sin(age * 8 + idx)) * fadeIn;
+    });
+
+    const planetYaw = age * 0.82;
+    const cosY = Math.cos(planetYaw), sinY = Math.sin(planetYaw);
+    for (const rk of rocks) {
+      const m = rk.mesh;
+      if (p < rk.attachAt) {
+        const u = Math.max(0, p / rk.attachAt);
+        const pullEase = Math.pow(u, 1.45);
+        const rad = rk.startRadius * (1 - pullEase) + planetRadius * 1.05 * pullEase;
+        const ang = rk.startAngle + age * (1.8 + 2.2 * u);
+        const y = 0.25 + (coreY - 0.25) * Math.pow(u, 1.35) + Math.sin(u * Math.PI) * 0.8;
+        m.position.set(Math.cos(ang) * rad, y, Math.sin(ang) * rad);
+        m.rotation.set(age * rk.spin, ang, age * 0.8);
+        const sc = 0.55 + 0.45 * u;
+        m.scale.set(rk.sx * sc, rk.sy * sc, rk.sz * sc);
+        m.userData.akiCustomOpacity = Math.min(1, u * 4);
+      } else {
+        const d = rk.shellDir;
+        const rx = d.x * cosY - d.z * sinY;
+        const rz = d.x * sinY + d.z * cosY;
+        const dist = planetRadius * 0.94;
+        m.position.set(rx * dist + tremble, coreY + d.y * dist + tremble * 0.5, rz * dist - tremble * 0.7);
+        m.rotation.set(planetYaw * 0.6 + rk.startAngle, planetYaw + rk.startAngle, rk.attachAt * 4);
+        m.scale.set(rk.sx, rk.sy, rk.sz);
+        m.userData.akiCustomOpacity = 1;
+      }
+    }
+  });
+  return g;
+}
+
+function chibakuDetonateVisual(x, z) {
+  if (headless || !world) return null;
+  const lowFx = typeof reducedGraphics === "function" && reducedGraphics();
+  const life = 0.85;
+  const g = new THREE.Group();
+  g.name = "chibaku-tensei-detonate";
+  g.position.set(x, 0.08, z);
+
+  const flashMat = new THREE.MeshBasicMaterial({
+    color: 0xf1dcff, transparent: true, opacity: 0.95, depthWrite: false, blending: THREE.AdditiveBlending
+  });
+  const flash = new THREE.Mesh(
+    reuseEffectGeometry("chibaku-core-sphere-v1", () => new THREE.SphereGeometry(1, 24, 18)),
+    flashMat
+  );
+  flash.position.y = 4.6;
+  g.add(flash);
+
+  const shock1 = new THREE.Mesh(
+    reuseEffectGeometry("chibaku-det-ring-v1", () => new THREE.RingGeometry(0.76, 1.0, 56)),
+    new THREE.MeshBasicMaterial({
+      color: 0xeed5ff, transparent: true, opacity: 0.92, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending
+    })
+  );
+  shock1.rotation.x = -Math.PI / 2;
+  shock1.position.y = 0.14;
+  g.add(shock1);
+
+  const shock2 = new THREE.Mesh(
+    reuseEffectGeometry("chibaku-det-torus-v1", () => new THREE.TorusGeometry(1, 0.055, 8, 56)),
+    new THREE.MeshBasicMaterial({
+      color: 0x8f56ff, transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending
+    })
+  );
+  shock2.rotation.x = Math.PI / 2;
+  shock2.position.y = 1.6;
+  g.add(shock2);
+
+  // Crater fissure decal lines on arena floor
+  const crackGroup = new THREE.Group();
+  crackGroup.position.y = 0.09;
+  g.add(crackGroup);
+  const crackCount = lowFx ? 8 : 12;
+  for (let i = 0; i < crackCount; i++) {
+    const ang = i * (Math.PI * 2 / crackCount) + (i % 3) * 0.08;
+    const pts = [];
+    for (let s = 0; s <= 4; s++) {
+      const u = s / 4;
+      const rad = 0.8 + u * (4.6 + (i % 3) * 0.7);
+      const jitter = s === 0 ? 0 : Math.sin(i * 4.3 + s * 2.7) * 0.34;
+      pts.push(new THREE.Vector3(Math.cos(ang) * rad - Math.sin(ang) * jitter, 0, Math.sin(ang) * rad + Math.cos(ang) * jitter));
+    }
+    crackGroup.add(new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(pts),
+      new THREE.LineBasicMaterial({ color: i % 2 === 0 ? 0x160d24 : 0xb37dff, transparent: true, opacity: 0.85, depthWrite: false })
+    ));
+  }
+
+  // Exploding basalt debris shards
+  const shardCount = lowFx ? 12 : 22;
+  const shards = [];
+  const palette = [0x615750, 0x7a6d62, 0x48434e, 0x8a7b6c];
+  for (let i = 0; i < shardCount; i++) {
+    const geom = reuseEffectGeometry("chibaku-rock-dodec-v1", () => new THREE.DodecahedronGeometry(1, 0));
+    const mesh = new THREE.Mesh(geom, celMaterial({ color: palette[i % palette.length], roughness: 0.95, transparent: true, opacity: 1 }));
+    const ang = i * 2.399963 + 0.3;
+    const speed = 6.5 + (i % 5) * 2.4;
+    const vy = 4.5 + (i % 4) * 2.1;
+    const sc = 0.34 + (i % 4) * 0.14;
+    mesh.scale.set(sc * 1.1, sc * 0.85, sc);
+    g.add(mesh);
+    shards.push({ mesh, ang, speed, vy, spin: (i % 2 ? 1 : -1) * (4 + (i % 3) * 2) });
+  }
+
+  particleBurst(x, 4.4, z, 0xb886ff, lowFx ? 10 : 20, 4.4);
+  particleBurst(x, 1.0, z, 0x7c7065, lowFx ? 8 : 16, 4.0);
+
+  akiEffect(g, life, p => {
+    const age = p * life;
+    const easeOut = 1 - Math.pow(1 - p, 2.6);
+    const flashFade = Math.max(0, 1 - p * 2.6);
+    flash.scale.setScalar(1.2 + easeOut * 5.2);
+    flash.position.y = Math.max(0.8, 4.6 * (1 - p * 1.4));
+    flash.userData.akiCustomOpacity = 0.95 * flashFade;
+
+    shock1.scale.setScalar(1.0 + easeOut * 5.4);
+    shock1.userData.akiCustomOpacity = 0.9 * Math.max(0, 1 - p * 1.35);
+
+    shock2.scale.setScalar(1.4 + easeOut * 8.2);
+    shock2.position.y = Math.max(0.2, 1.6 * (1 - p));
+    shock2.userData.akiCustomOpacity = 0.82 * Math.max(0, 1 - p * 1.2);
+
+    const crackFade = p < 0.55 ? 0.88 : 0.88 * Math.max(0, 1 - (p - 0.55) / 0.45);
+    crackGroup.children.forEach(line => { line.userData.akiCustomOpacity = crackFade; });
+
+    const shardFade = p < 0.6 ? 1 : Math.max(0, 1 - (p - 0.6) / 0.4);
+    for (const sh of shards) {
+      const dist = 1.2 + sh.speed * age;
+      const y = Math.max(0.24, 4.4 + sh.vy * age - 14.5 * age * age);
+      sh.mesh.position.set(Math.cos(sh.ang) * dist, y, Math.sin(sh.ang) * dist);
+      sh.mesh.rotation.set(age * sh.spin, sh.ang, age * 2.4);
+      sh.mesh.userData.akiCustomOpacity = shardFade;
+    }
+  });
+  return g;
+}
+
+function useChibaku(a){ninjaPrep(a,.8,()=>{const b=nearest(a);if(!b)return;const field={kind:'chibaku',x:b.x,z:b.z,until:t+5,pullSpeed:40};(a.ninjaFields??=[]).push(field);chibakuTenseiVisual(a,field);});}
 function useKakashiChoice(a,b){const type=Math.random()<.6?'RAIKIRI':'LIGHTNING_CLONE';presentSkillVariant(a,type,type==='RAIKIRI'?'뇌절':'뇌둔 그림자 분신');if(type==='RAIKIRI')useRaikiri(a);else useLightningClone(a,b);}
 function useRaikiri(a){ninjaPrep(a,.3,()=>{const b=nearest(a);if(!b)return;dash(a,b,18,85/1.6,2.4,130,.2);a.dash.extraType='raikiri';a.dash.stopOnHit=true;a.dash.raikiriTarget=b;ninjaFx('lightning',a.x,a.z,1.8,.3,()=>a);});}
 function useLightningClone(a,b){const f={kind:'clone',x:a.x,z:a.z,until:t+6};(a.ninjaFields??=[]).push(f);f.visual=ninjaFx('lightning',f.x,f.z,1.2,6);if(!headless&&a.mesh){const clone=a.mesh.clone(true);clone.position.set(f.x,1.25,f.z);clone.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.material.transparent=true;m.material.opacity=.55;m.geometry.userData.akiCached=true;}});world.add(clone);f.clone=clone;akiEffect(clone,4,()=>{});}const d=unit(b.x-a.x,b.z-a.z);dash(a,{x:a.x-d.z*6,z:a.z+d.x*6},6,60/1.6,0,0);a.dash.extraType='cloneStep';a.dash.fanOnly=true;}
 const KAKASHI_CONFIG = Object.freeze({ kamuiPrep:.5, kamuiAway:2, kamuiBehind:4, kamuiDashRange:6, kamuiDashSpeed:85, raikiriTurnRate:1.2 });
+
+let kamuiSharinganTex = null;
+function kamuiSharinganTexture() {
+  if (kamuiSharinganTex) return kamuiSharinganTex;
+  if (typeof document === "undefined") return null;
+  const size = 512, c = size / 2, r = 224;
+  const cv = document.createElement("canvas");
+  cv.width = size;
+  cv.height = size;
+  const ctx = cv.getContext("2d");
+  if (!ctx) return null;
+  ctx.clearRect(0, 0, size, size);
+
+  // Outer crimson aura rim for contrast over any arena floor
+  const halo = ctx.createRadialGradient(c, c, r * 0.88, c, c, r * 1.12);
+  halo.addColorStop(0, "rgba(218, 20, 32, 0.72)");
+  halo.addColorStop(0.55, "rgba(180, 12, 24, 0.35)");
+  halo.addColorStop(1, "rgba(120, 0, 18, 0)");
+  ctx.fillStyle = halo;
+  ctx.beginPath();
+  ctx.arc(c, c, r * 1.12, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Crimson iris base
+  const irisGrad = ctx.createRadialGradient(c, c, r * 0.14, c, c, r);
+  irisGrad.addColorStop(0, "#dd151d");
+  irisGrad.addColorStop(0.68, "#be0b12");
+  irisGrad.addColorStop(1, "#7c0409");
+  ctx.fillStyle = irisGrad;
+  ctx.beginPath();
+  ctx.arc(c, c, r, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Inner black connecting ring
+  ctx.strokeStyle = "#060304";
+  ctx.lineWidth = 14;
+  ctx.beginPath();
+  ctx.arc(c, c, r * 0.56, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Kakashi/Obito 3-blade pinwheel Mangekyo Sharingan blades
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(c, c, r - 3, 0, Math.PI * 2);
+  ctx.clip();
+  ctx.fillStyle = "#050203";
+  for (let i = 0; i < 3; i++) {
+    ctx.save();
+    ctx.translate(c, c);
+    ctx.rotate(-Math.PI / 2 + i * (Math.PI * 2 / 3));
+    ctx.beginPath();
+    ctx.moveTo(-26, -12);
+    ctx.quadraticCurveTo(-20, -r * 0.52, -16, -r * 1.02);
+    ctx.lineTo(14, -r * 1.02);
+    ctx.bezierCurveTo(r * 0.72, -r * 0.88, r * 0.96, -r * 0.32, r * 0.82, r * 0.18);
+    ctx.bezierCurveTo(r * 0.72, -r * 0.24, r * 0.44, -r * 0.56, 26, -r * 0.46);
+    ctx.quadraticCurveTo(34, -r * 0.18, 28, 12);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+
+  // Central black hub + crimson circular pupil dot
+  ctx.fillStyle = "#050203";
+  ctx.beginPath();
+  ctx.arc(c, c, r * 0.30, 0, Math.PI * 2);
+  ctx.fill();
+
+  const pupilGrad = ctx.createRadialGradient(c, c, 4, c, c, r * 0.195);
+  pupilGrad.addColorStop(0, "#e31b23");
+  pupilGrad.addColorStop(0.75, "#ba0a11");
+  pupilGrad.addColorStop(1, "#6f0408");
+  ctx.fillStyle = pupilGrad;
+  ctx.beginPath();
+  ctx.arc(c, c, r * 0.195, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Bold outer black rim
+  ctx.strokeStyle = "#050203";
+  ctx.lineWidth = 22;
+  ctx.beginPath();
+  ctx.arc(c, c, r - 6, 0, Math.PI * 2);
+  ctx.stroke();
+
+  const tex = new THREE.CanvasTexture(cv);
+  if ("colorSpace" in tex && THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  if (typeof sharedTextures !== "undefined") sharedTextures.add(tex);
+  kamuiSharinganTex = tex;
+  return tex;
+}
+
+function kamuiSharinganPortalVisual(x, z, life, mode = "emerge", followAlive = null) {
+  if (headless || !world) return null;
+  const g = new THREE.Group();
+  g.name = mode === "entry" ? "kamui-sharingan-entry" : "kamui-sharingan-emerge";
+  const isEntry = mode === "entry";
+
+  // Angled plane group tilted cleanly toward the battle camera
+  const eyeRig = new THREE.Group();
+  eyeRig.rotation.x = -Math.PI / 2.85;
+  g.add(eyeRig);
+
+  const backdropMat = new THREE.MeshBasicMaterial({
+    color: 0x09020b, transparent: true, opacity: 0.78, depthWrite: false, side: THREE.DoubleSide
+  });
+  const backdrop = new THREE.Mesh(
+    reuseEffectGeometry("kamui-eye-disc-v1", () => new THREE.CircleGeometry(1, 48)),
+    backdropMat
+  );
+  backdrop.position.z = -0.02;
+  backdrop.scale.setScalar(1.06);
+  eyeRig.add(backdrop);
+
+  const tex = kamuiSharinganTexture();
+  const irisMat = new THREE.MeshBasicMaterial({
+    color: 0xffffff,
+    map: tex || null,
+    transparent: true,
+    opacity: 0.96,
+    depthWrite: false,
+    side: THREE.DoubleSide
+  });
+  const iris = new THREE.Mesh(
+    reuseEffectGeometry("kamui-eye-disc-v1", () => new THREE.CircleGeometry(1, 48)),
+    irisMat
+  );
+  iris.name = "kamui-sharingan-iris";
+  iris.position.z = 0.01;
+  eyeRig.add(iris);
+
+  const glowMat = new THREE.MeshBasicMaterial({
+    color: 0xe61c2e, transparent: true, opacity: 0.65, depthWrite: false,
+    side: THREE.DoubleSide, blending: THREE.AdditiveBlending
+  });
+  const glowRing = new THREE.Mesh(
+    reuseEffectGeometry("kamui-eye-halo-v1", () => new THREE.RingGeometry(0.95, 1.24, 48)),
+    glowMat
+  );
+  glowRing.position.z = 0.02;
+  eyeRig.add(glowRing);
+
+  const spiralGroup = new THREE.Group();
+  spiralGroup.position.z = 0.05;
+  eyeRig.add(spiralGroup);
+  const spiralMats = [];
+  for (let strand = 0; strand < 3; strand++) {
+    const points = [];
+    for (let j = 0; j < 72; j++) {
+      const u = j / 71;
+      const ang = u * Math.PI * 4.5 + strand * (Math.PI * 2 / 3);
+      const rad = 0.14 + 1.58 * u;
+      points.push(new THREE.Vector3(Math.cos(ang) * rad, Math.sin(ang) * rad, (1 - u) * 0.18));
+    }
+    const smat = new THREE.LineBasicMaterial({
+      color: strand === 0 ? 0xff3048 : strand === 1 ? 0xb47aff : 0xf4cad2,
+      transparent: true, opacity: 0.72, depthWrite: false, blending: THREE.AdditiveBlending
+    });
+    spiralMats.push(smat);
+    spiralGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(points), smat));
+  }
+
+  const warpRings = [];
+  for (let i = 0; i < 2; i++) {
+    const rmat = new THREE.MeshBasicMaterial({
+      color: i === 0 ? 0xd8182c : 0x8f55ff,
+      transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending
+    });
+    const ring = new THREE.Mesh(
+      reuseEffectGeometry("kamui-warp-torus-v1", () => new THREE.TorusGeometry(1, 0.032, 8, 48)),
+      rmat
+    );
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = 0.12 + i * 0.18;
+    g.add(ring);
+    warpRings.push(ring);
+  }
+
+  g.position.set(x, isEntry ? 1.35 : 1.55, z);
+  akiEffect(g, life, p => {
+    if (followAlive && !followAlive.alive) {
+      g.visible = false;
+      return;
+    }
+    g.visible = true;
+    const easeOut = 1 - Math.pow(1 - Math.min(1, p / 0.18), 3);
+    let scale, alpha;
+    if (isEntry) {
+      scale = p < 0.25 ? 0.45 + 1.65 * (p / 0.25) : 2.1 * Math.max(0.08, 1 - Math.pow((p - 0.25) / 0.75, 1.35));
+      alpha = Math.sin(Math.PI * Math.min(1, p));
+      iris.rotation.z = -p * Math.PI * 3.8;
+      spiralGroup.rotation.z = -p * Math.PI * 5.2;
+    } else {
+      const openScale = 2.75 * easeOut;
+      const closeFactor = p > 0.68 ? Math.max(0.12, 1 - Math.pow((p - 0.68) / 0.32, 1.6)) : 1;
+      scale = openScale * closeFactor;
+      alpha = p < 0.14 ? p / 0.14 : p > 0.72 ? Math.max(0, 1 - (p - 0.72) / 0.28) : 1;
+      iris.rotation.z = -p * Math.PI * 2.6;
+      spiralGroup.rotation.z = -p * Math.PI * 4.4;
+    }
+    eyeRig.scale.setScalar(Math.max(0.05, scale));
+    backdrop.userData.akiCustomOpacity = 0.76 * alpha;
+    iris.userData.akiCustomOpacity = 0.98 * alpha;
+    glowRing.userData.akiCustomOpacity = (0.55 + 0.22 * Math.sin(p * 24)) * alpha;
+    glowRing.scale.setScalar(1.0 + 0.08 * Math.sin(p * 18));
+    spiralGroup.children.forEach((line, idx) => {
+      line.userData.akiCustomOpacity = (idx === 0 ? 0.8 : 0.62) * alpha;
+    });
+    warpRings.forEach((ring, idx) => {
+      const rScale = isEntry ? (2.8 - 2.2 * p) * (1 - idx * 0.18) : (0.7 + 3.4 * p) * (1 + idx * 0.22);
+      ring.scale.setScalar(Math.max(0.1, rScale));
+      ring.rotation.z = (idx === 0 ? 1 : -1) * p * Math.PI * 4;
+      ring.userData.akiCustomOpacity = (0.58 - idx * 0.12) * Math.max(0, 1 - p);
+    });
+  });
+  return g;
+}
 
 function kamuiHidden(a) {
   return !!a.kamuiState && t >= a.kamuiState.vanishAt-1e-8 && t < a.kamuiState.returnAt-1e-8;
@@ -6681,21 +7447,7 @@ function kamuiHidden(a) {
 
 function kamuiEntryVisual(a) {
   if(headless || !world)return;
-  const g=new THREE.Group();g.name="kamui-transparent-entry";
-  const pale=new THREE.LineBasicMaterial({color:0xcad9ff,transparent:true,opacity:.35,depthWrite:false});
-  for(let strand=0;strand<3;strand++) {
-    const points=[];
-    for(let j=0;j<100;j++) {
-      const p=j/99,angle=p*Math.PI*5+strand*Math.PI*2/3,r=.15+1.8*p;
-      points.push(new THREE.Vector3(Math.cos(angle)*r,Math.sin(angle)*r,0));
-    }
-    g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(points),pale));
-  }
-  g.position.set(a.x,1.3,a.z);g.rotation.x=-Math.PI/4;
-  akiEffect(g,KAKASHI_CONFIG.kamuiPrep,p=>{
-    g.visible=a.alive;g.rotation.z=p*Math.PI*3;
-    g.scale.setScalar(1-.65*p);pale.opacity=.35*Math.sin(Math.PI*p);
-  });
+  kamuiSharinganPortalVisual(a.x, a.z, KAKASHI_CONFIG.kamuiPrep, "entry", a);
 }
 
 function useKamui(a,b) {
@@ -6726,10 +7478,14 @@ function advanceKamui(a) {
   if(a.mesh)a.mesh.visible=true;
   const b=state.target?.alive && !kamuiHidden(state.target)?state.target:nearest(a);
   if(!b){a.busy=t;return false;}
-  ninjaFx('gravity',b.x,b.z,5,1);
   const facing=unit(b.dx,b.dz),r=actorRadius(a);
   a.x=Math.max(-W/2+r,Math.min(W/2-r,b.x-facing.x*KAKASHI_CONFIG.kamuiBehind));
   a.z=Math.max(-H/2+r,Math.min(H/2-r,b.z-facing.z*KAKASHI_CONFIG.kamuiBehind));
+  kamuiSharinganPortalVisual(a.x, a.z, 0.95, "emerge", a);
+  if(!headless && world){
+    fx("ring", b.x, b.z, 3.2, 0xd8182c, 0.35);
+    particleBurst(a.x, 1.4, a.z, 0xd8182c, 14, 2.2);
+  }
   animeGhost(a,a.x,a.z,ANIME_TELEPORT_COLORS.KAMUI,.22);
   withDamageOrigin(a,state.specialSource,()=>{
     dash(a,b,KAKASHI_CONFIG.kamuiDashRange,KAKASHI_CONFIG.kamuiDashSpeed/1.6,2.4,200);
@@ -6763,7 +7519,7 @@ function ninjaWallHit(b){const f=b.ninjaWall;if(f&&t<=f.until&&f.owner.alive){b.
 function updateNinja(dt){for(const a of actors){if(!a.alive){a.ninjaFields=[];continue;}const stab=a.ninjaStab;if(stab){if(t>stab.until||!stab.target.alive)a.ninjaStab=null;else if(Math.hypot(stab.target.x-a.x,stab.target.z-a.z)<=8){hurt(a,stab.target,144, "skill", 0, {statsSkill:"BANSHO_TENIN"});ninjaRod(a,stab.target);stab.target.ninjaForce=null;a.ninjaStab=null;}}
  a.ninjaFields=(a.ninjaFields||[]).filter(f=>{
  if(f.kind==='clone'){for(const b of actors)if(b!==a&&b.alive&&Math.hypot(b.x-f.x,b.z-f.z)<=actorRadius(b)+R){hurt(a,b,120, "skill", 0, {statsSkill:"LIGHTNING_CLONE"});b.rootUntil=Math.max(b.rootUntil||0,t+.3);ninjaFx('lightning',f.x,f.z,3,.25);if(f.visual)f.visual.visible=false;if(f.clone)f.clone.visible=false;return false;}return t<f.until;}
- if(t>=f.until){for(const b of actors)if(b!==a&&b.alive&&Math.hypot(b.x-f.x,b.z-f.z)<=5.5){b.rootUntil=Math.max(b.rootUntil||0,t+1);if(b.dash)endDash(b);b.ninjaForce=null;b.ninjaLiftUntil=t+1;hurt(a,b,240,"skill",0,{type:"CHIBAKU_TENSEI",visualSpecial:true});}ninjaFx('push',f.x,f.z,5.5,.5);return false;}
+ if(t>=f.until){for(const b of actors)if(b!==a&&b.alive&&Math.hypot(b.x-f.x,b.z-f.z)<=5.5){b.rootUntil=Math.max(b.rootUntil||0,t+1);if(b.dash)endDash(b);b.ninjaForce=null;b.ninjaLiftUntil=t+1;hurt(a,b,240,"skill",0,{type:"CHIBAKU_TENSEI",visualSpecial:true});}chibakuDetonateVisual(f.x,f.z);return false;}
  for(const b of actors)if(b!==a&&b.alive)gravityHolePull(b,f,10,dt);return true;
  });}}
 
@@ -31267,13 +32023,13 @@ function showTagCutin(slot, memberIndex, character, playSound = true) {
   const runnerNum = memberIndex + 1;
   const bannerImg = tagMatchAssets?.nextFighterBanner || "";
   el.style.setProperty("--cutin-accent", accent);
-  el.innerHTML = `<div class="tag-cutin-inner">${bannerImg ? `<img class="tag-cutin-banner-img" src="${bannerImg}" alt="Next Fighter" draggable="false">` : ""}<div class="tag-cutin-body"><img class="tag-cutin-portrait" src="${rosterPortrait(character)}" alt="${character.name}" draggable="false"><div><div class="tag-cutin-text">NEXT FIGHTER · ${runnerNum}번 주자 ${character.short} 출격!</div><span class="tag-cutin-sub">${slot + 1}P 팀 · ${TAG_SLOT_LABELS[memberIndex] || `${runnerNum}번`}</span></div></div></div>`;
+  el.innerHTML = `<div class="tag-cutin-stage"><div class="tag-cutin-geo" aria-hidden="true"><span class="tag-geo-bar b1"></span><span class="tag-geo-bar b2"></span><span class="tag-geo-bar b3"></span><span class="tag-geo-diamond d1"></span><span class="tag-geo-diamond d2"></span><span class="tag-geo-hex h1"></span><span class="tag-geo-hex h2"></span><span class="tag-geo-tri t1"></span><span class="tag-geo-tri t2"></span><span class="tag-geo-chev c1"></span><span class="tag-geo-chev c2"></span><span class="tag-geo-bracket tl"></span><span class="tag-geo-bracket br"></span></div><div class="tag-cutin-inner">${bannerImg ? `<img class="tag-cutin-banner-img" src="${bannerImg}" alt="Next Fighter" draggable="false">` : ""}<div class="tag-cutin-body"><img class="tag-cutin-portrait" src="${rosterPortrait(character)}" alt="${character.name}" draggable="false"><div><div class="tag-cutin-text">NEXT FIGHTER · ${runnerNum}번 주자 ${character.short} 출격!</div><span class="tag-cutin-sub">${slot + 1}P 팀 · ${TAG_SLOT_LABELS[memberIndex] || `${runnerNum}번`}</span></div></div></div></div>`;
   el.classList.remove("hidden");
   tagCutinHideTimer = setTimeout(() => {
     el.classList.add("hidden");
     el.replaceChildren();
     tagCutinHideTimer = null;
-  }, 1250);
+  }, 1050);
 }
 
 function spawnTagEntryShockwave(x, z, color) {
