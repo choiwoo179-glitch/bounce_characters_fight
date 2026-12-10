@@ -4620,8 +4620,6 @@ body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter-status {
   .tag-cutin-geo *,
   .chaos-toast-inner,
   .clutch-banner,
-  .finish-banner,
-  .finish-flash,
   #arena.is-clutch::after {
     animation: none !important;
   }
@@ -5242,8 +5240,7 @@ body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter-status {
   0%, 100% { opacity: 0.62; }
   50% { opacity: 1; }
 }
-.clutch-overlay,
-.finish-overlay {
+.clutch-overlay {
   position: fixed;
   inset: 0;
   z-index: 76;
@@ -5289,57 +5286,6 @@ body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter-status {
   26% { opacity: 1; transform: scale(1) skewX(0) translateX(0); }
   74% { opacity: 1; transform: scale(1) skewX(0) translateX(0); }
   100% { opacity: 0; transform: scale(1.1) skewX(6deg) translateX(48px); }
-}
-
-.finish-flash {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 50% 50%, rgba(255, 248, 220, 0.78), rgba(255, 72, 92, 0.32) 48%, transparent 80%);
-  animation: finishImpactFlash 0.42s ease-out forwards;
-}
-.finish-banner {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 16px 54px;
-  clip-path: polygon(28px 0, 100% 0, calc(100% - 28px) 100%, 0 100%);
-  background: linear-gradient(125deg, rgba(16, 12, 24, 0.94), rgba(140, 16, 44, 0.92) 52%, rgba(24, 14, 10, 0.95));
-  border-top: 3px solid #ffe066;
-  border-bottom: 3px solid #ff4066;
-  box-shadow: 0 0 56px rgba(255, 206, 72, 0.72), 0 18px 46px #000d;
-  animation: finishBannerImpact 1.05s cubic-bezier(0.14, 1, 0.28, 1) forwards;
-}
-.finish-title {
-  font-family: var(--battle-font);
-  font-size: clamp(32px, 7.5vw, 56px);
-  font-weight: 900;
-  font-style: italic;
-  letter-spacing: 0.14em;
-  background: linear-gradient(180deg, #fffdf0 0%, #ffd85c 52%, #ff6338 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.9));
-}
-.finish-sub {
-  font-size: clamp(12px, 2.5vw, 15px);
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  color: #ffe9b8;
-  text-shadow: 0 2px 8px #000;
-}
-@keyframes finishImpactFlash {
-  0% { opacity: 0.95; }
-  100% { opacity: 0; }
-}
-@keyframes finishBannerImpact {
-  0% { opacity: 0; transform: scale(1.45) skewX(-8deg); }
-  16% { opacity: 1; transform: scale(0.96) skewX(-1deg); }
-  26% { opacity: 1; transform: scale(1) skewX(0); }
-  82% { opacity: 1; transform: scale(1.02) skewX(0); }
-  100% { opacity: 0; transform: scale(1.08) translateY(-10px); }
 }
 
 /* Result Screen 3v3 MVP Banner & Team Stats */
@@ -5498,12 +5444,16 @@ body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter-status {
           <button type="button" id="practiceMode">연습 모드</button>
         </div>
           <div class="home-version" aria-label="버전 정보">
-            <span>최종 수정 <time datetime="2026-12-05">2026.12.05</time></span>
+            <span>최종 수정 <time datetime="2026-12-10">2026.12.10</time></span>
             <span>캐릭터 <span id="homeCharacterCount"></span>명</span>
             <button type="button" id="openPatchNotes" class="patch-notes-btn">패치 노트</button>
           </div>
           <template id="patchNotesTemplate">
-                <strong>최신 패치 · 이치고 호로화 · 블리치/대죄 연출 개선 · 관전 HUD 및 고정 카메라</strong>
+                <strong>최신 패치 · 카오스 모드 · 클러치/피니시 · 멀린 강화 · 닌자/태그 연출 개선</strong>
+                <p>전투 설정의 룰 스위치를 [기본 모드 / 파워 아이템 모드 / 카오스] 3단으로 확장했습니다. 카오스 모드에서는 전투 중 SP 2배속, MP 2배속, 상시 폭풍, 아이템 폭우, 아레나 고속 축소 등이 랜덤하게 적용됩니다. 또한 생존자 2인(3:3 태그는 양 팀 최종 주자)이 모두 HP 25% 이하에 돌입하면 CLUTCH 비네트·컷인 연출이 발동하며, 결정타 KO 시 0.22초 히트스톱과 슬로모션 피니시가 연계됩니다.</p>
+                <p>멀린의 [앱솔루트 캔슬]에 신규 효과를 추가했습니다. 1초 후 MP·SP 소거와 함께 대상에게 5초간 [취약] 상태를 부여하며, 이 동안 멀린의 다음 1회 스킬([익스터미네이트 레이]·[퍼펙트 큐브])에 적중되면 입는 총 피해가 2배로 증가합니다.</p>
+                <p>카카시 [카무이] 진입·등장 시 만화경 사륜안 시공간 포탈이 드러나도록 3D 연출을 개선했고, 페인의 [지폭천성](지면 암석 응집 3D 운석·중력장·균열 폭발)과 [만상천인](수축 중력 링·인력 나선·흑봉 관통) 3D 이펙트를 개편했습니다. 3:3 태그매치 출격 배너에는 다채로운 기하학 도형과 약 1초의 빠른 페이드인·페이드아웃 연출을 적용했습니다.</p>
+                <strong>이전 패치 · 이치고 호로화 · 블리치/대죄 연출 개선 · 관전 HUD 및 고정 카메라</strong>
                 <p>쿠로사키 이치고에 스페셜 스킬 [호로화]가 추가되었습니다. HP 50% 이하에서 SP 사용 시 12초간 완전 호로화 외형으로 변신하며 이동 속도 +25%, 받는 피해 20% 감소 효과를 얻습니다. 지속 중 [호로화 월아천충](60%, 속력 65·거리 32·폭 12, 중심 200~280·가장자리 150~200 잃은 체력 비례 피해)과 [호로 순보 베기](40%, 0.2초 준비·최대 거리 22·반경 5.5·피해 160)를 강화된 검붉은 검기 연출로 사용합니다.</p>
                 <p>아이젠 [흑관](입체 큐브 형성 후 허공에서 생성된 막대 관통), 토시로 [능진빙벽]·[천상종림](입체 구름·눈보라)·[용산가](얼음 날개·빙룡·십자가 빙결), 이치고 [월아천충]·[순보 베기]·[천쇄참월], 멜리오다스 분신 소멸 연기·안개(0.4초 페이드아웃) 3D 연출을 개선하고, 디오 로드롤러 스킬 배너·효과음 미출력 및 PvE 보스전 진입 버그를 수정했습니다.</p>
                 <p>스킬 자동 사용 모드 전용 상단 밀착 중계형 HUD(굵은 HP·2열 MP/SP, 시전 강조·딜량 스트립, 고정 상태 영역, 하단 중앙 상황 해설)와 화면 상단 [고정 카메라 ON/OFF] 토글을 추가했습니다. 1P PvE 보스 모드에는 5단계 클리어 시 해금되는 [하드코어 모드], 캐릭터별 클리어 배지, 보스 패턴 AI와 스킬 VFX 강화를 적용했습니다.</p>
@@ -5672,7 +5622,6 @@ body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter-status {
         <div id="tagCutin" class="tag-cutin hidden" aria-live="assertive" aria-atomic="true"></div>
         <div id="chaosHud" class="chaos-hud hidden" aria-live="polite"><div id="chaosChips" class="chaos-chips"></div><div id="chaosToast"></div></div>
         <div id="clutchOverlay" class="clutch-overlay hidden" aria-live="assertive" aria-atomic="true"></div>
-        <div id="finishOverlay" class="finish-overlay hidden" aria-live="assertive" aria-atomic="true"></div>
         <div id="spectatorTicker" class="spectator-ticker" aria-live="polite" aria-atomic="true"><span class="spec-ticker-dot" aria-hidden="true"></span><span id="spectatorTickerText">자동 전투 관전 중</span></div>
         <section id="practicePanel" class="practice-only" aria-label="연습 기술 선택"><div class="practice-heading"><div class="practice-identity"><img id="practicePortrait" alt=""><div><h2 id="practiceName"></h2><p id="practiceRole"></p></div></div><aside id="practiceDamageInfo" class="practice-damage-info hidden" aria-live="polite" aria-atomic="true"><span class="practice-damage-label">피해 방식</span><h3 id="practiceDamageName"></h3><p id="practiceDamageText"></p></aside></div><div id="practiceSkills"></div></section>
         <p class="arena-zoom-hint">마우스 휠 · 두 손가락으로 확대/축소</p>
@@ -46415,18 +46364,14 @@ let cinema = freshCinemaState();
 let cinemaShade = null;
 let clutchState = { triggered: false, active: false };
 let clutchBannerTimer = null;
-let finishOverlayTimer = null;
 
 function resetClutchFinishUi() {
   if (clutchBannerTimer) { clearTimeout(clutchBannerTimer); clutchBannerTimer = null; }
-  if (finishOverlayTimer) { clearTimeout(finishOverlayTimer); finishOverlayTimer = null; }
   if (headless || typeof document === "undefined") return;
   const arenaEl = $("arena");
   if (arenaEl) arenaEl.classList.remove("is-clutch");
   const clutchEl = $("clutchOverlay");
   if (clutchEl) { clutchEl.classList.add("hidden"); clutchEl.replaceChildren(); }
-  const finishEl = $("finishOverlay");
-  if (finishEl) { finishEl.classList.add("hidden"); finishEl.replaceChildren(); }
 }
 
 function updateClutchState() {
@@ -46462,27 +46407,6 @@ function updateClutchState() {
   note("CLUTCH · 양측 체력 한계! 최후의 승부!");
   tone(420, 0.08, 0.06);
   tone(630, 0.14, 0.06);
-}
-
-function showFinishOverlay(hit, winner) {
-  if (headless || typeof document === "undefined") return;
-  const arenaEl = $("arena");
-  if (arenaEl) arenaEl.classList.remove("is-clutch");
-  const clutchEl = $("clutchOverlay");
-  if (clutchEl) { clutchEl.classList.add("hidden"); clutchEl.replaceChildren(); }
-  const el = $("finishOverlay");
-  if (!el) return;
-  if (finishOverlayTimer) clearTimeout(finishOverlayTimer);
-  const sub = hit?.label
-    ? `FINAL BLOW · ${hit.label}`
-    : (winner ? `${winner.d.short} 결정타!` : "DECISIVE K.O.");
-  el.innerHTML = `<div class="finish-flash" aria-hidden="true"></div><div class="finish-banner"><div class="finish-title">FINISH!</div><div class="finish-sub">${sub}</div></div>`;
-  el.classList.remove("hidden");
-  finishOverlayTimer = setTimeout(() => {
-    el.classList.add("hidden");
-    el.replaceChildren();
-    finishOverlayTimer = null;
-  }, 1100);
 }
 
 function resetCinema() {
@@ -46557,8 +46481,8 @@ function beginCinemaFinish() {
   cinema.practiceBuffered=null;
   accumulator = 0;
   for (const hit of lethalHits) knockoutSparks(hit,cinema.ending);
+  resetClutchFinishUi();
   if (!headless && !onlineSession) cinema.stop = Math.max(cinema.stop, 0.22);
-  showFinishOverlay(hit, winner);
   playBattleEndSound();
   return true;
 }
