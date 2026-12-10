@@ -3705,6 +3705,12 @@ body.battle-theme.practice-mode #arena {
   color: #18253a;
 }
 
+.match-options-row input[value="chaos"]:checked + span {
+  background: linear-gradient(135deg, #ff3e6c, #9a38ff);
+  color: #fff;
+  box-shadow: 0 0 14px rgba(255, 62, 108, 0.55);
+}
+
 .match-options-row input:focus-visible + span {
   outline: 2px solid #a5e7ff;
   outline-offset: 1px;
@@ -4611,7 +4617,12 @@ body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter-status {
   .tag-cutin-inner::after,
   .tag-cutin-banner-img,
   .tag-cutin-body,
-  .tag-cutin-geo * {
+  .tag-cutin-geo *,
+  .chaos-toast-inner,
+  .clutch-banner,
+  .finish-banner,
+  .finish-flash,
+  #arena.is-clutch::after {
     animation: none !important;
   }
 }
@@ -5149,6 +5160,188 @@ body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter-status {
   100% { opacity: 0; transform: scale(0.72); }
 }
 
+/* ===== Chaos Mode HUD, Clutch Vignette & Finish Overlay ===== */
+.chaos-hud {
+  position: fixed;
+  top: max(54px, env(safe-area-inset-top, 0px) + 52px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 68;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+  max-width: 92vw;
+}
+.chaos-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+.chaos-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: #fff;
+  background: rgba(12, 10, 24, 0.84);
+  border: 1.5px solid var(--chaos-color, #ff4b78);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--chaos-color, #ff4b78) 55%, transparent);
+  text-shadow: 0 1px 4px #000;
+}
+.chaos-chip-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--chaos-color, #ff4b78);
+  box-shadow: 0 0 8px var(--chaos-color, #ff4b78);
+}
+.chaos-toast-inner {
+  padding: 6px 18px;
+  clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+  background: linear-gradient(120deg, rgba(24, 8, 36, 0.94), color-mix(in srgb, var(--chaos-color, #ff4b78) 38%, rgba(14, 10, 26, 0.94)));
+  border-top: 2px solid var(--chaos-color, #ff4b78);
+  border-bottom: 2px solid var(--chaos-color, #ff4b78);
+  color: #fff;
+  font-family: var(--battle-font);
+  font-size: clamp(12px, 2.4vw, 15px);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-shadow: 0 2px 8px #000;
+  box-shadow: 0 0 24px color-mix(in srgb, var(--chaos-color, #ff4b78) 65%, transparent);
+  animation: chaosToastPop 1.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes chaosToastPop {
+  0% { opacity: 0; transform: translateY(-10px) scale(0.86); }
+  12% { opacity: 1; transform: translateY(0) scale(1.04); }
+  20% { opacity: 1; transform: translateY(0) scale(1); }
+  80% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-8px) scale(0.96); }
+}
+
+#arena.is-clutch {
+  position: relative;
+}
+#arena.is-clutch::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+  border-radius: inherit;
+  box-shadow: inset 0 0 58px rgba(255, 42, 72, 0.48), inset 0 0 18px rgba(255, 184, 62, 0.34);
+  animation: clutchVignettePulse 1.1s ease-in-out infinite;
+}
+@keyframes clutchVignettePulse {
+  0%, 100% { opacity: 0.62; }
+  50% { opacity: 1; }
+}
+.clutch-overlay,
+.finish-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 76;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  overflow: hidden;
+}
+.clutch-banner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 12px 42px;
+  clip-path: polygon(24px 0, 100% 0, calc(100% - 24px) 100%, 0 100%);
+  background: linear-gradient(125deg, rgba(168, 12, 42, 0.92), rgba(20, 8, 22, 0.94) 55%, rgba(214, 96, 18, 0.88));
+  border-top: 2.5px solid #ffd56b;
+  border-bottom: 2.5px solid #ff4b6e;
+  box-shadow: 0 0 42px rgba(255, 56, 86, 0.72), 0 12px 34px #000c;
+  animation: clutchBannerFlash 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.clutch-title {
+  font-family: var(--battle-font);
+  font-size: clamp(22px, 5vw, 34px);
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.12em;
+  color: #fff6d6;
+  text-shadow: 0 0 18px rgba(255, 84, 84, 0.9), 0 3px 10px #000;
+}
+.clutch-sub {
+  font-size: clamp(11px, 2.2vw, 13px);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #ffd37a;
+  text-shadow: 0 1px 6px #000;
+}
+@keyframes clutchBannerFlash {
+  0% { opacity: 0; transform: scale(0.75) skewX(-10deg) translateX(-44px); }
+  16% { opacity: 1; transform: scale(1.06) skewX(-2deg) translateX(0); }
+  26% { opacity: 1; transform: scale(1) skewX(0) translateX(0); }
+  74% { opacity: 1; transform: scale(1) skewX(0) translateX(0); }
+  100% { opacity: 0; transform: scale(1.1) skewX(6deg) translateX(48px); }
+}
+
+.finish-flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(255, 248, 220, 0.78), rgba(255, 72, 92, 0.32) 48%, transparent 80%);
+  animation: finishImpactFlash 0.42s ease-out forwards;
+}
+.finish-banner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 16px 54px;
+  clip-path: polygon(28px 0, 100% 0, calc(100% - 28px) 100%, 0 100%);
+  background: linear-gradient(125deg, rgba(16, 12, 24, 0.94), rgba(140, 16, 44, 0.92) 52%, rgba(24, 14, 10, 0.95));
+  border-top: 3px solid #ffe066;
+  border-bottom: 3px solid #ff4066;
+  box-shadow: 0 0 56px rgba(255, 206, 72, 0.72), 0 18px 46px #000d;
+  animation: finishBannerImpact 1.05s cubic-bezier(0.14, 1, 0.28, 1) forwards;
+}
+.finish-title {
+  font-family: var(--battle-font);
+  font-size: clamp(32px, 7.5vw, 56px);
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.14em;
+  background: linear-gradient(180deg, #fffdf0 0%, #ffd85c 52%, #ff6338 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.9));
+}
+.finish-sub {
+  font-size: clamp(12px, 2.5vw, 15px);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #ffe9b8;
+  text-shadow: 0 2px 8px #000;
+}
+@keyframes finishImpactFlash {
+  0% { opacity: 0.95; }
+  100% { opacity: 0; }
+}
+@keyframes finishBannerImpact {
+  0% { opacity: 0; transform: scale(1.45) skewX(-8deg); }
+  16% { opacity: 1; transform: scale(0.96) skewX(-1deg); }
+  26% { opacity: 1; transform: scale(1) skewX(0); }
+  82% { opacity: 1; transform: scale(1.02) skewX(0); }
+  100% { opacity: 0; transform: scale(1.08) translateY(-10px); }
+}
+
 /* Result Screen 3v3 MVP Banner & Team Stats */
 .tag-mvp-banner {
   display: flex;
@@ -5477,6 +5670,9 @@ body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter-status {
         <div class="hud" id="hud" aria-label="전투 캐릭터 상태"></div>
         <div id="arena" aria-label="전투 아레나. 마우스 휠 또는 두 손가락으로 확대·축소"></div>
         <div id="tagCutin" class="tag-cutin hidden" aria-live="assertive" aria-atomic="true"></div>
+        <div id="chaosHud" class="chaos-hud hidden" aria-live="polite"><div id="chaosChips" class="chaos-chips"></div><div id="chaosToast"></div></div>
+        <div id="clutchOverlay" class="clutch-overlay hidden" aria-live="assertive" aria-atomic="true"></div>
+        <div id="finishOverlay" class="finish-overlay hidden" aria-live="assertive" aria-atomic="true"></div>
         <div id="spectatorTicker" class="spectator-ticker" aria-live="polite" aria-atomic="true"><span class="spec-ticker-dot" aria-hidden="true"></span><span id="spectatorTickerText">자동 전투 관전 중</span></div>
         <section id="practicePanel" class="practice-only" aria-label="연습 기술 선택"><div class="practice-heading"><div class="practice-identity"><img id="practicePortrait" alt=""><div><h2 id="practiceName"></h2><p id="practiceRole"></p></div></div><aside id="practiceDamageInfo" class="practice-damage-info hidden" aria-live="polite" aria-atomic="true"><span class="practice-damage-label">피해 방식</span><h3 id="practiceDamageName"></h3><p id="practiceDamageText"></p></aside></div><div id="practiceSkills"></div></section>
         <p class="arena-zoom-hint">마우스 휠 · 두 손가락으로 확대/축소</p>
@@ -5517,12 +5713,14 @@ body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter-status {
             </div>
             <p class="hint" id="skillModeHint" aria-live="polite"></p>
           </fieldset>
-          <fieldset>
-            <legend>아이템 모드</legend>
+          <fieldset aria-describedby="itemModeHint">
+            <legend>전투 룰 모드</legend>
             <div class="match-options-row">
               <label><input type="radio" name="match-items" value="basic" checked><span>기본 모드</span></label>
               <label><input type="radio" name="match-items" value="power"><span>파워 아이템 모드</span></label>
+              <label><input type="radio" name="match-items" value="chaos"><span>카오스</span></label>
             </div>
+            <p class="hint" id="itemModeHint" aria-live="polite"></p>
           </fieldset>
         </div>
         <div class="actions" id="modalActions"></div>
@@ -6883,7 +7081,116 @@ function ninjaFx(kind,x,z,r,life,follow=null) {
     });
   });return g;
 }
-function ninjaRod(a,b){if(headless)return;const g=new THREE.Group(),len=Math.max(1,Math.hypot(b.x-a.x,b.z-a.z));for(const [radius,color]of[[.11,0xc6d0d5],[.075,0x090a0d]]){const m=new THREE.Mesh(reuseEffectGeometry('rod-'+radius,()=>new THREE.CylinderGeometry(radius,radius,1,8)),new THREE.MeshBasicMaterial({color,transparent:true}));m.scale.y=len;m.rotation.z=Math.PI/2;g.add(m);}g.rotation.y=-Math.atan2(b.z-a.z,b.x-a.x);g.position.set((a.x+b.x)/2,1.2,(a.z+b.z)/2);world.add(g);akiEffect(g,.2,()=>{});}
+function ninjaRod(a, b) {
+  if (headless || !world) return null;
+  const lowFx = typeof reducedGraphics === "function" && reducedGraphics();
+  const life = 0.42;
+  const dx = b.x - a.x, dz = b.z - a.z;
+  const len = Math.max(1.8, Math.hypot(dx, dz) + 1.35);
+  const yaw = -Math.atan2(dz, dx);
+
+  const g = new THREE.Group();
+  g.name = "bansho-black-rod";
+  g.position.set(a.x, 1.25, a.z);
+  g.rotation.y = yaw;
+
+  // Tapered obsidian chakra receiver rod extending along +X from caster through target
+  const rodRig = new THREE.Group();
+  g.add(rodRig);
+
+  const shaftMat = new THREE.MeshBasicMaterial({ color: 0x09080f, transparent: true, opacity: 0.98 });
+  const shaft = new THREE.Mesh(
+    reuseEffectGeometry("bansho-rod-shaft-v1", () => new THREE.CylinderGeometry(0.085, 0.11, 1, 10)),
+    shaftMat
+  );
+  shaft.rotation.z = -Math.PI / 2;
+  shaft.scale.y = len * 0.86;
+  shaft.position.x = len * 0.43;
+  rodRig.add(shaft);
+
+  const tipMat = new THREE.MeshBasicMaterial({ color: 0x161224, transparent: true, opacity: 0.98 });
+  const tip = new THREE.Mesh(
+    reuseEffectGeometry("bansho-rod-tip-v1", () => new THREE.ConeGeometry(0.145, 1, 10)),
+    tipMat
+  );
+  tip.rotation.z = -Math.PI / 2;
+  tip.scale.y = Math.min(1.5, len * 0.24);
+  tip.position.x = len * 0.86 + tip.scale.y * 0.45;
+  rodRig.add(tip);
+
+  const auraMat = new THREE.MeshBasicMaterial({
+    color: 0xb78cff, transparent: true, opacity: 0.56, depthWrite: false, blending: THREE.AdditiveBlending
+  });
+  const aura = new THREE.Mesh(
+    reuseEffectGeometry("bansho-rod-aura-v1", () => new THREE.CylinderGeometry(0.18, 0.22, 1, 10)),
+    auraMat
+  );
+  aura.rotation.z = -Math.PI / 2;
+  aura.scale.y = len * 0.95;
+  aura.position.x = len * 0.48;
+  rodRig.add(aura);
+
+  const coreLine = new THREE.Mesh(
+    reuseEffectGeometry("bansho-rod-edge-v1", () => new THREE.CylinderGeometry(0.032, 0.032, 1, 6)),
+    new THREE.MeshBasicMaterial({ color: 0xf1e6ff, transparent: true, opacity: 0.82, depthWrite: false, blending: THREE.AdditiveBlending })
+  );
+  coreLine.rotation.z = -Math.PI / 2;
+  coreLine.scale.y = len * 0.92;
+  coreLine.position.set(len * 0.46, 0.06, 0);
+  rodRig.add(coreLine);
+
+  // Twin chakra impact pierce rings at the impale point
+  const hitDist = Math.max(0.8, Math.hypot(dx, dz));
+  const pierceRings = [];
+  for (let i = 0; i < 2; i++) {
+    const ring = new THREE.Mesh(
+      reuseEffectGeometry("bansho-pierce-ring-v1", () => new THREE.TorusGeometry(1, 0.055, 8, 36)),
+      new THREE.MeshBasicMaterial({
+        color: i === 0 ? 0xf2dcff : 0xd93860,
+        transparent: true, opacity: 0.88, depthWrite: false, blending: THREE.AdditiveBlending
+      })
+    );
+    ring.rotation.y = Math.PI / 2;
+    ring.position.x = hitDist + i * 0.45;
+    g.add(ring);
+    pierceRings.push(ring);
+  }
+
+  // Cross-slash chakra flash at target
+  const flash = new THREE.Mesh(
+    reuseEffectGeometry("chibaku-core-sphere-v1", () => new THREE.SphereGeometry(1, 18, 12)),
+    new THREE.MeshBasicMaterial({
+      color: 0xe6c8ff, transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending
+    })
+  );
+  flash.position.x = hitDist;
+  g.add(flash);
+
+  if (scene) {
+    particleBurst(b.x, 1.3, b.z, 0xb886ff, lowFx ? 6 : 12, 2.2);
+    particleBurst(b.x, 1.25, b.z, 0xd82848, lowFx ? 5 : 10, 1.8);
+  }
+
+  akiEffect(g, life, p => {
+    const thrust = Math.min(1, p / 0.18);
+    const fade = p < 0.52 ? 1 : Math.max(0, 1 - (p - 0.52) / 0.48);
+    rodRig.scale.set(0.18 + 0.82 * thrust, 1, 1);
+    shaft.userData.akiCustomOpacity = 0.98 * fade;
+    tip.userData.akiCustomOpacity = 0.98 * fade;
+    aura.userData.akiCustomOpacity = (0.45 + 0.2 * Math.sin(p * 28)) * fade;
+    coreLine.userData.akiCustomOpacity = 0.85 * fade;
+
+    const ringEase = 1 - Math.pow(1 - p, 2.5);
+    pierceRings.forEach((ring, idx) => {
+      ring.scale.setScalar(0.35 + ringEase * (2.2 + idx * 0.9));
+      ring.rotation.x = p * (idx === 0 ? 3.5 : -2.8);
+      ring.userData.akiCustomOpacity = (0.88 - idx * 0.14) * Math.max(0, 1 - p * 1.15);
+    });
+    flash.scale.setScalar(0.3 + ringEase * 1.65);
+    flash.userData.akiCustomOpacity = 0.9 * Math.max(0, 1 - p * 2.8);
+  });
+  return g;
+}
 function usePainChoice(a,b){const type=Math.random()<.6?'SHINRA_TENSEI':'BANSHO_TENIN';presentSkillVariant(a,type,type==='SHINRA_TENSEI'?'신라천정':'만상천인');if(type==='SHINRA_TENSEI')useShinra(a);else useBansho(a);}
 function gravityHolePull(actor, field, radius, dt) {
   const distance = Math.hypot(actor.x - field.x, actor.z - field.z);
@@ -6896,23 +7203,239 @@ function gravityHolePull(actor, field, radius, dt) {
   resolveIceWallContact(actor);
 }
 
-function ninjaPullRocks(actor, life) {
-  if (headless || !world) return;
-  const group = new THREE.Group();
-  group.name = "bansho-attached-rocks";
-  for (let i = 0; i < 9; i++) {
-    const angle = i * 2.4;
-    const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.22 + (i % 3) * 0.06), celMaterial({color:0x6b625a,roughness:1}));
-    rock.position.set(Math.cos(angle) * 1.2, 0.25 + (i % 3) * 0.5, Math.sin(angle) * 1.2);
-    group.add(rock);
+function banshoPrepVisual(owner, life = 0.3) {
+  if (headless || !world) return null;
+  const g = new THREE.Group();
+  g.name = "bansho-tenin-prep";
+  const rings = [];
+  for (let i = 0; i < 2; i++) {
+    const ring = new THREE.Mesh(
+      reuseEffectGeometry("bansho-ring-torus-v1", () => new THREE.TorusGeometry(1, 0.045, 8, 40)),
+      new THREE.MeshBasicMaterial({
+        color: i === 0 ? 0xc7a0ff : 0x7b44f0,
+        transparent: true, opacity: 0.75, depthWrite: false, blending: THREE.AdditiveBlending
+      })
+    );
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = 0.9 + i * 0.25;
+    g.add(ring);
+    rings.push(ring);
   }
-  world.add(group);
-  akiEffect(group, life, () => {group.position.set(actor.x, 0, actor.z);});
+  akiEffect(g, life, p => {
+    if (!owner.alive) { g.visible = false; return; }
+    g.visible = true;
+    g.position.set(owner.x, 0.1, owner.z);
+    rings.forEach((r, idx) => {
+      const u = Math.min(1, p * 1.15 - idx * 0.12);
+      const s = 3.2 * (1 - Math.max(0, u) * 0.78);
+      r.scale.setScalar(Math.max(0.3, s));
+      r.rotation.z = -p * Math.PI * (3 + idx);
+      r.userData.akiCustomOpacity = 0.75 * Math.sin(Math.PI * Math.min(1, p));
+    });
+  });
+  return g;
+}
+
+function ninjaPullRocks(actor, life, owner = null) {
+  if (headless || !world) return null;
+  const lowFx = typeof reducedGraphics === "function" && reducedGraphics();
+  const group = new THREE.Group();
+  group.name = "bansho-tenin-pull";
+
+  const basicMat = (color, opacity, additive = true) => new THREE.MeshBasicMaterial({
+    color, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide,
+    ...(additive ? { blending: THREE.AdditiveBlending } : {})
+  });
+
+  // 1. Caster-side gravitational palm implosion rings
+  const casterGroup = new THREE.Group();
+  group.add(casterGroup);
+  const casterCore = new THREE.Mesh(
+    reuseEffectGeometry("chibaku-core-sphere-v1", () => new THREE.SphereGeometry(1, 20, 14)),
+    basicMat(0x280d54, 0.55, false)
+  );
+  casterCore.position.y = 1.25;
+  casterGroup.add(casterCore);
+
+  const casterRings = [];
+  for (let i = 0; i < 3; i++) {
+    const ring = new THREE.Mesh(
+      reuseEffectGeometry("bansho-ring-torus-v1", () => new THREE.TorusGeometry(1, 0.042, 8, 40)),
+      basicMat(i % 2 === 0 ? 0xd3b2ff : 0x844eff, 0.72, true)
+    );
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = 0.25 + i * 0.42;
+    casterGroup.add(ring);
+    casterRings.push(ring);
+  }
+
+  // 2. Target-side gravity bind vortex + ground suction ring
+  const targetGroup = new THREE.Group();
+  group.add(targetGroup);
+
+  const bindDisc = new THREE.Mesh(
+    reuseEffectGeometry("bansho-bind-disc-v1", () => new THREE.CircleGeometry(1, 36)),
+    basicMat(0x16092c, 0.36, false)
+  );
+  bindDisc.rotation.x = -Math.PI / 2;
+  bindDisc.position.y = 0.08;
+  targetGroup.add(bindDisc);
+
+  const bindOuter = new THREE.Mesh(
+    reuseEffectGeometry("bansho-bind-ring-v1", () => new THREE.RingGeometry(0.82, 1.0, 40)),
+    basicMat(0xc092ff, 0.8, true)
+  );
+  bindOuter.rotation.x = -Math.PI / 2;
+  bindOuter.position.y = 0.12;
+  targetGroup.add(bindOuter);
+
+  const bindTorus = new THREE.Mesh(
+    reuseEffectGeometry("bansho-ring-torus-v1", () => new THREE.TorusGeometry(1, 0.042, 8, 40)),
+    basicMat(0xe8d4ff, 0.76, true)
+  );
+  bindTorus.position.y = 1.2;
+  bindTorus.rotation.x = Math.PI / 2.6;
+  targetGroup.add(bindTorus);
+
+  // 3. Dynamic directional pull tether & converging shockwave rings (target -> caster)
+  const beamGroup = new THREE.Group();
+  group.add(beamGroup);
+
+  const pulseRings = [];
+  const pulseCount = lowFx ? 2 : 3;
+  for (let i = 0; i < pulseCount; i++) {
+    const ring = new THREE.Mesh(
+      reuseEffectGeometry("bansho-ring-torus-v1", () => new THREE.TorusGeometry(1, 0.042, 8, 40)),
+      basicMat(i === 0 ? 0xf0e0ff : 0xa36bff, 0.75, true)
+    );
+    ring.rotation.y = Math.PI / 2;
+    beamGroup.add(ring);
+    pulseRings.push(ring);
+  }
+
+  const tetherLines = [];
+  const lineCount = lowFx ? 1 : 2;
+  for (let s = 0; s < lineCount; s++) {
+    const pts = [];
+    for (let j = 0; j < 28; j++) {
+      const u = j / 27;
+      const ang = u * Math.PI * 3.5 + s * Math.PI;
+      const rad = (0.55 - 0.35 * u) * Math.sin(u * Math.PI);
+      pts.push(new THREE.Vector3(u, Math.cos(ang) * rad, Math.sin(ang) * rad));
+    }
+    const line = new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(pts),
+      new THREE.LineBasicMaterial({
+        color: s === 0 ? 0xe5d0ff : 0x915eff,
+        transparent: true, opacity: 0.72, depthWrite: false, blending: THREE.AdditiveBlending
+      })
+    );
+    beamGroup.add(line);
+    tetherLines.push(line);
+  }
+
+  // 4. Torn-up kinetic ground debris trailing target along pull trajectory
+  const rockSub = new THREE.Group();
+  rockSub.name = "bansho-attached-rocks";
+  targetGroup.add(rockSub);
+  const rockCount = lowFx ? 7 : 12;
+  const rockPalette = [0x665c54, 0x7c7065, 0x4b4652, 0x8a7d6f];
+  const rocks = [];
+  for (let i = 0; i < rockCount; i++) {
+    const rock = new THREE.Mesh(
+      reuseEffectGeometry("chibaku-rock-dodec-v1", () => new THREE.DodecahedronGeometry(1, 0)),
+      celMaterial({ color: rockPalette[i % rockPalette.length], roughness: 0.95, transparent: true, opacity: 1 })
+    );
+    const sc = 0.18 + (i % 4) * 0.075;
+    rock.scale.set(sc * 1.15, sc * 0.85, sc);
+    rockSub.add(rock);
+    rocks.push({
+      mesh: rock,
+      angle: i * 2.399963,
+      rad: 1.05 + (i % 4) * 0.38,
+      height: 0.25 + (i % 4) * 0.38,
+      spin: (i % 2 ? 1 : -1) * (3.2 + (i % 3) * 1.4)
+    });
+  }
+
+  let endedAt = null;
+  akiEffect(group, life, p => {
+    const aliveOk = actor.alive && (!owner || owner.alive);
+    const pullActive = !!actor.ninjaForce?.pull;
+    if (!pullActive && endedAt === null && p > 0.05) endedAt = p;
+    const stopFade = endedAt !== null ? Math.max(0, 1 - (p - endedAt) / 0.18) : 1;
+    const envFade = Math.min(1, p / 0.08) * Math.min(1, (1 - p) / 0.16) * stopFade;
+    if (!aliveOk || envFade <= 0.01) {
+      group.visible = false;
+      return;
+    }
+    group.visible = true;
+    const age = p * life;
+
+    targetGroup.position.set(actor.x, 0, actor.z);
+    bindDisc.scale.setScalar(2.15 - 0.35 * Math.sin(age * 10));
+    bindDisc.userData.akiCustomOpacity = 0.36 * envFade;
+    bindOuter.scale.setScalar(2.25 + 0.18 * Math.sin(age * 14));
+    bindOuter.rotation.z = age * 4.5;
+    bindOuter.userData.akiCustomOpacity = 0.82 * envFade;
+    bindTorus.scale.setScalar(1.45 + 0.2 * Math.sin(age * 16));
+    bindTorus.rotation.y = age * 6.5;
+    bindTorus.rotation.z = age * 3.8;
+    bindTorus.userData.akiCustomOpacity = 0.78 * envFade;
+
+    for (const rk of rocks) {
+      const ang = rk.angle + age * 4.8;
+      const r = rk.rad * (0.85 + 0.2 * Math.sin(age * 8 + rk.angle));
+      const lift = rk.height + Math.min(0.85, p * 1.6) + Math.sin(age * 7 + rk.angle) * 0.18;
+      rk.mesh.position.set(Math.cos(ang) * r, lift, Math.sin(ang) * r);
+      rk.mesh.rotation.set(age * rk.spin, ang, age * 2.2);
+      rk.mesh.userData.akiCustomOpacity = envFade;
+    }
+
+    if (owner) {
+      casterGroup.visible = true;
+      casterGroup.position.set(owner.x, 0, owner.z);
+      casterCore.scale.setScalar(0.55 + 0.16 * Math.sin(age * 18));
+      casterCore.userData.akiCustomOpacity = 0.58 * envFade;
+      casterRings.forEach((ring, idx) => {
+        const cycle = (age * 2.6 + idx / 3) % 1;
+        ring.scale.setScalar(2.8 * (1 - cycle * 0.78));
+        ring.rotation.z = -age * (4 + idx);
+        ring.userData.akiCustomOpacity = 0.74 * Math.sin(cycle * Math.PI) * envFade;
+      });
+
+      const dx = owner.x - actor.x, dz = owner.z - actor.z;
+      const dist = Math.hypot(dx, dz);
+      if (dist > 0.6) {
+        beamGroup.visible = true;
+        beamGroup.position.set(actor.x, 1.25, actor.z);
+        beamGroup.rotation.y = -Math.atan2(dz, dx);
+        pulseRings.forEach((ring, idx) => {
+          const u = (age * 2.8 + idx / pulseCount) % 1;
+          ring.position.x = u * dist;
+          ring.scale.setScalar(Math.max(0.35, 1.55 * (1 - u * 0.68)));
+          ring.rotation.x = age * (idx % 2 === 0 ? 5 : -4);
+          ring.userData.akiCustomOpacity = 0.78 * Math.sin(u * Math.PI) * envFade;
+        });
+        tetherLines.forEach((line, idx) => {
+          line.scale.set(dist, 1, 1);
+          line.rotation.x = age * (idx === 0 ? 6.5 : -5.5);
+          line.userData.akiCustomOpacity = 0.72 * envFade;
+        });
+      } else {
+        beamGroup.visible = false;
+      }
+    } else {
+      casterGroup.visible = false;
+      beamGroup.visible = false;
+    }
+  });
+  return group;
 }
 
 function useShinra(a){a.shinraReady=t+5;const b=nearest(a);if(!b)return;dash(a,b,10,62.5,2*R,0,0,false,()=>shinraBurst(a));}
 function shinraBurst(a){ninjaFx('push',a.x,a.z,13,.45);ninjaRemoveShots(a,a.x,a.z,13);for(const b of actors)if(b!==a&&b.alive&&Math.hypot(b.x-a.x,b.z-a.z)<=13){hurt(a,b,96);const d=unit(b.x-a.x,b.z-a.z);b.ninjaForce={owner:a,dx:d.x,dz:d.z,left:12,speed:70,until:t+1};b.ninjaWall={owner:a,until:t+1};}}
-function useBansho(a){ninjaPrep(a,.3,()=>{const b=nearest(a);if(!b||Math.hypot(b.x-a.x,b.z-a.z)>26)return;b.ninjaForce={owner:a,pull:true,left:12,speed:55,until:t+1};a.ninjaStab={target:b,until:t+1};ninjaPullRocks(b,1);ninjaFx('gravity',b.x,b.z,2,1,()=>b);});}
+function useBansho(a){banshoPrepVisual(a,.3);ninjaPrep(a,.3,()=>{const b=nearest(a);if(!b||Math.hypot(b.x-a.x,b.z-a.z)>26)return;b.ninjaForce={owner:a,pull:true,left:12,speed:55,until:t+1};a.ninjaStab={target:b,until:t+1};ninjaPullRocks(b,1,a);});}
 function chibakuTenseiVisual(owner, field) {
   if (headless || !world) return null;
   const lowFx = typeof reducedGraphics === "function" && reducedGraphics();
@@ -7550,6 +8073,8 @@ const BATTLE_STATE_FIELDS = [
   ["healQueue", () => healQueue, (value) => (healQueue = value), () => []],
   ["manual", () => manual, (value) => (manual = value), () => manual],
   ["matchOptions", () => matchOptions, (value) => (matchOptions = value), () => DEFAULT_MATCH_OPTIONS],
+  ["chaosState", () => chaosState, (value) => (chaosState = value), () => freshChaosState()],
+  ["clutchState", () => clutchState, (value) => (clutchState = value), () => ({ triggered: false, active: false })],
   ["mode", () => mode, (value) => (mode = value), () => mode],
   ["lastLog", () => lastLog, (value) => (lastLog = value), () => lastLog],
   ["nextStorm", () => nextStorm, (value) => (nextStorm = value), () => nextStorm],
@@ -7641,6 +8166,10 @@ function randomizeStartingCorners(e) {
 }
 
 function clearBattleObjects() {
+  resetChaosUi();
+  resetClutchFinishUi();
+  chaosState = freshChaosState();
+  clutchState = { triggered: false, active: false };
   const allActors = tagAllActors();
   clearDuelObjects();
   clearNewcomerActions();
@@ -11394,11 +11923,11 @@ function gainResource(actor, resource, amount, showRecovery = false) {
 }
 
 function mpGain(e, a, showRecovery = false) {
-  gainResource(e, "mp", a * (braveActive(e)?2:1) * (rikaActive(e) ? 2 : 1) * (e.jackpotUntil > t + 1e-8 ? 3.3 : 1), showRecovery);
+  gainResource(e, "mp", a * (braveActive(e)?2:1) * (rikaActive(e) ? 2 : 1) * (e.jackpotUntil > t + 1e-8 ? 3.3 : 1) * (chaosHas("MP_DOUBLE") ? 2 : 1), showRecovery);
 }
 
 function spGain(e, a) {
-  gainResource(e, "sp", a * (e.jackpotUntil > t + 1e-8 ? 3.3 : 1));
+  gainResource(e, "sp", a * (e.jackpotUntil > t + 1e-8 ? 3.3 : 1) * (chaosHas("SP_DOUBLE") ? 2 : 1));
 }
 
 function collisionDamage(e, a = null) {
@@ -14395,18 +14924,139 @@ const POWER_ITEM_NAMES = {
 const POWER_ITEM_INTERVAL = 7;
 const POWER_ITEM_DURATION = 4;
 
+const CHAOS_MODIFIERS = Object.freeze([
+  { id: "SP_DOUBLE", label: "SP 2배속", desc: "SP 충전 속도 2배", color: "#ffbf3c" },
+  { id: "MP_DOUBLE", label: "MP 2배속", desc: "MP 충전 속도 2배", color: "#58d4ff" },
+  { id: "PERMA_STORM", label: "상시 폭풍", desc: "폭풍 상시 활성화", color: "#a47dff" },
+  { id: "ITEM_RAIN", label: "아이템 폭우", desc: "파워 아이템 고속 낙하", color: "#6ef09c" },
+  { id: "FAST_SHRINK", label: "아레나 고속 축소", desc: "경기장 벽면 고속 축소", color: "#ff5c7a" },
+]);
+const CHAOS_MOD_BY_ID = Object.freeze(Object.fromEntries(CHAOS_MODIFIERS.map(m => [m.id, m])));
+
+function freshChaosState() {
+  return { active: [], nextEventAt: 0.8, baseW: 0, baseH: 0, lastStormRelocate: 0 };
+}
+let chaosState = freshChaosState();
+let chaosToastTimer = null;
+
+function isChaosMode() {
+  return !practiceActive && matchOptions.items === "chaos";
+}
+function isPowerItemMode() {
+  return !practiceActive && (matchOptions.items === "power" || matchOptions.items === "chaos");
+}
+function chaosHas(id) {
+  return isChaosMode() && chaosState.active.includes(id);
+}
+function resetChaosUi() {
+  if (chaosToastTimer) { clearTimeout(chaosToastTimer); chaosToastTimer = null; }
+  if (headless || typeof document === "undefined") return;
+  const hud = $("chaosHud");
+  if (hud) hud.classList.add("hidden");
+  const chips = $("chaosChips");
+  if (chips) chips.replaceChildren();
+  const toast = $("chaosToast");
+  if (toast) toast.replaceChildren();
+}
+function renderChaosHud() {
+  if (headless || typeof document === "undefined") return;
+  const hud = $("chaosHud"), chips = $("chaosChips");
+  if (!hud || !chips) return;
+  if (!isChaosMode() || !chaosState.active.length) {
+    hud.classList.add("hidden");
+    chips.replaceChildren();
+    return;
+  }
+  hud.classList.remove("hidden");
+  chips.innerHTML = chaosState.active.map(id => {
+    const m = CHAOS_MOD_BY_ID[id];
+    return m ? `<span class="chaos-chip" style="--chaos-color:${m.color}"><span class="chaos-chip-dot"></span>${m.label}</span>` : "";
+  }).join("");
+}
+function announceChaosRule(mod) {
+  if (headless || typeof document === "undefined" || !mod) return;
+  renderChaosHud();
+  note(`CHAOS · ${mod.label} — ${mod.desc}`);
+  tone(520, 0.07, 0.05);
+  const toast = $("chaosToast");
+  if (!toast) return;
+  if (chaosToastTimer) clearTimeout(chaosToastTimer);
+  toast.innerHTML = `<div class="chaos-toast-inner" style="--chaos-color:${mod.color}">CHAOS · ${mod.label} (${mod.desc})</div>`;
+  chaosToastTimer = setTimeout(() => {
+    toast.replaceChildren();
+    chaosToastTimer = null;
+  }, 1650);
+}
+function activateChaosRule(id) {
+  const mod = CHAOS_MOD_BY_ID[id];
+  if (!mod) return null;
+  const maxActive = t >= 30 ? 3 : 2;
+  if (!chaosState.active.includes(id)) {
+    chaosState.active.push(id);
+    while (chaosState.active.length > maxActive) chaosState.active.shift();
+  }
+  if (id === "ITEM_RAIN") {
+    for (let i = 0; i < 2 && potions.length < 8; i++) spawnPotion();
+    nextPotion = Math.min(nextPotion, t + 2.2);
+  } else if (id === "PERMA_STORM") {
+    stormUntil = Math.max(stormUntil, t + 3);
+    chaosState.lastStormRelocate = t;
+    stormX = (Math.random() - 0.5) * W * 0.3;
+    stormZ = (Math.random() - 0.5) * H * 0.3;
+    if (!headless) stormEffect();
+  }
+  announceChaosRule(mod);
+  return mod;
+}
+function updateChaosSystems(dt) {
+  if (!isChaosMode()) return;
+  if (!chaosState.baseW) { chaosState.baseW = W; chaosState.baseH = H; }
+  if (t + 1e-8 >= chaosState.nextEventAt) {
+    const candidates = CHAOS_MODIFIERS.filter(m => !chaosState.active.includes(m.id));
+    const pool = candidates.length ? candidates : CHAOS_MODIFIERS;
+    const picked = pool[Math.floor(Math.random() * pool.length)];
+    activateChaosRule(picked.id);
+    chaosState.nextEventAt = t + 10;
+  }
+  if (chaosHas("FAST_SHRINK")) {
+    const minW = Math.max(18, chaosState.baseW * 0.56);
+    const minH = Math.max(18, chaosState.baseH * 0.56);
+    const prevW = W, prevH = H;
+    W = Math.max(minW, W - 1.35 * dt);
+    H = Math.max(minH, H - 1.35 * dt);
+    if (W < prevW || H < prevH) {
+      for (const a of actors) {
+        if (!a.alive) continue;
+        const r = actorRadius(a);
+        a.x = Math.max(-W / 2 + r, Math.min(W / 2 - r, a.x));
+        a.z = Math.max(-H / 2 + r, Math.min(H / 2 - r, a.z));
+      }
+      for (const item of potions) {
+        item.x = Math.max(-W / 2 + 1.2, Math.min(W / 2 - 1.2, item.x));
+        item.z = Math.max(-H / 2 + 1.2, Math.min(H / 2 - 1.2, item.z));
+        if (item.mesh) item.mesh.position.set(item.x, item.mesh.position.y, item.z);
+      }
+      if (!headless && arenaBoard && (Math.abs(arenaBoard.userData.width - W) >= 0.6 || Math.abs(arenaBoard.userData.height - H) >= 0.6)) {
+        rebuildArenaBoard();
+      }
+    }
+  }
+}
+
 function potionInterval() {
-  return !practiceActive && matchOptions.items === "power" ? POWER_ITEM_INTERVAL : ENVIRONMENT_CONFIG.potionInterval;
+  if (chaosHas("ITEM_RAIN")) return 2.2;
+  return isPowerItemMode() ? POWER_ITEM_INTERVAL : ENVIRONMENT_CONFIG.potionInterval;
 }
 
 function spawnPotion() {
-  const powered = matchOptions.items === "power";
+  const powered = isPowerItemMode();
+  if (chaosHas("ITEM_RAIN") && potions.length >= 8) return;
   const pool = powered ? POWER_ITEMS : BASIC_POTIONS;
   const [type, color] = pool[Math.floor(Math.random() * pool.length)];
   const item = {
     type,
-    x: (Math.random() - 0.5) * (W - 4),
-    z: (Math.random() - 0.5) * (H - 4),
+    x: (Math.random() - 0.5) * Math.max(4, W - 4),
+    z: (Math.random() - 0.5) * Math.max(4, H - 4),
     until: t + (powered ? POWER_ITEM_INTERVAL : 10),
     mesh: null,
   };
@@ -14584,6 +15234,7 @@ function step(dt = STEP, allowAutomaticCasts = true) {
   denjiTicks();
   updatePotionSchedule();
   updateStormSchedule();
+  updateChaosSystems(dt);
   updateKuzanObjects(dt);
   applyBurnTicks();
   updateRoyBurns();
@@ -14602,7 +15253,7 @@ function step(dt = STEP, allowAutomaticCasts = true) {
   updateDuelCards();
   pinDuelCards();
   advanceActors(dt);
-  if (!practiceActive && matchOptions.items === "power") updatePowerItemPickups();
+  if (isPowerItemMode()) updatePowerItemPickups();
   constrainAlchemyActors();
   advanceSkillObjects(dt);
   pinDuelCards();
@@ -14640,6 +15291,7 @@ function step(dt = STEP, allowAutomaticCasts = true) {
   withAlchemyHitMode("ranged",updateRezeZones);
   updatePowerObjects();
   settle();
+  updateClutchState();
   resolveAntithesis();
   akiPinHeldTargets();
   pinHigurumaVerdicts();
@@ -14697,7 +15349,7 @@ function steerStorm(e, a) {
 
 function updatePotionSchedule() {
   if(practiceActive)return;
-  const power = matchOptions.items === "power";
+  const power = isPowerItemMode();
   for (const item of [...potions])
     if (t + (power ? 1e-8 : 0) >= item.until) {
       removeMesh(item.mesh);
@@ -14711,6 +15363,16 @@ function updatePotionSchedule() {
 
 function updateStormSchedule() {
   if(practiceActive){stormUntil=0;return;}
+  if (chaosHas("PERMA_STORM")) {
+    stormUntil = Math.max(stormUntil, t + 2.5);
+    if (t - chaosState.lastStormRelocate >= 4.5) {
+      chaosState.lastStormRelocate = t;
+      stormX = (Math.random() - 0.5) * W * 0.3;
+      stormZ = (Math.random() - 0.5) * H * 0.3;
+      if (!headless) stormEffect();
+    }
+    return;
+  }
   t + 1e-8 >= nextStorm &&
     ((stormUntil = nextStorm + ENVIRONMENT_CONFIG.stormDuration),
     (nextStorm += ENVIRONMENT_CONFIG.stormInterval),
@@ -14862,7 +15524,7 @@ function advanceActors(e) {
             : !headless && Math.random() < 0.45 && beam(o, n, a.x, a.z, a.d.color, 0.18, 0.35);
     }
     (checkWallBounce(a), a.dash && a.dash.remaining <= 1e-8 && endDash(a));
-    if (matchOptions.items !== "power" && !a.d?.isPveBoss) {
+    if (!isPowerItemMode() && !a.d?.isPveBoss) {
       const item = potions.find(item => Math.hypot(a.x - item.x, a.z - item.z) <= 0.7 * R + actorRadius(a));
       if (item) takePotion(a, item);
     }
@@ -21765,7 +22427,7 @@ function renderFrame(e) {
     updateDuelVisuals();
     updateNewcomerVisuals();
     updateActorMeshes(timeStop ? 0 : e);
-    if (!practiceActive && matchOptions.items === "power") updatePowerItemVisuals();
+    if (isPowerItemMode()) updatePowerItemVisuals();
     updateStormMesh();
     updatePotionMeshes(timeStop ? 0 : e);
     updateTransientEffects(e);
@@ -23647,7 +24309,21 @@ function setScreen(e, battleTrack) {
 
 const SKILL_KEYS = ["q", "w", "o", "p", "z", "x", "n", "m"];
 
+function updateItemModeHint() {
+  const hint = $("itemModeHint");
+  const checked = $("matchOptions")?.querySelector?.('[name="match-items"]:checked')?.value || matchOptions.items;
+  if (!hint) return;
+  if (checked === "chaos") {
+    hint.textContent = "전투 중 SP·MP 2배속, 상시 폭풍, 아이템 폭우, 아레나 고속 축소가 랜덤 발동합니다.";
+  } else if (checked === "power") {
+    hint.textContent = "7초마다 보호막·속력 강화 등 파워 아이템이 아레나에 등장합니다.";
+  } else {
+    hint.textContent = "기본 포션과 표준 전투 규칙으로 진행합니다.";
+  }
+}
+
 function updateSkillModeHint() {
+  updateItemModeHint();
   if (mode === 0) {
     $("skillModeHint").textContent = "연습 화면에서 기술 버튼을 눌러 사용합니다.";
     return;
@@ -23677,7 +24353,7 @@ function matchOptionsFrom(value) {
   return {
     speed: [1, 1.5, 2].includes(value?.speed) ? value.speed : 1,
     manual: value?.manual !== false,
-    items: value?.items === "power" ? "power" : "basic",
+    items: value?.items === "power" || value?.items === "chaos" ? value.items : "basic",
   };
 }
 
@@ -24079,6 +24755,7 @@ const HUD_STATUS_NAMES = Object.freeze({
   BAN_HUNTER_FEST: "헌터 페스 · MP·능력 강탈",
   MERLIN_PERFECT_CUBE: "퍼펙트 큐브",
   MERLIN_ABSOLUTE_CANCEL: "앱솔루트 캔슬 · 소거 예정",
+  MERLIN_VULNERABLE: "앱솔루트 캔슬 · 취약 (다음 멀린 스킬 2배)",
   ESCANOR_CRUEL_SUN: "크루얼 선 · 화상",
   ESCANOR_THE_ONE: "더 원 · 성검 에스카노르",
   PVE_SLIME_BARRAGE: "점액 둔화 · 속도 -10",
@@ -24167,6 +24844,7 @@ function fighterStatusEffects(actor) {
   for (const c of sinsCancels) {
     if (c.target === actor && c.until > t + 1e-8) timed(c.until, "MERLIN_ABSOLUTE_CANCEL");
   }
+  if (actor.merlinVuln?.until > t + 1e-8) timed(actor.merlinVuln.until, "MERLIN_VULNERABLE");
   timed(actor.escanorTheOneUntil, "ESCANOR_THE_ONE");
   timed(actor.pveSlimeSlowUntil, "PVE_SLIME_BARRAGE");
   timed(actor.pveStaticUntil, "PVE_WYVERN_LIGHTNING_DIVE");
@@ -24192,7 +24870,7 @@ function fighterStatusEffects(actor) {
 }
 
 function statusCategory(id) {
-  if (["AMATERASU","TEACH_BLACK_HOLE","DAI_FUNKA","MEIGO","RYUSEI_KAZAN","DENJI_BLEED","ROY_INFERNO","DUEL_BLACK_MAGICIAN","ESCANOR_CRUEL_SUN","MERLIN_ABSOLUTE_CANCEL","PVE_REAPER_SCYTHE","PVE_SLIME_BARRAGE"].includes(id)) return ["지속 피해","↓","#ff867a"];
+  if (["AMATERASU","TEACH_BLACK_HOLE","DAI_FUNKA","MEIGO","RYUSEI_KAZAN","DENJI_BLEED","ROY_INFERNO","DUEL_BLACK_MAGICIAN","ESCANOR_CRUEL_SUN","MERLIN_ABSOLUTE_CANCEL","MERLIN_VULNERABLE","PVE_REAPER_SCYTHE","PVE_SLIME_BARRAGE"].includes(id)) return ["지속 피해","↓","#ff867a"];
   if (["URYU_ANTITHESIS","HAKARI_JACKPOT","MAHORAGA","CRESCENT_SLASH","DESTRUCTIVE_DEATH_AIR_TYPE","LOTUS_ICE","SCATTERING_LOTUSES"].includes(id)) return ["회복","＋","#72eab1"];
   if (["BUGGY_ESCAPE","ALPHONSE_GUARD","BANG_GUARD","SUSANOO","BLACK_ANKH","DEAD_CALM","STONE_WHIRLWIND","ITEM_SHIELD","MELIODAS_FULL_COUNTER","MERLIN_PERFECT_CUBE"].includes(id)) return ["방어","◇","#8dcaff"];
   return ["강화","↑","#ffd883"];
@@ -24200,7 +24878,7 @@ function statusCategory(id) {
 function renderFighterStatuses(slot, statuses) {
   const row = $("fighterStatuses" + slot);
   if (!row) return;
-  const banners = statuses.map(([id, count, ratio]) => [id, count, startupAssetUrl(skillBannerUrls?.[id]), ratio]);
+  const banners = statuses.map(([id, count, ratio]) => [id, count, startupAssetUrl(skillBannerUrls?.[id] || (id === "MERLIN_VULNERABLE" ? skillBannerUrls?.MERLIN_ABSOLUTE_CANCEL : "")), ratio]);
   const signature = JSON.stringify(banners.map(([id, count, src]) => [id, count, src]));
   if (row.dataset.signature === signature) {
     const children = row.children;
@@ -24528,6 +25206,8 @@ function startNewCombination() {
 
 function finish() {
   hideTagCutin();
+  resetChaosUi();
+  resetClutchFinishUi();
   clearHigurumaField();
   ((bitesMovement = null),
     setBitesFilter(!1),
@@ -33833,6 +34513,8 @@ function clearNewcomerActions() {
     actor.banFestUntil = 0;
     actor.banFestSiphonNext = 0;
     actor.merlinCubeUntil = 0;
+    if (actor.merlinVulnMesh) { removeMesh(actor.merlinVulnMesh); actor.merlinVulnMesh = null; }
+    actor.merlinVuln = null;
     actor.escanorTheOneUntil = 0;
     actor.escanorHealNext = null;
     actor.escanorFlareNext = 0;
@@ -34898,7 +35580,7 @@ const DEFENSE_SKILLS = {
   KING_TRUE_CHASTIEFOL:["진 영창 샤스티폴","진 영창 샤스티폴을 소환해 0.7초간 정지 조준 후 약추적 발사해 240 피해를 줍니다. 빗나가면 킹에게 돌아와 MP를 50 회복합니다."],
   MERLIN_PERFECT_CUBE:["퍼펙트 큐브","패시브: MP 회복량(기본·포션)이 20% 증가합니다. 보라색 에너지 구체를 거리 15까지 던졌다가 돌아오게 합니다. 적이 맞으면 2초간 이동·스킬을 봉인하고 0.4초마다 25, 총 125 피해를 줍니다. 멀린에게 돌아오면 5초간 받는 피해 25% 감소·벽 충돌 SP 회복 +50%를 얻습니다."],
   MERLIN_EXTERMINATE_RAY:["익스레이티드 레이","1초간 정지 후 상대 방향으로 파랑·보라·흰색 불꽃 빔을 쏴 110 피해를 줍니다."],
-  MERLIN_ABSOLUTE_CANCEL:["앱솔루트 캔슬","상대에게 1초간 핑크-보라빛을 감돌게 한 뒤 1초 후 대상의 현재 MP와 SP를 0으로 만듭니다."],
+  MERLIN_ABSOLUTE_CANCEL:["앱솔루트 캔슬","상대에게 1초간 핑크-보라빛을 감돌게 한 뒤 대상의 현재 MP·SP를 0으로 만들고 5초간 취약 상태(다음 멀린 스킬 1회 총 피해 2배)를 부여합니다."],
   ESCANOR_CRUEL_SUN:["크루얼 선","패시브: 20초마다 낮·밤이 교대하며 낮에는 초당 HP 4 회복·속도 +10·충돌 피해 +5·일반 스킬 강화. 0.5초 정지 후 반경 4 황금 태양 구체를 거리 20까지 약추적 발사해 90 피해(낮 110 피해)와 3초간 초당 5(낮 7) 화상을 입힙니다. 벽·사거리 끝에 3초간 반경 4 불꽃을 남겨 통과한 적에게 70 피해(낮 85 피해)를 1회 줍니다."],
   ESCANOR_RHITTA_RELEASE:["신기 릿타 개방","신기 릿타를 들고 거리 12 돌진을 2회 사용해 회당 70, 최대 140 피해(낮 회당 85, 최대 170 피해)를 주고 충돌 지점에 1초간 햇빛 잔상을 남깁니다."],
   ESCANOR_THE_ONE:["더 원-성검 에스카노르","낮에만 사용 가능합니다. 6초간 크기가 50% 커지고 받는 피해 30% 감소·충돌 피해 +20을 얻습니다. 2초 뒤 상대를 재조준해 거리 20 약추적 고속 돌진으로 230 피해를 줍니다."],
@@ -35779,6 +36461,41 @@ function merlinCubeVisual(size) {
   g.add(wire);
   return g;
 }
+function merlinVulnVisual(target) {
+  if (headless || !world) return null;
+  const g = new THREE.Group();
+  g.name = "merlin-vulnerable-aura";
+  const r = actorRadius(target);
+  const ring = new THREE.Mesh(
+    reuseEffectGeometry("merlin-vuln-ring-v1", () => new THREE.RingGeometry(0.84, 1.0, 32)),
+    new THREE.MeshBasicMaterial({ color: 0xff54e6, transparent: true, opacity: 0.85, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
+  );
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.y = 0.14;
+  ring.scale.setScalar(r + 0.85);
+  g.add(ring);
+  const mark = new THREE.Mesh(
+    reuseEffectGeometry("merlin-vuln-octa-v1", () => new THREE.OctahedronGeometry(0.32, 0)),
+    new THREE.MeshBasicMaterial({ color: 0xff8cf2, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false })
+  );
+  mark.position.y = 2.65;
+  g.add(mark);
+  g.userData = { ring, mark };
+  g.position.set(target.x, 0, target.z);
+  world.add(g);
+  return g;
+}
+function merlinConsumeVuln(owner, target) {
+  if (!target?.merlinVuln || target.merlinVuln.owner !== owner || target.merlinVuln.until <= t + 1e-8) return 1;
+  target.merlinVuln = null;
+  if (target.merlinVulnMesh) { removeMesh(target.merlinVulnMesh); target.merlinVulnMesh = null; }
+  if (!headless && world) {
+    fx("ring", target.x, target.z, 3.8, 0xff5ce8, 0.42);
+    if (scene) particleBurst(target.x, 1.5, target.z, 0xff70f0, 16, 2.2);
+    spawnFloatingText(target.x, target.z, "취약 ×2!", "crit");
+  }
+  return 2;
+}
 function applyMerlinCube(owner, target, isSelf) {
   // Refresh existing cube of same kind/target
   sinsCubes = sinsCubes.filter(c => {
@@ -35800,9 +36517,10 @@ function applyMerlinCube(owner, target, isSelf) {
   } else {
     target.dash = null;
     target.rootUntil = Math.max(target.rootUntil || 0, t + 2);
+    const dmgMul = merlinConsumeVuln(owner, target);
     const cube = {
       owner, target, kind: "enemy", x: target.x, z: target.z,
-      until: t + 2, nextTick: t + 0.4, ticksLeft: 5, mesh: null,
+      until: t + 2, nextTick: t + 0.4, ticksLeft: 5, dmgMul, mesh: null,
     };
     if (!headless && world) {
       cube.mesh = merlinCubeVisual(3.3);
@@ -35943,7 +36661,8 @@ function merlinExterminateRay(actor, target) {
       const along = rx * dir.x + rz * dir.z;
       const across = Math.abs(rx * dir.z - rz * dir.x);
       if (along >= 0 && along <= len && across <= 2.2 + actorRadius(other)) {
-        defenseHit(actor, other, "MERLIN_EXTERMINATE_RAY", 110, "ranged");
+        const dmgMul = merlinConsumeVuln(actor, other);
+        defenseHit(actor, other, "MERLIN_EXTERMINATE_RAY", 110 * dmgMul, "ranged");
       }
     }
   });
@@ -36704,7 +37423,7 @@ function updateSinsSystems(dt) {
       while (c.ticksLeft > 0 && t + 1e-8 >= c.nextTick) {
         c.ticksLeft--;
         c.nextTick += 0.4;
-        defenseHit(c.owner, c.target, "MERLIN_PERFECT_CUBE", 25, "ranged");
+        defenseHit(c.owner, c.target, "MERLIN_PERFECT_CUBE", 25 * (c.dmgMul || 1), "ranged");
       }
       if (c.mesh) c.mesh.position.set(c.x, 0, c.z);
     } else if (c.mesh) {
@@ -36743,7 +37462,11 @@ function updateSinsSystems(dt) {
     if (t + 1e-8 >= c.until) {
       c.target.mp = 0;
       c.target.sp = 0;
+      c.target.merlinVuln = { owner: c.owner, until: t + 5.0 };
       if (!headless && world) {
+        if (c.target.merlinVulnMesh) removeMesh(c.target.merlinVulnMesh);
+        c.target.merlinVulnMesh = merlinVulnVisual(c.target);
+        spawnFloatingText(c.target.x, c.target.z, "취약 5초", "crit");
         fx("ring", c.target.x, c.target.z, 5.2, 0xff66e8, .55);
         fx("ring", c.target.x, c.target.z, 3.6, 0xffffff, .35);
         particleBurst(c.target.x, 1.8, c.target.z, 0xf058ff, 26, 2.8);
@@ -36753,6 +37476,22 @@ function updateSinsSystems(dt) {
     }
     return true;
   });
+  // Update Merlin 5s vulnerable debuff aura & expiry
+  for (const actor of actors) {
+    const v = actor.merlinVuln;
+    if (!v) continue;
+    if (!actor.alive || !v.owner?.alive || v.until <= t + 1e-8) {
+      actor.merlinVuln = null;
+      if (actor.merlinVulnMesh) { removeMesh(actor.merlinVulnMesh); actor.merlinVulnMesh = null; }
+      continue;
+    }
+    if (actor.merlinVulnMesh) {
+      actor.merlinVulnMesh.position.set(actor.x, 0, actor.z);
+      const u = actor.merlinVulnMesh.userData;
+      if (u?.ring) { u.ring.rotation.z = t * 3.4; u.ring.material.opacity = 0.58 + 0.28 * Math.sin(t * 10); }
+      if (u?.mark) { u.mark.rotation.y = t * 4.2; u.mark.position.y = 2.6 + 0.2 * Math.sin(t * 7); }
+    }
+  }
 }
 
 // ============================================================
@@ -43651,7 +44390,7 @@ const SKILL_DESCRIPTIONS = Object.freeze({
   // 멀린
   MERLIN_PERFECT_CUBE: "패시브: MP 회복량(기본·포션) +20%. 보라색 구체를 거리 15까지 던졌다가 회수합니다. 적이 맞으면 2초간 이동·스킬을 봉인하고 회당 25, 총 125 피해를 줍니다. 돌아오면 5초간 받는 피해 25% 감소·벽 충돌 SP 회복 +50%.",
   MERLIN_EXTERMINATE_RAY: "1초간 정지 후 상대 방향으로 파랑·보라·흰색 불꽃 빔을 쏴 110 피해를 줍니다.",
-  MERLIN_ABSOLUTE_CANCEL: "상대에게 1초간 핑크-보라빛을 감돌게 한 뒤 1초 후 대상의 현재 MP와 SP를 0으로 만듭니다.",
+  MERLIN_ABSOLUTE_CANCEL: "상대에게 1초간 핑크-보라빛을 감돌게 한 뒤 대상의 현재 MP·SP를 0으로 만들고 5초간 취약 상태(다음 멀린 스킬 1회 총 피해 2배)를 부여합니다.",
 
   // 에스카노르
   ESCANOR_CRUEL_SUN: "패시브: 20초마다 낮·밤이 교대하며 낮에는 초당 HP 4 회복·속도 +10·충돌 피해 +5·일반 스킬 강화. 0.5초 정지 후 반경 4 태양 구체를 거리 20까지 약추적 발사해 90 피해(낮 110 피해)와 3초간 초당 5 피해(낮 7 피해) 화상. 끝·벽에 3초간 불꽃을 남겨 통과 시 70 피해(낮 85 피해)를 1회 줍니다.",
@@ -45674,8 +46413,82 @@ function freshCinemaState() {
 }
 let cinema = freshCinemaState();
 let cinemaShade = null;
+let clutchState = { triggered: false, active: false };
+let clutchBannerTimer = null;
+let finishOverlayTimer = null;
+
+function resetClutchFinishUi() {
+  if (clutchBannerTimer) { clearTimeout(clutchBannerTimer); clutchBannerTimer = null; }
+  if (finishOverlayTimer) { clearTimeout(finishOverlayTimer); finishOverlayTimer = null; }
+  if (headless || typeof document === "undefined") return;
+  const arenaEl = $("arena");
+  if (arenaEl) arenaEl.classList.remove("is-clutch");
+  const clutchEl = $("clutchOverlay");
+  if (clutchEl) { clutchEl.classList.add("hidden"); clutchEl.replaceChildren(); }
+  const finishEl = $("finishOverlay");
+  if (finishEl) { finishEl.classList.add("hidden"); finishEl.replaceChildren(); }
+}
+
+function updateClutchState() {
+  if (practiceActive || !running || cinema.ending || clutchState.triggered) return;
+  const live = actors.filter(a => a.alive && a.maxHp > 0);
+  if (live.length !== 2) return;
+  if (isTagBattleActive() && tagBattle) {
+    const teamHasReserve = slot => {
+      const team = tagBattle.teams?.[slot];
+      if (!team) return false;
+      return team.members.some((m, idx) => idx !== team.activeIndex && !m.eliminated);
+    };
+    if (teamHasReserve(0) || teamHasReserve(1)) return;
+  }
+  const bothCritical = live.every(a => a.hp > 0 && a.hp / a.maxHp <= 0.25);
+  if (!bothCritical) return;
+  clutchState.triggered = true;
+  clutchState.active = true;
+  if (headless || typeof document === "undefined") return;
+  const arenaEl = $("arena");
+  if (arenaEl) arenaEl.classList.add("is-clutch");
+  const el = $("clutchOverlay");
+  if (el) {
+    if (clutchBannerTimer) clearTimeout(clutchBannerTimer);
+    el.innerHTML = `<div class="clutch-banner"><div class="clutch-title">CLUTCH!</div><div class="clutch-sub">양측 체력 한계 · 일격 필살 구간</div></div>`;
+    el.classList.remove("hidden");
+    clutchBannerTimer = setTimeout(() => {
+      el.classList.add("hidden");
+      el.replaceChildren();
+      clutchBannerTimer = null;
+    }, 1180);
+  }
+  note("CLUTCH · 양측 체력 한계! 최후의 승부!");
+  tone(420, 0.08, 0.06);
+  tone(630, 0.14, 0.06);
+}
+
+function showFinishOverlay(hit, winner) {
+  if (headless || typeof document === "undefined") return;
+  const arenaEl = $("arena");
+  if (arenaEl) arenaEl.classList.remove("is-clutch");
+  const clutchEl = $("clutchOverlay");
+  if (clutchEl) { clutchEl.classList.add("hidden"); clutchEl.replaceChildren(); }
+  const el = $("finishOverlay");
+  if (!el) return;
+  if (finishOverlayTimer) clearTimeout(finishOverlayTimer);
+  const sub = hit?.label
+    ? `FINAL BLOW · ${hit.label}`
+    : (winner ? `${winner.d.short} 결정타!` : "DECISIVE K.O.");
+  el.innerHTML = `<div class="finish-flash" aria-hidden="true"></div><div class="finish-banner"><div class="finish-title">FINISH!</div><div class="finish-sub">${sub}</div></div>`;
+  el.classList.remove("hidden");
+  finishOverlayTimer = setTimeout(() => {
+    el.classList.add("hidden");
+    el.replaceChildren();
+    finishOverlayTimer = null;
+  }, 1100);
+}
+
 function resetCinema() {
   cinema = freshCinemaState();
+  clutchState = { triggered: false, active: false };
+  resetClutchFinishUi();
   if (cinemaShade) cinemaShade.style.opacity = '0';
   if (!headless) {
     bgm.mixGain = 1;
@@ -45744,6 +46557,8 @@ function beginCinemaFinish() {
   cinema.practiceBuffered=null;
   accumulator = 0;
   for (const hit of lethalHits) knockoutSparks(hit,cinema.ending);
+  if (!headless && !onlineSession) cinema.stop = Math.max(cinema.stop, 0.22);
+  showFinishOverlay(hit, winner);
   playBattleEndSound();
   return true;
 }
