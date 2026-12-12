@@ -5538,7 +5538,7 @@ body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter-status {
           <template id="patchNotesTemplate">
                 <strong>최신 패치 · 신규 캐릭터 5인 참전 · 연출/외형 개편 · 테마 컬러 패치</strong>
                 <p>유희왕 [어둠의 마리크], 괴수 8호 [나루미 겐], 죠죠의 기묘한 모험 [디아볼로], 블리치 [우르키오라 시파], 원펀맨 [가로우] 5인이 참전합니다(총 85명). 48×48 도트 초상화 내장 및 결과 초상화 연결, 신규 5인 전용 NEW 표시 정리, 15종 스킬 배너·효과음 매핑을 적용했습니다.</p>
-                <p>라바 골렘 용암 텍스처·라의 익신룡 황금 불사조 조형 및 빛 폭발, 나루미·디아볼로·가로우의 BCF 1~5차 스킬 연출(잔상·소닉붐·트레일·타격 작화), 디아볼로 시간 삭제 아레나 색 반전, 우르키오라 뇌창 기둥 반경 9 흑녹색 개편, 가로우 V자 헤어 및 각성 검은 붕대·푸른 섬광 3D 외형을 적용했습니다.</p>
+                <p>라바 골렘 용암 텍스처·라의 익신룡 황금 불사조 조형·준비 후 재조준 약추적 및 빛 폭발, 나루미·디아볼로·가로우의 BCF 1~5차 스킬 연출, 디아볼로 시간 삭제 중앙 분신 유인·발동 시 2초 아레나 색 반전, 우르키오라 MP 89 조정·뇌창 기둥 반경 9 흑녹색 개편, 가로우 V자 헤어·각성 검은 붕대/푸른 섬광 및 대시 중단 시 스킬 잠금 버그 수정을 적용했습니다.</p>
                 <p>화면 전체에 브로드캐스트 옵시디언 × 크림슨 × 챔피언 골드 테마 컬러를 적용하고, 7개 전투 유형별 고유 테두리 색상과 클릭 필터링 가능한 유형 범례 바를 추가했습니다.</p>
                 <strong>이전 패치 · 캐릭터 12명 밸런스 조정</strong>
                 <p>킹의 진 영창 샤스티폴은 적중 시 피해를 주고 사라집니다. 벽에 닿아 돌아온 창을 받으면 MP가 가득 찹니다. 교메이·미나·파워·나오야·로의 스킬과 아카자·이치고·젠이츠·사이타마·카프카·마이트 가이의 밸런스를 조정했습니다.</p>
@@ -12234,6 +12234,13 @@ function reduction(e) {
 }
 
 function nearestOpponent(e, a = e.x, o = e.z) {
+  if (typeof diavoloDecoys !== "undefined" && diavoloDecoys.length) {
+    for (const d of diavoloDecoys) {
+      if (!d.triggered && d.owner?.alive && t + 1e-8 < d.until && isHostile(d.owner, e)) {
+        return diavoloDecoyProxy(d);
+      }
+    }
+  }
   let n,
     s = 1 / 0;
   for (const i of actors) {
@@ -12286,6 +12293,12 @@ function schedule(e, a, o) {
 }
 
 function hurt(e, a, o, n = "skill", s = 0, cinematic = null) {
+  if (a?.isDiavoloDecoy) {
+    if (e && e !== a.decoy.owner && e.alive && !a.decoy.triggered) {
+      triggerDiavoloTimeErasureBarrage(a.decoy.owner, e, a.decoy);
+    }
+    return;
+  }
   if (isTagInvulnerable(a)) return;
   if (duelCardActive(a) || (e!==a && milioPhasing(a))) return;
   if (opmPhasing(a) && ["collision","summon"].includes(n)) return;
@@ -15722,6 +15735,10 @@ function updateAutomaticCasts(e) {
       /* keep busy state */
     } else {
       a.busy = t; a.projectileBusy = !1;
+    }
+    // Safety recovery: never let an interrupted dash leave actor.busy permanently stuck at Infinity
+    if (a.alive && !Number.isFinite(a.busy) && !a.dash && !a.bleachDash && !a.projectileBusy && !a.projectionSequence && !a.giyuThrust && !a.teachJump && !a.teachThrown && !a.denjiAttack && !a.zipGrab && !a.higurumaExecution && !a.defenseMotion) {
+      a.busy = t;
     }
     if (e && a.alive && (!manual || (1 === mode && 1 === a.slot))) {
       if (a.d?.isPveBoss) {
@@ -35754,13 +35771,13 @@ const DEFENSE_SKILLS = {
   ESCANOR_THE_ONE:["더 원-성검 에스카노르","낮에만 사용 가능합니다. 6초간 크기가 50% 커지고 받는 피해 30% 감소·충돌 피해 +20을 얻습니다. 2초 뒤 상대를 재조준해 거리 20 약추적 고속 돌진으로 230 피해를 줍니다."],
   MARIK_LAVA_GOLEM:["용암 마신 라바 골렘","1.5초간 무적 상태로 카드를 낸 뒤 라바 골렘을 소환해 거리 5에 반경 6 용암 장판을 4초간 생성합니다. 장판을 지난 적은 4초간 초당 22 피해를 입습니다."],
   MARIK_TORTURE_WHEEL:["함정카드-고문 바퀴","1.5초간 무적 상태로 뒤집힌 함정 카드를 옆에 배치해 7초간 유지합니다. 피격 시 최초 1회 피해를 50% 줄이고 상대를 1.2초간 고문 바퀴에 속박하며 80 피해를 줍니다."],
-  MARIK_WINGED_DRAGON_OF_RA:["라의 익신룡","1.5초간 무적 상태로 카드를 낸 뒤 현재 HP의 25%를 소모해 황금 불사조를 소환합니다. 상대 방향으로 전장을 가르며 연쇄 황금 폭발을 일으켜 닿은 적에게 1회 (소모 HP + 150, 최대 400) 피해를 줍니다."],
+  MARIK_WINGED_DRAGON_OF_RA:["라의 익신룡","1.5초간 무적 상태로 카드를 낸 뒤 현재 HP의 25%를 소모해 상대를 재조준하며 황금 불사조를 소환합니다. 상대를 약추적하며 연쇄 빛 폭발을 일으켜 닿은 적에게 1회 (소모 HP + 150, 최대 400) 피해를 줍니다."],
   NARUMI_FUTURE_SIGHT:["넘버즈1-미래예지","6초간 다음 적 스킬 피해 1회를 완전 회피하고 상대 위치까지 직선 추적 돌진해 총검으로 찔러 60 피해를 줍니다."],
   NARUMI_BAYONET_BURST:["연발 사격-총검술","상대 방향으로 거리 25 약추적 관통 돌진해 80 피해를 주고, 종료 후 상대 방향으로 15도 간격 탄환 3발을 거리 17만큼 발사해 최대 1회 40 피해를 줍니다."],
   NARUMI_PRECISION_CUT:["해방전력 98%-정밀 절단","0.3초 준비 후 1초간 맵에서 사라지고 전장을 가르는 핑크빛 직선 검기를 랜덤하게 6회 발생시킵니다(회당 60, 최대 240 피해). 검기가 사라지며 기존 위치에 복귀합니다."],
   DIAVOLO_EPITAPH:["에피타프","7초간 진홍색 오라에 휩싸여 상대의 최초 스킬 피해 1회를 무시하고 상대 뒤로 순간이동해 70 피해를 줍니다."],
   DIAVOLO_CRIMSON_STRIKE:["진홍의 일격","0.3초 준비 후 상대를 향해 거리 20 약추적 돌진해 충돌 시 100 피해를 줍니다. 돌진 중 받는 피해가 20% 감소합니다."],
-  DIAVOLO_TIME_ERASURE:["킹 크림슨-시간 삭제","아레나에 최대 8초간 유지되는 분신 잔상을 남기고 본체는 스킬에 피해를 입지 않는 관통 상태로 진홍 잔상을 남기며 이동합니다. 적이 분신에 닿거나 스킬을 적중시키면 2초간 정지시키고 본체가 돌진해 25 피해로 8회(총 200) 연타합니다."],
+  DIAVOLO_TIME_ERASURE:["킹 크림슨-시간 삭제","아레나 중앙에 최대 8초간 유지되는 분신 잔상을 배치하고, 본체는 스킬에 피해를 입지 않는 관통 상태로 진홍 잔상을 남기며 이동합니다. 적은 분신이 있는 동안 추적·조준을 분신에게 하며, 분신에 닿거나 스킬을 적중시키면 색 반전과 함께 2초간 정지시키고 본체가 돌진해 25 피해로 8회(총 200) 연타합니다."],
   ULQUIORRA_CERO_OSCURA:["세로 오스큐라스","0.5초 준비 후 재조준해 검은 녹색 광폭 빔을 발사합니다. 맞은 상대는 100 피해를 입고 5초간 이동 속도가 10 느려집니다."],
   ULQUIORRA_SONIDO_ASSAULT:["소니드 강습","상대 위치로 초고속 돌진해 충돌 시 80 피해를 주고, 돌진 중 입은 피해는 3초에 걸쳐 회복합니다(최대 100 회복)."],
   ULQUIORRA_SEGUNDA_ETAPA:["레스렉시온 세군다 에타파","8초간 2단계 해방 변신(이동 속도 50 · 충돌 피해 55 · 피해 감소 15%) 후 적 위치에 거대 녹색 뇌창을 투척해 반경 9 초대형 흑녹색 기둥 폭발과 잔류 충격파로 180 피해를 줍니다."],
@@ -35772,7 +35789,7 @@ const DEFENSE_ROSTER = [
   {id:"marik", name:"어둠의 마리크", short:"마리크", anime:"유희왕", battleType:"폭격형", role:"카드 소환 · 용암 장판 · 라의 익신룡", color:0xe6b43c, maxHp:1060, maxMp:73, maxSp:145, speed:34, baseDamage:43, types:["MARIK_LAVA_GOLEM","MARIK_TORTURE_WHEEL","MARIK_WINGED_DRAGON_OF_RA"]},
   {id:"narumi", name:"나루미 겐", short:"나루미", anime:"괴수 8호", battleType:"폭격형", role:"미래예지 · 관통 총검술 · 정밀 절단", color:0xff66a3, maxHp:1230, maxMp:90, maxSp:124, speed:39, baseDamage:50, types:["NARUMI_FUTURE_SIGHT","NARUMI_BAYONET_BURST","NARUMI_PRECISION_CUT"]},
   {id:"diavolo", name:"디아볼로", short:"디아볼로", anime:"죠죠의 기묘한 모험", battleType:"기동형", role:"에피타프 · 진홍 일격 · 시간 삭제", color:0xe0285a, maxHp:1230, maxMp:99, maxSp:166, speed:37.7, baseDamage:51, types:["DIAVOLO_EPITAPH","DIAVOLO_CRIMSON_STRIKE","DIAVOLO_TIME_ERASURE"]},
-  {id:"ulquiorra", name:"우르키오라 시파", short:"우르키오라", anime:"블리치", battleType:"기동형", role:"세로 오스큐라스 · 초속 재생 · 2단계 해방", color:0x1ee69a, maxHp:1190, maxMp:199, maxSp:145, speed:38, baseDamage:45, types:["ULQUIORRA_CERO_OSCURA","ULQUIORRA_SONIDO_ASSAULT","ULQUIORRA_SEGUNDA_ETAPA"]},
+  {id:"ulquiorra", name:"우르키오라 시파", short:"우르키오라", anime:"블리치", battleType:"기동형", role:"세로 오스큐라스 · 초속 재생 · 2단계 해방", color:0x1ee69a, maxHp:1190, maxMp:89, maxSp:145, speed:38, baseDamage:45, types:["ULQUIORRA_CERO_OSCURA","ULQUIORRA_SONIDO_ASSAULT","ULQUIORRA_SEGUNDA_ETAPA"]},
   {id:"garou", name:"가로우", short:"가로우", anime:"원펀맨", battleType:"기동형", role:"HP 비례 진화 · 유수암쇄권 · 괴해신살권", color:0xd93848, maxHp:1240, maxMp:84, maxSp:130, speed:39, baseDamage:49, types:["GAROU_WATER_STREAM","GAROU_WHIRLWIND_IRON","GAROU_MONSTER_CALAMITY"]},
   {id:"meliodas", name:"멜리오다스", short:"멜리오다스", anime:"일곱 개의 대죄", battleType:"밸런스형", role:"반격 · 분신 · 마신 돌진", color:0x9b5bff, maxHp:1280, maxMp:73, maxSp:130, speed:38.8, baseDamage:51, types:["MELIODAS_FULL_COUNTER","MELIODAS_CLONE","MELIODAS_SHINTEN"]},
   {id:"ban", name:"반", short:"반", anime:"일곱 개의 대죄", battleType:"기동형", role:"삼절곤 · MP·스탯 강탈", color:0xe83b56, maxHp:1250, maxMp:80, maxSp:135, speed:40.2, baseDamage:48, types:["BAN_FOX_HUNT","BAN_ASSAULT_HUNT","BAN_HUNTER_FEST"]},
@@ -36703,7 +36720,7 @@ function applyMerlinCube(owner, target, isSelf) {
     }
     sinsCubes.push(cube);
   } else {
-    target.dash = null;
+    clearInterruptedDash(target);
     target.rootUntil = Math.max(target.rootUntil || 0, t + 2);
     const dmgMul = merlinConsumeVuln(owner, target);
     const cube = {
@@ -37703,6 +37720,28 @@ BATTLE_STATE_FIELDS.push(
   ["hero5Shots", () => hero5Shots, v => { hero5Shots = v; }, () => []],
 );
 
+function clearInterruptedDash(actor) {
+  if (!actor) return;
+  if (actor.dash) {
+    actor.dash = null;
+    if (!Number.isFinite(actor.busy)) actor.busy = t;
+  }
+  if (actor.bleachDash) {
+    actor.bleachDash = null;
+    if (!Number.isFinite(actor.busy)) actor.busy = t;
+  }
+}
+
+function diavoloDecoyProxy(d) {
+  return {
+    x: d.x, z: d.z, dx: 0, dz: 0,
+    alive: true, hp: d.owner.hp, maxHp: d.owner.maxHp, mp: 0, sp: 0,
+    slot: d.owner.slot, d: d.owner.d,
+    isDiavoloDecoy: true, decoy: d,
+    burns: [], magmaBurns: [], teachFlights: [], teachHoles: [],
+  };
+}
+
 function clearHero5Actions() {
   if (!headless && typeof document !== "undefined") document.body.classList.remove("diavolo-erased");
   for (const p of [...marikLavaPools, ...diavoloDecoys, ...hero5Shots]) removeMesh(p.mesh);
@@ -37717,6 +37756,7 @@ function clearHero5Actions() {
     a.narumiVanishUntil = 0;
     a.diavoloEpitaphUntil = 0;
     a.diavoloEraseUntil = 0;
+    a.diavoloInvertUntil = 0;
     a.diavoloTrailNext = 0;
     a.ulquiorraSlowUntil = 0;
     a.ulquiorraSonidoActive = false;
@@ -37973,8 +38013,7 @@ function marikTortureWheelVisual(target, life = 1.2) {
 
 function triggerMarikTortureWheel(owner, attacker) {
   if (!attacker || !attacker.alive || !ownerPersists(owner)) return;
-  attacker.dash = null;
-  attacker.bleachDash = null;
+  clearInterruptedDash(attacker);
   attacker.rootUntil = Math.max(attacker.rootUntil || 0, t + 1.2);
   attacker.marikWheelUntil = t + 1.2;
   defenseHit(owner, attacker, "MARIK_TORTURE_WHEEL", 80, "ranged");
@@ -38193,17 +38232,29 @@ function resolveMarikCard(owner, card) {
     owner.hp = Math.max(1, owner.hp - cost);
     if (!headless) flashHpLoss(owner, beforeHp, owner.hp);
     const damage = Math.min(400, cost + 150);
-    const reach = Math.hypot(W, H) + 4;
+    // Re-aim at nearest opponent after 1.5s card prep with velocity lead prediction + weak tracking
+    const freshTarget = nearest(owner);
+    let raDir = heading;
+    if (freshTarget) {
+      const dist = Math.hypot(freshTarget.x - owner.x, freshTarget.z - owner.z);
+      const lead = Math.min(0.28, dist / 72);
+      const tgtSpd = freshTarget.isDiavoloDecoy ? 0 : speedOf(freshTarget);
+      const aimX = clampAlchemy(freshTarget.x + (freshTarget.dx || 0) * tgtSpd * lead, W, 1.2);
+      const aimZ = clampAlchemy(freshTarget.z + (freshTarget.dz || 0) * tgtSpd * lead, H, 1.2);
+      raDir = unit(aimX - owner.x, aimZ - owner.z);
+      owner.dx = raDir.x; owner.dz = raDir.z;
+    }
+    const reach = Math.hypot(W, H) + 6;
     const shot = {
       kind: "marikRa", owner, type: "MARIK_WINGED_DRAGON_OF_RA",
-      x: card.x, z: card.z, dx: heading.x, dz: heading.z,
-      speed: 62, remaining: reach, blastRadius: 4.5, damage,
+      x: owner.x, z: owner.z, dx: raDir.x, dz: raDir.z,
+      speed: 72, remaining: reach, blastRadius: 4.8, homingTurn: 2.0, damage,
       nextBlastDist: 0, hit: new Set(), mesh: null,
     };
     if (!headless && world) {
       shot.mesh = marikRaPhoenixModel();
       shot.mesh.position.set(shot.x, 2.2, shot.z);
-      shot.mesh.rotation.y = Math.atan2(heading.x, heading.z);
+      shot.mesh.rotation.y = Math.atan2(raDir.x, raDir.z);
       world.add(shot.mesh);
     }
     hero5Shots.push(shot);
@@ -38301,8 +38352,7 @@ function narumiFutureSight(actor) {
 function triggerNarumiFutureCounter(actor, attacker) {
   if (!attacker || !attacker.alive || !actor.alive) return;
   events = events.filter(ev => ev.a !== actor);
-  actor.dash = null;
-  actor.bleachDash = null;
+  clearInterruptedDash(actor);
   actor.rootUntil = t;
   const dist = Math.hypot(attacker.x - actor.x, attacker.z - actor.z);
   const hitSet = new Set();
@@ -38666,27 +38716,36 @@ function diavoloDecoyVisual(x, z) {
 }
 
 function diavoloTimeErasure(actor) {
-  // Replace previous decoy if any
+  // Replace previous decoy if any; place new decoy at arena center (0, 0)
   diavoloDecoys = diavoloDecoys.filter(d => {
     if (d.owner === actor) { removeMesh(d.mesh); return false; }
     return true;
   });
   actor.diavoloEraseUntil = t + 8.0;
   actor.diavoloTrailNext = t;
+  const cx = 0, cz = 0;
   const decoy = {
-    owner: actor, x: actor.x, z: actor.z, until: t + 8.0, triggered: false,
-    mesh: diavoloDecoyVisual(actor.x, actor.z),
+    owner: actor, x: cx, z: cz, until: t + 8.0, triggered: false,
+    mesh: diavoloDecoyVisual(cx, cz),
   };
   diavoloDecoys.push(decoy);
-  if (!headless && world) fx("ring", actor.x, actor.z, 4.2, 0xe61c4c, 0.5);
+  if (!headless && world) {
+    fx("ring", actor.x, actor.z, 3.6, 0xe61c4c, 0.42);
+    fx("ring", cx, cz, 4.6, 0xe61c4c, 0.52);
+  }
 }
 
 function triggerDiavoloTimeErasureBarrage(owner, enemy, decoy) {
   if (!owner.alive || !enemy.alive || decoy.triggered) return;
   decoy.triggered = true;
+  removeMesh(decoy.mesh);
+  decoy.mesh = null;
   owner.diavoloEraseUntil = 0;
-  enemy.dash = null;
-  enemy.bleachDash = null;
+  owner.diavoloInvertUntil = t + 2.0;
+  if (!headless && typeof document !== "undefined") {
+    document.body.classList.add("diavolo-erased");
+  }
+  clearInterruptedDash(enemy);
   enemy.rootUntil = Math.max(enemy.rootUntil || 0, t + 2.0);
   if (!headless && world) {
     fx("ring", enemy.x, enemy.z, 6.2, 0xe61c4c, 0.65);
@@ -38696,6 +38755,7 @@ function triggerDiavoloTimeErasureBarrage(owner, enemy, decoy) {
   const dist = Math.hypot(enemy.x - owner.x, enemy.z - owner.z);
   dash(owner, enemy, Math.max(1.5, dist - 1.2), 120 / 1.6, 2.2, 0, 0.25, false, () => {
     if (!owner.alive || !enemy.alive) return;
+    owner.noContactUntil = Math.max(owner.noContactUntil || 0, t + 0.85);
     hold(owner, 0.72);
     for (let i = 0; i < 8; i++) {
       schedule(owner, i * 0.08, () => {
@@ -38787,6 +38847,11 @@ function ulquiorraCeroOscura(actor, target) {
     const obstacle = alchemyObstacle(actor, origin, dir, reach, false, true, true);
     const len = obstacle?.distance ?? reach;
     ulquiorraCeroBeamVfx(origin, dir, len);
+    for (const d of diavoloDecoys) {
+      if (!d.triggered && isHostile(d.owner, actor) && segmentDistance(d.x, d.z, origin.x, origin.z, origin.x + dir.x * len, origin.z + dir.z * len) <= 2.4 + 1.6) {
+        triggerDiavoloTimeErasureBarrage(d.owner, actor, d);
+      }
+    }
     for (const other of actors) {
       if (other === actor || !other.alive || kamuiHidden(other) || isTagInvulnerable(other)) continue;
       const rx = other.x - origin.x, rz = other.z - origin.z;
@@ -39244,11 +39309,11 @@ function updateHero5Systems(dt) {
     return true;
   });
 
-  // 2. Per-actor ticks: Marik lava burn (22/s * 4s), Ulquiorra Sonido 3s regen, Diavolo crimson trail + arena invert
-  let anyDiavoloErase = false;
+  // 2. Per-actor ticks: Marik lava burn (22/s * 4s), Ulquiorra Sonido 3s regen, Diavolo crimson trail + 2s trigger arena invert
+  let anyDiavoloInvert = false;
   for (const actor of actors) {
     if (!actor.alive) continue;
-    if (defenseActive(actor, "diavoloEraseUntil")) anyDiavoloErase = true;
+    if (defenseActive(actor, "diavoloInvertUntil")) anyDiavoloInvert = true;
     if (actor.marikBurn) {
       const mb = actor.marikBurn;
       while (mb.ticksLeft > 0 && t + 1e-8 >= mb.next) {
@@ -39283,7 +39348,7 @@ function updateHero5Systems(dt) {
     }
   }
   if (!headless && typeof document !== "undefined") {
-    document.body.classList.toggle("diavolo-erased", anyDiavoloErase);
+    document.body.classList.toggle("diavolo-erased", anyDiavoloInvert);
   }
 
   // 3. Diavolo Time Erasure Decoys (up to 8s -> triggered on enemy contact or hostile skill projectile hit)
@@ -39304,6 +39369,15 @@ function updateHero5Systems(dt) {
       if (Math.hypot(enemy.x - d.x, enemy.z - d.z) <= actorRadius(enemy) + 1.65) {
         attacker = enemy;
         break;
+      }
+    }
+    if (!attacker) {
+      for (const z of attackZones) {
+        if (!z.a || !isHostile(d.owner, z.a) || !z.a.alive) continue;
+        if (segmentDistance(d.x, d.z, z.x, z.z, z.ex, z.ez) <= (z.width || 2) * 0.5 + 1.6) {
+          attacker = z.a;
+          break;
+        }
       }
     }
     if (!attacker) {
@@ -39335,8 +39409,23 @@ function updateHero5Systems(dt) {
     s.remaining -= stepDist;
 
     if (s.kind === "marikRa") {
+      // Weak tracking toward nearest unhit enemy during flight for improved accuracy after 1.5s prep
+      if (s.homingTurn > 0) {
+        const tgt = nearest(s.owner);
+        if (tgt && !s.hit.has(tgt)) {
+          const desired = unit(tgt.x - s.x, tgt.z - s.z);
+          const curAng = Math.atan2(s.dz, s.dx);
+          const desAng = Math.atan2(desired.z, desired.x);
+          const diff = Math.atan2(Math.sin(desAng - curAng), Math.cos(desAng - curAng));
+          const stepAng = Math.max(-s.homingTurn * dt, Math.min(s.homingTurn * dt, diff));
+          const nextAng = curAng + stepAng;
+          s.dx = Math.cos(nextAng);
+          s.dz = Math.sin(nextAng);
+        }
+      }
       if (s.mesh) {
         s.mesh.position.set(s.x, 2.2, s.z);
+        s.mesh.rotation.y = Math.atan2(s.dx, s.dz);
         const u = s.mesh.userData;
         if (u?.wings) {
           const flap = Math.sin(t * 18) * 0.38;
