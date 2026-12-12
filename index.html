@@ -5444,12 +5444,14 @@ body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter-status {
           <button type="button" id="practiceMode">연습 모드</button>
         </div>
           <div class="home-version" aria-label="버전 정보">
-            <span>최종 수정 <time datetime="2026-12-10">2026.12.10</time></span>
+            <span>최종 수정 <time datetime="2026-12-12">2026.12.12</time></span>
             <span>캐릭터 <span id="homeCharacterCount"></span>명</span>
             <button type="button" id="openPatchNotes" class="patch-notes-btn">패치 노트</button>
           </div>
           <template id="patchNotesTemplate">
-                <strong>최신 패치 · 카오스 모드 · 클러치/피니시 · 멀린 강화 · 닌자/태그 연출 개선</strong>
+                <strong>최신 패치 · 캐릭터 12명 밸런스 조정</strong>
+                <p>킹의 진 영창 샤스티폴은 적중 시 피해를 주고 사라집니다. 벽에 닿아 돌아온 창을 받으면 MP가 가득 찹니다. 교메이·미나·파워·나오야·로의 스킬과 아카자·이치고·젠이츠·사이타마·카프카·마이트 가이의 밸런스를 조정했습니다.</p>
+                <strong>이전 패치 · 카오스 모드 · 클러치/피니시 · 멀린 강화 · 닌자/태그 연출 개선</strong>
                 <p>전투 설정의 룰 스위치를 [기본 모드 / 파워 아이템 모드 / 카오스] 3단으로 확장했습니다. 카오스 모드에서는 전투 중 SP 2배속, MP 2배속, 상시 폭풍, 아이템 폭우, 아레나 고속 축소 등이 랜덤하게 적용됩니다. 또한 생존자 2인(3:3 태그는 양 팀 최종 주자)이 모두 HP 25% 이하에 돌입하면 CLUTCH 비네트·컷인 연출이 발동하며, 결정타 KO 시 0.22초 히트스톱과 슬로모션 피니시가 연계됩니다.</p>
                 <p>멀린의 [앱솔루트 캔슬]에 신규 효과를 추가했습니다. 1초 후 MP·SP 소거와 함께 대상에게 5초간 [취약] 상태를 부여하며, 이 동안 멀린의 다음 1회 스킬([익스터미네이트 레이]·[퍼펙트 큐브])에 적중되면 입는 총 피해가 2배로 증가합니다.</p>
                 <p>카카시 [카무이] 진입·등장 시 만화경 사륜안 시공간 포탈이 드러나도록 3D 연출을 개선했고, 페인의 [지폭천성](지면 암석 응집 3D 운석·중력장·균열 폭발)과 [만상천인](수축 중력 링·인력 나선·흑봉 관통) 3D 이펙트를 개편했습니다. 3:3 태그매치 출격 배너에는 다채로운 기하학 도형과 약 1초의 빠른 페이드인·페이드아웃 연출을 적용했습니다.</p>
@@ -6936,7 +6938,7 @@ function celApplyStageMood(tint) {
 
 // World-space ranges here are independent of arena dimensions.
 const OPM_BALANCE = {
-  normalPunch: {reach:15, width:9, windReach:15, direct:110, wind:45, impulse:70},
+  normalPunch: {reach:15, width:9, windReach:12, direct:110, wind:45, impulse:70},
   seriousPunch: {reach:15, width:10, windReach:20, direct:230, wind:85, impulse:70, charge:.5},
   machinegun: {dash:12, hits:8, damage:22},
   incineration: {reach:40, width:10, damage:90, charge:.4},
@@ -8543,7 +8545,8 @@ function useProjectionBarrage(e) {
   ((e.projectionStacks = 0), (e.busy = 1 / 0), (e.projectionSequence = !0));
   for (let a = 0; a < 8; a++) {
     const start = () => {
-      const o = unit(-e.x, -e.z);
+      const victim = a < 2 ? nearest(e) : null;
+      const o = victim ? unit(victim.x - e.x, victim.z - e.z) : unit(-e.x, -e.z);
       ((e.dx = o.x),
         (e.dz = o.z),
         (e.rootUntil = t),
@@ -8902,7 +8905,7 @@ function useShambles(e) {
           touch: !0,
           last: t,
         });
-  hurt(e, a, 74);
+  hurt(e, a, 80);
   for (const e of [-1, 1]) beam(a.x - 2, a.z - 2 * e, a.x + 2, a.z + 2 * e, 12975103, 0.4, 0.35);
   (fx("ring", e.x, e.z, 2, 4775423, 0.4), (e.busy = t + 0.3));
 }
@@ -12067,7 +12070,7 @@ function speedOf(e) {
 function reduction(e) {
   if (e.higurumaSwordUntil > t + 1e-8) return .3;
   const a = Math.max(braveActive(e)?.2:0,metalStacks(e)*OPM_BALANCE.spirit.reduction,e.d.id === "tatsumaki" ? .2 : 0,
-      ichigoHollowActive(e) ? .2 : 0,
+      ichigoHollowActive(e) ? .15 : 0,
       e.shadowState?.armorUntil > t && e.shadowState.charges > 0 ? 0.5 : 0,
       deadCalmActive(e) ? 0.75 : 0,
       e.nika ? 0.1 : 0,
@@ -12079,7 +12082,7 @@ function reduction(e) {
       (e.buff && e.buff.until > t && e.buff.reduce) || 0,
       (e.dash && e.dash.reduce) || 0,
       e.sanjiParty?.until > t ? .20 : 0,
-      defenseActive(e,"kaijuUntil") ? .25 : 0,
+      defenseActive(e,"kaijuUntil") ? .20 : 0,
       defenseActive(e,"merlinCubeUntil") ? .25 : 0,
       defenseActive(e,"escanorTheOneUntil") ? .30 : 0,
       e.d.id === "pve_obsidian_golem" ? (e.pveHardcore ? .15 : .10) : 0,
@@ -12326,13 +12329,13 @@ function projectile(e, a, o, n, s, i, r, l, c, h = null, d = !1) {
     shots.push(m));
 }
 
-function wallDistance(e, a, o) {
+function wallDistance(e, a, o, margin = 0) {
   let n = o;
   return (
-    a.x > 0 && (n = Math.min(n, (W / 2 - e.x) / a.x)),
-    a.x < 0 && (n = Math.min(n, (-W / 2 - e.x) / a.x)),
-    a.z > 0 && (n = Math.min(n, (H / 2 - e.z) / a.z)),
-    a.z < 0 && (n = Math.min(n, (-H / 2 - e.z) / a.z)),
+    a.x > 0 && (n = Math.min(n, (W / 2 - margin - e.x) / a.x)),
+    a.x < 0 && (n = Math.min(n, (-W / 2 + margin - e.x) / a.x)),
+    a.z > 0 && (n = Math.min(n, (H / 2 - margin - e.z) / a.z)),
+    a.z < 0 && (n = Math.min(n, (-H / 2 + margin - e.z) / a.z)),
     Math.max(0, n)
   );
 }
@@ -12416,7 +12419,7 @@ function applyQueuedDamage() {
     if (e.buggyBlastHits?.has(e.b) || e.uryuArrowHits?.get(e.b) >= URYU_REGEN_MAX_HITS) continue;
     if (e.buggyBlastHits) e.n = Math.min(e.n, BUGGY_BALL_DAMAGE);
     if (!guaranteed && (duelCardActive(e.b) || e.b.guyInvulnerableUntil > t + 1e-8 || defenseActive(e.b, "pveInvulnUntil") || e.kenpachiForm?.hits >= 2)) continue;
-    if (e.guyRecoil) e.n = Math.ceil(e.b.hp * 0.15);
+    if (e.guyRecoil) e.n = Math.ceil(e.b.hp * 0.20);
     if (e.magmaCap && (e.magmaCap.get(e.b) || 0) >= 3) continue;
     if (e.lightCap && ((e.n = Math.min(e.n, 120 - (e.lightCap.get(e.b) || 0))), e.n <= 0)) continue;
     if (!guaranteed && e.n > 0 && e.a !== e.b && "inosuke" === e.b.d.id && Math.random() < 0.15) { spawnFloatingText(e.b.x, e.b.z, "EVADE", "evade"); continue; }
@@ -12891,7 +12894,7 @@ function useStoneWhirlwind(e) {
     schedule(e, 0.4, () => extraSignal(e, "STONE_WHIRLWIND", "spinStart")));
   for (let a = 0; a < 4; a++)
     schedule(e, 0.4 + 0.3 * a, () => {
-      (circleAttack(e, 6, 45, 13087871), extraSignal(e, "STONE_WHIRLWIND", "hit", { index: a }));
+      (circleAttack(e, 7.5, 45, 13087871), extraSignal(e, "STONE_WHIRLWIND", "hit", { index: a }));
     });
   schedule(e, 1.9, () => {
     const impact = { x: e.x, z: e.z };
@@ -13254,7 +13257,7 @@ function usePowerScythe(a, b) {
   const charge = () => {
     const target = b.alive ? b : nearest(a);
     if (!a.alive || !target) return;
-    dash(a, target, 10, 60 / 1.6, 2.4, 80, 0.2, false, () => {
+    dash(a, target, 15, 60 / 1.6, 2.4, 80, 0.2, false, () => {
       if (++count < 2) charge();
     });
     a.dash.hit = hit;
@@ -13301,6 +13304,8 @@ function usePowerSpears(a, b) {
     });
 }
 
+const POWER_BLOOD_HALF_WIDTH = 5;
+
 function usePowerBloodControl(a, b) {
   const dir = unit(b.dx, b.dz),
     distance = wallDistance(b, dir, 1000),
@@ -13340,7 +13345,8 @@ function usePowerBloodControl(a, b) {
     for (let i = -3; i <= 3; i++) {
       const spear = powerWeaponModel("spear");
       spear.scale.setScalar(0.7 + (3 - Math.abs(i)) * 0.08);
-      spear.position.set(axis === "x" ? 0 : i * 0.8, 1.2, axis === "x" ? i * 0.8 : 0);
+      const offset = i * (POWER_BLOOD_HALF_WIDTH - .8) / 3;
+      spear.position.set(axis === "x" ? 0 : offset, 1.2, axis === "x" ? offset : 0);
       spear.rotation[axis === "x" ? "z" : "x"] = axis === "x" ? side * 0.32 : -side * 0.32;
       trap.mesh.add(spear);
     }
@@ -13358,7 +13364,7 @@ function powerWallHit(b) {
       across = p.axis === "x" ? b.z : b.x,
       center = p.axis === "x" ? p.z : p.x,
       limit = (p.axis === "x" ? W : H) / 2 - actorRadius(b);
-    if (at * p.side >= limit - 0.02 && Math.abs(across - center) <= 3.2 + actorRadius(b)) {
+    if (at * p.side >= limit - 0.02 && Math.abs(across - center) <= POWER_BLOOD_HALF_WIDTH + actorRadius(b)) {
       p.hit.add(b);
       p.triggered = true;
       p.fadeAt = t;
@@ -13376,7 +13382,7 @@ function updatePowerObjects() {
       return false;
     }
     if (t > p.born + 0.15 && Math.hypot(p.a.x - p.x, p.a.z - p.z) <= actorRadius(p.a) + 1) {
-      heal(p.a, p.a.maxHp * 0.045);
+      heal(p.a, p.a.maxHp * 0.052);
       playVoiceAsset("POWER_HEAL", p.a);
       fx("ring", p.x, p.z, 1.5, 0xdc2648, 0.3);
       removeMesh(p.mesh);
@@ -14377,7 +14383,7 @@ function useGearThirdGiantPistol(e, a, o) {
 }
 
 function useDestructiveDeathAirType(e, a, o) {
-  scheduleSkillRecovery(e, "airRegenId", "DESTRUCTIVE_DEATH_AIR_TYPE", 5, 10);
+  scheduleSkillRecovery(e, "airRegenId", "DESTRUCTIVE_DEATH_AIR_TYPE", 5, 7);
   e.busy = Infinity;
   const origin={x:o.x,z:o.z}, counts=new Map();
   [-15,-9,-3,3,9,15].forEach((angle,index)=>schedule(e,.2+index*.1,()=>{
@@ -14393,7 +14399,7 @@ function useCompassNeedleDisorder(e) {
     hold(e, 1),
     (e.busy = a),
     schedule(e, 1, () => {
-      (heal(e, 120), skillEvent(e, "COMPASS_NEEDLE_DISORDER", "heal"));
+      (heal(e, 90), skillEvent(e, "COMPASS_NEEDLE_DISORDER", "heal"));
     }));
   for (let a = 1; a <= 4; a++) schedule(e, 1 + a, () => area(e, e.x, e.z, 7.2, 25, 7984383));
   for (let o = 1; o <= 3; o++)
@@ -15506,7 +15512,7 @@ function advanceProjectiles(e) {
         )
           return (removeMesh(a.mesh), !1);
         const o = unit(a.homingTarget.x - a.x, a.homingTarget.z - a.z);
-        ((a.homingTurn ? (() => { const current=Math.atan2(a.dz,a.dx),desired=Math.atan2(o.z,o.x),delta=Math.atan2(Math.sin(desired-current),Math.cos(desired-current)),angle=current+Math.max(-a.homingTurn*e,Math.min(a.homingTurn*e,delta));a.dx=Math.cos(angle);a.dz=Math.sin(angle); })() : (a.dx=o.x,a.dz=o.z)), a.mesh && (a.mesh.rotation.y = (a.opmMissile || a.emperorType === "NIKA_LIGHTNING") ? Math.atan2(a.dx,a.dz) : a.mesh.rotation.y + 24 * e));
+        ((a.homingTurn ? (() => { const current=Math.atan2(a.dz,a.dx),desired=Math.atan2(o.z,o.x),delta=Math.atan2(Math.sin(desired-current),Math.cos(desired-current)),angle=current+Math.max(-a.homingTurn*e,Math.min(a.homingTurn*e,delta));a.dx=Math.cos(angle);a.dz=Math.sin(angle); })() : (a.dx=o.x,a.dz=o.z)), a.mesh && (a.mesh.rotation.y = (a.opmMissile || a.emperorType === "NIKA_LIGHTNING" || a.animeSkill === "MINA_RETREAT") ? Math.atan2(a.dx,a.dz) : a.mesh.rotation.y + 24 * e));
       }
       const o = a.x,
         n = a.z,
@@ -18748,7 +18754,7 @@ function useEveningElephant(a) {
       a.x + d.x * 40,
       a.z + d.z * 40,
       4,
-      40,
+      37,
       0.5,
       0xe7faff,
       "skill",
@@ -18793,7 +18799,7 @@ function useNightGuy(a, b) {
       return;
     }
     a.rootUntil = t;
-    dash(a, target, 40, 80, 6, 280);
+    dash(a, target, 40, 80, 6, 300);
     a.dash.guyNight = true;
     if (!headless && world) {
       const g = guyBeastModel(true);
@@ -24677,7 +24683,7 @@ const HUD_STATUS_NAMES = Object.freeze({
   STONE_WHIRLWIND: "바위의 호흡 · 암구의 살갗",
   POWER_WEAPON: "피의 무기 · 망치",
   TENSA_ZANGETSU: "천쇄참월",
-  ICHIGO_HOLLOW: "호로화 · 이동 +25% · 피해 -20%",
+  ICHIGO_HOLLOW: "호로화 · 이동 +25% · 피해 -15%",
   KENPACHI_BANKAI: "만해",
   ALPHONSE_GUARD: "갑옷 방어",
   BRAVE_GIANT: "브레이브 자이언트",
@@ -25445,11 +25451,11 @@ function runPatchTests() {
       settle(),
       check(9850 === o.hp, "공식 한 불꽃 재적중 없음"));
     for (let e = 1; e <= 5; e++)
-      ((t = e), runDueEvents(), settle(), check(a.hp === 9e3 + 10 * e, "공식 초당HP10 회복 " + e));
+      ((t = e), runDueEvents(), settle(), check(a.hp === 9e3 + 7 * e, "공식 초당HP7 회복 " + e));
     ((t = 6),
       runDueEvents(),
       settle(),
-      check(9050 === a.hp, "공식 5초 이후 회복 종료"),
+      check(9035 === a.hp, "공식 5초 이후 회복 종료"),
       ([a, o] = setup()),
       useDestructiveDeathAirType(a, o, { x: o.x, z: o.z }),
       (t = 0.71),
@@ -25467,7 +25473,7 @@ function runPatchTests() {
       advance(0.99),
       check(0 === a.x && 9e3 === a.hp && 0 === speedOf(a), "나침 1초 준비·정지"),
       advance(0.01),
-      check(9120 === a.hp && 70 === a.dash?.damage, "1초 종료 HP120 회복 후 첫 돌진70"),
+      check(9090 === a.hp && 70 === a.dash?.damage, "1초 종료 HP90 회복 후 첫 돌진70"),
       advance(2.1));
     const n = skillEventLog.filter(
       (e) => "COMPASS_NEEDLE_DISORDER" === e.type && "dash" === e.phase,
@@ -25705,7 +25711,7 @@ function runTrioTests() {
       "사스케 SP 120",
     ),
       check(
-        "1100/20/120/40/65,1200/70/150/48/45,1100/74/150/45/35" ===
+        "1100/20/120/40/65,1200/70/150/48/45,1100/74/144/45/35" ===
           ["naoya", "gojo", "law"].map((id) => CHARACTER_DATABASE.find((character) => character.id === id))
             .map((e) => [e.maxHp, e.maxMp, e.maxSp, e.baseDamage, e.speed].join("/"))
             .join(","),
@@ -25762,11 +25768,11 @@ function runTrioTests() {
     const s = skillEventLog.filter((e) => "PROJECTION_BARRAGE" === e.type && "dash" === e.phase);
     (check(8 === s.length && s.every((e, a) => eq(e.time, 0.3 * a)), "연격 8회·0.3초 시작 간격"),
       check(
-        s.every((e) => {
+        s.slice(2).every((e) => {
           const a = unit(-e.x, -e.z);
           return eq(a.x, e.dx) && eq(a.z, e.dz);
         }),
-        "연격 매회 현재 위치에서 중앙 조준",
+        "연격 세 번째부터 현재 위치에서 중앙 조준",
       ),
       check(!a.dash && !a.projectionSequence && a.busy <= t, "마지막 실제 이동 후 잠금 해제"),
       ([a, o] = setup()),
@@ -25907,9 +25913,9 @@ function runTrioTests() {
       d = o.x;
     (check(castSkill(a, !1), "샴블즈 발동"),
       settle(),
-      check(a.x === d && o.x === h && 9926 === o.hp, "샴블즈 좌표 교환·피해74 1회"),
+      check(a.x === d && o.x === h && 9920 === o.hp, "샴블즈 좌표 교환·피해80 1회"),
       ([a, o] = setup(["law", "tanjiro"])),
-      (a.sp = 150),
+      (a.sp = a.d.maxSp),
       check(castSkill(a, !0), "룸 발동"));
     let u = lawRooms[0];
     (spGain(o, 8),
@@ -28749,7 +28755,7 @@ function runExtraRegressionTests() {
     };
   try {
     (check(
-        "1300/60/180,1250/80/130,1100/60/150,1300/80/180,1200/80/160,1350/100/170" ===
+        "1300/60/180,1250/80/130,1100/60/150,1300/80/180,1200/80/160,1350/100/150" ===
           EXTRA_IDS.map((id) => CHARACTER_DATABASE.find((character) => character.id === id))
             .map((e) => [e.maxHp, e.maxMp, e.maxSp].join("/"))
             .join(","),
@@ -29656,7 +29662,7 @@ const jjkIds = ["yuji", "todo", "megumi", "yuta"],
       color: 10920283,
       maxHp: 1350,
       maxMp: 100,
-      maxSp: 170,
+      maxSp: 150,
       skillType: "STONE_FLAIL",
       specialType: "STONE_WHIRLWIND",
       skill: "바위의 호흡 · 천면 부수기 / 사문암 쌍극",
@@ -29716,7 +29722,7 @@ const jjkIds = ["yuji", "todo", "megumi", "yuta"],
       color: 15451468,
       maxHp: 1100,
       maxMp: 74,
-      maxSp: 150,
+      maxSp: 144,
       baseDamage: 45,
       speed: 35,
       skillType: "SHAMBLES",
@@ -30073,7 +30079,7 @@ const jjkIds = ["yuji", "todo", "megumi", "yuta"],
       name: "파워",
       short: "파워",
       color: 12457524,
-      maxHp: 1100,
+      maxHp: 1090,
       maxMp: 60,
       maxSp: 120,
       baseDamage: 43,
@@ -30820,8 +30826,8 @@ function useGetsuga(a, b, dark = false) {
       remaining: 32,
       r: 0.3,
       width: 12,
-      damage: dark ? 190 : 130,
-      edge: dark ? 140 : 85,
+      damage: dark ? 170 : 130,
+      edge: dark ? 125 : 85,
       hit: new Set(),
       until: t + 2,
     };
@@ -30881,7 +30887,7 @@ function useHollowGetsuga(a, b) {
 
 function useIchigoBankai(a) {
   a.hollowUntil = 0;
-  a.bankaiUntil = t + 8;
+  a.bankaiUntil = t + 7;
   bleachRing(a.x, a.z, 4.6, 0xfa183b, 0.65);
   if (headless || !world) return;
 
@@ -31042,7 +31048,7 @@ function useBleachShunpo(a, b, pink = false) {
 
 function useIchigoHollow(a) {
   a.bankaiUntil = 0;
-  a.hollowUntil = t + 12;
+  a.hollowUntil = t + 10;
   bleachRing(a.x, a.z, 5.6, 0xff1236, 0.78);
   bleachRing(a.x, a.z, 3.6, 0xf2efe8, 0.52);
   if (headless || !world) return;
@@ -32072,7 +32078,7 @@ const OPM_CHARACTERS=[
     "name": "사이타마",
     "short": "사이타마",
     "color": 15384651,
-    "maxHp": 1320,
+    "maxHp": 1280,
     "maxMp": 88,
     "maxSp": 135,
     "baseDamage": 50,
@@ -35505,7 +35511,7 @@ const DEFENSE_SKILLS = {
   MILIO_PHANTOM:["팬텀 메너스","상대 위치에서 솟아올라 120 피해를 줍니다. 가장 가까운 벽으로 숨어들었다가 상대 방향으로 거리 15를 돌진해 적중 시 추가로 120 피해를 줍니다."],
   KAFKA_PUNCH:["괴수화 정권","거리 12를 돌진한 뒤 괴수화된 팔로 120 피해를 주고 상대를 거리 5만큼 밀쳐냅니다. 괴수 8호 상태에서는 140 피해를 줍니다."],
   KAFKA_REGEN:["조직 재생","HP가 50% 이하일 때 일반 스킬의 50% 확률로 발동합니다. 10초 동안 초당 HP 8과 MP 4를 회복합니다."],
-  KAFKA_KAIJU:["괴수 8호 완전 변신","8초간 괴수 8호가 됩니다. 받는 피해 25% 감소, 속도 +13, 기본 충돌 피해 +15. 변신 2초 뒤 거리 13을 두 번 돌진해 첫 적중에 185 피해를 줍니다. 변신 중 괴수화 정권의 피해는 140입니다."],
+  KAFKA_KAIJU:["괴수 8호 완전 변신","8초간 변신해 속도 +13, 충돌 피해 +15, 피해 감소 20%가 적용됩니다. 2초 뒤 두 번 돌진해 첫 적중에 170 피해를 줍니다."],
   KIKORU_SWEEP:["도끼 횡베기","상대를 향해 거리 8을 돌진하고, 베기 직전 상대 방향으로 반경 7.5·전방 120°를 휩쓸어 120 피해를 줍니다. 적중 시 3초간 대상의 이동 속도가 20 감소합니다."],
   KIKORU_DROP:["도약 내려찍기","0.41초 동안 도약해 도끼를 내려찍습니다. 착지 0.10초 전까지 상대를 추적하며, 반경 4 이내에는 120 피해, 반경 4~7에는 65 피해를 한 번 줍니다. 적중 시 3초간 대상의 이동 속도가 20 감소합니다."],
   KIKORU_NUMBERS:["넘버즈 4 공중 강습","0.5초간 준비하고 0.39초 동안 도약합니다. 착지 0.10초 전까지 상대를 추적하며, 착지 반경 6에 145 피해를 줍니다. 이어 반경 11까지 퍼지는 충격파가 65 피해를 줍니다. 대상당 최대 210입니다."],
@@ -35513,7 +35519,7 @@ const DEFENSE_SKILLS = {
   HOSHINA_COUNTER:["파쇄 반격","5초 안에 받는 첫 적 공격의 피해를 60% 줄입니다. 생존하면 공격자 뒤로 뛰어들어 95 피해로 반격합니다."],
   HOSHINA_NUMBERS:["넘버즈 10 연계","적을 약하게 추적하며 거리 18씩 두 번 돌진해 각 70 피해를 줍니다. 이어 반경 9의 꼬리 공격으로 100 피해를 줍니다. 대상당 최대 240입니다."],
   MINA_CANNON:["대형 괴수포","0.4초간 상대를 조준선으로 추적한 뒤 발사 순간의 직선으로 135 피해를 줍니다."],
-  MINA_RETREAT:["후퇴 사격","뒤로 거리 6을 이동하면서 탄속 110·판정 반경 0.82의 탄환을 세 발 쏩니다. 발당 55 피해, 대상당 최대 165입니다."],
+  MINA_RETREAT:["후퇴 사격","뒤로 빠져 적을 다시 조준한 뒤 약하게 추적하는 탄환을 세 발 쏩니다. 발당 50, 대상당 최대 150 피해를 줍니다."],
   MINA_KERAUNOS:["케라우노스","제자리에서 0.9초간 포격을 준비하며 첫 0.82초 동안 상대를 추적합니다. 넓은 사격선의 중심은 245, 가장자리는 155 피해를 주며 대상당 한 번 적용됩니다."],
   MARCO_PHOENIX_BRAND:["봉황인","0.5초 준비 후 적에게 돌진하고, 종료 시 가까운 적을 재조준해 충격파로 95 피해를 줍니다. 사용 시 7초간 초당 HP 7 회복·속도 +9."],
   MARCO_BLUE_FLAME:["청염안","1초 준비 후 유도탄으로 100 피해. 벽·사거리 끝에 4초간 불꽃을 남겨 적 1회 70 피해·자신 1회 HP 50 회복. 사용 시 7초간 초당 HP 7 회복·속도 +9."],
@@ -35526,7 +35532,7 @@ const DEFENSE_SKILLS = {
   BAN_HUNTER_FEST:["헌터 페스","5초간 붉은 오라를 둘러 전장 모든 적의 MP 회복을 대신 흡수하고, 모든 적의 이동 속도와 충돌 피해를 10%씩 빼앗아 자신에게 더합니다. 발동 중 스킬을 사용할 수 있습니다."],
   KING_INCREASE:["제5형태 증식","소형 단검 15개를 소환하고 0.7초간 정지 조준한 뒤 0.05초 간격으로 거리 25까지 약추적 발사합니다. 개당 15, 최대 180 피해를 주며 명중 위치에 푸른 검격 잔상을 남깁니다."],
   KING_SUNFLOWER:["제4형태 광화","현재 위치에 광화를 소환합니다. 2초간 에너지를 모은 뒤 상대 위치로 폭 5의 노란색 빔을 쏴 113 피해를 줍니다."],
-  KING_TRUE_CHASTIEFOL:["진 영창 샤스티폴","진 영창 샤스티폴을 소환해 0.7초간 정지 조준 후 약추적 발사해 240 피해를 줍니다. 빗나가면 킹에게 돌아와 MP를 50 회복합니다."],
+  KING_TRUE_CHASTIEFOL:["진 영창 샤스티폴","0.7초 조준 후 약하게 추적하는 창을 던집니다. 적중 시 240 피해를 주고 사라집니다. 벽에 맞아 돌아온 창을 받으면 MP가 가득 찹니다."],
   MERLIN_PERFECT_CUBE:["퍼펙트 큐브","패시브: MP 회복량(기본·포션)이 20% 증가합니다. 보라색 에너지 구체를 거리 15까지 던졌다가 돌아오게 합니다. 적이 맞으면 2초간 이동·스킬을 봉인하고 0.4초마다 25, 총 125 피해를 줍니다. 멀린에게 돌아오면 5초간 받는 피해 25% 감소·벽 충돌 SP 회복 +50%를 얻습니다."],
   MERLIN_EXTERMINATE_RAY:["익스레이티드 레이","1초간 정지 후 상대 방향으로 파랑·보라·흰색 불꽃 빔을 쏴 110 피해를 줍니다."],
   MERLIN_ABSOLUTE_CANCEL:["앱솔루트 캔슬","상대에게 1초간 핑크-보라빛을 감돌게 한 뒤 대상의 현재 MP·SP를 0으로 만들고 5초간 취약 상태(다음 멀린 스킬 1회 총 피해 2배)를 부여합니다."],
@@ -35537,7 +35543,7 @@ const DEFENSE_SKILLS = {
 const DEFENSE_ROSTER = [
   {id:"meliodas", name:"멜리오다스", short:"멜리오다스", anime:"일곱 개의 대죄", battleType:"밸런스형", role:"반격 · 분신 · 마신 돌진", color:0x9b5bff, maxHp:1280, maxMp:73, maxSp:130, speed:38.8, baseDamage:51, types:["MELIODAS_FULL_COUNTER","MELIODAS_CLONE","MELIODAS_SHINTEN"]},
   {id:"ban", name:"반", short:"반", anime:"일곱 개의 대죄", battleType:"기동형", role:"삼절곤 · MP·스탯 강탈", color:0xe83b56, maxHp:1250, maxMp:80, maxSp:135, speed:40.2, baseDamage:48, types:["BAN_FOX_HUNT","BAN_ASSAULT_HUNT","BAN_HUNTER_FEST"]},
-  {id:"king", name:"킹", short:"킹", anime:"일곱 개의 대죄", battleType:"원거리형", role:"영창 · 증식 · 광화 빔", color:0x4ce0b3, maxHp:1170, maxMp:85, maxSp:120, speed:39, baseDamage:48, types:["KING_INCREASE","KING_SUNFLOWER","KING_TRUE_CHASTIEFOL"]},
+  {id:"king", name:"킹", short:"킹", anime:"일곱 개의 대죄", battleType:"원거리형", role:"영창 · 증식 · 광화 빔", color:0x4ce0b3, maxHp:1170, maxMp:83, maxSp:120, speed:39, baseDamage:48, types:["KING_INCREASE","KING_SUNFLOWER","KING_TRUE_CHASTIEFOL"]},
   {id:"merlin", name:"멀린", short:"멀린", anime:"일곱 개의 대죄", battleType:"통제형", role:"큐브 봉인 · 게이지 소거", color:0xb85cff, maxHp:1110, maxMp:92, maxSp:110, speed:39, baseDamage:43, types:["MERLIN_PERFECT_CUBE","MERLIN_EXTERMINATE_RAY","MERLIN_ABSOLUTE_CANCEL"]},
   {id:"escanor", name:"에스카노르", short:"에스카노르", anime:"일곱 개의 대죄", battleType:"내구형", role:"낮·밤 주기 · 태양 폭주", color:0xffb02e, maxHp:1170, maxMp:95, maxSp:120, speed:35, baseDamage:45, types:["ESCANOR_CRUEL_SUN","ESCANOR_RHITTA_RELEASE","ESCANOR_THE_ONE"]},
   {id:"marco", name:"폴로 마르코", short:"마르코", anime:"원피스", battleType:"밸런스형", role:"푸른 불꽃 · 재생 · 비상 돌진", color:0x1bdcff, maxHp:1130, maxMp:90, maxSp:90, speed:37.8, baseDamage:46, types:["MARCO_PHOENIX_BRAND","MARCO_BLUE_FLAME","MARCO_CRANE_TALON"]},
@@ -36384,8 +36390,8 @@ function kingTrueChastiefol(actor, target) {
     const shot = {
       a: actor, sinsKind: "trueChastiefol", animeSkill: "KING_TRUE_CHASTIEFOL", damageLabel: "진 영창 샤스티폴",
       x: actor.x, z: actor.z, dx: aim.x, dz: aim.z,
-      r: 1.85, speed: 74, remaining: 52, damage: 240, returning: false,
-      homingTarget: victim, homingTurn: 1.15,
+      r: 2.15, speed: 74, damage: 240, returning: false,
+      homingTarget: victim, homingTurn: 1.5,
       specialSource: true, mesh: null,
     };
     if (!headless && world) {
@@ -37113,7 +37119,7 @@ function advanceSinsShot(shot, dt) {
       const move = Math.min(dist, shot.speed * dt);
       shot.x += shot.dx * move; shot.z += shot.dz * move;
       if (Math.hypot(owner.x - shot.x, owner.z - shot.z) <= actorRadius(owner) + .8) {
-        mpGain(owner, 50, true);
+        mpGain(owner, opmResourceMax(owner, "mp"), true);
         if (!headless && world) fx("ring", owner.x, owner.z, 2.6, 0xffe44d, .4);
         removeMesh(shot.mesh);
         return false;
@@ -37129,22 +37135,30 @@ function advanceSinsShot(shot, dt) {
       const ang = cur + Math.max(-shot.homingTurn * dt, Math.min(shot.homingTurn * dt, delta));
       shot.dx = Math.cos(ang); shot.dz = Math.sin(ang);
     }
-    const move = Math.min(shot.remaining, shot.speed * dt);
-    shot.x += shot.dx * move; shot.z += shot.dz * move;
-    shot.remaining -= move;
-    const victim = opmProjectileActors()
-      .filter(e => e !== owner && e.alive && segmentDistance(e.x, e.z, ox, oz, shot.x, shot.z) <= actorRadius(e) + shot.r)
-      .sort((a, b) => Math.hypot(a.x - ox, a.z - oz) - Math.hypot(b.x - ox, b.z - oz))[0];
+    const heading = { x: shot.dx, z: shot.dz };
+    const wallTravel = wallDistance(shot, heading, Infinity, shot.r);
+    const frameTravel = shot.speed * dt;
+    const travel = Math.min(wallTravel, frameTravel);
+    let victim = null;
+    let impactTravel = Infinity;
+    for (const enemy of opmProjectileActors()) {
+      if (enemy === owner || !enemy.alive) continue;
+      const entry = alchemyShotEntry(enemy, ox, oz, heading, actorRadius(enemy) + shot.r, travel);
+      if (entry < impactTravel) {
+        victim = enemy;
+        impactTravel = entry;
+      }
+    }
+    const move = Math.min(travel, impactTravel);
+    shot.x = clampAlchemy(ox + heading.x * move, W, shot.r);
+    shot.z = clampAlchemy(oz + heading.z * move, H, shot.r);
     if (victim) {
       if (reflectAlchemyShot(shot, victim, ox, oz, shot.damage, shot.r, shot.speed, "special")) return false;
-      defenseHit(owner, victim, "KING_TRUE_CHASTIEFOL", 240, "ranged", { final: true });
+      defenseHit(owner, victim, "KING_TRUE_CHASTIEFOL", shot.damage, "ranged", { final: true });
       if (!headless && world) particleBurst(victim.x, 1.5, victim.z, 0xffe44d, 18, 2.4);
       removeMesh(shot.mesh);
       return false;
-    }
-    if (shot.remaining <= 1e-8 || Math.abs(shot.x) > W / 2 - shot.r || Math.abs(shot.z) > H / 2 - shot.r) {
-      shot.x = clampAlchemy(shot.x, W, shot.r);
-      shot.z = clampAlchemy(shot.z, H, shot.r);
+    } else if (wallTravel <= frameTravel) {
       shot.returning = true;
     }
     if (shot.mesh) { shot.mesh.position.set(shot.x, 1.55, shot.z); shot.mesh.rotation.y = Math.atan2(shot.dx, shot.dz); }
@@ -40614,7 +40628,7 @@ function kafkaKaiju(actor) {
   const series={done:false};
   const hit=target=>{
     if (series.done) return;
-    const entry=defenseHit(actor,target,"KAFKA_KAIJU",185,"melee",{final:true,series});
+    const entry=defenseHit(actor,target,"KAFKA_KAIJU",170,"melee",{final:true,series});
     if (entry) {
       entry.kaijuFirstHit=series;
       entry.onConfirmedHit=()=>{series.done=true;};
@@ -40810,8 +40824,11 @@ function minaRetreat(actor,target) {
       const enemy=target?.alive?target:nearest(actor);if(!enemy)return;
       const aim=unit(enemy.x-actor.x,enemy.z-actor.z);
       actor.minaFacing={...aim,until:t+.14};
-      projectile(actor,actor.x,actor.z,enemy,110,.82,42,50,0xff91a1);
-      const shot=shots.at(-1);shot.animeSkill="MINA_RETREAT";
+      projectile(actor,actor.x,actor.z,enemy,110,1.10,42,50,0xff91a1);
+      const shot=shots.at(-1);
+      shot.animeSkill="MINA_RETREAT";
+      shot.homingTarget=enemy;
+      shot.homingTurn=1.5;
       if(shot.mesh){shot.mesh.scale.set(.65,.65,2.5);shot.mesh.rotation.y=Math.atan2(aim.x,aim.z);}
     });
   }});
@@ -43013,7 +43030,7 @@ function runBleachTests(){return withIsolatedBattleState(()=>{
  [a,b]=setup('aizen');useKyoka(a);hp=a.hp;hurt(b,a,60,'bleachDot');damage();check(a.hp===hp-60&&!!a.bleachIllusion,'환영은 지속 피해 제외');hp=a.hp;a.x=-5;let enemy=b.hp;hurt(b,a,90);damage();check(a.hp===hp&&a.bleachIllusion===null&&enemy-b.hp===85&&a.x===0&&a.z===0,'환영 1회 파괴·위치 이동·85 반격');hurt(b,a,90);damage();check(a.hp===hp-90,'환영 재발동 없음');
  [a,b]=setup('aizen');useKurohitsugi(a,b);t=.99;updateBleach(.01);check(!bleachLocked(b),'흑관 예고 탈출 가능');t=1;updateBleach(.01);check(bleachLocked(b),'흑관 형성 후 포획');t=2;updateBleach(.01);damage();check(b.hp===b.maxHp-220,'흑관 220 1회');
  [a,b]=setup('aizen');useKurohitsugi(a,b);b.x=-10;t=1;updateBleach(.01);t=2;updateBleach(.01);damage();check(b.hp===b.maxHp,'흑관 예고에서 탈출 시 무피해');
- [a,b]=setup('ichigo');useIchigoBankai(a);check(speedOf(a)===a.d.speed*1.25&&collisionDamage(a,b)===69,'천쇄참월 이동·충돌 강화');a.mp=a.d.maxMp;castSkill(a,false);check(a.castName==='검붉은 월아천충','변신 중 일반기 교체');t=.15;runDueEvents();check(shots[0].damage===190&&shots[0].edge===140,'검붉은 월아 중심190·가장자리140');t=8;check(speedOf(a)===a.d.speed&&collisionDamage(a,b)===49,'변신8초 종료');
+ [a,b]=setup('ichigo');useIchigoBankai(a);check(speedOf(a)===a.d.speed*1.25&&collisionDamage(a,b)===69,'천쇄참월 이동·충돌 강화');a.mp=a.d.maxMp;castSkill(a,false);check(a.castName==='검붉은 월아천충','변신 중 일반기 교체');t=.15;runDueEvents();check(shots[0].damage===170&&shots[0].edge===125,'검붉은 월아 중심170·가장자리125');t=7;check(speedOf(a)===a.d.speed&&collisionDamage(a,b)===49,'변신7초 종료');
  [a,b]=setup('ichigo');useGetsuga(a,b);t=.15;runDueEvents();hp=b.hp;advanceBleachShot(shots[0],.2);damage();check(hp-b.hp===130&&shots[0].speed===60,'월아천충 중심130·속도60');
  [a,b]=setup('ichigo');b.z=4;useGetsuga(a,{x:7,z:0});t=.15;runDueEvents();let s=shots[0];s.dx=1;s.dz=0;hp=b.hp;advanceBleachShot(s,.2);damage();check(hp-b.hp===85,'월아천충 가장자리85');
  [a,b]=setup('byakuya');useSenbonzakura(a,b);for(const s of shots){s.x=b.x;s.z=b.z;advanceBleachShot(s,.001);}damage();check(b.hp===b.maxHp-170,'천본앵 대상별 최대5회170');
@@ -43979,8 +43996,8 @@ const SKILL_DESCRIPTIONS = Object.freeze({
   GEAR_THIRD_GIANT_PISTOL: "전방으로 거대한 주먹을 두 번 뻗습니다. 한 번 맞을 때마다 110 피해를 주며 대상당 최대 220 피해입니다.",
 
   // 아카자
-  DESTRUCTIVE_DEATH_AIR_TYPE: "충격파를 여러 방향으로 0.1초 간격으로 쏩니다. 발당 50, 대상당 최대 150 피해를 줍니다. 5초간 초당 HP 10을 회복합니다.",
-  COMPASS_NEEDLE_DISORDER: "5초간 받는 피해가 25% 감소하고 HP를 120 회복합니다. 주변 충격파 4회는 회당 25, 돌진 3회는 회당 70으로 대상당 최대 310 피해입니다.",
+  DESTRUCTIVE_DEATH_AIR_TYPE: "충격파를 여러 방향으로 0.1초 간격으로 쏩니다. 발당 50, 대상당 최대 150 피해를 주고 5초간 초당 HP 7을 회복합니다.",
+  COMPASS_NEEDLE_DISORDER: "5초간 받는 피해가 25% 감소하고 HP 90을 회복합니다. 충격파 4회는 회당 25, 돌진 3회는 회당 70으로 최대 310 피해입니다.",
   BLUE_SILVER_CHAOTIC_AFTERGLOW: "0.5초 준비 후 1.5초간 적을 향해 이동하며 푸른 연타를 펼칩니다. 타격당 50, 대상당 최대 5회로 250 피해를 줍니다.",
 
   // 덴지
@@ -44032,11 +44049,11 @@ const SKILL_DESCRIPTIONS = Object.freeze({
   // 히메지마 교메이
   STONE_FLAIL: "철퇴를 던져 나갈 때 100, 돌아올 때 80, 충격파로 60 피해를 줍니다. 대상당 최대 240 피해입니다.",
   STONE_DUAL_CHAIN: "1초간 제자리에서 준비 후 상대를 재조준해 사슬로 연결된 도끼와 철퇴를 15도 간격으로 거리 20까지 동시에 날렸다 빠르게 회수합니다. 벽이나 적에 닿으면 즉시 회수하며 도끼 80, 철퇴 100으로 대상당 최대 180 피해를 줍니다. 투사체 제거 기술에 닿으면 사라집니다.",
-  STONE_WHIRLWIND: "1.9초간 피해를 40% 덜 받으며 이동해 반경 6의 충격파를 네 번 일으킵니다. 회당 45 피해, 멈춰서 마지막 80 피해를 줘 대상당 최대 260입니다.",
+  STONE_WHIRLWIND: "1.9초간 피해를 40% 덜 받으며 이동해 넓은 충격파를 네 번 일으킵니다. 회당 45, 마지막에 멈춰 80 피해로 최대 260입니다.",
 
   // 젠인 나오야
   PROJECTION_SORCERY: "경기장에 분신을 만듭니다. 닿아서 모은 분신 하나마다 HP를 17 회복하며 충돌 피해가 10씩 증가합니다. 10회 누적 시 스페셜 스킬을 1회 사용하기 전까지 MP가 회복되지 않으며 일반 스킬을 사용할 수 없습니다.",
-  PROJECTION_BARRAGE: "모은 분신을 소모하고 벽에 반사되며 여덟 번 돌진합니다. 돌진당 80, 대상당 최대 640 피해를 줍니다.",
+  PROJECTION_BARRAGE: "분신을 소모해 벽에 반사되며 여덟 번 돌진합니다. 첫 두 번은 상대, 이후는 경기장 중심을 조준합니다. 회당 80, 대상당 최대 640 피해입니다.",
 
   // 고죠 사토루
   CURSED_BLUE: "4.5초간 주변을 도는 창을 생성합니다. 창에 부딪힌 적에게 충돌당 60 피해를 주며, 상대방의 투사체와 부딪히면 투사체를 제거합니다.",
@@ -44044,7 +44061,7 @@ const SKILL_DESCRIPTIONS = Object.freeze({
   HOLLOW_PURPLE: "MP 70 이상·SP 70~100에서 일반 또는 스페셜 입력 시 발동합니다. 두 자원을 모두 써 거대한 구체를 날려 대상당 250 피해를 줍니다.",
 
   // 트라팔가 로
-  SHAMBLES: "무작위 상대 한 명과 위치를 맞바꾸고, 자리를 바꾼 그 상대에게 X자 검기로 74 피해를 줍니다.",
+  SHAMBLES: "상대 한 명과 위치를 맞바꾸고, 그 상대에게 X자 검기로 80 피해를 줍니다.",
   ROOM: "상대가 있던 곳에 6초간 룸을 펼칩니다. 벽에 부딪힐 때마다 갇힌 적은 10 피해를 받고, 로는 HP를 10 회복합니다.",
 
   // 사황 루피
@@ -44098,8 +44115,8 @@ const SKILL_DESCRIPTIONS = Object.freeze({
   // 마이트 가이
   MORNING_PEACOCK: "0.5초 준비 후 적에게 접근해 불꽃 주먹을 열 번 내지릅니다. 타격당 16, 대상당 최대 160 피해를 줍니다.",
   DAYTIME_TIGER: "호랑이 모양의 풍압탄을 날립니다. 적을 약하게 추적하며 적중한 대상에게 120 피해를 한 번 줍니다.",
-  EVENING_ELEPHANT: "팔문 상태에서 적을 다시 조준하며 충격파를 네 번 쏩니다. 회당 40 피해로, 한 대상은 최대 세 번 맞아 총 120 피해를 받습니다.",
-  NIGHT_GUY: "팔문 상태에서 1초간 무적으로 준비한 뒤 길게 돌진해 280 피해를 줍니다. 적중 시 자신도 현재 HP의 15%를 잃습니다.",
+  EVENING_ELEPHANT: "팔문 상태에서 상대를 다시 조준해 충격파를 네 번 쏩니다. 회당 37, 대상당 최대 3회로 111 피해입니다.",
+  NIGHT_GUY: "팔문 상태에서 1초간 무적으로 준비한 뒤 길게 돌진해 300 피해를 줍니다. 적중 시 현재 HP의 20%를 잃습니다.",
 
   // 도우마
   LOTUS_ICE: "주변에 80 피해를 주고 5초간 얼음 고리를 남깁니다. 고리는 회당 30으로 대상당 최대 140 피해. 5초간 초당 HP 12를 회복합니다.",
@@ -44137,8 +44154,8 @@ const SKILL_DESCRIPTIONS = Object.freeze({
   AKI_AIMED_SHOT: "길게 후퇴하고 0.75초간 멈춰 조준합니다. 첫 적중은 180, 머리 명중은 360 피해를 주며 구조물에 막힙니다.",
 
   // 파워
-  POWER_WEAPON: "망치는 5초간 충돌 피해 +50, 낫은 돌진해 대상당 80, 창은 두 발씩 세 번 쏴 발당 40 피해. 핏자국을 밟으면 최대 HP의 4.5% 회복.",
-  POWER_BLOOD: "핏자국을 모아 적이 향하는 벽에 5초간 덫을 놓습니다. 벽에 부딪힌 적에게 100에 핏자국당 40을 더해 최대 260 피해를 줍니다.",
+  POWER_WEAPON: "망치는 5초간 충돌 피해 +50, 낫은 길게 돌진해 대상당 80, 창은 두 발씩 세 번 쏴 발당 40 피해. 핏자국을 밟으면 최대 HP의 5.2% 회복.",
+  POWER_BLOOD: "핏자국을 모아 적이 향하는 벽에 5초간 넓은 덫을 놓습니다. 벽에 부딪힌 적에게 100에 핏자국당 40을 더해 최대 260 피해를 줍니다.",
 
   // 레제
   REZE_SHOT: "불씨 두 발을 쏩니다. 발당 직격 40·폭발 120으로 대상당 최대 320 피해. 벽에 맞으면 0.5초간 폭발이 남아 90 피해를 줍니다.",
@@ -44158,9 +44175,9 @@ const SKILL_DESCRIPTIONS = Object.freeze({
   // 쿠로사키 이치고
   GETSUGA: "전방으로 초승달 검기를 날립니다. 대상마다 한 번 맞으며 중심은 130, 가장자리는 85 피해를 줍니다.",
   ICHIGO_SHUNPO: "0.25초 준비 후 적의 옆으로 순간 이동해 주변을 한 번 벱니다. 맞은 적에게 115 피해를 줍니다.",
-  TENSA_ZANGETSU: "HP 50% 초과 시 발동합니다. 8초간 이동 속도가 25% 오르고 충돌 피해가 20 증가하며 일반기가 검붉은 월아천충으로 바뀝니다.",
-  BLACK_GETSUGA: "천쇄참월 상태에서 검붉은 초승달 검기를 날립니다. 대상마다 한 번 맞으며 중심은 190, 가장자리는 140 피해를 줍니다.",
-  ICHIGO_HOLLOW: "HP 50% 이하 시 발동합니다. 12초간 호로화하여 이동 속도가 25% 오르고 받는 피해가 20% 감소합니다. 일반기가 호로화 월아천충(60%)과 호로 순보 베기(40%)로 바뀝니다.",
+  TENSA_ZANGETSU: "HP 50% 초과 시 변신합니다. 7초간 속도 +25%, 충돌 피해 +20이 적용되며 일반기가 검붉은 월아천충으로 바뀝니다.",
+  BLACK_GETSUGA: "천쇄참월 상태에서 검붉은 초승달 검기를 날립니다. 대상당 한 번, 중심은 170, 가장자리는 125 피해를 줍니다.",
+  ICHIGO_HOLLOW: "HP 50% 이하 시 10초간 호로화해 속도가 25% 오르고 받는 피해가 15% 감소합니다. 일반기가 호로화 월아천충과 호로 순보 베기로 바뀝니다.",
   HOLLOW_GETSUGA: "호로화 상태에서 강화된 검붉은 초승달 검기를 날립니다. 중심 200·가장자리 150 피해이며 잃은 체력에 비례해 최대 중심 280·가장자리 200까지 증가합니다.",
   HOLLOW_SHUNPO: "호로화 상태에서 0.2초 준비 후 적의 옆으로 최대 거리 22만큼 이동해 반경 5.5를 베며 160 피해를 줍니다.",
 
@@ -44299,7 +44316,7 @@ const SKILL_DESCRIPTIONS = Object.freeze({
   // 히비노 카프카
   KAFKA_PUNCH: "적에게 돌진한 뒤 괴수 팔로 주먹을 내질러 적을 밀칩니다. 기본 상태는 120, 괴수 8호 상태는 140 피해를 줍니다.",
   KAFKA_REGEN: "HP가 50% 이하일 때 사용할 수 있습니다. 발동하면 10초간 초당 HP 8과 MP 4를 회복합니다.",
-  KAFKA_KAIJU: "8초간 괴수 8호로 변신해 속도 +13, 충돌 피해 +15, 받는 피해 25% 감소. 2초 뒤 두 번 돌진해 첫 적중에 185 피해를 줍니다.",
+  KAFKA_KAIJU: "8초간 변신해 속도 +13, 충돌 피해 +15, 피해 감소 20%가 적용됩니다. 2초 뒤 두 번 돌진해 첫 적중에 170 피해를 줍니다.",
 
   // 시노미야 키코루
   KIKORU_SWEEP: "적에게 돌진한 뒤 방향을 맞춰 전방을 넓게 벱니다. 120 피해를 주고 적중한 적의 이동 속도를 3초간 20 낮춥니다.",
@@ -44313,7 +44330,7 @@ const SKILL_DESCRIPTIONS = Object.freeze({
 
   // 아시로 미나
   MINA_CANNON: "0.4초간 조준선으로 적을 추적한 뒤 직선으로 포격합니다. 사격선에 든 적에게 135 피해를 줍니다.",
-  MINA_RETREAT: "뒤로 빠진 뒤 적을 다시 조준하며 탄환 세 발을 쏩니다. 발당 50, 대상당 최대 150 피해를 줍니다.",
+  MINA_RETREAT: "뒤로 빠져 적을 다시 조준한 뒤 약하게 추적하는 탄환을 세 발 쏩니다. 발당 50, 대상당 최대 150 피해를 줍니다.",
   MINA_KERAUNOS: "제자리에서 0.9초간 충전하며 처음 0.82초는 적을 추적합니다. 포격 중심은 245, 가장자리는 155 피해를 대상당 한 번 줍니다.",
 
   // 폴로 마르코
@@ -44334,7 +44351,7 @@ const SKILL_DESCRIPTIONS = Object.freeze({
   // 킹
   KING_INCREASE: "단검 15개를 소환하고 0.7초간 정지 조준한 뒤 0.05초 간격으로 거리 25까지 약추적 발사합니다. 개당 15, 최대 180 피해를 주며 명중 위치에 푸른 검격 잔상을 남깁니다.",
   KING_SUNFLOWER: "현재 위치에 광화를 소환합니다. 2초간 에너지를 모은 뒤 상대 위치로 폭 5의 노란색 빔을 쏴 113 피해를 줍니다.",
-  KING_TRUE_CHASTIEFOL: "진 영창 샤스티폴을 소환해 0.7초간 정지 조준 후 약추적 발사해 240 피해를 줍니다. 빗나가면 킹에게 돌아와 MP 50을 회복합니다.",
+  KING_TRUE_CHASTIEFOL: "0.7초 조준 후 약하게 추적하는 창을 던집니다. 적중 시 240 피해를 주고 사라집니다. 벽에 맞아 돌아온 창을 받으면 MP가 가득 찹니다.",
 
   // 멀린
   MERLIN_PERFECT_CUBE: "패시브: MP 회복량(기본·포션) +20%. 보라색 구체를 거리 15까지 던졌다가 회수합니다. 적이 맞으면 2초간 이동·스킬을 봉인하고 회당 25, 총 125 피해를 줍니다. 돌아오면 5초간 받는 피해 25% 감소·벽 충돌 SP 회복 +50%.",
@@ -50611,7 +50628,7 @@ const FINAL_BALANCE_OVERRIDES = Object.freeze({
   zoro: { maxHp: 1250, baseDamage: 52, maxSp: 130 },
   yuta: { baseDamage: 48 },
   megumi: { maxSp: 155 },
-  zenitsu: { maxHp: 1080 },
+  zenitsu: { maxHp: 1080, maxSp: 130 },
   luffy: { speed: 38, maxMp: 90 },
   aki: { baseDamage: 46, maxMp: 90 },
   teach: { maxHp: 1380, maxMp: 88, maxSp: 155 },
