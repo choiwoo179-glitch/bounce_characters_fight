@@ -2639,6 +2639,22 @@ body.battle-theme:not(.practice-mode) #arena > canvas {
   filter: none;
 }
 
+.diavolo-erased #arena canvas {
+  filter: invert(1);
+}
+
+.diavolo-erased #arena::after {
+  content: "KING CRIMSON · TIME ERASE";
+  position: absolute;
+  right: 16px;
+  top: 18px;
+  color: #ff6b8b;
+  letter-spacing: 3px;
+  font-size: 12px;
+  font-weight: 800;
+  pointer-events: none;
+}
+
 #floatingTextLayer {
   position: absolute;
   inset: 0;
@@ -5515,14 +5531,15 @@ body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter-status {
           <button type="button" id="practiceMode">연습 모드</button>
         </div>
           <div class="home-version" aria-label="버전 정보">
-            <span>최종 수정 <time datetime="2026-12-12">2026.12.12</time></span>
+            <span>최종 수정 <time datetime="2026-12-13">2026.12.13</time></span>
             <span>캐릭터 <span id="homeCharacterCount"></span>명</span>
             <button type="button" id="openPatchNotes" class="patch-notes-btn">패치 노트</button>
           </div>
           <template id="patchNotesTemplate">
-                <strong>최신 패치 · 신규 캐릭터 5인 참전 · 테마 컬러 및 유형별 테두리 개편</strong>
-                <p>유희왕 [어둠의 마리크], 괴수 8호 [나루미 겐], 죠죠의 기묘한 모험 [디아볼로], 블리치 [우르키오라 시파], 원펀맨 [가로우] 5인이 참전합니다(총 85명). 48×48 픽셀 초상화, 고유 3D 외형·변신 모델(세군다 에타파·괴인화 가로우·체력 비례 머리색 변화), 15종 스킬·연출과 배너·효과음 매핑을 적용했습니다.</p>
-                <p>화면 전체에 브로드캐스트 옵시디언 × 크림슨 × 챔피언 골드 테마 컬러를 적용하고, 7개 전투 유형(폭격형·내구형·원거리형·밸런스형·기동형·통제형·변칙형)별 고유 테두리 색상과 클릭 필터링 가능한 유형 범례 바를 추가했습니다.</p>
+                <strong>최신 패치 · 신규 캐릭터 5인 참전 · 연출/외형 개편 · 테마 컬러 패치</strong>
+                <p>유희왕 [어둠의 마리크], 괴수 8호 [나루미 겐], 죠죠의 기묘한 모험 [디아볼로], 블리치 [우르키오라 시파], 원펀맨 [가로우] 5인이 참전합니다(총 85명). 48×48 도트 초상화 내장 및 결과 초상화 연결, 신규 5인 전용 NEW 표시 정리, 15종 스킬 배너·효과음 매핑을 적용했습니다.</p>
+                <p>라바 골렘 용암 텍스처·라의 익신룡 황금 불사조 조형 및 빛 폭발, 나루미·디아볼로·가로우의 BCF 1~5차 스킬 연출(잔상·소닉붐·트레일·타격 작화), 디아볼로 시간 삭제 아레나 색 반전, 우르키오라 뇌창 기둥 반경 9 흑녹색 개편, 가로우 V자 헤어 및 각성 검은 붕대·푸른 섬광 3D 외형을 적용했습니다.</p>
+                <p>화면 전체에 브로드캐스트 옵시디언 × 크림슨 × 챔피언 골드 테마 컬러를 적용하고, 7개 전투 유형별 고유 테두리 색상과 클릭 필터링 가능한 유형 범례 바를 추가했습니다.</p>
                 <strong>이전 패치 · 캐릭터 12명 밸런스 조정</strong>
                 <p>킹의 진 영창 샤스티폴은 적중 시 피해를 주고 사라집니다. 벽에 닿아 돌아온 창을 받으면 MP가 가득 찹니다. 교메이·미나·파워·나오야·로의 스킬과 아카자·이치고·젠이츠·사이타마·카프카·마이트 가이의 밸런스를 조정했습니다.</p>
                 <strong>이전 패치 · 카오스 모드 · 클러치/피니시 · 멀린 강화 · 닌자/태그 연출 개선</strong>
@@ -6436,7 +6453,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   "tatsumaki": "./assets/portraits/tatsumaki.webp",
   "silver_fang": "./assets/portraits/silver_fang.webp",
   "child_emperor": "./assets/portraits/child_emperor.webp",
-  "metal_bat": "./assets/portraits/metal_bat.webp"
+  "metal_bat": "./assets/portraits/metal_bat.webp",
+  "marik": "./assets/portraits/marik.webp",
+  "narumi": "./assets/portraits/narumi.webp",
+  "diavolo": "./assets/portraits/diabolo.webp",
+  "ulquiorra": "./assets/portraits/ulquiorra.webp",
+  "garou": "./assets/portraits/garou.webp"
 }
 </script><script id="music-data" type="application/json">
 {
@@ -35741,7 +35763,7 @@ const DEFENSE_SKILLS = {
   DIAVOLO_TIME_ERASURE:["킹 크림슨-시간 삭제","아레나에 최대 8초간 유지되는 분신 잔상을 남기고 본체는 스킬에 피해를 입지 않는 관통 상태로 진홍 잔상을 남기며 이동합니다. 적이 분신에 닿거나 스킬을 적중시키면 2초간 정지시키고 본체가 돌진해 25 피해로 8회(총 200) 연타합니다."],
   ULQUIORRA_CERO_OSCURA:["세로 오스큐라스","0.5초 준비 후 재조준해 검은 녹색 광폭 빔을 발사합니다. 맞은 상대는 100 피해를 입고 5초간 이동 속도가 10 느려집니다."],
   ULQUIORRA_SONIDO_ASSAULT:["소니드 강습","상대 위치로 초고속 돌진해 충돌 시 80 피해를 주고, 돌진 중 입은 피해는 3초에 걸쳐 회복합니다(최대 100 회복)."],
-  ULQUIORRA_SEGUNDA_ETAPA:["레스렉시온 세군다 에타파","8초간 2단계 해방 변신(이동 속도 50 · 충돌 피해 55 · 피해 감소 15%) 후 적 위치에 거대 녹색 뇌창을 투척해 반경 12 초대형 기둥 폭발과 잔류 충격파로 180 피해를 줍니다."],
+  ULQUIORRA_SEGUNDA_ETAPA:["레스렉시온 세군다 에타파","8초간 2단계 해방 변신(이동 속도 50 · 충돌 피해 55 · 피해 감소 15%) 후 적 위치에 거대 녹색 뇌창을 투척해 반경 9 초대형 흑녹색 기둥 폭발과 잔류 충격파로 180 피해를 줍니다."],
   GAROU_WATER_STREAM:["유수암쇄권","패시브: 잃은 HP에 비례해 이동 속도 최대 50, 충돌 피해 최대 60까지 상승하며 머리카락이 붉어집니다. 실버 팽의 유수암쇄권-아삽지와 동일하게 적을 추적하며 연속 돌진 타격합니다."],
   GAROU_WHIRLWIND_IRON:["선풍철참권","상대를 관통하는 회오리 참격을 0.4초 간격으로 거리 25만큼 2회 날려 회당 70, 최대 140 피해를 줍니다."],
   GAROU_MONSTER_CALAMITY:["괴인화-괴해신살권","8초간 각성 외형 전환(이동 속도 50 · 충돌 피해 60). 발동 3초 후 상대 뒤로 초고속 연속 3단 순간이동 타격(각 60 피해)하고 마지막 3타에 반경 5 폭발 잔상(추가 30, 최대 210 피해)을 남깁니다."],
@@ -36921,7 +36943,7 @@ function escanorSunTexture() {
   const c = document.createElement("canvas");
   c.width = 256; c.height = 128;
   const ctx = c.getContext("2d");
-  if (!ctx) return null;
+  if (!ctx || typeof ctx.createImageData !== "function") return null;
   const g = ctx.createLinearGradient(0, 0, 0, 128);
   g.addColorStop(0, "#ff9914");
   g.addColorStop(0.5, "#ffba24");
@@ -37018,7 +37040,7 @@ function escanorSunZoneTexture() {
   const c = document.createElement("canvas");
   c.width = 256; c.height = 256;
   const ctx = c.getContext("2d");
-  if (!ctx) return null;
+  if (!ctx || typeof ctx.createImageData !== "function") return null;
   const rg = ctx.createRadialGradient(128, 128, 6, 128, 128, 124);
   rg.addColorStop(0, "rgba(255,254,230,0.95)");
   rg.addColorStop(0.24, "rgba(255,226,96,0.84)");
@@ -37682,6 +37704,7 @@ BATTLE_STATE_FIELDS.push(
 );
 
 function clearHero5Actions() {
+  if (!headless && typeof document !== "undefined") document.body.classList.remove("diavolo-erased");
   for (const p of [...marikLavaPools, ...diavoloDecoys, ...hero5Shots]) removeMesh(p.mesh);
   marikLavaPools = [];
   diavoloDecoys = [];
@@ -37709,37 +37732,108 @@ function marikLavaGolemCast(actor) { startDuelCard(actor, "MARIK_LAVA_GOLEM"); }
 function marikTortureWheelCast(actor) { startDuelCard(actor, "MARIK_TORTURE_WHEEL"); }
 function marikWingedDragonCast(actor) { startDuelCard(actor, "MARIK_WINGED_DRAGON_OF_RA"); }
 
+let _marikLavaTexCache = null;
+function marikLavaTexture() {
+  if (_marikLavaTexCache) return _marikLavaTexCache;
+  if (typeof document === "undefined") return null;
+  const size = 256;
+  const c = document.createElement("canvas");
+  c.width = c.height = size;
+  const ctx = c.getContext("2d");
+  if (!ctx || typeof ctx.createImageData !== "function") return null;
+  // Base incandescent molten magma gradient
+  ctx.fillStyle = "#ff4a08";
+  ctx.fillRect(0, 0, size, size);
+  // Deterministic Voronoi-style basalt crust plates over glowing magma cracks
+  const pts = [];
+  let s = 1337;
+  const rnd = () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
+  for (let i = 0; i < 28; i++) pts.push([rnd() * size, rnd() * size]);
+  const img = ctx.createImageData(size, size);
+  const d = img.data;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      let d1 = 1e9, d2 = 1e9;
+      for (let i = 0; i < pts.length; i++) {
+        let dx = Math.abs(x - pts[i][0]); if (dx > size * 0.5) dx = size - dx;
+        let dy = Math.abs(y - pts[i][1]); if (dy > size * 0.5) dy = size - dy;
+        const dist = Math.hypot(dx, dy);
+        if (dist < d1) { d2 = d1; d1 = dist; } else if (dist < d2) d2 = dist;
+      }
+      const edge = d2 - d1; // 0 along bright magma cracks, larger inside dark obsidian plates
+      const wave = Math.sin(x * 0.11 + Math.cos(y * 0.09) * 2.2) * 0.5 + 0.5;
+      const crack = Math.max(0, 1 - edge / (7.5 + wave * 4.5));
+      const idx = (y * size + x) * 4;
+      if (crack > 0.62) {
+        const hot = (crack - 0.62) / 0.38;
+        d[idx] = 255;
+        d[idx + 1] = Math.round(165 + hot * 85);
+        d[idx + 2] = Math.round(28 + hot * 120);
+      } else if (crack > 0.22) {
+        const mid = (crack - 0.22) / 0.40;
+        d[idx] = Math.round(125 + mid * 130);
+        d[idx + 1] = Math.round(22 + mid * 140);
+        d[idx + 2] = Math.round(6 + mid * 20);
+      } else {
+        const crust = Math.max(0, 0.22 - crack) / 0.22;
+        d[idx] = Math.round(48 - crust * 24 + wave * 14);
+        d[idx + 1] = Math.round(18 - crust * 10 + wave * 6);
+        d[idx + 2] = Math.round(14 - crust * 7);
+      }
+      d[idx + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.needsUpdate = true;
+  _marikLavaTexCache = tex;
+  return tex;
+}
+
 function marikLavaGolemVisual(x, z, heading) {
   if (headless || !world) return null;
   const g = new THREE.Group();
   g.name = "marik-lava-golem";
   g.position.set(x, 0, z);
   g.rotation.y = Math.atan2(heading.x, heading.z);
-  // Multi-headed dripping molten gold & dark obsidian magma torso
+  const lavaTex = marikLavaTexture();
+  const magmaMat = new THREE.MeshStandardMaterial({
+    color: 0xffd2a8, ...(lavaTex ? { map: lavaTex, emissiveMap: lavaTex } : {}),
+    emissive: 0xff540c, emissiveIntensity: 1.15,
+    roughness: 0.72, metalness: 0.08,
+  });
+  // Towering molten volcanic basalt torso with glowing lava fissures
   const body = new THREE.Mesh(
-    reuseEffectGeometry("marik-golem-body-v1", () => new THREE.DodecahedronGeometry(1.15, 0)),
-    celMaterial({ color: 0x3b180e, emissive: 0xff5a12, emissiveIntensity: 0.65, roughness: 0.85 })
+    reuseEffectGeometry("marik-golem-body-v2", () => new THREE.DodecahedronGeometry(1.22, 1)),
+    magmaMat
   );
   body.position.y = 2.05;
-  body.scale.set(1.25, 1.35, 1.05);
+  body.scale.set(1.28, 1.38, 1.08);
   g.add(body);
-  // Twin molten shoulders + central fiery head with obsidian lava pores
-  for (const [hx, hy, sc] of [[0, 3.25, 0.72], [-1.15, 2.75, 0.58], [1.15, 2.75, 0.58]]) {
+  // Multi-headed molten shoulders + central fiery head with obsidian lava crust
+  for (const [hx, hy, sc] of [[0, 3.35, 0.76], [-1.22, 2.82, 0.62], [1.22, 2.82, 0.62]]) {
     const head = new THREE.Mesh(
-      reuseEffectGeometry("marik-golem-head-v1", () => new THREE.IcosahedronGeometry(1, 0)),
-      celMaterial({ color: 0xff8c1a, emissive: 0xff4500, emissiveIntensity: 0.78, roughness: 0.7 })
+      reuseEffectGeometry("marik-golem-head-v2", () => new THREE.IcosahedronGeometry(1, 1)),
+      magmaMat
     );
     head.position.set(hx, hy, 0.18);
     head.scale.setScalar(sc);
     g.add(head);
-    // Molten eyes
     for (const side of [-1, 1]) {
-      duelPart(g, new THREE.SphereGeometry(0.11 * sc, 6, 6), 0x1a0804, hx + side * 0.28 * sc, hy + 0.1 * sc, 0.18 + 0.85 * sc);
+      duelPart(g, new THREE.SphereGeometry(0.11 * sc, 6, 6), 0xfff08a, hx + side * 0.28 * sc, hy + 0.1 * sc, 0.18 + 0.85 * sc);
     }
+  }
+  // Dripping magma streams falling from shoulders
+  const dripMat = new THREE.MeshBasicMaterial({ color: 0xff9d1a, transparent: true, opacity: 0.82, blending: THREE.AdditiveBlending, depthWrite: false });
+  for (const side of [-1, 1]) {
+    const drip = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.18, 2.1, 6), dripMat);
+    drip.position.set(side * 1.15, 1.4, 0.35);
+    g.add(drip);
   }
   // Iconic hanging iron birdcage in front of Lava Golem (ref: card art)
   const cage = new THREE.Group();
-  cage.position.set(0, 1.25, 0.92);
+  cage.position.set(0, 1.25, 0.98);
   duelPart(cage, new THREE.TorusGeometry(0.46, 0.055, 6, 16), 0x1c1e24, 0, -0.55, 0).rotation.x = Math.PI / 2;
   duelPart(cage, new THREE.TorusGeometry(0.42, 0.05, 6, 16), 0x1c1e24, 0, 0.45, 0).rotation.x = Math.PI / 2;
   for (let i = 0; i < 6; i++) {
@@ -37752,6 +37846,7 @@ function marikLavaGolemVisual(x, z, heading) {
     g.scale.setScalar(sc);
     cage.rotation.y = p * 4.5;
     cage.position.y = 1.25 + Math.sin(p * 14) * 0.1;
+    magmaMat.emissiveIntensity = 1.05 + 0.35 * Math.sin(p * 24);
   });
   return g;
 }
@@ -37760,43 +37855,63 @@ function marikLavaPoolVisual(x, z, radius) {
   if (headless || !world) return null;
   const g = new THREE.Group();
   g.name = "marik-lava-pool";
-  g.position.set(x, 0.08, z);
+  g.position.set(x, 0.09, z);
+  const baseTex = marikLavaTexture();
+  const poolTex = baseTex ? baseTex.clone() : null;
+  if (poolTex) { poolTex.repeat.set(2.4, 2.4); poolTex.needsUpdate = true; }
+  // Textured volcanic magma crust disc with glowing orange-gold lava veins
   const disc = new THREE.Mesh(
-    reuseEffectGeometry("marik-lava-disc-v1", () => new THREE.CircleGeometry(1, 44)),
-    new THREE.MeshBasicMaterial({ color: 0xff4c0e, transparent: true, opacity: 0.46, side: THREE.DoubleSide, depthWrite: false })
+    reuseEffectGeometry("marik-lava-disc-v1", () => new THREE.CircleGeometry(1, 48)),
+    new THREE.MeshBasicMaterial({
+      color: 0xffddc0, ...(poolTex ? { map: poolTex } : {}),
+      transparent: true, opacity: 0.92, side: THREE.DoubleSide, depthWrite: false,
+    })
   );
   disc.rotation.x = -Math.PI / 2;
   disc.scale.setScalar(radius);
   g.add(disc);
+  // Additive molten heat shimmer layer
   const core = new THREE.Mesh(
-    reuseEffectGeometry("marik-lava-disc-v1", () => new THREE.CircleGeometry(1, 44)),
-    new THREE.MeshBasicMaterial({ color: 0xffb824, transparent: true, opacity: 0.34, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
+    reuseEffectGeometry("marik-lava-disc-v1", () => new THREE.CircleGeometry(1, 48)),
+    new THREE.MeshBasicMaterial({ color: 0xff7814, transparent: true, opacity: 0.34, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
   );
   core.rotation.x = -Math.PI / 2;
   core.position.y = 0.03;
-  core.scale.setScalar(radius * 0.72);
+  core.scale.setScalar(radius * 0.88);
   g.add(core);
+  // Cooled jagged volcanic basalt rim chunks around pool perimeter
   const rim = new THREE.Mesh(
-    reuseEffectGeometry("marik-lava-rim-v1", () => new THREE.RingGeometry(0.91, 1.0, 48)),
-    new THREE.MeshBasicMaterial({ color: 0x28100a, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false })
+    reuseEffectGeometry("marik-lava-rim-v1", () => new THREE.RingGeometry(0.89, 1.02, 48)),
+    new THREE.MeshBasicMaterial({ color: 0x1e0e0a, transparent: true, opacity: 0.92, side: THREE.DoubleSide, depthWrite: false })
   );
   rim.rotation.x = -Math.PI / 2;
   rim.position.y = 0.04;
   rim.scale.setScalar(radius);
   g.add(rim);
+  const rockCount = mobileGraphics() ? 8 : 14;
+  const rockMat = celMaterial({ color: 0x24120d, emissive: 0x9c2808, emissiveIntensity: 0.45, roughness: 0.9 });
+  for (let i = 0; i < rockCount; i++) {
+    const a = (i / rockCount) * Math.PI * 2 + (i % 3) * 0.12;
+    const rock = new THREE.Mesh(reuseEffectGeometry("marik-lava-rock-v1", () => new THREE.DodecahedronGeometry(0.45, 0)), rockMat);
+    rock.position.set(Math.cos(a) * radius * 0.95, 0.14, Math.sin(a) * radius * 0.95);
+    rock.scale.set(1.1 + (i % 3) * 0.28, 0.55 + (i % 2) * 0.3, 1.0);
+    rock.rotation.y = a;
+    g.add(rock);
+  }
   const bubbles = new THREE.Group();
-  for (let i = 0; i < 8; i++) {
-    const ang = i * 2.399963, dist = (0.25 + (i % 4) * 0.18) * radius;
+  const bubCount = mobileGraphics() ? 6 : 10;
+  for (let i = 0; i < bubCount; i++) {
+    const ang = i * 2.399963, dist = (0.18 + (i % 4) * 0.19) * radius;
     const b = new THREE.Mesh(
-      reuseEffectGeometry("marik-lava-bub-v1", () => new THREE.SphereGeometry(0.45, 10, 8)),
-      new THREE.MeshBasicMaterial({ color: i % 2 ? 0xffd242 : 0xff5a12, transparent: true, opacity: 0.78, blending: THREE.AdditiveBlending, depthWrite: false })
+      reuseEffectGeometry("marik-lava-bub-v1", () => new THREE.SphereGeometry(0.42, 10, 8)),
+      new THREE.MeshBasicMaterial({ color: i % 2 ? 0xffe466 : 0xff6212, transparent: true, opacity: 0.82, blending: THREE.AdditiveBlending, depthWrite: false })
     );
     b.position.set(Math.cos(ang) * dist, 0.16, Math.sin(ang) * dist);
-    b.userData = { ph: i * 1.1 };
+    b.userData = { ph: i * 1.15 };
     bubbles.add(b);
   }
   g.add(bubbles);
-  g.userData = { disc, core, bubbles };
+  g.userData = { disc, core, bubbles, poolTex };
   world.add(g);
   return g;
 }
@@ -37874,39 +37989,104 @@ function triggerMarikTortureWheel(owner, attacker) {
 function marikRaPhoenixModel() {
   const g = new THREE.Group();
   g.name = "marik-winged-dragon-ra";
-  // Blazing golden falcon-dragon body (ref: Winged Dragon of Ra card)
-  const core = new THREE.Mesh(
-    new THREE.ConeGeometry(1.25, 4.6, 10),
-    celMaterial({ color: 0xffd236, emissive: 0xff8c08, emissiveIntensity: 0.72, metalness: 0.55, roughness: 0.25 })
-  );
-  core.rotation.x = Math.PI / 2;
-  g.add(core);
-  // Sweeping massive golden phoenix wings
+  const goldMat = celMaterial({ color: 0xeec13d, emissive: 0xc26e06, emissiveIntensity: 0.58, metalness: 0.72, roughness: 0.24 });
+  const brightGold = celMaterial({ color: 0xffe066, emissive: 0xffa618, emissiveIntensity: 0.72, metalness: 0.65, roughness: 0.2 });
+  const darkGold = celMaterial({ color: 0x9b7018, emissive: 0x5c3604, emissiveIntensity: 0.35, metalness: 0.75, roughness: 0.32 });
+
+  // Armored golden dragon-god torso + layered chest plates (ref: Winged Dragon of Ra figure)
+  const torso = new THREE.Mesh(new THREE.ConeGeometry(1.05, 3.6, 8), goldMat);
+  torso.rotation.x = Math.PI / 2;
+  torso.position.z = -0.15;
+  g.add(torso);
+  for (let i = 0; i < 3; i++) {
+    const plate = new THREE.Mesh(new THREE.BoxGeometry(1.45 - i * 0.18, 0.32, 0.78), brightGold);
+    plate.position.set(0, -0.25 + i * 0.12, 0.65 - i * 0.72);
+    plate.rotation.x = 0.22;
+    g.add(plate);
+  }
+  // Iconic ribbed golden ring-arch / solar halo sweeping behind head & shoulders
+  const haloArch = new THREE.Mesh(new THREE.TorusGeometry(1.45, 0.20, 8, 22, Math.PI * 1.18), goldMat);
+  haloArch.position.set(0, 0.78, -0.35);
+  haloArch.rotation.set(0.28, 0, -0.28);
+  g.add(haloArch);
+
+  // Fierce falcon-dragon head: hooked golden beak, dark-violet jaw, sapphire gem & sweeping crown horns
+  const head = new THREE.Group();
+  head.position.set(0, 0.42, 1.85);
+  const skull = new THREE.Mesh(new THREE.ConeGeometry(0.62, 1.48, 6), brightGold);
+  skull.rotation.x = Math.PI / 2;
+  head.add(skull);
+  const beak = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.95, 5), brightGold);
+  beak.rotation.x = Math.PI / 2 + 0.32;
+  beak.position.set(0, -0.14, 0.82);
+  head.add(beak);
+  const jaw = new THREE.Mesh(new THREE.ConeGeometry(0.20, 0.62, 5), celMaterial({ color: 0x3b1248, roughness: 0.7 }));
+  jaw.rotation.x = Math.PI / 2 + 0.62;
+  jaw.position.set(0, -0.34, 0.54);
+  head.add(jaw);
+  const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 0), new THREE.MeshBasicMaterial({ color: 0x4aa8ff }));
+  gem.position.set(0, 0.34, 0.22);
+  head.add(gem);
+  for (const side of [-1, 1]) {
+    const crest = new THREE.Mesh(new THREE.ConeGeometry(0.18, 1.35, 4), goldMat);
+    crest.position.set(side * 0.42, 0.56, -0.35);
+    crest.rotation.set(-0.68, 0, -side * 0.48);
+    head.add(crest);
+    // Flared angular golden shoulder pauldrons framing the head
+    const pauldron = new THREE.Mesh(new THREE.ConeGeometry(0.55, 2.05, 4), brightGold);
+    pauldron.position.set(side * 1.18, 0.35, -0.45);
+    pauldron.rotation.set(0.15, -side * 0.22, -side * 1.15);
+    pauldron.scale.set(0.65, 1, 0.55);
+    head.add(pauldron);
+  }
+  g.add(head);
+
+  // Massive articulated golden wings with curved bone struts + 6 fanned overlapping blade-feathers per side
   const wings = new THREE.Group();
   for (const side of [-1, 1]) {
     const w = new THREE.Group();
+    w.position.set(side * 0.95, 0.32, -0.2);
     w.userData.side = side;
-    const main = new THREE.Mesh(
-      new THREE.BoxGeometry(4.4, 0.22, 2.35),
-      celMaterial({ color: 0xffd84a, emissive: 0xff9d12, emissiveIntensity: 0.65, metalness: 0.5, roughness: 0.3 })
+    const bone = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.22, 4.4, 7), brightGold);
+    bone.position.set(side * 2.05, 0.35, 0.22);
+    bone.rotation.set(0, -side * 0.24, Math.PI / 2 - side * 0.14);
+    w.add(bone);
+    for (let f = 0; f < 6; f++) {
+      const frac = f / 5;
+      const len = 3.15 - frac * 0.85;
+      const feather = new THREE.Mesh(new THREE.ConeGeometry(0.32, len, 4), f % 2 ? goldMat : brightGold);
+      feather.position.set(side * (0.95 + frac * 3.1), 0.12 - frac * 0.12, -0.85 - frac * 0.65);
+      feather.rotation.set(-Math.PI / 2 - 0.15, side * (0.18 + frac * 0.26), -side * (0.12 + frac * 0.16));
+      feather.scale.set(0.85, 1, 0.22);
+      w.add(feather);
+    }
+    const wingGlow = new THREE.Mesh(
+      new THREE.PlaneGeometry(4.8, 3.0),
+      new THREE.MeshBasicMaterial({ color: 0xffe46b, transparent: true, opacity: 0.34, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
     );
-    main.position.set(side * 2.4, 0.15, -0.3);
-    main.rotation.y = -side * 0.28;
-    w.add(main);
-    const flame = new THREE.Mesh(
-      new THREE.BoxGeometry(5.1, 0.14, 2.8),
-      new THREE.MeshBasicMaterial({ color: 0xffe878, transparent: true, opacity: 0.52, blending: THREE.AdditiveBlending, depthWrite: false })
-    );
-    flame.position.set(side * 2.6, 0.22, -0.45);
-    flame.rotation.y = -side * 0.32;
-    w.add(flame);
+    wingGlow.position.set(side * 2.45, 0.15, -0.75);
+    wingGlow.rotation.set(-Math.PI / 2, 0, -side * 0.22);
+    w.add(wingGlow);
     wings.add(w);
   }
   g.add(wings);
-  // Solar plasma corona sphere
+
+  // Clawed golden talons & segmented spiked dragon tail
+  for (const side of [-1, 1]) {
+    const claw = new THREE.Mesh(new THREE.ConeGeometry(0.24, 1.15, 5), darkGold);
+    claw.position.set(side * 1.15, -0.58, 0.65);
+    claw.rotation.set(0.85, 0, -side * 0.25);
+    g.add(claw);
+  }
+  const tail = new THREE.Mesh(new THREE.ConeGeometry(0.42, 3.2, 6), goldMat);
+  tail.rotation.x = -Math.PI / 2;
+  tail.position.set(0, -0.15, -2.95);
+  g.add(tail);
+
+  // Radiant solar phoenix corona halo
   const aura = new THREE.Mesh(
-    new THREE.SphereGeometry(2.3, 18, 12),
-    new THREE.MeshBasicMaterial({ color: 0xffc824, transparent: true, opacity: 0.34, blending: THREE.AdditiveBlending, depthWrite: false })
+    new THREE.SphereGeometry(2.55, 18, 12),
+    new THREE.MeshBasicMaterial({ color: 0xffd236, transparent: true, opacity: 0.28, blending: THREE.AdditiveBlending, depthWrite: false })
   );
   g.add(aura);
   g.userData = { wings, aura };
@@ -37916,26 +38096,72 @@ function marikRaPhoenixModel() {
 function marikRaExplosionVfx(x, z) {
   if (headless || !world) return;
   const g = new THREE.Group();
+  g.name = "marik-ra-light-explosion";
   g.position.set(x, 0.15, z);
+  // Blinding white-gold radiant light core
+  const flashCore = new THREE.Mesh(
+    reuseEffectGeometry("chibaku-core-sphere-v1", () => new THREE.SphereGeometry(1, 18, 12)),
+    new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.96, blending: THREE.AdditiveBlending, depthWrite: false })
+  );
+  flashCore.position.y = 1.5;
+  g.add(flashCore);
+  // Warm golden solar plasma sphere
   const orb = new THREE.Mesh(
     reuseEffectGeometry("chibaku-core-sphere-v1", () => new THREE.SphereGeometry(1, 18, 12)),
-    new THREE.MeshBasicMaterial({ color: 0xffe45c, transparent: true, opacity: 0.88, blending: THREE.AdditiveBlending, depthWrite: false })
+    new THREE.MeshBasicMaterial({ color: 0xffd23a, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false })
   );
-  orb.position.y = 1.4;
+  orb.position.y = 1.5;
   g.add(orb);
-  const ring = new THREE.Mesh(
+  // 3D starburst volumetric light rays (빛 폭발) shooting radially in all directions
+  const rays = new THREE.Group();
+  rays.position.y = 1.5;
+  const rayCount = mobileGraphics() ? 6 : 10;
+  const rayMeshes = [];
+  const rayGeo = reuseEffectGeometry("marik-ra-light-ray-v1", () => new THREE.ConeGeometry(0.32, 4.6, 5));
+  for (let i = 0; i < rayCount; i++) {
+    const a = (i / rayCount) * Math.PI * 2 + (i % 2) * 0.2;
+    const tilt = 0.25 + (i % 3) * 0.42;
+    const m = new THREE.Mesh(
+      rayGeo,
+      new THREE.MeshBasicMaterial({ color: i % 2 ? 0xfff8d2 : 0xffcc36, transparent: true, opacity: 0.88, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    m.rotation.set(Math.cos(a) * tilt, a, Math.sin(a) * tilt);
+    rays.add(m);
+    rayMeshes.push(m);
+  }
+  g.add(rays);
+  // Dual solar light shockwave halos on ground
+  const innerRing = new THREE.Mesh(
     reuseEffectGeometry("marik-ra-ring-v1", () => new THREE.RingGeometry(0.72, 1.0, 36)),
-    new THREE.MeshBasicMaterial({ color: 0xff9d18, transparent: true, opacity: 0.88, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
+    new THREE.MeshBasicMaterial({ color: 0xfff6c4, transparent: true, opacity: 0.94, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
   );
-  ring.rotation.x = -Math.PI / 2;
-  g.add(ring);
-  if (scene) particleBurst(x, 1.6, z, 0xffd236, 12, 3.0);
-  akiEffect(g, 0.52, p => {
-    const e = 1 - Math.pow(1 - p, 2.4);
-    orb.scale.setScalar(0.8 + e * 3.4);
-    orb.userData.akiCustomOpacity = 0.88 * Math.max(0, 1 - p * 1.25);
-    ring.scale.setScalar(1.0 + e * 4.4);
-    ring.userData.akiCustomOpacity = 0.88 * (1 - p);
+  innerRing.rotation.x = -Math.PI / 2;
+  const outerRing = new THREE.Mesh(
+    reuseEffectGeometry("marik-ra-ring-v1", () => new THREE.RingGeometry(0.72, 1.0, 36)),
+    new THREE.MeshBasicMaterial({ color: 0xffa61c, transparent: true, opacity: 0.76, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
+  );
+  outerRing.rotation.x = -Math.PI / 2;
+  outerRing.position.y = 0.05;
+  g.add(innerRing, outerRing);
+  if (scene) {
+    particleBurst(x, 1.6, z, 0xfff4b0, mobileGraphics() ? 8 : 14, 3.6);
+    particleBurst(x, 1.2, z, 0xffaa18, mobileGraphics() ? 6 : 10, 2.8);
+  }
+  akiEffect(g, 0.56, p => {
+    const e = 1 - Math.pow(1 - p, 2.5);
+    flashCore.scale.setScalar(0.55 + e * 2.5);
+    flashCore.userData.akiCustomOpacity = 0.96 * Math.pow(Math.max(0, 1 - p * 1.45), 1.4);
+    orb.scale.setScalar(0.85 + e * 3.8);
+    orb.userData.akiCustomOpacity = 0.72 * Math.pow(1 - p, 1.3);
+    const rayLen = 0.45 + e * 1.45;
+    rays.scale.set(rayLen, rayLen * 1.15, rayLen);
+    rays.rotation.y = p * 1.2;
+    const rayOp = 0.88 * Math.pow(1 - p, 1.25);
+    for (const m of rayMeshes) m.userData.akiCustomOpacity = rayOp;
+    innerRing.scale.setScalar(0.9 + e * 4.2);
+    innerRing.userData.akiCustomOpacity = 0.94 * (1 - p);
+    outerRing.scale.setScalar(1.2 + e * 5.2);
+    outerRing.userData.akiCustomOpacity = 0.76 * Math.pow(1 - p, 1.1);
   });
 }
 
@@ -37985,9 +38211,91 @@ function resolveMarikCard(owner, card) {
 }
 
 // ---------- 2. GEN NARUMI (나루미 겐) ----------
+function narumiReticleVfx(actor) {
+  if (headless || !world) return;
+  const g = new THREE.Group();
+  g.name = "narumi-future-sight-reticle";
+  g.position.set(actor.x, 1.35, actor.z);
+  const iris = new THREE.Mesh(
+    reuseEffectGeometry("narumi-iris-ring-v1", () => new THREE.RingGeometry(1.15, 1.48, 32)),
+    new THREE.MeshBasicMaterial({ color: 0xff4da0, transparent: true, opacity: 0.85, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
+  );
+  iris.rotation.x = -Math.PI / 2;
+  g.add(iris);
+  const ticks = [];
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2;
+    const tk = new THREE.Mesh(
+      new THREE.BoxGeometry(0.14, 0.08, 0.85),
+      new THREE.MeshBasicMaterial({ color: 0xffd2ec, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    tk.position.set(Math.sin(a) * 1.9, 0.05, Math.cos(a) * 1.9);
+    tk.rotation.y = a;
+    g.add(tk);
+    ticks.push(tk);
+  }
+  akiEffect(g, 0.45, p => {
+    g.position.set(actor.x, 1.35, actor.z);
+    g.rotation.y = p * Math.PI * 1.6;
+    const sc = 1.6 - 0.55 * (1 - Math.pow(1 - p, 2));
+    g.scale.setScalar(sc);
+    const op = 1 - p;
+    iris.userData.akiCustomOpacity = 0.85 * op;
+    for (const tk of ticks) tk.userData.akiCustomOpacity = 0.92 * op;
+  });
+}
+
+function narumiBayonetSlashVfx(x, z, dir, heavy = false) {
+  if (headless || !world) return;
+  const g = new THREE.Group();
+  g.name = "narumi-bayonet-slash";
+  g.position.set(x, 1.35, z);
+  g.rotation.y = Math.atan2(dir.x, dir.z);
+  // Crisp BCF directional bayonet thrust cone + crossed pink/white ink slash arcs
+  const cone = new THREE.Mesh(
+    new THREE.ConeGeometry(heavy ? 0.72 : 0.54, heavy ? 4.4 : 3.4, 6),
+    new THREE.MeshBasicMaterial({ color: 0xff52a0, transparent: true, opacity: 0.78, blending: THREE.AdditiveBlending, depthWrite: false })
+  );
+  cone.rotation.x = Math.PI / 2;
+  cone.position.z = 0.5;
+  const core = new THREE.Mesh(
+    new THREE.ConeGeometry(heavy ? 0.26 : 0.18, heavy ? 4.8 : 3.7, 5),
+    new THREE.MeshBasicMaterial({ color: 0xfff0f8, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false })
+  );
+  core.rotation.x = Math.PI / 2;
+  core.position.z = 0.65;
+  const arc = new THREE.Mesh(
+    new THREE.RingGeometry(1.1, heavy ? 2.4 : 1.95, 24, 1, -Math.PI * 0.45, Math.PI * 0.9),
+    new THREE.MeshBasicMaterial({ color: 0xff70b8, transparent: true, opacity: 0.85, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
+  );
+  arc.rotation.x = -Math.PI / 2;
+  arc.rotation.z = -Math.PI / 2;
+  const inkArc = new THREE.Mesh(
+    new THREE.RingGeometry(1.65, heavy ? 2.55 : 2.1, 24, 1, -Math.PI * 0.4, Math.PI * 0.8),
+    new THREE.MeshBasicMaterial({ color: 0x1a0c18, transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false })
+  );
+  inkArc.rotation.x = -Math.PI / 2;
+  inkArc.rotation.z = -Math.PI / 2;
+  inkArc.position.y = -0.05;
+  g.add(cone, core, arc, inkArc);
+  akiEffect(g, 0.22, p => {
+    const e = 1 - Math.pow(1 - p, 2);
+    cone.scale.set(1 - p * 0.4, 1 + e * 0.35, 1 - p * 0.4);
+    core.scale.set(1 - p * 0.5, 1 + e * 0.4, 1 - p * 0.5);
+    arc.scale.setScalar(0.85 + e * 0.55);
+    inkArc.scale.setScalar(0.9 + e * 0.52);
+    const fade = Math.pow(1 - p, 1.3);
+    cone.userData.akiCustomOpacity = 0.78 * fade;
+    core.userData.akiCustomOpacity = 0.95 * fade;
+    arc.userData.akiCustomOpacity = 0.85 * fade;
+    inkArc.userData.akiCustomOpacity = 0.45 * fade;
+  });
+}
+
 function narumiFutureSight(actor) {
   actor.narumiFutureUntil = t + 6.0;
-  if (!headless && world) fx("ring", actor.x, actor.z, 3.0, 0xff52a0, 0.42);
+  narumiReticleVfx(actor);
+  if (!headless && world) fx("ring", actor.x, actor.z, 3.0, 0xff52a0, 0.38);
 }
 
 function triggerNarumiFutureCounter(actor, attacker) {
@@ -37999,13 +38307,21 @@ function triggerNarumiFutureCounter(actor, attacker) {
   const dist = Math.hypot(attacker.x - actor.x, attacker.z - actor.z);
   const hitSet = new Set();
   const prevX = actor.x, prevZ = actor.z;
+  const lockDir = unit(attacker.x - prevX, attacker.z - prevZ);
+  if (!headless && world) {
+    animeGhost(actor, prevX, prevZ, 0xff52a0, 0.32, 0.45);
+    animeSonicBoom(prevX, prevZ, lockDir, 0xff52a0, 1.65, 1.3, 1.1);
+    beam(prevX, prevZ, attacker.x, attacker.z, 0xff70ba, 0.26, 0.5);
+  }
   dash(actor, attacker, Math.min(28, dist + 2.2), 115 / 1.6, 2.6, 0, 0, false, () => {
     if (attacker.alive && !hitSet.has(attacker) && Math.hypot(attacker.x - actor.x, attacker.z - actor.z) <= 4.2) {
       hitSet.add(attacker);
       defenseHit(actor, attacker, "NARUMI_FUTURE_SIGHT", 60, "melee");
+      narumiBayonetSlashVfx(attacker.x, attacker.z, unit(attacker.x - actor.x, attacker.z - actor.z), false);
     }
   });
   actor.dash.extraType = "opm";
+  actor.dash.animeSkill = "NARUMI_FUTURE_SIGHT";
   actor.dash.opmColor = 0xff52a0;
   actor.dash.opmAim = { target: attacker, turn: 4.2 };
   actor.dash.onHit = enemy => {
@@ -38014,23 +38330,31 @@ function triggerNarumiFutureCounter(actor, attacker) {
       actor.noContactUntil = Math.max(actor.noContactUntil || 0, t + 0.18);
       defenseHit(actor, enemy, "NARUMI_FUTURE_SIGHT", 60, "melee");
       if (!headless && world) {
-        fx("ring", enemy.x, enemy.z, 3.2, 0xff52a0, 0.35);
-        if (scene) particleBurst(enemy.x, 1.3, enemy.z, 0xff80c0, 14, 2.0);
+        narumiBayonetSlashVfx(enemy.x, enemy.z, unit(enemy.x - prevX, enemy.z - prevZ), false);
+        fx("ring", enemy.x, enemy.z, 3.2, 0xff52a0, 0.30);
+        if (scene) particleBurst(enemy.x, 1.3, enemy.z, 0xff80c0, mobileGraphics() ? 8 : 14, 2.2);
       }
     }
   };
-  if (!headless && world) beam(prevX, prevZ, attacker.x, attacker.z, 0xff52a0, 0.25, 0.55);
 }
 
 function narumiBayonetBurst(actor, target) {
   const victim = nearest(actor) || target;
   if (!victim) return;
   const pierced = new Set();
+  const startDir = unit(victim.x - actor.x, victim.z - actor.z);
+  if (!headless && world) {
+    animeSonicBoom(actor.x, actor.z, startDir, 0xff66a3, 1.55, 1.3, 1.05);
+  }
   dash(actor, victim, 25, 88 / 1.6, 2.6, 0, 0, false, () => {
     if (!actor.alive) return;
     const tgt = nearest(actor) || victim;
     const baseDir = tgt ? unit(tgt.x - actor.x, tgt.z - actor.z) : { x: actor.dx, z: actor.dz };
     const baseAng = Math.atan2(baseDir.z, baseDir.x);
+    if (!headless && world) {
+      animeSonicBoom(actor.x + baseDir.x * 1.1, actor.z + baseDir.z * 1.1, baseDir, 0xffb0d8, 1.45, 1.3, 1.0);
+      fx("ring", actor.x + baseDir.x * 1.2, actor.z + baseDir.z * 1.2, 2.2, 0xfff0f8, 0.22);
+    }
     const sharedHit = new Set();
     for (const off of [-Math.PI / 12, 0, Math.PI / 12]) {
       const ang = baseAng + off;
@@ -38042,8 +38366,14 @@ function narumiBayonetBurst(actor, target) {
       };
       if (!headless && world) {
         const g = new THREE.Group();
-        duelPart(g, new THREE.CylinderGeometry(0.14, 0.22, 1.2, 8), 0xff58a4, 0, 0, 0).rotation.x = Math.PI / 2;
-        duelPart(g, new THREE.SphereGeometry(0.24, 8, 6), 0xfff0f8, 0, 0, 0.45);
+        duelPart(g, new THREE.CylinderGeometry(0.15, 0.24, 1.45, 8), 0xff4da0, 0, 0, 0).rotation.x = Math.PI / 2;
+        const glowTip = new THREE.Mesh(
+          new THREE.ConeGeometry(0.28, 0.85, 6),
+          new THREE.MeshBasicMaterial({ color: 0xfff2fa, transparent: true, opacity: 0.96, blending: THREE.AdditiveBlending, depthWrite: false })
+        );
+        glowTip.rotation.x = Math.PI / 2;
+        glowTip.position.z = 0.72;
+        g.add(glowTip);
         g.position.set(shot.x, 1.3, shot.z);
         g.rotation.y = Math.atan2(dx, dz);
         world.add(g);
@@ -38053,6 +38383,7 @@ function narumiBayonetBurst(actor, target) {
     }
   });
   actor.dash.extraType = "opm";
+  actor.dash.animeSkill = "NARUMI_BAYONET_BURST";
   actor.dash.opmColor = 0xff66a3;
   actor.dash.opmAim = { target: victim, turn: 1.1 };
   actor.dash.stopOnHit = false;
@@ -38061,8 +38392,9 @@ function narumiBayonetBurst(actor, target) {
       pierced.add(enemy);
       defenseHit(actor, enemy, "NARUMI_BAYONET_BURST", 80, "melee");
       if (!headless && world) {
-        fx("ring", enemy.x, enemy.z, 3.0, 0xff5ca8, 0.34);
-        if (scene) particleBurst(enemy.x, 1.3, enemy.z, 0xff7ec0, 12, 2.0);
+        narumiBayonetSlashVfx(enemy.x, enemy.z, { x: actor.dx, z: actor.dz }, true);
+        fx("ring", enemy.x, enemy.z, 3.0, 0xff5ca8, 0.28);
+        if (scene) particleBurst(enemy.x, 1.3, enemy.z, 0xff7ec0, mobileGraphics() ? 8 : 12, 2.0);
       }
     }
   };
@@ -38149,9 +38481,84 @@ function narumiPrecisionCut(actor) {
 }
 
 // ---------- 3. DIAVOLO / KING CRIMSON (디아볼로) ----------
+function diavoloEpitaphHaloVfx(actor) {
+  if (headless || !world) return;
+  const g = new THREE.Group();
+  g.name = "diavolo-epitaph-frames";
+  g.position.set(actor.x, 1.5, actor.z);
+  const panes = [];
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2;
+    const p = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.75, 0.95),
+      new THREE.MeshBasicMaterial({ color: i % 2 ? 0xff426c : 0xffb0c4, transparent: true, opacity: 0.72, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    p.position.set(Math.cos(a) * 1.65, 0.18, Math.sin(a) * 1.65);
+    p.rotation.y = -a + Math.PI / 2;
+    g.add(p);
+    panes.push(p);
+  }
+  akiEffect(g, 0.48, pr => {
+    g.position.set(actor.x, 1.5, actor.z);
+    g.rotation.y = pr * Math.PI * 1.8;
+    const sc = 0.75 + 0.55 * (1 - Math.pow(1 - pr, 2));
+    g.scale.setScalar(sc);
+    const op = 0.72 * (1 - pr);
+    for (const p of panes) p.userData.akiCustomOpacity = op;
+  });
+}
+
+function diavoloCrimsonChopVfx(x, z, dir, heavy = false) {
+  if (headless || !world) return;
+  const g = new THREE.Group();
+  g.name = "diavolo-crimson-chop";
+  g.position.set(x, 1.35, z);
+  g.rotation.y = Math.atan2(dir.x, dir.z);
+  // King Crimson razor crescent hand-chop + dark ink rim + diamond fracture shock ring
+  const arc = new THREE.Mesh(
+    new THREE.RingGeometry(heavy ? 1.15 : 0.95, heavy ? 2.85 : 2.35, 28, 1, -Math.PI * 0.52, Math.PI * 1.04),
+    new THREE.MeshBasicMaterial({ color: 0xe61c4c, transparent: true, opacity: 0.88, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
+  );
+  arc.rotation.x = -Math.PI / 2;
+  arc.rotation.z = -Math.PI / 2;
+  const core = new THREE.Mesh(
+    new THREE.RingGeometry(heavy ? 1.6 : 1.35, heavy ? 2.15 : 1.8, 24, 1, -Math.PI * 0.45, Math.PI * 0.9),
+    new THREE.MeshBasicMaterial({ color: 0xffe4ec, transparent: true, opacity: 0.96, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
+  );
+  core.rotation.x = -Math.PI / 2;
+  core.rotation.z = -Math.PI / 2;
+  core.position.y = 0.05;
+  const ink = new THREE.Mesh(
+    new THREE.RingGeometry(heavy ? 1.9 : 1.55, heavy ? 3.05 : 2.5, 24, 1, -Math.PI * 0.42, Math.PI * 0.84),
+    new THREE.MeshBasicMaterial({ color: 0x1a060e, transparent: true, opacity: 0.48, side: THREE.DoubleSide, depthWrite: false })
+  );
+  ink.rotation.x = -Math.PI / 2;
+  ink.rotation.z = -Math.PI / 2;
+  ink.position.y = -0.05;
+  const rift = new THREE.Mesh(
+    new THREE.BoxGeometry(0.18, 0.14, heavy ? 4.4 : 3.4),
+    new THREE.MeshBasicMaterial({ color: 0xffd0de, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false })
+  );
+  g.add(arc, core, ink, rift);
+  akiEffect(g, heavy ? 0.26 : 0.20, p => {
+    const e = 1 - Math.pow(1 - p, 2.2);
+    const s = 0.8 + e * 0.65;
+    arc.scale.setScalar(s);
+    core.scale.setScalar(s * 0.96);
+    ink.scale.setScalar(s * 1.03);
+    rift.scale.set(1 - p * 0.6, 1, 0.8 + e * 0.5);
+    const fade = Math.pow(1 - p, 1.3);
+    arc.userData.akiCustomOpacity = 0.88 * fade;
+    core.userData.akiCustomOpacity = 0.96 * fade;
+    ink.userData.akiCustomOpacity = 0.48 * fade;
+    rift.userData.akiCustomOpacity = 0.92 * fade;
+  });
+}
+
 function diavoloEpitaph(actor) {
   actor.diavoloEpitaphUntil = t + 7.0;
-  if (!headless && world) fx("ring", actor.x, actor.z, 3.2, 0xe61c4c, 0.42);
+  diavoloEpitaphHaloVfx(actor);
+  if (!headless && world) fx("ring", actor.x, actor.z, 3.0, 0xe61c4c, 0.36);
 }
 
 function triggerDiavoloEpitaphCounter(actor, attacker) {
@@ -38165,23 +38572,52 @@ function triggerDiavoloEpitaphCounter(actor, attacker) {
   actor.dx = dir.x; actor.dz = dir.z;
   defenseHit(actor, attacker, "DIAVOLO_EPITAPH", 70, "melee");
   if (!headless && world) {
-    animeGhost(actor, ox, oz, 0xe61c4c, 0.32);
-    animeGhost(actor, actor.x, actor.z, 0xff3b68, 0.28);
-    fx("ring", attacker.x, attacker.z, 3.8, 0xe61c4c, 0.4);
-    if (scene) particleBurst(attacker.x, 1.35, attacker.z, 0xff2854, 18, 2.4);
+    animeTeleport(actor, "DIAVOLO_EPITAPH", ox, oz, true);
+    diavoloCrimsonChopVfx(attacker.x, attacker.z, dir, false);
+    fx("ring", ox, oz, 2.6, 0xff6b8b, 0.28);
+    fx("ring", attacker.x, attacker.z, 3.8, 0xe61c4c, 0.35);
+    if (scene) particleBurst(attacker.x, 1.35, attacker.z, 0xff2854, mobileGraphics() ? 10 : 16, 2.4);
   }
 }
 
 function diavoloCrimsonStrike(actor, target) {
   hold(actor, 0.3);
-  if (!headless && world) fx("ring", actor.x, actor.z, 2.4, 0xe61c4c, 0.32);
+  if (!headless && world) {
+    // Coiling crimson anticipation ring + King Crimson wireframe grid telegraph (BCF 예고)
+    const prep = new THREE.Group();
+    prep.position.set(actor.x, 0.14, actor.z);
+    const coil = new THREE.Mesh(
+      new THREE.RingGeometry(0.75, 1.0, 32),
+      new THREE.MeshBasicMaterial({ color: 0xe61c4c, transparent: true, opacity: 0.85, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    coil.rotation.x = -Math.PI / 2;
+    const grid = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(1.5, 1),
+      new THREE.MeshBasicMaterial({ color: 0xff80a4, wireframe: true, transparent: true, opacity: 0.58, depthWrite: false })
+    );
+    grid.position.y = 1.2;
+    prep.add(coil, grid);
+    akiEffect(prep, 0.3, p => {
+      prep.position.set(actor.x, 0.14, actor.z);
+      coil.scale.setScalar(3.2 - p * 1.9);
+      coil.userData.akiCustomOpacity = 0.85 * (0.4 + p * 0.6);
+      grid.rotation.y = p * 4;
+      grid.scale.setScalar(1.25 - p * 0.35);
+      grid.userData.akiCustomOpacity = 0.58 * (1 - p * 0.25);
+    });
+  }
   schedule(actor, 0.3, () => {
     if (!actor.alive) return;
     const victim = nearest(actor) || target;
     if (!victim) return;
     let hitDone = false;
+    const launchDir = unit(victim.x - actor.x, victim.z - actor.z);
+    if (!headless && world) {
+      animeSonicBoom(actor.x, actor.z, launchDir, 0xe61c4c, 1.75, 1.3, 1.15);
+    }
     dash(actor, victim, 20, 82 / 1.6, 2.6, 0, 0.20, false);
     actor.dash.extraType = "opm";
+    actor.dash.animeSkill = "DIAVOLO_CRIMSON_STRIKE";
     actor.dash.opmColor = 0xe61c4c;
     actor.dash.opmAim = { target: victim, turn: 1.1 };
     actor.dash.stopOnHit = true;
@@ -38191,8 +38627,9 @@ function diavoloCrimsonStrike(actor, target) {
         actor.noContactUntil = Math.max(actor.noContactUntil || 0, t + 0.18);
         defenseHit(actor, enemy, "DIAVOLO_CRIMSON_STRIKE", 100, "melee");
         if (!headless && world) {
-          fx("ring", enemy.x, enemy.z, 4.0, 0xe61c4c, 0.42);
-          if (scene) particleBurst(enemy.x, 1.35, enemy.z, 0xff305a, 18, 2.6);
+          diavoloCrimsonChopVfx(enemy.x, enemy.z, { x: actor.dx, z: actor.dz }, true);
+          fx("ring", enemy.x, enemy.z, 4.2, 0xe61c4c, 0.38);
+          if (scene) particleBurst(enemy.x, 1.35, enemy.z, 0xff305a, mobileGraphics() ? 10 : 18, 2.8);
         }
       }
     };
@@ -38275,6 +38712,7 @@ function triggerDiavoloTimeErasureBarrage(owner, enemy, decoy) {
     }
   });
   owner.dash.extraType = "opm";
+  owner.dash.animeSkill = "DIAVOLO_TIME_ERASURE";
   owner.dash.opmColor = 0xe61c4c;
 }
 
@@ -38380,6 +38818,7 @@ function ulquiorraSonidoAssault(actor, target) {
   };
   dash(actor, victim, 22, 112 / 1.6, 2.5, 0, 0, false, finishSonido);
   actor.dash.extraType = "opm";
+  actor.dash.animeSkill = "ULQUIORRA_SONIDO_ASSAULT";
   actor.dash.opmColor = 0x18e89a;
   actor.dash.opmAim = { target: victim, turn: 1.4 };
   actor.dash.stopOnHit = true;
@@ -38398,7 +38837,7 @@ function ulquiorraSonidoAssault(actor, target) {
 }
 
 function ulquiorraLanzaExplode(owner, x, z, hitSet) {
-  const radius = 12;
+  const radius = 9;
   for (const enemy of actors) {
     if (enemy === owner || !enemy.alive || hitSet.has(enemy) || kamuiHidden(enemy) || isTagInvulnerable(enemy)) continue;
     if (Math.hypot(enemy.x - x, enemy.z - z) <= radius + actorRadius(enemy)) {
@@ -38420,56 +38859,101 @@ function ulquiorraLanzaExplode(owner, x, z, hitSet) {
   const g = new THREE.Group();
   g.name = "ulquiorra-lanza-pillar-explosion";
   g.position.set(x, 0.1, z);
-  // Colossal towering emerald pillar + pitch-black core + lingering shockwave rings (r=12)
-  const pillarOuter = new THREE.Mesh(
-    new THREE.CylinderGeometry(1, 1.15, 16, 24, 1, true),
-    new THREE.MeshBasicMaterial({ color: 0x12ff96, transparent: true, opacity: 0.72, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
+  // Cero Oscuras black-and-emerald colossal reiatsu pillar (radius 9)
+  const pillarBlackCore = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.56, 0.68, 17, 22, 1, true),
+    new THREE.MeshBasicMaterial({ color: 0x040708, transparent: true, opacity: 0.96, side: THREE.DoubleSide, depthWrite: false })
   );
-  pillarOuter.position.y = 8;
-  g.add(pillarOuter);
-  const pillarCore = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.45, 0.55, 16, 18, 1, true),
-    new THREE.MeshBasicMaterial({ color: 0xd8fff0, transparent: true, opacity: 0.92, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
+  pillarBlackCore.position.y = 8.5;
+  g.add(pillarBlackCore);
+  const pillarEmeraldShell = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.86, 1.02, 17, 24, 1, true),
+    new THREE.MeshBasicMaterial({ color: 0x12ff96, transparent: true, opacity: 0.68, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
   );
-  pillarCore.position.y = 8;
-  g.add(pillarCore);
+  pillarEmeraldShell.position.y = 8.5;
+  g.add(pillarEmeraldShell);
+  const pillarMist = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.18, 1.32, 15, 22, 1, true),
+    new THREE.MeshBasicMaterial({ color: 0x0ad47e, transparent: true, opacity: 0.28, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
+  );
+  pillarMist.position.y = 7.5;
+  g.add(pillarMist);
+  // Spiraling black & emerald vertical reiatsu rings rising up the column
+  const spiralBands = [];
+  for (let i = 0; i < 4; i++) {
+    const band = new THREE.Mesh(
+      new THREE.TorusGeometry(1, 0.085, 6, 36),
+      new THREE.MeshBasicMaterial({
+        color: i % 2 ? 0x050908 : 0x1aff9c, transparent: true, opacity: i % 2 ? 0.88 : 0.78,
+        ...(i % 2 ? {} : { blending: THREE.AdditiveBlending }), depthWrite: false,
+      })
+    );
+    band.rotation.x = Math.PI / 2 + (i % 2 ? 0.22 : -0.22);
+    band.position.y = 1.2 + i * 3.1;
+    g.add(band);
+    spiralBands.push(band);
+  }
+  // Scorched obsidian crater disc + glowing emerald boundary on floor (radius 9)
+  const scorch = new THREE.Mesh(
+    new THREE.CircleGeometry(1, 44),
+    new THREE.MeshBasicMaterial({ color: 0x050a08, transparent: true, opacity: 0.58, side: THREE.DoubleSide, depthWrite: false })
+  );
+  scorch.rotation.x = -Math.PI / 2;
+  scorch.position.y = 0.03;
+  g.add(scorch);
+  // Alternating pitch-black & neon-emerald shockwave rings expanding cleanly to radius 9
   const shockRings = [];
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 4; i++) {
+    const isDark = i === 1;
     const ring = new THREE.Mesh(
-      new THREE.RingGeometry(0.84, 1.0, 56),
-      new THREE.MeshBasicMaterial({ color: i === 0 ? 0xd0ffec : 0x14ff96, transparent: true, opacity: 0.85, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
+      new THREE.RingGeometry(isDark ? 0.76 : 0.84, 1.0, 52),
+      new THREE.MeshBasicMaterial({
+        color: isDark ? 0x040807 : (i === 0 ? 0xb8ffe4 : 0x14ff96),
+        transparent: true, opacity: isDark ? 0.88 : 0.86, side: THREE.DoubleSide, depthWrite: false,
+        ...(isDark ? {} : { blending: THREE.AdditiveBlending }),
+      })
     );
     ring.rotation.x = -Math.PI / 2;
-    ring.position.y = 0.15 + i * 0.65;
+    ring.position.y = 0.14 + i * 0.42;
     g.add(ring);
-    shockRings.push(ring);
+    shockRings.push({ ring, baseOp: isDark ? 0.88 : 0.86 });
   }
   if (scene) {
-    particleBurst(x, 2.5, z, 0x16ff98, 28, 6.0);
-    particleBurst(x, 1.2, z, 0x091a14, 16, 4.5);
+    particleBurst(x, 2.4, z, 0x16ff98, mobileGraphics() ? 14 : 26, 5.2);
+    particleBurst(x, 1.4, z, 0x050a08, mobileGraphics() ? 12 : 20, 4.4);
   }
   akiEffect(g, 1.15, p => {
-    const grow = 1 - Math.pow(1 - Math.min(1, p / 0.25), 3);
-    const fade = p < 0.45 ? 1 : Math.max(0, 1 - (p - 0.45) / 0.55);
+    const grow = 1 - Math.pow(1 - Math.min(1, p / 0.22), 3);
+    const fade = p < 0.48 ? 1 : Math.max(0, 1 - (p - 0.48) / 0.52);
     const rad = Math.max(0.5, radius * grow);
-    pillarOuter.scale.set(rad * 0.52, 1, rad * 0.52);
-    pillarOuter.userData.akiCustomOpacity = 0.72 * fade;
-    pillarCore.scale.set(rad * 0.36, 1, rad * 0.36);
-    pillarCore.userData.akiCustomOpacity = 0.92 * fade;
-    shockRings.forEach((r, idx) => {
-      const rp = Math.min(1, p * (1.2 + idx * 0.25));
-      r.scale.setScalar(1.5 + radius * (0.95 + idx * 0.12) * rp);
-      r.userData.akiCustomOpacity = (0.85 - idx * 0.15) * (1 - rp);
+    pillarBlackCore.scale.set(rad * 0.48, 1, rad * 0.48);
+    pillarBlackCore.userData.akiCustomOpacity = 0.96 * fade;
+    pillarEmeraldShell.scale.set(rad * 0.56, 1, rad * 0.56);
+    pillarEmeraldShell.userData.akiCustomOpacity = 0.68 * fade;
+    pillarMist.scale.set(rad * 0.66, 1, rad * 0.66);
+    pillarMist.userData.akiCustomOpacity = 0.28 * fade;
+    scorch.scale.setScalar(rad * 0.96);
+    scorch.userData.akiCustomOpacity = 0.58 * fade;
+    spiralBands.forEach((b, idx) => {
+      b.scale.setScalar(rad * (0.58 + 0.12 * Math.sin(p * 12 + idx)));
+      b.position.y = 1.0 + idx * 3.0 + p * 4.5;
+      b.rotation.z = (idx % 2 ? -1 : 1) * p * 6;
+      b.userData.akiCustomOpacity = (idx % 2 ? 0.88 : 0.78) * fade;
+    });
+    shockRings.forEach(({ ring, baseOp }, idx) => {
+      const rp = Math.min(1, p * (1.15 + idx * 0.22));
+      ring.scale.setScalar(1.2 + (radius - 1.0) * rp);
+      ring.userData.akiCustomOpacity = baseOp * (1 - rp);
     });
   });
-  // Lingering shockwave handled above (both headless & visual)
 }
 
 function ulquiorraSegundaEtapa(actor, target) {
   actor.ulquiorraSegundaUntil = t + 8.0;
   if (!headless && world) {
-    fx("ring", actor.x, actor.z, 5.2, 0x14ff96, 0.55);
-    if (scene) particleBurst(actor.x, 1.5, actor.z, 0x14ff96, 22, 3.0);
+    fx("ring", actor.x, actor.z, 4.8, 0x14ff96, 0.5);
+    fx("ring", actor.x, actor.z, 3.2, 0x050908, 0.4);
+    if (scene) particleBurst(actor.x, 1.5, actor.z, 0x14ff96, 20, 3.0);
   }
   const victim = nearest(actor) || target;
   const aim = victim ? unit(victim.x - actor.x, victim.z - actor.z) : { x: actor.dx, z: actor.dz };
@@ -38482,19 +38966,32 @@ function ulquiorraSegundaEtapa(actor, target) {
   if (!headless && world) {
     const g = new THREE.Group();
     g.name = "ulquiorra-lanza-spear";
+    const darkCore = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.11, 0.13, 4.8, 10),
+      new THREE.MeshBasicMaterial({ color: 0x050908, transparent: true, opacity: 0.96 })
+    );
+    darkCore.rotation.x = Math.PI / 2;
+    g.add(darkCore);
     const shaft = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.14, 0.18, 4.8, 10),
-      new THREE.MeshBasicMaterial({ color: 0x1aff9c, transparent: true, opacity: 0.94, blending: THREE.AdditiveBlending, depthWrite: false })
+      new THREE.CylinderGeometry(0.20, 0.24, 5.0, 10),
+      new THREE.MeshBasicMaterial({ color: 0x1aff9c, transparent: true, opacity: 0.82, blending: THREE.AdditiveBlending, depthWrite: false })
     );
     shaft.rotation.x = Math.PI / 2;
     g.add(shaft);
     const tip = new THREE.Mesh(
-      new THREE.ConeGeometry(0.52, 2.2, 8),
-      new THREE.MeshBasicMaterial({ color: 0xd8fff2, transparent: true, opacity: 0.98, blending: THREE.AdditiveBlending, depthWrite: false })
+      new THREE.ConeGeometry(0.56, 2.35, 8),
+      new THREE.MeshBasicMaterial({ color: 0x1aff9c, transparent: true, opacity: 0.94, blending: THREE.AdditiveBlending, depthWrite: false })
     );
     tip.rotation.x = Math.PI / 2;
-    tip.position.z = 2.8;
+    tip.position.z = 2.85;
     g.add(tip);
+    const tipCore = new THREE.Mesh(
+      new THREE.ConeGeometry(0.26, 1.85, 6),
+      new THREE.MeshBasicMaterial({ color: 0x040708 })
+    );
+    tipCore.rotation.x = Math.PI / 2;
+    tipCore.position.z = 2.65;
+    g.add(tipCore);
     g.position.set(shot.x, 1.55, shot.z);
     g.rotation.y = Math.atan2(aim.x, aim.z);
     world.add(g);
@@ -38506,6 +39003,42 @@ function ulquiorraSegundaEtapa(actor, target) {
 // ---------- 5. GAROU (가로우) ----------
 function garouWaterStream(actor) {
   useBangAssault(actor);
+  if (actor.dash) actor.dash.animeSkill = "GAROU_WATER_STREAM";
+}
+
+function garouClawSlashVfx(x, z, dir, heavy = false) {
+  if (headless || !world) return;
+  const g = new THREE.Group();
+  g.name = "garou-claw-slash";
+  g.position.set(x, 1.35, z);
+  g.rotation.y = Math.atan2(dir.x, dir.z);
+  const arcs = [];
+  for (const [tilt, col, op, inner, outer] of [
+    [0.35, 0x2ad8ff, 0.88, 1.0, heavy ? 2.75 : 2.25],
+    [-0.35, 0xc8faff, 0.94, 1.15, heavy ? 2.45 : 2.0],
+    [0.12, 0x0a0d14, 0.50, 1.6, heavy ? 2.95 : 2.4],
+  ]) {
+    const isInk = col === 0x0a0d14;
+    const m = new THREE.Mesh(
+      new THREE.RingGeometry(inner, outer, 24, 1, -Math.PI * 0.45, Math.PI * 0.9),
+      new THREE.MeshBasicMaterial({
+        color: col, transparent: true, opacity: op, side: THREE.DoubleSide, depthWrite: false,
+        ...(isInk ? {} : { blending: THREE.AdditiveBlending }),
+      })
+    );
+    m.rotation.set(-Math.PI / 2 + tilt, 0, -Math.PI / 2);
+    g.add(m);
+    arcs.push({ m, op });
+  }
+  akiEffect(g, heavy ? 0.25 : 0.18, p => {
+    const e = 1 - Math.pow(1 - p, 2.2);
+    const sc = 0.78 + e * 0.62;
+    const fade = Math.pow(1 - p, 1.3);
+    for (const a of arcs) {
+      a.m.scale.setScalar(sc);
+      a.m.userData.akiCustomOpacity = a.op * fade;
+    }
+  });
 }
 
 function garouWhirlwindIron(actor, target) {
@@ -38513,6 +39046,9 @@ function garouWhirlwindIron(actor, target) {
     if (!actor.alive) return;
     const victim = nearest(actor) || target;
     const dir = victim ? unit(victim.x - actor.x, victim.z - actor.z) : { x: actor.dx, z: actor.dz };
+    if (!headless && world) {
+      animeSonicBoom(actor.x, actor.z, dir, 0x8beeff, 1.55, 1.3, 1.05);
+    }
     const shot = {
       kind: "garouVortex", owner: actor, type: "GAROU_WHIRLWIND_IRON",
       x: actor.x, z: actor.z, dx: dir.x, dz: dir.z,
@@ -38521,19 +39057,35 @@ function garouWhirlwindIron(actor, target) {
     if (!headless && world) {
       const g = new THREE.Group();
       g.name = "garou-whirlwind-slash";
+      // Multi-layered razor whirlwind vortex: dark ink vacuum edge + dual counter-rotating cyan-silver blades
+      const inkRing = new THREE.Mesh(
+        new THREE.RingGeometry(1.72, 2.25, 28),
+        new THREE.MeshBasicMaterial({ color: 0x0d1a26, transparent: true, opacity: 0.48, side: THREE.DoubleSide, depthWrite: false })
+      );
+      inkRing.rotation.x = -Math.PI / 2;
+      inkRing.position.y = -0.06;
+      g.add(inkRing);
       const disc = new THREE.Mesh(
         new THREE.TorusGeometry(1.75, 0.16, 6, 28),
-        new THREE.MeshBasicMaterial({ color: 0x8beeff, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false })
+        new THREE.MeshBasicMaterial({ color: 0x5ce2ff, transparent: true, opacity: 0.88, blending: THREE.AdditiveBlending, depthWrite: false })
       );
       disc.rotation.x = Math.PI / 2;
       g.add(disc);
-      const blade = new THREE.Mesh(
-        new THREE.RingGeometry(0.95, 2.05, 24, 1, 0, Math.PI * 1.35),
-        new THREE.MeshBasicMaterial({ color: 0xe6fbff, transparent: true, opacity: 0.92, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
+      const bladeA = new THREE.Mesh(
+        new THREE.RingGeometry(0.85, 2.12, 24, 1, 0, Math.PI * 1.15),
+        new THREE.MeshBasicMaterial({ color: 0xe8fbff, transparent: true, opacity: 0.94, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
       );
-      blade.rotation.x = -Math.PI / 2;
-      blade.position.y = 0.08;
-      g.add(blade);
+      bladeA.rotation.x = -Math.PI / 2;
+      bladeA.position.y = 0.08;
+      g.add(bladeA);
+      const bladeB = new THREE.Mesh(
+        new THREE.RingGeometry(0.55, 1.65, 22, 1, Math.PI, Math.PI * 1.05),
+        new THREE.MeshBasicMaterial({ color: 0x8beeff, transparent: true, opacity: 0.82, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
+      );
+      bladeB.rotation.x = -Math.PI / 2;
+      bladeB.position.y = 0.26;
+      g.add(bladeB);
+      g.userData = { bladeB };
       g.position.set(shot.x, 1.3, shot.z);
       world.add(g);
       shot.mesh = g;
@@ -38547,9 +39099,30 @@ function garouWhirlwindIron(actor, target) {
 function garouMonsterCalamity(actor) {
   actor.garouMonsterUntil = t + 8.0;
   if (!headless && world) {
-    fx("ring", actor.x, actor.z, 5.0, 0xe61c38, 0.55);
-    fx("ring", actor.x, actor.z, 3.2, 0xffffff, 0.35);
-    if (scene) particleBurst(actor.x, 1.5, actor.z, 0xff2842, 24, 3.2);
+    // Awakened cyan-blue lightning flash & dark carapace eruption (푸른 섬광 각성)
+    const burst = new THREE.Group();
+    burst.position.set(actor.x, 0.12, actor.z);
+    const col = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.75, 1.6, 8.5, 14, 1, true),
+      new THREE.MeshBasicMaterial({ color: 0x2ad8ff, transparent: true, opacity: 0.72, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    col.position.y = 4.2;
+    const darkCol = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.45, 0.95, 8.0, 12, 1, true),
+      new THREE.MeshBasicMaterial({ color: 0x090b10, transparent: true, opacity: 0.82, side: THREE.DoubleSide, depthWrite: false })
+    );
+    darkCol.position.y = 4.0;
+    burst.add(col, darkCol);
+    akiEffect(burst, 0.42, p => {
+      const s = 0.65 + p * 1.35;
+      col.scale.set(s, 1, s);
+      darkCol.scale.set(s * 0.85, 1, s * 0.85);
+      col.userData.akiCustomOpacity = 0.72 * (1 - p);
+      darkCol.userData.akiCustomOpacity = 0.82 * (1 - p);
+    });
+    fx("ring", actor.x, actor.z, 5.2, 0x2ad8ff, 0.5);
+    fx("ring", actor.x, actor.z, 3.4, 0xc8faff, 0.34);
+    if (scene) particleBurst(actor.x, 1.5, actor.z, 0x2ad8ff, mobileGraphics() ? 14 : 24, 3.4);
   }
   // 3 seconds after activation: 3 ultra-fast consecutive teleport strikes behind opponent (60 each) + r=5 blast (30) on 3rd hit
   schedule(actor, 3.0, () => {
@@ -38568,12 +39141,13 @@ function garouMonsterCalamity(actor) {
         actor.dx = dir.x; actor.dz = dir.z;
         defenseHit(actor, enemy, "GAROU_MONSTER_CALAMITY", 60, "melee", { final: stepIdx === 2 });
         if (!headless && world) {
-          animeGhost(actor, ox, oz, 0x16121c, 0.26);
-          beam(ox, oz, actor.x, actor.z, stepIdx === 2 ? 0xff2442 : 0xfff0d0, 0.22, 0.45);
-          fx("ring", enemy.x, enemy.z, 3.4, stepIdx === 2 ? 0xff2442 : 0xffffff, 0.36);
-          if (scene) particleBurst(enemy.x, 1.35, enemy.z, 0xff2842, 14, 2.2);
+          animeTeleport(actor, "GAROU_MONSTER_CALAMITY", ox, oz, true);
+          beam(ox, oz, actor.x, actor.z, stepIdx === 2 ? 0x2ad8ff : 0xc8faff, 0.22, 0.42);
+          garouClawSlashVfx(enemy.x, enemy.z, dir, stepIdx === 2);
+          fx("ring", enemy.x, enemy.z, 3.6, stepIdx === 2 ? 0x2ad8ff : 0xc8faff, 0.34);
+          if (scene) particleBurst(enemy.x, 1.35, enemy.z, 0x38e4ff, mobileGraphics() ? 8 : 14, 2.4);
         }
-        // 3rd strike leaves radius 5 explosive shockwave afterimage dealing +30 damage
+        // 3rd strike leaves radius 5 dark-carapace & cyan-blue shockwave crater afterimage dealing +30 damage
         if (stepIdx === 2) {
           const bx = enemy.x, bz = enemy.z;
           for (const other of actors) {
@@ -38584,26 +39158,54 @@ function garouMonsterCalamity(actor) {
           }
           if (!headless && world) {
             const blast = new THREE.Group();
+            blast.name = "garou-monster-calamity-blast";
             blast.position.set(bx, 0.14, bz);
+            const crater = new THREE.Mesh(
+              new THREE.CircleGeometry(1, 36),
+              new THREE.MeshBasicMaterial({ color: 0x080b12, transparent: true, opacity: 0.62, side: THREE.DoubleSide, depthWrite: false })
+            );
+            crater.rotation.x = -Math.PI / 2;
             const ring = new THREE.Mesh(
-              new THREE.RingGeometry(0.75, 1.0, 44),
-              new THREE.MeshBasicMaterial({ color: 0xff2442, transparent: true, opacity: 0.9, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
+              new THREE.RingGeometry(0.76, 1.0, 44),
+              new THREE.MeshBasicMaterial({ color: 0x2ad8ff, transparent: true, opacity: 0.92, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
             );
             ring.rotation.x = -Math.PI / 2;
-            const core = new THREE.Mesh(
-              new THREE.CircleGeometry(1, 36),
-              new THREE.MeshBasicMaterial({ color: 0xffe8c8, transparent: true, opacity: 0.42, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
+            ring.position.y = 0.04;
+            const innerRing = new THREE.Mesh(
+              new THREE.RingGeometry(0.58, 0.78, 36),
+              new THREE.MeshBasicMaterial({ color: 0xd0fbff, transparent: true, opacity: 0.88, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
             );
-            core.rotation.x = -Math.PI / 2;
-            core.position.y = 0.02;
-            blast.add(ring, core);
-            if (scene) particleBurst(bx, 1.5, bz, 0xffe4b8, 22, 4.2);
-            akiEffect(blast, 0.65, p => {
+            innerRing.rotation.x = -Math.PI / 2;
+            innerRing.position.y = 0.07;
+            // Radial fracture rays across ground (r=5)
+            const cracks = [];
+            const crackCount = mobileGraphics() ? 6 : 8;
+            for (let c = 0; c < crackCount; c++) {
+              const a = (c / crackCount) * Math.PI * 2;
+              const cr = new THREE.Mesh(
+                new THREE.BoxGeometry(0.16, 0.06, 4.6),
+                new THREE.MeshBasicMaterial({ color: c % 2 ? 0x38e4ff : 0xd8fcff, transparent: true, opacity: 0.84, blending: THREE.AdditiveBlending, depthWrite: false })
+              );
+              cr.position.set(Math.sin(a) * 2.3, 0.05, Math.cos(a) * 2.3);
+              cr.rotation.y = a;
+              blast.add(cr);
+              cracks.push(cr);
+            }
+            blast.add(crater, ring, innerRing);
+            if (scene) {
+              particleBurst(bx, 1.5, bz, 0x38e4ff, mobileGraphics() ? 12 : 22, 4.4);
+              particleBurst(bx, 1.1, bz, 0x0a0d14, mobileGraphics() ? 8 : 14, 3.6);
+            }
+            akiEffect(blast, 0.72, p => {
               const e = 1 - Math.pow(1 - p, 2.2);
-              ring.scale.setScalar(1.2 + 4.2 * e);
-              ring.userData.akiCustomOpacity = 0.9 * (1 - p);
-              core.scale.setScalar(1.0 + 4.0 * e);
-              core.userData.akiCustomOpacity = 0.42 * (1 - p);
+              const fade = Math.pow(1 - p, 1.15);
+              crater.scale.setScalar(1.0 + 4.0 * e);
+              crater.userData.akiCustomOpacity = 0.62 * fade;
+              ring.scale.setScalar(1.1 + 4.1 * e);
+              ring.userData.akiCustomOpacity = 0.92 * (1 - p);
+              innerRing.scale.setScalar(0.9 + 3.6 * e);
+              innerRing.userData.akiCustomOpacity = 0.88 * Math.pow(1 - p, 1.4);
+              for (const cr of cracks) cr.userData.akiCustomOpacity = 0.84 * fade;
             });
           }
         }
@@ -38622,7 +39224,8 @@ function updateHero5Systems(dt) {
     }
     if (pool.mesh) {
       const u = pool.mesh.userData;
-      if (u?.core) u.core.material.opacity = 0.28 + 0.14 * Math.sin(t * 9);
+      if (u?.poolTex) { u.poolTex.offset.x += dt * 0.08; u.poolTex.offset.y += dt * 0.05; }
+      if (u?.core) u.core.material.opacity = 0.24 + 0.14 * Math.sin(t * 9);
       if (u?.bubbles) {
         for (const b of u.bubbles.children) {
           const s = 0.55 + 0.55 * Math.abs(Math.sin(t * 5.2 + b.userData.ph));
@@ -38641,9 +39244,11 @@ function updateHero5Systems(dt) {
     return true;
   });
 
-  // 2. Per-actor ticks: Marik lava burn (22/s * 4s), Ulquiorra Sonido 3s regen, Diavolo crimson trail
+  // 2. Per-actor ticks: Marik lava burn (22/s * 4s), Ulquiorra Sonido 3s regen, Diavolo crimson trail + arena invert
+  let anyDiavoloErase = false;
   for (const actor of actors) {
     if (!actor.alive) continue;
+    if (defenseActive(actor, "diavoloEraseUntil")) anyDiavoloErase = true;
     if (actor.marikBurn) {
       const mb = actor.marikBurn;
       while (mb.ticksLeft > 0 && t + 1e-8 >= mb.next) {
@@ -38676,6 +39281,9 @@ function updateHero5Systems(dt) {
       actor.ulquiorraSonidoTaken = 0;
       if (taken > 0) actor.ulquiorraRegen = { remaining: taken, perTick: taken / 6, ticksLeft: 6, next: t + 0.5 };
     }
+  }
+  if (!headless && typeof document !== "undefined") {
+    document.body.classList.toggle("diavolo-erased", anyDiavoloErase);
   }
 
   // 3. Diavolo Time Erasure Decoys (up to 8s -> triggered on enemy contact or hostile skill projectile hit)
@@ -38795,13 +39403,17 @@ function updateHero5Systems(dt) {
       if (s.mesh) {
         s.mesh.position.set(s.x, 1.3, s.z);
         s.mesh.rotation.y += 18 * dt;
+        if (s.mesh.userData?.bladeB) s.mesh.userData.bladeB.rotation.z -= 26 * dt;
       }
       for (const enemy of actors) {
         if (!isHostile(s.owner, enemy) || !enemy.alive || s.hit.has(enemy) || kamuiHidden(enemy) || isTagInvulnerable(enemy)) continue;
         if (segmentDistance(enemy.x, enemy.z, ox, oz, s.x, s.z) <= s.r + actorRadius(enemy)) {
           s.hit.add(enemy);
           defenseHit(s.owner, enemy, s.type, s.damage, "ranged");
-          if (!headless && world && scene) particleBurst(enemy.x, 1.3, enemy.z, 0x8beeff, 12, 2.0);
+          if (!headless && world) {
+            garouClawSlashVfx(enemy.x, enemy.z, { x: s.dx, z: s.dz }, false);
+            if (scene) particleBurst(enemy.x, 1.3, enemy.z, 0x8beeff, mobileGraphics() ? 8 : 12, 2.0);
+          }
         }
       }
       if (s.remaining <= 1e-8 || Math.abs(s.x) > W / 2 + 1 || Math.abs(s.z) > H / 2 + 1) { removeMesh(s.mesh); return false; }
@@ -39128,7 +39740,7 @@ function pveCachedTex(key, w, h, drawFn) {
   const c = document.createElement("canvas");
   c.width = w; c.height = h;
   const ctx = c.getContext("2d");
-  if (!ctx) return null;
+  if (!ctx || typeof ctx.createImageData !== "function") return null;
   drawFn(ctx, w, h);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -43120,7 +43732,7 @@ function defenseAvatar(actor,root,appearance,sphere) {
   }
 
   if (id==="garou") {
-    // Twin-peaked wolf-like spiky hair (material tracked for dynamic silver -> crimson shift on HP loss!)
+    // Iconic tall V-shaped swept-up twin-wing hairstyle (ref: Garou figure & red-hair manga cover)
     const hairMats=[];
     appearance.traverse(m => {
       if (m.isMesh && m.material?.color) {
@@ -43128,80 +43740,131 @@ function defenseAvatar(actor,root,appearance,sphere) {
         if (hexCol === 0xdce5ec || hexCol === 0xffffff) hairMats.push(m.material);
       }
     });
-    const peakMat=celMaterial({ color:0xdce5ec, roughness:0.65 });
-    hairMats.push(peakMat);
+    const peakMat=celMaterial({ color:0xdce5ec, roughness:0.62 });
+    const innerMat=celMaterial({ color:0xc8d4df, roughness:0.68 });
+    hairMats.push(peakMat, innerMat);
+    const buildVHair=(parent, matA, matB, scaleMul=1)=>{
+      const vHair=new THREE.Group();
+      vHair.name="garou-v-hair";
+      for (const side of [-1,1]) {
+        const wing=new THREE.Group();
+        wing.position.set(side*.22*scaleMul,.64*scaleMul,-.06*scaleMul);
+        wing.rotation.set(-.22,0,-side*.54);
+        // Main swept V-wing blade mass (flares tall and outward leaving a sharp central V-valley)
+        const mainBlade=new THREE.Mesh(new THREE.ConeGeometry(.38*scaleMul,1.52*scaleMul,6),matA);
+        mainBlade.position.set(0,.68*scaleMul,0);
+        mainBlade.scale.set(1.05,1,.72);
+        wing.add(mainBlade);
+        // Outer serrated layered spikes forming Garou's signature wolf-wing V crest
+        for (const [ox,oy,oz,rad,len,rz] of [
+          [side*.22,.46,.04,.24,.98,-side*.16],
+          [side*.32,.18,-.06,.20,.78,-side*.32],
+          [-side*.10,.52,.10,.18,.82,side*.12],
+          [side*.10,.32,-.18,.22,.90,-side*.10],
+        ]) {
+          const sp=new THREE.Mesh(new THREE.ConeGeometry(rad*scaleMul,len*scaleMul,5),matB);
+          sp.position.set(ox*scaleMul,oy*scaleMul,oz*scaleMul);
+          sp.rotation.z=rz;
+          wing.add(sp);
+        }
+        vHair.add(wing);
+      }
+      // Subtle center forehead widow's-peak tuft anchoring the bottom of the V
+      const centerTuft=new THREE.Mesh(new THREE.ConeGeometry(.14*scaleMul,.42*scaleMul,5),matA);
+      centerTuft.position.set(0,.74*scaleMul,.48*scaleMul);
+      centerTuft.rotation.x=.55;
+      vHair.add(centerTuft);
+      parent.add(vHair);
+      return vHair;
+    };
+    buildVHair(avatar, peakMat, innerMat, 1.0);
+    // Sharp fierce eyebrows & golden martial-arts tied belt sash over black turtleneck
     for (const side of [-1,1]) {
-      const peak=new THREE.Mesh(new THREE.ConeGeometry(.34,1.08,5),peakMat);
-      peak.position.set(side*.56,.88,-.18);
-      peak.rotation.set(-.32,0,-side*.52);
-      avatar.add(peak);
-      const sideSpike=new THREE.Mesh(new THREE.ConeGeometry(.22,.72,5),peakMat);
-      sideSpike.position.set(side*.92,.46,-.32);
-      sideSpike.rotation.set(-.22,0,-side*.88);
-      avatar.add(sideSpike);
+      const brow=defenseBox(avatar,0x1d2028,side*.24,.30,.98,.26,.055,.04);
+      brow.rotation.z=-side*.26;
     }
-    // Flowing golden-tan waist sash
-    const sash=duelPart(avatar,new THREE.TorusGeometry(.96,.12,8,24),0xd8b464,0,-.52,0);
+    const sash=duelPart(avatar,new THREE.TorusGeometry(.98,.11,8,24),0xdec058,0,-.56,0);
     sash.rotation.x=Math.PI/2;
+    const knot=defenseBox(avatar,0xe8cc68,.24,-.66,.96,.18,.34,.12);
+    knot.rotation.z=-.28;
     actor.garouHairMats=hairMats;
 
-    // Awakened Monster Garou 3D Form (ref: media_1797083307617_e1fea00f.jpg)
+    // Awakened Monster Garou 3D Form (ref: manga awakened bandage-carapace + V-hair + cyan-blue flashes)
     const mon=new THREE.Group();
     mon.name="garou-monster-avatar";
     const monBody=new THREE.Mesh(
-      new THREE.IcosahedronGeometry(1.08,2),
-      celMaterial({ color:0x0f0e14, roughness:0.55, metalness:0.25 })
+      new THREE.IcosahedronGeometry(1.06,2),
+      celMaterial({ color:0x0b0c11, roughness:0.62, metalness:0.22 })
     );
     mon.add(monBody);
-    // Twin sharp black wolf-demon horns
-    for (const side of [-1,1]) {
-      const horn=duelPart(mon,new THREE.ConeGeometry(.28,1.32,5),0x0c0b10,side*.52,1.08,-.05);
-      horn.rotation.set(-.22,0,-side*.38);
-      // Glowing crack line on horn
-      const hCrack=defenseBox(mon,0xfff2cc,side*.46,.88,.14,.045,.68,.04);
-      hCrack.rotation.z=-side*.34;
-    }
-    // Glowing luminous energy fissures across obsidian carapace chest/brow
-    for (const [px,py,pz,sx,sy,rz] of [
-      [0,.12,1.06,.06,.75,0],
-      [-.32,-.14,1.02,.52,.055,.45],
-      [.32,-.14,1.02,.52,.055,-.45],
-      [-.28,.34,1.0,.42,.05,-.32],
-      [.28,.34,1.0,.42,.05,.32],
+    // Layered pitch-black bandage wrappings crisscrossing body & head
+    const bandageMat=celMaterial({ color:0x1b1e27, roughness:0.78, metalness:0.12 });
+    for (const [ry,rx,rz,py,rad,tube] of [
+      [0,.36,.28,-.32,1.03,.085],
+      [0,-.34,-.24,-.06,1.06,.08],
+      [0,.28,-.40,.22,1.04,.078],
+      [0,-.22,.38,.44,.98,.075],
+      [.8,.45,.15,-.18,1.05,.072],
     ]) {
-      const cr=new THREE.Mesh(
-        new THREE.BoxGeometry(sx,sy,.05),
-        new THREE.MeshBasicMaterial({ color:0xfff6dc, transparent:true, opacity:.96 })
-      );
-      cr.position.set(px,py,pz);
-      cr.rotation.z=rz;
-      mon.add(cr);
+      const wrap=new THREE.Mesh(new THREE.TorusGeometry(rad,tube,6,28),bandageMat);
+      wrap.position.y=py;
+      wrap.rotation.set(Math.PI/2+rx,ry,rz);
+      mon.add(wrap);
     }
-    // Piercing glowing white monster eyes
+    // Keep exact tall V-shaped swept-up twin-wing hair silhouette in pitch-black bandage-carapace
+    const monHairMatA=celMaterial({ color:0x101218, roughness:0.52, metalness:0.28 });
+    const monHairMatB=celMaterial({ color:0x1b1f29, roughness:0.60, metalness:0.22 });
+    buildVHair(mon, monHairMatA, monHairMatB, 1.08);
+    // Luminous cyan-blue lightning flashes across eyes & V-shaped head/hair (푸른 섬광)
+    const blueFlashes=new THREE.Group();
+    const flashCoreMat=new THREE.MeshBasicMaterial({ color:0xc8faff, transparent:true, opacity:.98 });
+    const flashGlowMat=new THREE.MeshBasicMaterial({ color:0x2ad8ff, transparent:true, opacity:.88, blending:THREE.AdditiveBlending, depthWrite:false });
     for (const side of [-1,1]) {
-      const eye=new THREE.Mesh(
-        new THREE.BoxGeometry(.24,.09,.06),
-        new THREE.MeshBasicMaterial({ color:0xffffff })
-      );
-      eye.position.set(side*.30,.24,1.04);
-      eye.rotation.z=side*.25;
-      mon.add(eye);
+      // Blazing cyan-blue monster eyes + trailing electric flash streak
+      const eye=new THREE.Mesh(new THREE.BoxGeometry(.28,.09,.07),flashCoreMat);
+      eye.position.set(side*.30,.22,1.04);
+      eye.rotation.z=side*.28;
+      blueFlashes.add(eye);
+      const eyeGlow=new THREE.Mesh(new THREE.BoxGeometry(.44,.18,.05),flashGlowMat);
+      eyeGlow.position.set(side*.34,.24,1.03);
+      eyeGlow.rotation.z=side*.30;
+      blueFlashes.add(eyeGlow);
+      // Jagged blue lightning veins climbing up both V-hair wings
+      const vCrack1=new THREE.Mesh(new THREE.BoxGeometry(.065,.92,.06),flashCoreMat);
+      vCrack1.position.set(side*.56,1.18,.24);
+      vCrack1.rotation.set(-.18,0,-side*.54);
+      blueFlashes.add(vCrack1);
+      const vCrackGlow=new THREE.Mesh(new THREE.BoxGeometry(.16,1.05,.04),flashGlowMat);
+      vCrackGlow.position.set(side*.58,1.20,.26);
+      vCrackGlow.rotation.set(-.18,0,-side*.54);
+      blueFlashes.add(vCrackGlow);
+      // Jagged lightning branch across forehead/brow
+      const browBolt=new THREE.Mesh(new THREE.BoxGeometry(.36,.055,.06),flashCoreMat);
+      browBolt.position.set(side*.32,.52,.94);
+      browBolt.rotation.z=-side*.48;
+      blueFlashes.add(browBolt);
     }
-    // Tattered black scarf tendrils
+    // Subtle cyan energy fissure across chest bandages
+    const chestBolt=new THREE.Mesh(new THREE.BoxGeometry(.64,.065,.06),flashGlowMat);
+    chestBolt.position.set(0,-.14,1.05);
+    chestBolt.rotation.z=.22;
+    blueFlashes.add(chestBolt);
+    mon.add(blueFlashes);
+    // Flowing tattered black bandage ribbons trailing behind
     const scarf=new THREE.Group();
     for (let i=0;i<3;i++) {
-      const tail=defenseBox(scarf,0x14121a,(i-1)*.32,.15-i*.12,-1.18,.24,.12,1.25);
-      tail.rotation.y=(i-1)*.25;
+      const tail=defenseBox(scarf,0x14161e,(i-1)*.30,.18-i*.10,-1.22,.22,.09,1.35);
+      tail.rotation.y=(i-1)*.26;
     }
     mon.add(scarf);
     const monAura=new THREE.Mesh(
-      new THREE.TorusGeometry(1.48,.10,8,32),
-      new THREE.MeshBasicMaterial({ color:0xff2846, transparent:true, opacity:.78, blending:THREE.AdditiveBlending, depthWrite:false })
+      new THREE.TorusGeometry(1.52,.10,8,32),
+      new THREE.MeshBasicMaterial({ color:0x2ad8ff, transparent:true, opacity:.82, blending:THREE.AdditiveBlending, depthWrite:false })
     );
     monAura.rotation.x=Math.PI/2;
     monAura.position.y=-.55;
     mon.add(monAura);
-    mon.userData={ scarf, monAura };
+    mon.userData={ scarf, monAura, blueFlashes, flashGlowMat };
     mon.visible=false;
     root.add(mon);
     actor.garouMonsterAvatar=mon;
@@ -43384,8 +44047,9 @@ function updateDefenseAvatar(actor) {
     actor.garouMonsterAvatar.visible=garouMon;
     if (garouMon) {
       const u=actor.garouMonsterAvatar.userData;
-      if (u?.scarf) u.scarf.rotation.y=Math.sin(t*11)*.24;
-      if (u?.monAura) { u.monAura.rotation.z=-t*4.5; u.monAura.scale.setScalar(.96+.08*Math.sin(t*14)); }
+      if (u?.scarf) u.scarf.rotation.y=Math.sin(t*12)*.26;
+      if (u?.monAura) { u.monAura.rotation.z=-t*5.2; u.monAura.scale.setScalar(.95+.10*Math.sin(t*16)); }
+      if (u?.flashGlowMat) u.flashGlowMat.opacity=.62+.36*Math.abs(Math.sin(t*22));
     }
   }
   if (actor.garouHairMats?.length && !garouMon) {
@@ -43544,7 +44208,7 @@ function updateDefenseAvatar(actor) {
 const RECENT_FIGHTER_IDS = [...DEFENSE_IDS,"renji", "uryu", "buggy", "sanji", "yuugi", "kaiba", "gaara", "shikamaru", "higuruma", "kenpachi", "aki_gun_fiend", "scar", "roy", "alphonse", "edward",
   "metal_bat", "child_emperor", "silver_fang", "tatsumaki", "genos", "saitama",
   "toshiro", "aizen", "byakuya", "ichigo", "bucciarati", "dio", "kakashi", "pain"];
-const NEW_FIGHTER_IDS = DEFENSE_IDS;
+const NEW_FIGHTER_IDS = new Set(["marik", "narumi", "diavolo", "ulquiorra", "garou"]);
 for (const character of CHARACTER_DATABASE) Object.assign(character, character.id === "dio" ? CHARACTER_TAGS.jotaro : CHARACTER_TAGS[character.id]);
 
 const STARTING_MP_PERCENT = Object.freeze({
@@ -46830,9 +47494,19 @@ const ANIME_FLIGHT_STYLES = Object.freeze({
   AKI_RAPID_FIRE: [0xfff0c8,.13,.14],
   AKI_BARRAGE: [0xffe9b0,.10,.12],
   AKI_AIMED_SHOT: [0xfff5df,.22,.20],
+  MARIK_WINGED_DRAGON_OF_RA: [0xffd84a,1.45,.36,1.8],
+  NARUMI_BAYONET_BURST: [0xff5aa8,.34,.24,1.15],
+  ULQUIORRA_SEGUNDA_ETAPA: [0x14ff96,1.05,.32,1.6],
+  GAROU_WHIRLWIND_IRON: [0x8beeff,.92,.28,1.35],
 });
 
 const ANIME_DASH_STYLES = Object.freeze({
+  NARUMI_FUTURE_SIGHT:[0xff52a0,true,true],
+  NARUMI_BAYONET_BURST:[0xff66a3,true,true],
+  DIAVOLO_CRIMSON_STRIKE:[0xe61c4c,true,true],
+  DIAVOLO_TIME_ERASURE:[0xe61c4c,true,true],
+  ULQUIORRA_SONIDO_ASSAULT:[0x18e89a,true,true],
+  GAROU_WATER_STREAM:[0x93ebff,false,false],
   MELIODAS_SHINTEN:[0x7e2ae8,true,true],
   PVE_GOLEM_ROLLING_CRASH:[0xff7e1c,false,true],
   PVE_WYVERN_LIGHTNING_DIVE:[0x4ceeff,true,true],
@@ -46906,14 +47580,15 @@ const ANIME_TELEPORT_COLORS = Object.freeze({
   KAMUI:0x9caaff, SHAMBLES:0x62c7ff, BOOGIE_WOOGIE:0xf6dfba,
   BOOGIE_BLACK_FLASH:0xff4248, ZIP_AMBUSH:0xc6e5ff, ARRIVEDERCI:0xc6e5ff,
   KYOKA_SUIGETSU:0x30243f, PVE_REAPER_SHADOW_LEAP:0x8c0e28,
+  DIAVOLO_EPITAPH:0xe61c4c, GAROU_MONSTER_CALAMITY:0x2ad8ff, NARUMI_PRECISION_CUT:0xff52a0,
 });
 const ANIME_TRAIL_FORMS = new Map();
 for (const [form, skills] of Object.entries({
-  spiral:["SAGE_RASENSHURIKEN","KURAMA_RASENGAN","CURSED_BLUE","CURSED_RED","HOLLOW_PURPLE","PVE_WYVERN_CHAIN_ORB"],
-  flame:["ESCANOR_CRUEL_SUN","MARCO_BLUE_FLAME","DAI_FUNKA","RYUSEI_KAZAN","SOKATSUI","DESTRUCTIVE_DEATH_AIR_TYPE","REZE_SHOT","DUEL_MAGICIAN_GIRL"],
+  spiral:["SAGE_RASENSHURIKEN","KURAMA_RASENGAN","CURSED_BLUE","CURSED_RED","HOLLOW_PURPLE","PVE_WYVERN_CHAIN_ORB","ULQUIORRA_SEGUNDA_ETAPA"],
+  flame:["ESCANOR_CRUEL_SUN","MARCO_BLUE_FLAME","DAI_FUNKA","RYUSEI_KAZAN","SOKATSUI","DESTRUCTIVE_DEATH_AIR_TYPE","REZE_SHOT","DUEL_MAGICIAN_GIRL","MARIK_WINGED_DRAGON_OF_RA"],
   crystal:["PHEASANT_BEAK","ICE_BALL","PVE_ASTRAL_VOID_LANCE"],
   sand:["GAARA_COFFIN","GAARA_SHOWER","GAARA_BURIAL"],
-  wind:["SMASH_KICK","DAYTIME_TIGER","PSYCHIC_THROW","HIGURUMA_GAVEL_VOLLEY","STONE_FLAIL","STONE_DUAL_CHAIN","EDWARD_CANNON"],
+  wind:["SMASH_KICK","DAYTIME_TIGER","PSYCHIC_THROW","HIGURUMA_GAVEL_VOLLEY","STONE_FLAIL","STONE_DUAL_CHAIN","EDWARD_CANNON","GAROU_WHIRLWIND_IRON"],
 })) for (const type of skills) ANIME_TRAIL_FORMS.set(ANIME_FLIGHT_STYLES[type],form);
 const animeSilhouetteCache = new WeakMap();
 const animeGeometryCache = new Map();
@@ -47277,6 +47952,7 @@ function animeCollectFlights() {
   collect(iceBirds,"PHEASANT_BEAK");collect(iceBalls,"ICE_BALL");
   collect(hawksFeathers,s=>s.kind==="rose"?"FIERCE_WINGS_SHOT":"FIERCE_WINGS_BARRAGE");
   collect(newcomerMissiles,s=>s.type);collect(higurumaGavels,"HIGURUMA_GAVEL_VOLLEY");
+  collect(hero5Shots,s=>s.type);
   collect(edwardCannons.flatMap(c=>c.shot?[c.shot]:[]),"EDWARD_CANNON");
   return flights;
 }
@@ -47290,7 +47966,7 @@ function animeFinishFlights(before) {
 function animeSilhouetteVertices(actor) {
   const root=actor.mesh;
   if (!root) return null;
-  const key=[root,actor.avatarGroup,!!actor.nika,actor.bankaiUntil>t,ichigoHollowActive(actor),braveActive(actor),!!actor.guyGates,defenseActive(actor,"kaijuUntil"),kenpachiBankaiActive(actor)];
+  const key=[root,actor.avatarGroup,!!actor.nika,actor.bankaiUntil>t,ichigoHollowActive(actor),braveActive(actor),!!actor.guyGates,defenseActive(actor,"kaijuUntil"),kenpachiBankaiActive(actor),defenseActive(actor,"ulquiorraSegundaUntil"),defenseActive(actor,"garouMonsterUntil")];
   const cached=animeSilhouetteCache.get(actor);
   if (cached && key.every((value,i)=>value===cached.key[i])) return cached.vertices;
   root.updateMatrixWorld(true);
@@ -50880,7 +51556,7 @@ function closeOnlineRoom(session = onlineSession) {
       writeOnlineRoom(session, "guestClosed", true);
     leave.then(() => session.disconnect?.cancel()).catch(() => {});
   }
-  document.body.classList.remove("online-battle", "online-guest", "time-stopped");
+  document.body.classList.remove("online-battle", "online-guest", "time-stopped", "diavolo-erased");
   $("pause").hidden = false;
   $("onlineStatus").hidden = true;
   modeMenu();
