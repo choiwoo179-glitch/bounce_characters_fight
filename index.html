@@ -893,11 +893,11 @@ body.startup-loading #home :is(#gameTitle, #gameTitleFallback, #startMode) {
   );
 }
 
-#modes .challenge-card { --mode-light: #50d7ff; --mode-dark: #096dc7; }
-#modes .pve-card { --mode-light: #529efe; --mode-dark: #2246b2; }
+#modes .challenge-card { --mode-light: #ffca48; --mode-dark: #e97611; }
+#modes .pve-card { --mode-light: #ff7187; --mode-dark: #ce2354; }
 #modes .local-card { --mode-light: #42baff; --mode-dark: #1664d0; }
-#modes .tag-card { --mode-light: #59cbff; --mode-dark: #2b55bf; }
-#modes .online-card { --mode-light: #859aff; --mode-dark: #354fc4; }
+#modes .tag-card { --mode-light: #34e0cb; --mode-dark: #008c91; }
+#modes .online-card { --mode-light: #bb8cff; --mode-dark: #713bd4; }
 
 #modes .mode b {
   display: block;
@@ -911,8 +911,8 @@ body.startup-loading #home :is(#gameTitle, #gameTitleFallback, #startMode) {
   display: block;
   color: #fff;
   border-radius: 4px;
-  background: #0a3685a8;
-  box-shadow: 3px 0 #0a3685a8, -3px 0 #0a3685a8;
+  background: #092651bf;
+  box-shadow: 3px 0 #092651bf, -3px 0 #092651bf;
   font-size: clamp(0.66rem, 1.8vw, 1.05rem);
   font-weight: 800;
   line-height: 1.18;
@@ -3779,13 +3779,8 @@ body.battle-theme.practice-mode #arena {
 }
 
 .match-options-row input:checked + span {
-  background: var(--ui-selected);
-  color: var(--ui-ink);
-}
-
-.match-options-row input[value="chaos"]:checked + span {
-  background: var(--ui-selected);
-  color: var(--ui-ink);
+  background: var(--gold);
+  color: #18253a;
 }
 
 .match-options-row input:focus-visible + span {
