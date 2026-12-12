@@ -249,16 +249,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
    ========================================================================== */
 :root {
   color-scheme: dark;
-  --bg: #10151c;
-  --panel: #1b222c;
-  --panel-elevated: #222d3b;
-  --muted: #9ca9b9;
-  --text: #edf2f5;
-  --lime: #d4fa72;
-  --gold: #ffcf61;
-  --danger: #ff4757;
+  --bg: #102d68;
+  --panel: #174487;
+  --panel-elevated: #245eb1;
+  --muted: #c3ddf7;
+  --text: #fff;
+  --lime: #b6fa42;
+  --gold: #ffd43b;
+  --danger: #ff435c;
   --info: #7cd4ff;
-  --line: #303945;
+  --line: #529bea;
+  --menu-blue: #175ab8;
+  --menu-glow: #2385df;
   --radius-sm: 6px;
   --radius-md: 12px;
   --radius-lg: 20px;
@@ -274,8 +276,8 @@ body {
   font-family: var(--ui-font);
   background-color: var(--bg);
   background-image:
-    radial-gradient(130% 60% at 50% -8%, rgba(255, 170, 118, 0.16), rgba(255, 170, 118, 0) 62%),
-    linear-gradient(180deg, #1e1d37 0%, #181a2c 48%, #10141c 100%);
+    radial-gradient(ellipse at 50% 8%, #2385df45, transparent 68%),
+    linear-gradient(180deg, #19468e 0%, #153a78 52%, var(--bg) 100%);
   background-attachment: fixed;
 }
 
@@ -293,7 +295,7 @@ button {
   cursor: pointer;
   border: 1px solid var(--line);
   color: inherit;
-  background: #252e3a;
+  background: var(--panel);
   border-radius: 9px;
   padding: 11px 16px;
   transition: background 0.16s, border-color 0.16s, transform 0.16s, box-shadow 0.16s;
@@ -305,7 +307,7 @@ button:not(.roster-orb):not(.audio-toggle):not(.profile-tab):not(.favorite-toggl
 }
 
 button:hover {
-  background: #374555;
+  background: var(--panel-elevated);
   transform: translateY(-1px);
 }
 
@@ -635,10 +637,39 @@ body.game-home > header {
   text-align: center;
 }
 
+body:has(#home:not(.hidden), #modeSelection:not(.hidden)) {
+  background-image:
+    radial-gradient(ellipse at 50% 35%, var(--menu-glow) 0%, transparent 70%),
+    linear-gradient(165deg, var(--menu-blue), var(--bg) 92%);
+}
+
 #home .home-stage,
 #modeSelection {
+  position: relative;
+  isolation: isolate;
   text-align: center;
-  background: radial-gradient(ellipse at 50% 42%, #28486c 0%, #172a43 44%, transparent 78%);
+}
+
+#home .home-stage::before,
+#modeSelection::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle, #d8eeff 1px, transparent 1.5px) 0 0 / 12px 12px;
+  mask-image: radial-gradient(ellipse at center, transparent 24%, #000 64%, transparent 96%);
+  opacity: .14;
+  animation: menu-halftone 48s linear infinite;
+}
+
+@keyframes menu-halftone {
+  to { background-position: 24px 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #home .home-stage::before,
+  #modeSelection::before { animation: none; }
 }
 
 #home .home-stage {
@@ -679,7 +710,7 @@ body.game-home > header {
   display: none;
   overflow: hidden;
   position: relative;
-  background: #344d6b;
+  background: #73c4ff38;
 }
 
 body.startup-loading #home .startup-placeholder {
@@ -757,7 +788,7 @@ body.startup-loading #home :is(#gameTitle, #gameTitleFallback, #startMode) {
   border: 3px solid #101a2c;
   clip-path: none;
   border-radius: 14px;
-  background: linear-gradient(#ffef9e, #ffcb53);
+  background: linear-gradient(#fff09a, var(--gold));
   box-shadow: 0 7px 0 #101a2c, inset 0 2px #fff8;
   font-size: clamp(1.125rem, 4vw, 1.5rem);
   font-weight: 900;
@@ -805,6 +836,15 @@ body.startup-loading #home :is(#gameTitle, #gameTitleFallback, #startMode) {
   }
 }
 
+#modeSelection .home-version,
+#modeSelection #resourceDetails,
+#modeSelection .footer-note {
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  background: #0b1b3ab8;
+  color: var(--muted);
+}
+
 #modes .mode {
   position: relative;
   isolation: isolate;
@@ -836,21 +876,23 @@ body.startup-loading #home :is(#gameTitle, #gameTitleFallback, #startMode) {
   width: 72%;
   aspect-ratio: 1;
   content: "";
-  background: #eaf7ff23;
+  background: #eaf7ff38;
   clip-path: polygon(
     50% 0, 94% 25%, 94% 75%, 50% 100%, 6% 75%, 6% 25%, 50% 0,
     50% 11%, 16% 31%, 16% 69%, 50% 89%, 84% 69%, 84% 31%, 50% 11%
   );
 }
 
-#modes .challenge-card { --mode-light: #cb7224; --mode-dark: #8c3c19; }
-#modes .pve-card { --mode-light: #c8385a; --mode-dark: #6d1636; }
-#modes .local-card { --mode-light: #2e78c8; --mode-dark: #204a87; }
-#modes .tag-card { --mode-light: #e06a24; --mode-dark: #1f5ea8; }
-#modes .online-card { --mode-light: #8161ca; --mode-dark: #532d89; }
+#modes .challenge-card { --mode-light: #ffb52e; --mode-dark: #e66a0d; }
+#modes .pve-card { --mode-light: #ff5272; --mode-dark: #c51e47; }
+#modes .local-card { --mode-light: #38b9ff; --mode-dark: #1766d6; }
+#modes .tag-card { --mode-light: #ff9238; --mode-dark: #315ed0; }
+#modes .online-card { --mode-light: #af72ff; --mode-dark: #6933ca; }
 
 #modes .mode b {
   display: block;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 2px #102136;
   font-size: clamp(1.2rem, 4.8vw, 3.1rem);
   line-height: 1;
 }
@@ -858,6 +900,9 @@ body.startup-loading #home :is(#gameTitle, #gameTitleFallback, #startMode) {
 #modes .mode small {
   display: block;
   color: #fff;
+  border-radius: 4px;
+  background: #101f38d9;
+  box-shadow: 3px 0 #101f38d9, -3px 0 #101f38d9;
   font-size: clamp(0.66rem, 1.8vw, 1.05rem);
   font-weight: 800;
   line-height: 1.18;
@@ -896,7 +941,7 @@ body.startup-loading #home :is(#gameTitle, #gameTitleFallback, #startMode) {
   border: 2px solid #111c2d;
   border-radius: 10px;
   clip-path: none;
-  background: linear-gradient(156deg, #364b63, #223249 76%);
+  background: linear-gradient(156deg, #356cb5, #184480 76%);
   box-shadow: inset 0 1px #d7e8fa38, inset 0 -4px #121e2e38, 0 3px #111c2d;
   color: #e0e9f4;
   font-size: clamp(0.8rem, 2.6vw, 0.95rem);
@@ -904,6 +949,12 @@ body.startup-loading #home :is(#gameTitle, #gameTitleFallback, #startMode) {
   line-height: 1.25;
   text-shadow: 0 1px 2px #101b2c;
   touch-action: manipulation;
+}
+
+.mode-navigation > #practiceMode {
+  background: linear-gradient(156deg, #38cda3, #168d87 76%);
+  color: #091f31;
+  text-shadow: none;
 }
 
 .mode-navigation > button:hover {
@@ -1073,12 +1124,12 @@ body.startup-loading #home :is(#gameTitle, #gameTitleFallback, #startMode) {
   position: relative;
   min-width: 0;
   padding: 14px 16px 18px;
-  border: 1px solid #42505e;
+  border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   background: radial-gradient(
     ellipse at 50% 40%,
-    color-mix(in srgb, var(--fighter-tint) 20%, #16232c),
-    #10171f 75%
+    color-mix(in srgb, var(--fighter-tint) 18%, var(--panel-elevated)),
+    var(--panel) 75%
   );
   transition: border-color 0.18s, box-shadow 0.18s;
 }
@@ -1199,8 +1250,8 @@ body.startup-loading #home :is(#gameTitle, #gameTitleFallback, #startMode) {
   min-height: 420px;
   max-height: none;
   padding: 20px 24px;
-  background: linear-gradient(135deg, #1e2c37, #121c26);
-  border: 1px solid #344956;
+  background: linear-gradient(135deg, var(--panel-elevated), var(--panel) 74%);
+  border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   min-width: 0;
   overflow: visible;
@@ -1663,13 +1714,13 @@ body.startup-loading #home :is(#gameTitle, #gameTitleFallback, #startMode) {
   width: var(--orb-size);
   height: var(--orb-size);
   border-radius: 50%;
-  border: 2px solid #435363;
+  border: 2px solid var(--type-tint, #638bb7);
   padding: 0;
   overflow: hidden;
   background: radial-gradient(
     circle at 45% 35%,
-    color-mix(in srgb, var(--fighter-tint) 25%, #263746),
-    #10151c
+    color-mix(in srgb, var(--type-tint, var(--fighter-tint)) 25%, #214d82),
+    #112b56
   );
   box-shadow: 0 5px 12px #0005;
   transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
@@ -1823,6 +1874,11 @@ body.startup-loading #home :is(#gameTitle, #gameTitleFallback, #startMode) {
 }
 
 body.battle-theme {
+  --bg: #0d1b34;
+  --panel: #122846;
+  --panel-elevated: #1c3c64;
+  --line: #476d9d;
+  background-image: linear-gradient(165deg, #1c365f, var(--bg) 78%);
   height: 100vh;
   height: 100dvh;
   display: flex;
@@ -1919,6 +1975,7 @@ body.battle-theme:not(.practice-mode) .battle-controls {
   border: 0;
   border-radius: 0;
   background: transparent;
+  box-shadow: inset 0 0 0 1px #75b7fa39, 0 0 20px #388be626;
 }
 
 body.battle-theme:not(.practice-mode) #arena {
@@ -2177,7 +2234,7 @@ body.battle-theme:not(.practice-mode) #arena > canvas {
   padding: 10px;
   border: 2px solid color-mix(in srgb, var(--boss-accent, #77aaff) 65%, #162238);
   border-radius: 14px;
-  background: linear-gradient(168deg, rgba(22, 30, 52, 0.96), rgba(10, 14, 26, 0.98));
+  background: linear-gradient(168deg, var(--panel-elevated), var(--panel));
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42), inset 0 1px rgba(255, 255, 255, 0.14);
   color: #f3f7ff;
   text-align: left;
@@ -2664,7 +2721,7 @@ body.battle-theme:not(.practice-mode) #hud.multi-hud {
   border: 1px solid #526477;
   border-inline-start: 4px solid var(--accent);
   border-radius: var(--radius-md);
-  background-color: #0c1522ed;
+  background-color: #132b4aec;
   background-image: linear-gradient(108deg, color-mix(in srgb, var(--accent) 20%, transparent) 0 24%, transparent 24.5%);
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
   transition: opacity 0.2s, border-color 0.2s, box-shadow 0.2s;
@@ -2785,9 +2842,9 @@ body.battle-theme:not(.practice-mode) #hud.multi-hud {
   background: linear-gradient(270deg, var(--gauge-start), var(--gauge-end));
 }
 
-#hud .gauge-hp { --gauge-start: #a9404e; --gauge-end: #bba65c; }
-#hud .gauge-mp { --gauge-start: #365c94; --gauge-end: #699eaf; }
-#hud .gauge-sp { --gauge-start: #644586; --gauge-end: #aa8bbc; }
+#hud .gauge-hp { --gauge-start: #d84458; --gauge-end: #f2b858; }
+#hud .gauge-mp { --gauge-start: #2674da; --gauge-end: #5bd4ed; }
+#hud .gauge-sp { --gauge-start: #8246c0; --gauge-end: #ce91f3; }
 
 .hp-loss {
   position: absolute;
@@ -3138,6 +3195,11 @@ body.battle-theme:not(.practice-mode) #hud.multi-hud {
 }
 
 body.battle-theme.practice-mode {
+  --bg: #102d68;
+  --panel: #174487;
+  --panel-elevated: #245eb1;
+  --line: #529bea;
+  background-image: linear-gradient(160deg, #1d4f9b, var(--bg) 78%);
   display: block;
   height: auto;
   min-height: 100vh;
@@ -3230,9 +3292,9 @@ body.battle-theme.practice-mode #arena {
   gap: 15px;
   align-items: center;
   padding: 18px;
-  border: 1px solid #ffffff20;
+  border: 1px solid var(--line);
   border-radius: 16px;
-  background: #101c27e8;
+  background: #15396deb;
 }
 
 .practice-mode #practicePanel {
@@ -3408,8 +3470,8 @@ body.battle-theme.practice-mode #arena {
   max-height: calc(100vh - 28px);
   max-height: calc(100dvh - 28px);
   overflow-y: auto;
-  background: #1b2430;
-  border: 1px solid #48545f;
+  background: linear-gradient(150deg, var(--panel-elevated), var(--panel));
+  border: 1px solid var(--line);
   border-radius: 18px;
   padding: 32px;
   text-align: center;
@@ -3463,7 +3525,14 @@ body.battle-theme.practice-mode #arena {
   min-height: 0;
   overflow: hidden;
   border-radius: 14px;
-  background: radial-gradient(ellipse at center, #293b4b, #101723);
+  border: 1px solid #529bea85;
+  background: radial-gradient(ellipse at 50% 30%, #245eb1, #102d68 80%);
+}
+
+.result-side.result-winner {
+  border-color: color-mix(in srgb, var(--winner-tint, #ffd43b) 72%, #529bea);
+  background: radial-gradient(ellipse at 50% 30%,
+    color-mix(in srgb, var(--winner-tint, #ffd43b) 42%, #245eb1), #102d68 82%);
 }
 
 .result-portrait {
@@ -3515,7 +3584,7 @@ body.battle-theme.practice-mode #arena {
   text-shadow: 0 2px 4px #000;
 }
 
-.result-winner .result-status { color: #1685ff; }
+.result-winner .result-status { color: var(--gold); }
 .result-loser .result-status { color: #fb3045; }
 .result-draw .result-status { color: #ffdc87; }
 
@@ -3672,7 +3741,7 @@ body.battle-theme.practice-mode #arena {
   gap: 4px;
   padding: 4px;
   border-radius: 9px;
-  background: #101c2b;
+  background: #102e60;
 }
 
 .match-options-row label {
@@ -3822,7 +3891,7 @@ body.battle-theme.practice-mode #arena {
     scrollbar-width: thin;
     border: 1px solid color-mix(in srgb, var(--accent) 28%, #455667);
     border-radius: 12px;
-    background: linear-gradient(155deg, #1d2b39eb, #101b28e8);
+    background: linear-gradient(155deg, #20416bea, #11243ce8);
     align-self: stretch;
   }
   body.battle-theme.four-player-battle:not(.practice-mode) #hud .fighter-hud[data-slot="0"] { grid-area: 2 / 1 / 3 / 2; }
@@ -5360,12 +5429,13 @@ body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter-status {
   gap: 8px;
   padding: 10px;
   border-radius: 14px;
-  border: 1px solid #354659;
-  background: #101923cc;
+  border: 1px solid #529bea85;
+  background: linear-gradient(155deg, #245eb1, #102d68);
 }
 .tag-result-team.result-winner {
-  border-color: #d4fa72;
-  box-shadow: 0 0 18px #d4fa722b;
+  border-color: color-mix(in srgb, var(--winner-tint, #ffd43b) 72%, #529bea);
+  background: radial-gradient(ellipse at 50% 30%,
+    color-mix(in srgb, var(--winner-tint, #ffd43b) 42%, #245eb1), #102d68 82%);
 }
 .tag-result-members {
   display: flex;
@@ -5449,7 +5519,9 @@ body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter-status {
             <button type="button" id="openPatchNotes" class="patch-notes-btn">패치 노트</button>
           </div>
           <template id="patchNotesTemplate">
-                <strong>최신 패치 · 캐릭터 12명 밸런스 조정</strong>
+                <strong>최신 패치 · 아케이드 블루 테마</strong>
+                <p>시작·모드 선택 화면에 밝은 블루와 하프톤 배경을 적용했습니다. 캐릭터 선택과 연습 화면은 코발트 블루로, 전투 HUD는 짙은 청색으로 조정했습니다.</p>
+                <strong>이전 패치 · 캐릭터 12명 밸런스 조정</strong>
                 <p>킹의 진 영창 샤스티폴은 적중 시 피해를 주고 사라집니다. 벽에 닿아 돌아온 창을 받으면 MP가 가득 찹니다. 교메이·미나·파워·나오야·로의 스킬과 아카자·이치고·젠이츠·사이타마·카프카·마이트 가이의 밸런스를 조정했습니다.</p>
                 <strong>이전 패치 · 카오스 모드 · 클러치/피니시 · 멀린 강화 · 닌자/태그 연출 개선</strong>
                 <p>전투 설정의 룰 스위치를 [기본 모드 / 파워 아이템 모드 / 카오스] 3단으로 확장했습니다. 카오스 모드에서는 전투 중 SP 2배속, MP 2배속, 상시 폭풍, 아이템 폭우, 아레나 고속 축소 등이 랜덤하게 적용됩니다. 또한 생존자 2인(3:3 태그는 양 팀 최종 주자)이 모두 HP 25% 이하에 돌입하면 CLUTCH 비네트·컷인 연출이 발동하며, 결정타 KO 시 0.22초 히트스톱과 슬로모션 피니시가 연계됩니다.</p>
@@ -6670,9 +6742,10 @@ const CEL_STAGE = {
     panel: "rgba(255,240,225,0.04)", grid: "rgba(255,236,214,0.07)", gridStrong: "rgba(255,236,214,0.13)",
     centerLine: "rgba(255,240,222,0.16)", border: "rgba(255,232,205,0.32)",
   },
-  // Battle map overlay (mild dusk instead of the old flat dark layer).
-  backdrop: "radial-gradient(130% 70% at 50% -10%,#ffb07a24,#ffb07a00 60%)," +
-    "linear-gradient(180deg,#241f3c80 0%,#1b1832a0 55%,#120f1fb8 100%)",
+  // Tint the backdrop without replacing the selected stage artwork.
+  backdrop: "radial-gradient(ellipse at 50% 0%,#5086d32e,transparent 66%)," +
+    "linear-gradient(170deg,#1b345d72,#0d1b34b8)",
+  practiceBackdrop: "linear-gradient(160deg,#245eb172,#102d68a0)",
 };
 
 // Smoothed-normal copy of a geometry so hard-edged parts (boxes, cones) get an unbroken hull.
@@ -21780,6 +21853,9 @@ function renderResultPortraits(fighters, hud) {
     const state = winner < 0 ? "draw" : slot === winner ? "winner" : "loser";
     const card = document.createElement("div");
     card.className = "result-side result-" + state;
+    if (state === "winner" && Number.isInteger(fighter.color)) {
+      card.style.setProperty("--winner-tint", hex(fighter.color));
+    }
 
     const frame = document.createElement("div");
     frame.className = "result-portrait";
@@ -24004,7 +24080,7 @@ function setMusicScreen(screen, battleTrack, refreshAssets = false) {
   const audio = startupAssetUrl(track?.audio) || "";
   document.body.classList.toggle("battle-theme", battle);
   document.body.style.backgroundImage = background
-    ? CEL_STAGE.backdrop + ',url("' + background + '")'
+    ? (practiceActive ? CEL_STAGE.practiceBackdrop : CEL_STAGE.backdrop) + ',url("' + background + '")'
     : "";
   if (key !== musicKey || (battle && !refreshAssets) || (bgm.src || "") !== audio) {
     bgm.pause();
@@ -24518,7 +24594,8 @@ function drawSelectionRoster() {
     const isNew = NEW_FIGHTER_IDS.has(character.id);
     const players = rosterPlayersLabel(index);
     const pickedByTeam = activeTeamPicked(index);
-    return `<button class="roster-orb${active ? " orb-active" : ""}${pickedByTeam ? " orb-team-picked" : ""}" data-index="${index}" aria-pressed="${active}" aria-label="${character.name} · ${character.battleType} · ${character.anime}${isNew ? " · 신규" : ""} 미리보기" style="--fighter-tint:${hex(character.color)}"><img class="roster-portrait" src="${rosterPortrait(character)}" width="48" height="48" alt="" loading="lazy" decoding="async" draggable="false"><span class="orb-name">${character.short}</span>${isNew ? `<span class="orb-new" aria-hidden="true">NEW</span>` : ""}${players ? `<span class="orb-players">${players}</span>` : ""}</button>`;
+    const typeTint = TYPE_COLORS[character.battleType] ?? "#638bb7";
+    return `<button class="roster-orb${active ? " orb-active" : ""}${pickedByTeam ? " orb-team-picked" : ""}" data-index="${index}" aria-pressed="${active}" aria-label="${character.name} · ${character.battleType} · ${character.anime}${isNew ? " · 신규" : ""} 미리보기" style="--fighter-tint:${hex(character.color)};--type-tint:${typeTint}"><img class="roster-portrait" src="${rosterPortrait(character)}" width="48" height="48" alt="" loading="lazy" decoding="async" draggable="false"><span class="orb-name">${character.short}</span>${isNew ? `<span class="orb-new" aria-hidden="true">NEW</span>` : ""}${players ? `<span class="orb-players">${players}</span>` : ""}</button>`;
   };
   roster.classList.toggle("roster-grouped", grouped);
   if (!grouped) {
@@ -32933,6 +33010,11 @@ function renderTagResultTeams(tagSummary, winnerSlot) {
     const totalDealt = Math.round(team.totalDealt || 0);
     const card = document.createElement("div");
     card.className = `tag-result-team result-${state}`;
+    if (state === "winner") {
+      const survivingPick = (team.picks || []).find((_, index) => team.aliveMask?.[index]);
+      const winner = survivingPick ? CHARACTER_DATABASE[onlineFighterIndex(survivingPick)] : null;
+      if (winner) card.style.setProperty("--winner-tint", hex(winner.color));
+    }
     card.innerHTML = `<div class="result-copy"><strong class="result-status">${state === "draw" ? "무승부" : state === "winner" ? "승리" : "패배"}</strong><span class="result-name">${slot + 1}P 팀 · 총 딜 ${totalDealt.toLocaleString()}</span></div><div class="tag-result-members">${membersHtml}</div>`;
     return card;
   });
@@ -34337,13 +34419,13 @@ const CHARACTER_TAGS = Object.freeze({
 });
 
 const TYPE_COLORS = Object.freeze({
-  폭격형: "#ef7d78",
-  내구형: "#71d3ad",
-  원거리형: "#73baff",
-  통제형: "#78cce5",
-  변칙형: "#c197ff",
-  밸런스형: "#e3c976",
-  기동형: "#67dcd6",
+  폭격형: "#ff5365",
+  내구형: "#48df83",
+  원거리형: "#39e0eb",
+  통제형: "#ab7bff",
+  변칙형: "#ff75bd",
+  밸런스형: "#49abff",
+  기동형: "#ffdf42",
 });
 
 const ANIME_COLORS = Object.freeze({
