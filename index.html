@@ -4968,6 +4968,402 @@ body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter-status {
   color: var(--syn-color, #ffc83d);
   font-weight: 900;
 }
+
+/* ============================================================
+   3:3 TAG MATCH LOL-STYLE 3-COLUMN DRAFT UI
+   ============================================================ */
+#selection.tag-draft-mode {
+  max-width: 1420px;
+  margin: 0 auto;
+}
+#selection.tag-draft-mode .roster-intro,
+#selection.tag-draft-mode .game-notice {
+  display: none;
+}
+#selection.tag-draft-mode .selection-draft-body {
+  position: relative;
+  display: grid;
+  grid-template-columns: 274px minmax(0, 1fr) 274px;
+  grid-template-rows: auto auto;
+  gap: 12px 14px;
+  align-items: start;
+}
+#selection.tag-draft-mode .selection-stage {
+  display: contents;
+}
+#selection.tag-draft-mode #selectionCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+#selection.tag-draft-mode .fighter-windows {
+  display: contents;
+}
+#selection.tag-draft-mode .tag-team-col {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 10px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: linear-gradient(180deg, rgba(16, 20, 32, 0.90), rgba(10, 12, 20, 0.94));
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+#selection.tag-draft-mode .tag-team-col.tag-team-p1 {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  border-color: rgba(255, 59, 92, 0.34);
+}
+#selection.tag-draft-mode .tag-team-col.tag-team-p2 {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  border-color: rgba(77, 171, 247, 0.34);
+}
+#selection.tag-draft-mode .tag-team-col.window-active {
+  box-shadow: 0 0 0 1px rgba(255, 200, 61, 0.42), 0 12px 30px rgba(0, 0, 0, 0.52);
+}
+.tag-team-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 4px 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.tag-team-header b {
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: #f6f9ff;
+}
+.tag-team-p1 .tag-team-header b { color: #ff6b82; }
+.tag-team-p2 .tag-team-header b { color: #6bc4ff; }
+.tag-team-header span {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #cbd5e6;
+}
+.tag-3d-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: 13px;
+  border: 1.5px solid rgba(255, 255, 255, 0.11);
+  background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--slot-tint, #4cb8ff) 18%, #141927), rgba(10, 12, 20, 0.94));
+  overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+.tag-3d-slot.slot-filled {
+  border-color: color-mix(in srgb, var(--slot-tint, #ffc83d) 62%, rgba(255, 255, 255, 0.16));
+}
+.tag-3d-slot.slot-picking {
+  border-color: #ffc83d;
+  box-shadow: 0 0 0 2px rgba(255, 59, 92, 0.62), 0 0 22px rgba(255, 200, 61, 0.42), inset 0 0 18px rgba(255, 200, 61, 0.14);
+  animation: tagSlotPulse 1.55s ease-in-out infinite;
+}
+@keyframes tagSlotPulse {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(255, 59, 92, 0.55), 0 0 18px rgba(255, 200, 61, 0.35), inset 0 0 14px rgba(255, 200, 61, 0.10); }
+  50% { box-shadow: 0 0 0 3px rgba(255, 200, 61, 0.85), 0 0 28px rgba(255, 59, 92, 0.50), inset 0 0 22px rgba(255, 200, 61, 0.22); }
+}
+.tag-3d-slot-top {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 9px 2px;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+.tag-slot-order {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #d4e0f0;
+}
+.tag-slot-order em {
+  font-style: normal;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.10);
+  color: #fff;
+  font-weight: 900;
+}
+.tag-3d-slot.slot-picking .tag-slot-order em {
+  background: linear-gradient(135deg, #ff3b5c, #ffc83d);
+  color: #0b0b10;
+}
+.tag-slot-state {
+  font-size: 10px;
+  font-weight: 800;
+  color: #8b9bb4;
+}
+.tag-3d-slot.slot-picking .tag-slot-state {
+  color: #ffc83d;
+}
+.tag-3d-slot.slot-filled .tag-slot-state {
+  color: #6ef0a8;
+}
+#selection.tag-draft-mode .tag-3d-slot .fighter-viewport {
+  height: 112px;
+  min-height: 112px;
+  width: 100%;
+  position: relative;
+  z-index: 2;
+}
+.tag-3d-slot.slot-empty .fighter-viewport::after {
+  content: "?";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 30px;
+  font-weight: 900;
+  color: rgba(255, 255, 255, 0.12);
+}
+.tag-3d-slot-name {
+  position: relative;
+  z-index: 3;
+  padding: 4px 10px 8px;
+  text-align: center;
+  background: linear-gradient(180deg, transparent, rgba(8, 10, 16, 0.88) 45%);
+}
+.tag-3d-slot-name strong {
+  display: block;
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tag-3d-slot.slot-empty .tag-3d-slot-name strong {
+  font-size: 13px;
+  font-weight: 700;
+  color: #6f7e96;
+}
+.tag-3d-slot-name small {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  color: color-mix(in srgb, var(--slot-tint, #9bb2cc) 80%, #ffffff);
+  margin-top: 1px;
+}
+
+/* Center Column: Scrollable Roster + Compact Gauge Strip */
+#selection.tag-draft-mode .selection-roster-col {
+  grid-column: 2;
+  grid-row: 1;
+  position: relative;
+  z-index: 3;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+#selection.tag-draft-mode .roster-tools {
+  margin-top: 0;
+}
+#selection.tag-draft-mode #roster {
+  max-height: 405px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 10px 8px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 200, 61, 0.20);
+  background: rgba(11, 13, 21, 0.78);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 200, 61, 0.45) rgba(255, 255, 255, 0.05);
+}
+#selection.tag-draft-mode .selection-info {
+  grid-column: 2;
+  grid-row: 2;
+  position: relative;
+  z-index: 3;
+  margin-top: 0;
+  padding: 11px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 200, 61, 0.28);
+  background: linear-gradient(180deg, rgba(18, 22, 35, 0.94), rgba(11, 13, 22, 0.96));
+}
+.tag-compact-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 9px;
+}
+.tag-compact-identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.tag-compact-portrait {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  border: 2px solid var(--type-color, #ffc83d);
+  background: #0d121c;
+  object-fit: cover;
+  image-rendering: pixelated;
+  flex-shrink: 0;
+}
+.tag-compact-portrait.is-random {
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  font-weight: 900;
+  color: #ffc83d;
+}
+.tag-compact-title {
+  min-width: 0;
+}
+.tag-compact-title h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 900;
+  color: #fff;
+  line-height: 1.15;
+}
+.tag-compact-title .tag-compact-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 4px;
+}
+.tag-compact-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.tag-lockin-btn {
+  padding: 10px 20px;
+  border-radius: 11px;
+  border: 1.5px solid #ffc83d;
+  background: linear-gradient(135deg, #ff3b5c, #ff6b4a 55%, #ffc83d);
+  color: #0b0b10;
+  font-size: 13.5px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  box-shadow: 0 0 18px rgba(255, 59, 92, 0.38);
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+.tag-lockin-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+.tag-lockin-btn:disabled {
+  background: rgba(34, 40, 56, 0.85);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #7d8ca3;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+.tag-compact-gauges {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+.tag-gauge-cell {
+  padding: 6px 8px;
+  border-radius: 9px;
+  background: rgba(8, 10, 18, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.tag-gauge-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+.tag-gauge-row span {
+  font-size: 10px;
+  font-weight: 800;
+  color: #93a4bc;
+}
+.tag-gauge-row b {
+  font-size: 13px;
+  font-weight: 900;
+  color: #f4f8ff;
+}
+.tag-gauge-bar {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.10);
+  overflow: hidden;
+}
+.tag-gauge-bar i {
+  display: block;
+  height: 100%;
+  width: var(--stat-pct, 50%);
+  border-radius: 999px;
+  background: var(--stat-color, #ffc83d);
+}
+
+/* Roster Synergy Partner Extra Border */
+.roster-orb.orb-syn-sig {
+  box-shadow: 0 0 0 2.5px #ffc83d, 0 0 0 5px rgba(255, 59, 92, 0.55), 0 0 16px rgba(255, 200, 61, 0.65) !important;
+}
+.roster-orb.orb-syn-ani {
+  box-shadow: 0 0 0 2.5px #4ce8ff, 0 0 0 4.5px rgba(76, 232, 255, 0.38), 0 0 14px rgba(76, 232, 255, 0.52) !important;
+}
+.roster-orb.orb-syn-type {
+  outline: 2px dashed var(--syn-ring, #ffc83d);
+  outline-offset: 2px;
+}
+.roster-orb .orb-syn-tag {
+  position: absolute;
+  top: -5px;
+  left: -4px;
+  z-index: 4;
+  padding: 1px 5px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 900;
+  line-height: 1.25;
+  color: #0b0b10;
+  background: var(--syn-ring, #ffc83d);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+}
+
+@media (max-width: 1040px) {
+  #selection.tag-draft-mode .selection-draft-body {
+    grid-template-columns: 1fr 1fr;
+  }
+  #selection.tag-draft-mode .tag-team-col.tag-team-p1 {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  #selection.tag-draft-mode .tag-team-col.tag-team-p2 {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  #selection.tag-draft-mode .selection-roster-col {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  #selection.tag-draft-mode .selection-info {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+  .tag-compact-gauges {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
 .tag-bench-chip.is-active {
   border-color: var(--lime);
   background: #1c2c24;
@@ -5613,8 +6009,9 @@ body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter-status {
             <button type="button" id="openPatchNotes" class="patch-notes-btn">패치 노트</button>
           </div>
           <template id="patchNotesTemplate">
-                <strong>최신 패치 · 3:3 태그매치 팀 시너지 버프 시스템</strong>
-                <p>3:3 태그매치에 팀 조합 시너지 버프를 추가했습니다. 특정 3인 조합 15종(카마보코대·상현 1·2·3·제7반·괴물 3인방·해군 구 3대장·공안 특이 4과·유에이 1-A 트리오·고죠반·시간을 지배하는 자들·사신 대행과 동료·호정 13대 대장·아메스트리스 연금술사·방위대 최강 라인·삼환신의 주인·Z시 히어로 &amp; 사제), 같은 작품 3인 시너지(전 13작품), 같은 전투 유형 3인 시너지(전 7유형)를 지원합니다. 특정 조합 3인은 같은 작품 시너지를 대체하며, 같은 유형 3인 시너지와 중첩됩니다. 드래프트 화면 실시간 미리보기(2/3 힌트 포함)와 전투 HUD 시너지 칩을 제공합니다.</p>
+                <strong>최신 패치 · 3:3 태그매치 팀 시너지 &amp; 3열 드래프트 UI 개편</strong>
+                <p>3:3 태그매치 선택 화면을 중앙 스크롤 로스터 · 양측 P1/P2 6슬롯 동시 3D 렌더링 및 대형 캐릭터명 · 현재 선택 순서(1-1~2-3) 강조 테두리 · 초상화 하단 스탯 게이지 전용 바(개별 텍스트 설명 제거) 구조로 개편했습니다. 1·2번째 주자 선택 시 시너지 조합이 가능한 캐릭터에 추가 테두리(★조합·★작품·★유형)를 자동 표시합니다.</p>
+                <p>3:3 태그매치에 팀 조합 시너지 버프를 추가했습니다. 특정 3인 조합 15종(카마보코대·상현 1·2·3·제7반·괴물 3인방·해군 구 3대장·공안 특이 4과·유에이 1-A 트리오·고죠반·시간을 지배하는 자들·사신 대행과 동료·호정 13대 대장·아메스트리스 연금술사·방위대 최강 라인·삼환신의 주인·Z시 히어로 &amp; 사제), 같은 작품 3인 시너지(전 13작품), 같은 전투 유형 3인 시너지(전 7유형)를 지원합니다.</p>
                 <strong>이전 패치 · 신규 캐릭터 5인 참전 · 연출/외형 개편 · 테마 컬러 패치</strong>
                 <p>유희왕 [어둠의 마리크], 괴수 8호 [나루미 겐], 죠죠의 기묘한 모험 [디아볼로], 블리치 [우르키오라 시파], 원펀맨 [가로우] 5인이 참전합니다(총 85명). 48×48 도트 초상화 내장 및 결과 초상화 연결, 신규 5인 전용 NEW 표시 정리, 15종 스킬 배너·효과음 매핑을 적용했습니다.</p>
                 <p>라바 골렘 용암 텍스처·라의 익신룡 황금 불사조 조형·준비 후 재조준 약추적 및 빛 폭발, 나루미·디아볼로·가로우의 BCF 1~5차 스킬 연출, 디아볼로 시간 삭제 중앙 분신 유인·발동 시 2초 아레나 색 반전, 우르키오라 MP 89 조정·뇌창 기둥 반경 9 흑녹색 개편, 가로우 V자 헤어·각성 검은 붕대/푸른 섬광 및 대시 중단 시 스킬 잠금 버그 수정을 적용했습니다.</p>
@@ -5775,7 +6172,7 @@ body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter-status {
           <div class="slots" id="slots"></div>
           <button class="quiet" id="back">← 모드 선택</button>
         </div>
-        <div class="selection-stage" id="selectionStage"><div id="selectionCanvas" aria-hidden="true"></div><div class="fighter-windows" id="fighterWindows"></div><div class="selection-info" id="selectionInfo" aria-live="polite"></div></div><div class="roster-intro"><h3>CHOOSE YOUR FIGHTER</h3><p>플레이어 창을 누른 뒤 같은 캐릭터를 두 번 클릭하면 선택이 완료됩니다. 선택하기 버튼으로도 완료할 수 있습니다.</p></div><div class="roster-tools"><div class="roster-search-wrap"><input type="search" id="rosterSearch" placeholder="캐릭터·작품·유형 검색..." aria-label="캐릭터 검색" autocomplete="off"><button type="button" id="rosterSearchClear" class="hidden" aria-label="검색어 지우기">지우기</button></div><span id="rosterSearchCount" class="hidden" aria-live="polite"></span><div class="roster-controls" role="group" aria-label="캐릭터 정렬"><button type="button" data-roster-group="default" aria-pressed="false" onclick="setRosterGrouping('default')">전체</button><button type="button" data-roster-group="recent" aria-pressed="false" onclick="setRosterGrouping('recent')">최신순</button><button type="button" data-roster-group="type" aria-pressed="true" onclick="setRosterGrouping('type')">유형별</button><button type="button" data-roster-group="anime" aria-pressed="false" onclick="setRosterGrouping('anime')">애니별</button></div></div><div id="recentRosterBar" class="recent-roster-bar hidden" aria-label="즐겨찾기 및 최근 선택 캐릭터"></div><div id="rosterTypeLegend" class="roster-type-legend" aria-label="캐릭터 유형별 테두리 색 범례"></div><div class="roster" id="roster" aria-label="캐릭터 목록"></div>
+        <div class="selection-draft-body" id="selectionDraftBody"><div class="selection-stage" id="selectionStage"><div id="selectionCanvas" aria-hidden="true"></div><div class="fighter-windows" id="fighterWindows"></div><div class="selection-info" id="selectionInfo" aria-live="polite"></div></div><div class="selection-roster-col" id="selectionRosterCol"><div class="roster-intro"><h3>CHOOSE YOUR FIGHTER</h3><p>플레이어 창을 누른 뒤 같은 캐릭터를 두 번 클릭하면 선택이 완료됩니다. 선택하기 버튼으로도 완료할 수 있습니다.</p></div><div class="roster-tools"><div class="roster-search-wrap"><input type="search" id="rosterSearch" placeholder="캐릭터·작품·유형 검색..." aria-label="캐릭터 검색" autocomplete="off"><button type="button" id="rosterSearchClear" class="hidden" aria-label="검색어 지우기">지우기</button></div><span id="rosterSearchCount" class="hidden" aria-live="polite"></span><div class="roster-controls" role="group" aria-label="캐릭터 정렬"><button type="button" data-roster-group="default" aria-pressed="false" onclick="setRosterGrouping('default')">전체</button><button type="button" data-roster-group="recent" aria-pressed="false" onclick="setRosterGrouping('recent')">최신순</button><button type="button" data-roster-group="type" aria-pressed="true" onclick="setRosterGrouping('type')">유형별</button><button type="button" data-roster-group="anime" aria-pressed="false" onclick="setRosterGrouping('anime')">애니별</button></div></div><div id="recentRosterBar" class="recent-roster-bar hidden" aria-label="즐겨찾기 및 최근 선택 캐릭터"></div><div id="rosterTypeLegend" class="roster-type-legend" aria-label="캐릭터 유형별 테두리 색 범례"></div><div class="roster" id="roster" aria-label="캐릭터 목록"></div></div></div>
         
         <p class="hint game-notice">
           본 게임은 팬메이드 게임이며, 수익을 창출하지 않습니다.<br />
@@ -16121,7 +16518,7 @@ function selectPlayer(e) {
   ((selectionClick = null),
     (selectionSlot = e),
     drawSelection(),
-    $("fighterWindows").querySelectorAll(".player-tab")[e].focus({ preventScroll: !0 }));
+    $("fighterWindows").querySelectorAll(".player-tab")[e]?.focus({ preventScroll: !0 }));
 }
 
 function previewFighter(e) {
@@ -16346,6 +16743,46 @@ function renderRecentRosterBar() {
 }
 
 function renderSelectionInfo(){
+ const panel=$('selectionInfo');
+ if(tagMatchMode && tagDraft){
+   panel.profileFitObserver?.disconnect();
+   const turnSlot=tagCurrentTurnSlot();
+   const activeSlot=onlineSession ? onlineSession.slot : (turnSlot >= 0 ? turnSlot : selectionSlot);
+   const team=tagDraft.teams[activeSlot] || [];
+   const pickIdx=selectionChoices[activeSlot];
+   const teamDone=team.length>=TAG_TEAM_SIZE;
+   const remoteSlot=!!onlineSession && activeSlot!==onlineSession.slot;
+   const duplicatePick=pickIdx!==RANDOM_PICK && team.includes(pickIdx);
+   const canConfirm=turnSlot===activeSlot && !teamDone && !remoteSlot && !duplicatePick && !onlineSession?.savingPick;
+   const orderLabel=`${activeSlot+1}-${Math.min(TAG_TEAM_SIZE,team.length+1)}`;
+   const btnText=teamDone
+     ? "3명 선택 완료"
+     : remoteSlot
+       ? (turnSlot===activeSlot ? "상대 선택 중…" : "상대 차례 대기")
+       : turnSlot!==activeSlot
+         ? (turnSlot >= 0 ? `P${turnSlot+1} 차례 대기` : "선택 완료")
+         : duplicatePick
+           ? "이미 팀에 포함됨"
+           : `${orderLabel} 주자 확정`;
+   if(pickIdx===RANDOM_PICK){
+     panel.innerHTML=`<div class="tag-compact-head"><div class="tag-compact-identity"><div class="tag-compact-portrait is-random" aria-hidden="true">?</div><div class="tag-compact-title"><h2>랜덤 주자</h2><div class="tag-compact-pills"><span class="fighter-tag">전투 시작 시 공개</span></div></div></div><div class="tag-compact-actions"><button type="button" class="tag-lockin-btn" id="tagLockInBtn" ${canConfirm?"":"disabled"}>${btnText}</button></div></div>`;
+   } else {
+     const actor=CHARACTER_DATABASE[pickIdx];
+     if(!actor)return;
+     const typeColor=TYPE_COLORS[actor.battleType]||"#ffc83d";
+     const stats=[
+       ['HP', actor.maxHp, 'maxHp', '#f26b7a'],
+       ['MP', actor.maxMp, 'maxMp', '#55c4ff'],
+       ['SP', actor.maxSp, 'maxSp', '#c78bff'],
+       ['속도', Number(actor.speed.toFixed(1)), 'speed', '#78e8a8'],
+       ['충돌', Number(actor.baseDamage.toFixed(1)), 'baseDamage', '#ffba5a'],
+     ];
+     panel.innerHTML=`<div class="tag-compact-head"><div class="tag-compact-identity"><img class="tag-compact-portrait" src="${rosterPortrait(actor)}" alt="${actor.name}" style="--type-color:${typeColor}" draggable="false"><div class="tag-compact-title"><h2>${actor.name}</h2><div class="tag-compact-pills">${characterTags(actor)}</div></div></div><div class="tag-compact-actions"><button type="button" class="tag-lockin-btn" id="tagLockInBtn" ${canConfirm?"":"disabled"}>${btnText}</button></div></div><div class="tag-compact-gauges">${stats.map(([label,val,statKey,col])=>`<div class="tag-gauge-cell"><div class="tag-gauge-row"><span>${label}</span><b>${val}</b></div><div class="tag-gauge-bar"><i style="--stat-pct:${statBarPercent(statKey,val)}%;--stat-color:${col}"></i></div></div>`).join('')}</div>`;
+   }
+   const lockBtn=$("tagLockInBtn");
+   if(lockBtn) lockBtn.onclick=()=>{ playSelectClickSfx(); confirmFighter(activeSlot); };
+   return;
+ }
  if(selectionChoices[selectionSlot]===RANDOM_PICK){
    const panel=$("selectionInfo");panel.profileFitObserver?.disconnect();
    panel.innerHTML='<div class="profile-page-content"><h2>랜덤</h2><p>전투가 시작되면 캐릭터가 공개됩니다.</p></div>';
@@ -16355,7 +16792,7 @@ function renderSelectionInfo(){
  if(!actor)return;
  const key=selectionSlot+':'+actor.id;
  if(key!==selectionProfileKey){selectionProfilePage=0;selectionProfileKey=key;}
- const second=selectionProfilePage===1,panel=$('selectionInfo');
+ const second=selectionProfilePage===1;
  const favored=isFavoriteFighter(actor.id);
  const stats=[
    ['HP', actor.maxHp, '', 'maxHp', '#f26b7a'],
@@ -16462,7 +16899,8 @@ function drawSelection() {
       )
       .join("");
   }
-  ($("selectionStage").classList.toggle("local-selection", 1 !== mode),
+  ($("selection").classList.toggle("tag-draft-mode", isTag),
+    $("selectionStage").classList.toggle("local-selection", 1 !== mode),
     $("fighterWindows").style.setProperty("--player-count", e),
     ($("fighterWindows").innerHTML = selectionChoices
       .map((e, a) => {
@@ -16471,46 +16909,31 @@ function drawSelection() {
           const team = tagDraft.teams[a];
           const teamDone = team.length >= TAG_TEAM_SIZE;
           const isTurn = turnSlot === a;
-          const remoteSlot = !!onlineSession && a !== onlineSession.slot;
-          const duplicatePick = e !== RANDOM_PICK && team.includes(e);
-          const canConfirm = isTurn && !teamDone && !remoteSlot && !duplicatePick && !onlineSession?.savingPick;
-          const trayHtml = `<div class="tag-team-tray">${[0, 1, 2].map(idx => {
+          const statusTxt = teamDone ? "READY 3/3" : isTurn ? `PICK ${a + 1}-${team.length + 1}` : `WAIT ${team.length}/3`;
+          const slotsHtml = [0, 1, 2].map(idx => {
             const pIdx = team[idx];
             const filled = pIdx !== undefined;
-            const activeSub = isTurn && idx === team.length;
-            const rec = filled ? selectionRecord(pIdx) : null;
-            const imgHtml = filled
-              ? (pIdx === RANDOM_PICK
-                ? `<span class="tag-tray-placeholder">?</span>`
-                : `<img src="${rosterPortrait(rec)}" alt="${rec.short}" draggable="false">`)
-              : `<span class="tag-tray-placeholder">${idx + 1}</span>`;
-            return `<div class="tag-tray-slot ${filled ? "tray-filled" : ""} ${activeSub ? "tray-active" : ""}" style="--slot-tint:${filled ? hex(rec.color) : "#4cb8ff"}">${imgHtml}<div class="tag-tray-meta"><small>${TAG_SLOT_LABELS[idx]}</small><strong>${filled ? rec.short : (activeSub ? "선택 중" : "대기")}</strong></div></div>`;
-          }).join("")}</div>`;
-          const btnText = teamDone
-            ? "3명 선택 완료"
-            : remoteSlot
-              ? (isTurn ? "상대 선택 중…" : "상대 차례 대기")
-              : !isTurn
-                ? `P${turnSlot + 1} 차례 대기`
-                : duplicatePick
-                  ? "이미 팀에 포함됨"
-                  : `${team.length + 1}번 주자 확정`;
-          return (
-            '<div class="fighter-window ' +
-            ((onlineSession ? a === selectionSlot : isTurn) ? "window-active " : "") +
-            (teamDone ? "window-ready" : "") +
-            '" data-slot="' + a + '" style="--fighter-tint:' + hex(o.color) + '">' +
-            '<button class="player-tab" aria-pressed="' + (a === selectionSlot) + (remoteSlot ? '" disabled>P' : '">P') +
-            (a + 1) + '<span>' + (teamDone ? "READY 3/3" : isTurn ? `PICK ${team.length + 1}/3` : `WAIT ${team.length}/3`) + '</span></button>' +
-            '<div class="fighter-viewport" data-slot="' + a + '" role="img" aria-label="' + o.name + ' 회전 미리보기"></div>' +
-            '<div class="window-copy"><small>' + o.role + '</small><h3>' + o.short + '</h3></div>' +
-            trayHtml +
-            renderTagSynergyPreviewHtml(team) +
-            '<button class="confirm-fighter ' + (canConfirm ? "primary" : "") + '" ' +
-            (canConfirm ? "" : "disabled") +
-            ' aria-label="P' + (a + 1) + " " + o.name + ' ' + (team.length + 1) + '번 주자 선택하기">' +
-            btnText + '</button></div>'
-          );
+            const picking = isTurn && idx === team.length;
+            const displayIdx = filled ? pIdx : (picking ? selectionChoices[a] : null);
+            const rec = displayIdx !== null && displayIdx !== undefined ? selectionRecord(displayIdx) : null;
+            const tint = rec ? hex(rec.color) : "#4cb8ff";
+            const stateLabel = filled ? "확정" : picking ? "선택 중" : "대기";
+            const cls = filled ? "slot-filled" : picking ? "slot-picking" : "slot-empty";
+            const subTxt = rec && displayIdx !== RANDOM_PICK ? `${rec.battleType} · ${rec.anime}` : (displayIdx === RANDOM_PICK ? "랜덤 선택" : "");
+            return `<div class="tag-3d-slot ${cls}" style="--slot-tint:${tint}">
+              <div class="tag-3d-slot-top">
+                <span class="tag-slot-order"><em>${a + 1}-${idx + 1}</em>${TAG_SLOT_LABELS[idx]}</span>
+                <span class="tag-slot-state">${stateLabel}</span>
+              </div>
+              <div class="fighter-viewport" data-slot="${a * 3 + idx}" role="img" aria-label="${rec ? rec.name + " 3D 미리보기" : (a + 1) + "-" + (idx + 1) + " 대기 슬롯"}"></div>
+              <div class="tag-3d-slot-name"><strong>${rec ? rec.short : "대기 슬롯"}</strong>${subTxt ? `<small>${subTxt}</small>` : ""}</div>
+            </div>`;
+          }).join("");
+          return `<div class="tag-team-col tag-team-p${a + 1} ${(onlineSession ? a === selectionSlot : isTurn) ? "window-active" : ""} ${teamDone ? "window-ready" : ""}" data-slot="${a}">
+            <div class="tag-team-header"><b>P${a + 1} TEAM</b><span>${statusTxt}</span></div>
+            ${slotsHtml}
+            ${renderTagSynergyPreviewHtml(team)}
+          </div>`;
         }
         const n = void 0 !== chosen[a], remoteSlot = !!onlineSession && a !== onlineSession.slot;
         return (
@@ -16561,10 +16984,17 @@ function drawSelection() {
             (e.stopPropagation(), playSelectClickSfx(), confirmFighter(a));
           }));
       }),
+    $("fighterWindows")
+      .querySelectorAll(".tag-team-col")
+      .forEach((col) => {
+        const a = +col.dataset.slot;
+        col.onclick = () => selectPlayer(a);
+      }),
     renderSelectionInfo(),
     updateOnlineSelectionStatus(),
     drawSelectionRoster(),
     updateSelectionModels(),
+    invalidatePreviewLayout(),
     resize());
 }
 
@@ -24641,7 +25071,7 @@ function localMatchSetup(slot) {
     chosen[slot] = undefined;
     selectionSlot = slot;
     drawSelection();
-    $("fighterWindows").querySelectorAll(".confirm-fighter")[slot].focus({ preventScroll: true });
+    ($("fighterWindows").querySelectorAll(".confirm-fighter")[slot] || $("tagLockInBtn"))?.focus({ preventScroll: true });
   };
   showMatchOptions(options => startBattle(track, cancel, options), cancel);
 }
@@ -24751,9 +25181,12 @@ function drawSelectionRoster() {
   const legendEl = $("rosterTypeLegend");
   if (legendEl) {
     const activeQ = rosterSearchQuery.trim();
+    const synHintChip = tagMatchMode && tagDraft
+      ? `<span class="type-legend-chip" style="--type-color:#ffc83d;cursor:default" title="현재 팀과 시너지를 형성할 수 있는 캐릭터에 추가 테두리 표시"><span class="type-legend-dot" aria-hidden="true"></span>★시너지 가능</span>`
+      : "";
     legendEl.innerHTML = `<span class="type-legend-label">유형 테두리</span>` + Object.entries(TYPE_COLORS)
       .map(([label, color]) => `<button type="button" class="type-legend-chip" data-type-filter="${label}" aria-pressed="${activeQ === label}" style="--type-color:${color}"><span class="type-legend-dot" aria-hidden="true"></span>${label}</button>`)
-      .join("");
+      .join("") + synHintChip;
     legendEl.querySelectorAll(".type-legend-chip").forEach(btn => {
       btn.onclick = () => {
         const next = rosterSearchQuery.trim() === btn.dataset.typeFilter ? "" : btn.dataset.typeFilter;
@@ -24794,6 +25227,21 @@ function drawSelectionRoster() {
       button.classList.toggle("orb-active", active);
       button.classList.toggle("orb-team-picked", activeTeamPicked(index));
       button.setAttribute("aria-pressed", String(active));
+      const synInfo = tagRosterSynergyCandidate(index);
+      button.classList.toggle("orb-syn-sig", synInfo?.kind === "signature");
+      button.classList.toggle("orb-syn-ani", synInfo?.kind === "anime");
+      button.classList.toggle("orb-syn-type", synInfo?.kind === "type");
+      if (synInfo) {
+        button.style.setProperty("--syn-ring", synInfo.color);
+        button.title = `시너지 가능 · ${synInfo.name}`;
+        let synTag = button.querySelector(".orb-syn-tag");
+        if (!synTag) { synTag = document.createElement("span"); synTag.className = "orb-syn-tag"; button.append(synTag); }
+        synTag.textContent = synInfo.badge;
+      } else {
+        button.style.removeProperty("--syn-ring");
+        button.removeAttribute("title");
+        button.querySelector(".orb-syn-tag")?.remove();
+      }
       const players = rosterPlayersLabel(index);
       let badge = button.querySelector(".orb-players");
       if (players) {
@@ -24827,7 +25275,11 @@ function drawSelectionRoster() {
     const players = rosterPlayersLabel(index);
     const pickedByTeam = activeTeamPicked(index);
     const typeColor = TYPE_COLORS[character.battleType] || "#dce6f2";
-    return `<button class="roster-orb${active ? " orb-active" : ""}${pickedByTeam ? " orb-team-picked" : ""}" data-index="${index}" data-battle-type="${character.battleType || ""}" aria-pressed="${active}" aria-label="${character.name} · ${character.battleType} · ${character.anime}${isNew ? " · 신규" : ""} 미리보기" style="--fighter-tint:${hex(character.color)};--type-color:${typeColor}"><img class="roster-portrait" src="${rosterPortrait(character)}" width="48" height="48" alt="" loading="lazy" decoding="async" draggable="false"><span class="orb-name">${character.short}</span>${isNew ? `<span class="orb-new" aria-hidden="true">NEW</span>` : ""}${players ? `<span class="orb-players">${players}</span>` : ""}</button>`;
+    const synInfo = tagRosterSynergyCandidate(index);
+    const synCls = synInfo ? (synInfo.kind === "signature" ? " orb-syn-sig" : synInfo.kind === "anime" ? " orb-syn-ani" : " orb-syn-type") : "";
+    const synStyle = synInfo ? `;--syn-ring:${synInfo.color}` : "";
+    const synTitle = synInfo ? ` title="시너지 가능 · ${synInfo.name}"` : "";
+    return `<button class="roster-orb${active ? " orb-active" : ""}${pickedByTeam ? " orb-team-picked" : ""}${synCls}" data-index="${index}" data-battle-type="${character.battleType || ""}" aria-pressed="${active}" aria-label="${character.name} · ${character.battleType} · ${character.anime}${isNew ? " · 신규" : ""}${synInfo ? ` · 시너지 가능 ${synInfo.name}` : ""} 미리보기"${synTitle} style="--fighter-tint:${hex(character.color)};--type-color:${typeColor}${synStyle}"><img class="roster-portrait" src="${rosterPortrait(character)}" width="48" height="48" alt="" loading="lazy" decoding="async" draggable="false"><span class="orb-name">${character.short}</span>${synInfo ? `<span class="orb-syn-tag" aria-hidden="true">${synInfo.badge}</span>` : ""}${isNew ? `<span class="orb-new" aria-hidden="true">NEW</span>` : ""}${players ? `<span class="orb-players">${players}</span>` : ""}</button>`;
   };
   roster.classList.toggle("roster-grouped", grouped);
   if (!grouped) {
@@ -24869,7 +25321,29 @@ function updateSelectionModels() {
   const e = world;
   world = selectionWorld;
   try {
-    for (const [e, a] of selectionChoices.entries()) {
+    const desired = [];
+    if (tagMatchMode && tagDraft) {
+      const turnSlot = tagCurrentTurnSlot();
+      for (let teamSlot = 0; teamSlot < 2; teamSlot++) {
+        const team = tagDraft.teams[teamSlot] || [];
+        for (let idx = 0; idx < TAG_TEAM_SIZE; idx++) {
+          const filled = team[idx] !== undefined;
+          const picking = turnSlot === teamSlot && idx === team.length;
+          desired.push(filled ? team[idx] : (picking ? selectionChoices[teamSlot] : null));
+        }
+      }
+    } else {
+      for (const idx of selectionChoices) desired.push(idx);
+    }
+    for (let k = desired.length; k < selectionModels.length; k++) {
+      if (selectionModels[k]) { removeMesh(selectionModels[k].mesh); selectionModels[k] = null; }
+    }
+    selectionModels.length = desired.length;
+    for (const [e, a] of desired.entries()) {
+      if (a === null || a === undefined) {
+        if (selectionModels[e]) { removeMesh(selectionModels[e].mesh); selectionModels[e] = null; }
+        continue;
+      }
       if (selectionModels[e]?.index === a) continue;
       selectionModels[e] && removeMesh(selectionModels[e].mesh);
       if(a===RANDOM_PICK){
@@ -24877,7 +25351,7 @@ function updateSelectionModels() {
         selectionModels[e]={index:a,mesh,center:new THREE.Vector3(),radius:1.85};
         continue;
       }
-      const o = makeActor(a, e);
+      const o = makeActor(a, e % 4);
       ((o.x = o.z = 0),
         model(o, !0),
         o.mesh.position.set(0, 0, 0),
@@ -24941,7 +25415,7 @@ function renderSelectionPreviews(e) {
     for (const [n,i] of previewLayout.slots) {
       const s = selectionModels[n];
       if (!s || !i.width || !i.height) continue;
-      for (const [e, a] of selectionModels.entries()) a.mesh.visible = e === n;
+      for (const [e, a] of selectionModels.entries()) if (a?.mesh) a.mesh.visible = e === n;
       ((s.mesh.rotation.y = 64e-5 * e), (selectionCamera.aspect = i.width / i.height));
       const r =
           Math.sin((selectionCamera.fov * Math.PI) / 360) * Math.min(1, selectionCamera.aspect),
@@ -33288,6 +33762,37 @@ function updateTagSynergies(dt) {
       }
     }
   }
+}
+
+function tagRosterSynergyCandidate(candidateIdx) {
+  if (!tagMatchMode || !tagDraft || candidateIdx < 0) return null;
+  const turnSlot = onlineSession ? onlineSession.slot : tagCurrentTurnSlot();
+  if (turnSlot < 0) return null;
+  const teamPicks = (tagDraft.teams[turnSlot] || []).filter(i => i >= 0);
+  if (!teamPicks.length || teamPicks.length >= TAG_TEAM_SIZE || teamPicks.includes(candidateIdx)) return null;
+  const pickedChars = teamPicks.map(i => CHARACTER_DATABASE[i]).filter(Boolean);
+  const cand = CHARACTER_DATABASE[candidateIdx];
+  if (!pickedChars.length || !cand) return null;
+  const pickedIds = pickedChars.map(c => c.id);
+  const combinedIds = [...pickedIds, cand.id];
+  // 1. Signature 3-man synergy potential (highest priority)
+  for (const sig of TAG_SIGNATURE_SYNERGIES) {
+    if (tagSynergyMatchCount(sig, pickedIds) === pickedIds.length &&
+        tagSynergyMatchCount(sig, combinedIds) === combinedIds.length) {
+      return { kind: "signature", name: sig.name, color: "#ffc83d", badge: "★조합" };
+    }
+  }
+  // 2. Same-anime 3-man synergy potential
+  if (pickedChars[0].anime && pickedChars.every(c => c.anime === pickedChars[0].anime) && cand.anime === pickedChars[0].anime) {
+    const ani = TAG_ANIME_SYNERGIES[cand.anime];
+    if (ani) return { kind: "anime", name: ani.name, color: "#4ce8ff", badge: "★작품" };
+  }
+  // 3. Same-type 3-man synergy potential
+  if (pickedChars[0].battleType && pickedChars.every(c => c.battleType === pickedChars[0].battleType) && cand.battleType === pickedChars[0].battleType) {
+    const typ = TAG_TYPE_SYNERGIES[cand.battleType];
+    if (typ) return { kind: "type", name: `${cand.battleType}×3`, color: TYPE_COLORS[cand.battleType] || "#ffc83d", badge: "★유형" };
+  }
+  return null;
 }
 
 function renderTagSynergyPreviewHtml(teamPicks) {
