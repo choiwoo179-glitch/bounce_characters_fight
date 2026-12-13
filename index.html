@@ -4891,6 +4891,78 @@ body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter-status {
   image-rendering: pixelated;
   object-fit: cover;
 }
+.tag-synergy-preview {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-height: 24px;
+  margin: 0 0 8px;
+}
+.tag-syn-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--syn-color, #ffc83d) 65%, #3a4658);
+  background: color-mix(in srgb, var(--syn-color, #ffc83d) 16%, #121622);
+  color: #f6f9ff;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  max-width: 100%;
+}
+.tag-syn-chip small {
+  color: #c8d3e3;
+  font-weight: 600;
+  font-size: 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tag-syn-chip.syn-signature {
+  box-shadow: 0 0 10px color-mix(in srgb, var(--syn-color, #ffc83d) 30%, transparent);
+}
+.tag-syn-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px dashed color-mix(in srgb, var(--syn-color, #8ba2bd) 55%, #394456);
+  background: rgba(16, 20, 32, 0.78);
+  color: #9fb0c6;
+  font-size: 10px;
+  font-weight: 700;
+}
+.tag-hud-synergies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 3px;
+}
+.fighter-right .tag-hud-synergies {
+  justify-content: flex-end;
+}
+.tag-hud-syn-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1.5px 6px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--syn-color, #ffc83d) 68%, #344052);
+  background: color-mix(in srgb, var(--syn-color, #ffc83d) 18%, #0d121d);
+  color: #f2f7ff;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+.tag-hud-syn-chip b {
+  color: var(--syn-color, #ffc83d);
+  font-weight: 900;
+}
 .tag-bench-chip.is-active {
   border-color: var(--lime);
   background: #1c2c24;
@@ -5536,7 +5608,9 @@ body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter-status {
             <button type="button" id="openPatchNotes" class="patch-notes-btn">패치 노트</button>
           </div>
           <template id="patchNotesTemplate">
-                <strong>최신 패치 · 신규 캐릭터 5인 참전 · 연출/외형 개편 · 테마 컬러 패치</strong>
+                <strong>최신 패치 · 3:3 태그매치 팀 시너지 버프 시스템</strong>
+                <p>3:3 태그매치에 팀 조합 시너지 버프를 추가했습니다. 특정 3인 조합 15종(카마보코대·상현 1·2·3·제7반·괴물 3인방·해군 구 3대장·공안 특이 4과·유에이 1-A 트리오·고죠반·시간을 지배하는 자들·사신 대행과 동료·호정 13대 대장·아메스트리스 연금술사·방위대 최강 라인·삼환신의 주인·Z시 히어로 &amp; 사제), 같은 작품 3인 시너지(전 13작품), 같은 전투 유형 3인 시너지(전 7유형)를 지원합니다. 특정 조합 3인은 같은 작품 시너지를 대체하며, 같은 유형 3인 시너지와 중첩됩니다. 드래프트 화면 실시간 미리보기(2/3 힌트 포함)와 전투 HUD 시너지 칩을 제공합니다.</p>
+                <strong>이전 패치 · 신규 캐릭터 5인 참전 · 연출/외형 개편 · 테마 컬러 패치</strong>
                 <p>유희왕 [어둠의 마리크], 괴수 8호 [나루미 겐], 죠죠의 기묘한 모험 [디아볼로], 블리치 [우르키오라 시파], 원펀맨 [가로우] 5인이 참전합니다(총 85명). 48×48 도트 초상화 내장 및 결과 초상화 연결, 신규 5인 전용 NEW 표시 정리, 15종 스킬 배너·효과음 매핑을 적용했습니다.</p>
                 <p>라바 골렘 용암 텍스처·라의 익신룡 황금 불사조 조형·준비 후 재조준 약추적 및 빛 폭발, 나루미·디아볼로·가로우의 BCF 1~5차 스킬 연출, 디아볼로 시간 삭제 중앙 분신 유인·발동 시 2초 아레나 색 반전, 우르키오라 MP 89 조정·뇌창 기둥 반경 9 흑녹색 개편, 가로우 V자 헤어·각성 검은 붕대/푸른 섬광 및 대시 중단 시 스킬 잠금 버그 수정을 적용했습니다.</p>
                 <p>화면 전체에 브로드캐스트 옵시디언 × 크림슨 × 챔피언 골드 테마 컬러를 적용하고, 7개 전투 유형별 고유 테두리 색상과 클릭 필터링 가능한 유형 범례 바를 추가했습니다.</p>
@@ -8589,7 +8663,8 @@ function collisionDamagePreview(e) {
       e.d.id === "guy" && e.guyGates ? 58 : e.d.baseDamage) +
     10 * (e.projectionStacks || 0);
   if (typeof banFestDamageDelta === "function") dmg = Math.max(1, dmg + banFestDamageDelta(e));
-  return dmg;
+  const synCol = tagSynergyOf(e)?.collision || 0;
+  return dmg + synCol;
 }
 
 function roomContains(e, a) {
@@ -12010,11 +12085,13 @@ function gainResource(actor, resource, amount, showRecovery = false) {
 }
 
 function mpGain(e, a, showRecovery = false) {
-  gainResource(e, "mp", a * (braveActive(e)?2:1) * (rikaActive(e) ? 2 : 1) * (e.jackpotUntil > t + 1e-8 ? 3.3 : 1) * (chaosHas("MP_DOUBLE") ? 2 : 1), showRecovery);
+  const synMp = 1 + (tagSynergyOf(e)?.mpRate || 0);
+  gainResource(e, "mp", a * synMp * (braveActive(e)?2:1) * (rikaActive(e) ? 2 : 1) * (e.jackpotUntil > t + 1e-8 ? 3.3 : 1) * (chaosHas("MP_DOUBLE") ? 2 : 1), showRecovery);
 }
 
 function spGain(e, a) {
-  gainResource(e, "sp", a * (e.jackpotUntil > t + 1e-8 ? 3.3 : 1) * (chaosHas("SP_DOUBLE") ? 2 : 1));
+  const synSp = 1 + (tagSynergyOf(e)?.spRate || 0);
+  gainResource(e, "sp", a * synSp * (e.jackpotUntil > t + 1e-8 ? 3.3 : 1) * (chaosHas("SP_DOUBLE") ? 2 : 1));
 }
 
 function collisionDamage(e, a = null) {
@@ -12051,7 +12128,7 @@ function collisionDamage(e, a = null) {
         e.d.id === "guy" && e.guyGates ? 58 : e.d.baseDamage);
   o += higurumaCollisionBonus(e);
   o += 2*metalStacks(e)+(e.batBarrageUntil>t?20:0)+(defenseActive(e,"kaijuUntil")?15:0);
-  o += (defenseActive(e,"meliodasDemonUntil")?20:0) + (escanorDayBuff(e)?5:0) + (defenseActive(e,"escanorTheOneUntil")?20:0) + (e.pvePhase2?10:0) + (e.pveHardcore?6:0);
+  o += (defenseActive(e,"meliodasDemonUntil")?20:0) + (escanorDayBuff(e)?5:0) + (defenseActive(e,"escanorTheOneUntil")?20:0) + (e.pvePhase2?10:0) + (e.pveHardcore?6:0) + (tagSynergyOf(e)?.collision || 0);
   o += banFestDamageDelta(e);
   (e.powerHammerUntil > t && ((o += 50), (e.powerSwingAt = t)),
     (o += (e.doumaBuddhaUntil > t + 1e-8 ? 20 : 0) + 10 * (e.projectionStacks || 0)),
@@ -12201,6 +12278,8 @@ function speedOf(e) {
     (defenseActive(e, "pveStaticUntil") ? 6 * (e.pveStaticStacks || 0) : 0) +
     (e.pvePhase2 ? 5 : 0) +
     (e.pveHardcore ? 2.5 : 0) +
+    (tagSynergyOf(e)?.speed || 0) +
+    (defenseActive(e, "tagSpeedBoostUntil") ? (tagSynergyOf(e)?.tagEntrySpeed || 0) : 0) +
     banFestSpeedDelta(e);
   const movementSpeed=Math.max(0, (e.dash ? e.dash.speed : a) + iceSpeedOffset(e)) *
     (e.slow > t ? 0.8 : 1) * (e.bankaiUntil>t||ichigoHollowActive(e)?1.25:1) *
@@ -12230,7 +12309,9 @@ function reduction(e) {
       e.d.id === "pve_obsidian_golem" ? (e.pveHardcore ? .15 : .10) : 0,
     ),
     o = Math.max(a, e.extraReduce && e.extraReduce.until > t + 1e-8 ? e.extraReduce.value : 0);
-  return rikaActive(e) ? 1 - 0.8 * (1 - o) : o;
+  const baseRed = rikaActive(e) ? 1 - 0.8 * (1 - o) : o;
+  const synRed = tagSynergyReduction(e);
+  return synRed > 0 ? 1 - (1 - baseRed) * (1 - synRed) : baseRed;
 }
 
 function nearestOpponent(e, a = e.x, o = e.z) {
@@ -12303,6 +12384,18 @@ function hurt(e, a, o, n = "skill", s = 0, cinematic = null) {
   if (duelCardActive(a) || (e!==a && milioPhasing(a))) return;
   if (opmPhasing(a) && ["collision","summon"].includes(n)) return;
   if (e.bangGuardUntil > t && ["collision","skill","special","summon","powerWeapon"].includes(n)) o *= 1.2;
+  if (e && e !== a && n !== "collision" && o > 0) {
+    const aSyn = tagSynergyOf(e);
+    if (aSyn) {
+      let synMul = 1 + (aSyn.skillDmgPct || 0);
+      if (n === "special" && aSyn.specialDmgPct) synMul += aSyn.specialDmgPct;
+      if (aSyn.missingHpSkillPct) {
+        const miss = Math.max(0, Math.min(1, 1 - e.hp / Math.max(1, e.maxHp)));
+        synMul += aSyn.missingHpSkillPct * miss;
+      }
+      if (synMul !== 1) o *= synMul;
+    }
+  }
   let denjiState = e.denjiAttack || null;
   if (n === "collision" && e.denjiShark?.until > t) {
     denjiState = e.denjiShark;
@@ -12632,10 +12725,12 @@ function applyQueuedDamage() {
         (flashHpLoss(e.b, a, e.b.hp),
         (e.skillHit || e.specialHit) && e.a !== e.b && triggerArenaShake(o)),
       e.lifesteal && o > 0 && heal(e.a, o * e.lifesteal, "drain"),
+      e.a && e.a !== e.b && o > 0 && tagSynergyOf(e.a)?.lifesteal && heal(e.a, o * tagSynergyOf(e.a).lifesteal, "drain"),
       e.a?.d.id === "pve_crimson_reaper" && e.damageKind !== "collision" && o > 0 && heal(e.a, o * (e.a.pveHardcore ? 0.20 : 0.15), "drain"),
       fx("hit", e.b.x, e.b.z, 0.7, e.a.d.color, 0.18),
       tone(110 + e.n, 0.025, 0.025),
       updateGuyTransforms(),
+      checkTagSynergyHpTriggers(e.b),
       checkPveBossHpTriggers(e.b));
     if (counterAttacker) triggerHoshinaCounter(e.b,counterAttacker);
     if (melCounter) triggerMeliodasFullCounter(e.b, melCounter.attacker, melCounter.reduced);
@@ -14981,7 +15076,7 @@ function checkWallBounce(e) {
     a && ninjaWallHit(e),
     a &&
       (e.shotoBoostAt !== t && (e.shotoBoost = false),
-      t - e.wallAt >= 0.25 - 1e-8 && (spGain(e, defenseActive(e, "merlinCubeUntil") ? 4.5 : 3), e.d.id === "pve_obsidian_golem" && spGain(e, 5), e.d.id === "pve_volt_wyvern" && ((e.pveStaticStacks = Math.min(e.pveHardcore ? 3 : 2, (defenseActive(e, "pveStaticUntil") ? e.pveStaticStacks || 0 : 0) + 1)), (e.pveStaticUntil = t + 3)), (e.wallAt = t)),
+      t - e.wallAt >= 0.25 - 1e-8 && (spGain(e, defenseActive(e, "merlinCubeUntil") ? 4.5 : 3), tagSynergyOf(e)?.wallMpBonus && mpGain(e, tagSynergyOf(e).wallMpBonus, true), e.d.id === "pve_obsidian_golem" && spGain(e, 5), e.d.id === "pve_volt_wyvern" && ((e.pveStaticStacks = Math.min(e.pveHardcore ? 3 : 2, (defenseActive(e, "pveStaticUntil") ? e.pveStaticStacks || 0 : 0) + 1)), (e.pveStaticUntil = t + 3)), (e.wallAt = t)),
       e.dash && ("teachThrow" === e.dash.extraType && (e.dash.teachWallHit = !0), endDash(e))),
     opmArenaContact && opmArenaWallHit(e),
     a
@@ -15035,7 +15130,7 @@ function resolveBallCollision(e, a) {
         higurumaGavelFracture((e.x + a.x) / 2, (e.z + a.z) / 2, i);
       if (!eBankai && !(e.renjiShikai?.until > t) && !(e.sanjiParty?.hits && e.sanjiParty.until > t)) hurt(e, a, collisionDamage(e, a), "collision");
       if (!aBankai && !(a.renjiShikai?.until > t) && !(a.sanjiParty?.hits && a.sanjiParty.until > t)) hurt(a, e, collisionDamage(a, e), "collision");
-      for (const o of [e, a]) (mpGain(o, 10), spGain(o, 8));
+      for (const o of [e, a]) (mpGain(o, 10 + (tagSynergyOf(o)?.hitMpBonus || 0)), spGain(o, 8));
       n.last = t;
     }
   }
@@ -15362,6 +15457,7 @@ function step(dt = STEP, allowAutomaticCasts = true) {
   if (timeStop) { advanceTimeStop(dt); return; }
   t += dt;
   updateTagSpawns();
+  updateTagSynergies(dt);
   const animeFlights = animeCollectFlights();
   updateGuyTransforms();
   denjiTicks();
@@ -16404,6 +16500,7 @@ function drawSelection() {
             '<div class="fighter-viewport" data-slot="' + a + '" role="img" aria-label="' + o.name + ' 회전 미리보기"></div>' +
             '<div class="window-copy"><small>' + o.role + '</small><h3>' + o.short + '</h3></div>' +
             trayHtml +
+            renderTagSynergyPreviewHtml(team) +
             '<button class="confirm-fighter ' + (canConfirm ? "primary" : "") + '" ' +
             (canConfirm ? "" : "disabled") +
             ' aria-label="P' + (a + 1) + " " + o.name + ' ' + (team.length + 1) + '번 주자 선택하기">' +
@@ -16518,7 +16615,14 @@ function startBattleNow(track, tagTeams = null) {
     pveState.active && 1 === mode && actors[1]?.d?.isPveBoss && startPveBossIntro(actors[1], pveState),
     note(
       resolvedTagTeams
-        ? "3:3 태그매치 · 선봉 대결 시작! KO 시 1초 뒤 다음 주자 투입 (생존자 HP +15% · MP +30% · 1초 무적)"
+        ? (() => {
+            const p1Syn = tagBattle?.teams?.[0]?.synergy?.active?.map(s => s.name).join(" · ");
+            const p2Syn = tagBattle?.teams?.[1]?.synergy?.active?.map(s => s.name).join(" · ");
+            const synNote = (p1Syn || p2Syn)
+              ? ` | 시너지 P1[${p1Syn || "없음"}] vs P2[${p2Syn || "없음"}]`
+              : "";
+            return "3:3 태그매치 · 선봉 대결 시작!" + synNote;
+          })()
         : 1 === mode
           ? pveState.active
             ? "PvE" + (pveHc ? " [HARDCORE]" : "") + " STAGE " + pveState.stage + " · " + pveBoss.name + " (" + pveBoss.difficulty + ") · " + pveBoss.passiveName
@@ -32916,17 +33020,301 @@ function spawnTagEntryShockwave(x, z, color) {
   triggerArenaShake(130);
 }
 
+// ============================================================
+// 3:3 TAG MATCH TEAM SYNERGY SYSTEM (Signature · Anime · Type)
+// ============================================================
+const TAG_SIGNATURE_SYNERGIES = Object.freeze([
+  { id: "SIG_KAMABOKO", kind: "signature", name: "카마보코대", color: "#5ce6a0",
+    slots: ["tanjiro", "zenitsu", "inosuke"],
+    desc: "이동 속도 +3 · 태그 주자 시작 MP +10%",
+    mods: { speed: 3, tagNextMpPct: 10 } },
+  { id: "SIG_UPPER_MOONS", kind: "signature", name: "상현 1·2·3", color: "#ff4f7a",
+    slots: ["kokushibo", "douma", "akaza"],
+    desc: "매초 HP 2 재생 · 스킬 피해 +6%",
+    mods: { regenPerSec: 2, skillDmgPct: 0.06 } },
+  { id: "SIG_TEAM_7", kind: "signature", name: "제7반", color: "#ffb838",
+    slots: ["naruto", "sasuke", "kakashi"],
+    desc: "MP 회복 +10% · 시작 SP +20",
+    mods: { mpRate: 0.10, startSp: 20 } },
+  { id: "SIG_MONSTER_TRIO", kind: "signature", name: "괴물 3인방", color: "#ff5c42",
+    slots: [["luffy", "emperor_luffy"], "zoro", "sanji"],
+    desc: "충돌 피해 +3 · HP 30% 이하 피해 감소 10%",
+    mods: { collision: 3, lowHpThreshold: 0.30, lowHpReduce: 0.10 } },
+  { id: "SIG_ADMIRALS", kind: "signature", name: "해군 구 3대장", color: "#ffd24c",
+    slots: ["sakazuki", "kuzan", "borsalino"],
+    desc: "스킬 피해 +5% · 둔화/상태이상 지속 -25%",
+    mods: { skillDmgPct: 0.05, ccReduce: 0.25 } },
+  { id: "SIG_PUBLIC_SAFETY", kind: "signature", name: "공안 특이 4과", color: "#ff4858",
+    slots: ["denji", "aki", "power"],
+    desc: "적에게 준 피해 5% 흡혈",
+    mods: { lifesteal: 0.05 } },
+  { id: "SIG_UA_TRIO", kind: "signature", name: "유에이 1-A 트리오", color: "#4fe89e",
+    slots: [["izuku", "dark_deku"], "bakugo", "shoto"],
+    desc: "SP 충전 +10% · 스페셜 피해 +5%",
+    mods: { spRate: 0.10, specialDmgPct: 0.05 } },
+  { id: "SIG_GOJO_CLASS", kind: "signature", name: "고죠반 (주술고전)", color: "#7cc8ff",
+    slots: ["yuji", "megumi", "gojo"],
+    desc: "MP·SP 충전 +5% · 태그 직후 2초 이속 +6",
+    mods: { mpRate: 0.05, spRate: 0.05, tagEntrySpeed: 6 } },
+  { id: "SIG_TIME_LORDS", kind: "signature", name: "시간을 지배하는 자들", color: "#e83b68",
+    slots: ["dio", "kira", "diavolo"],
+    desc: "SP 충전 +15% · HP 40% 이하 최초 1회 1초 무적",
+    mods: { spRate: 0.15, timeBossInvuln: true } },
+  { id: "SIG_KARAKURA", kind: "signature", name: "사신 대행과 동료", color: "#ff7842",
+    slots: ["ichigo", "uryu", "renji"],
+    desc: "잃은 HP 비례 스킬 피해 최대 +12%",
+    mods: { missingHpSkillPct: 0.12 } },
+  { id: "SIG_GOTEI_CAPTAINS", kind: "signature", name: "호정 13대 대장", color: "#8ad4ff",
+    slots: ["byakuya", "toshiro", "kenpachi"],
+    desc: "최대 HP +50 · 충돌 피해 +4",
+    mods: { maxHp: 50, collision: 4 } },
+  { id: "SIG_ALCHEMISTS", kind: "signature", name: "아메스트리스 연금술사", color: "#f2c14e",
+    slots: ["edward", "alphonse", "roy"],
+    desc: "MP 회복 +10% · 벽 충돌 시 MP +2 추가",
+    mods: { mpRate: 0.10, wallMpBonus: 2 } },
+  { id: "SIG_DEFENSE_FORCE", kind: "signature", name: "방위대 최강 라인", color: "#ff66a3",
+    slots: ["narumi", "mina", "hoshina"],
+    desc: "스킬 피해 +5% · 시작 MP +15%",
+    mods: { skillDmgPct: 0.05, startMpPct: 15 } },
+  { id: "SIG_EGYPTIAN_GODS", kind: "signature", name: "삼환신의 주인", color: "#ffc83d",
+    slots: ["yuugi", "kaiba", "marik"],
+    desc: "카드 시전 후 3초 피해 감소 15% · 스킬 피해 +5%",
+    mods: { cardPostReduce: 0.15, skillDmgPct: 0.05 } },
+  { id: "SIG_Z_CITY", kind: "signature", name: "Z시 히어로 & 사제", color: "#ffd859",
+    slots: ["saitama", "genos", "silver_fang"],
+    desc: "최대 HP +50 · 이동 속도 +2 · 충돌 피해 +3",
+    mods: { maxHp: 50, speed: 2, collision: 3 } },
+]);
+
+const TAG_ANIME_SYNERGIES = Object.freeze({
+  "귀멸의 칼날": { id: "ANI_KNY", kind: "anime", name: "전집중의 호흡", color: "#58e0b0", desc: "이동 속도 +2 · 매초 HP +2 회복", mods: { speed: 2, regenPerSec: 2 } },
+  "나루토": { id: "ANI_NARUTO", kind: "anime", name: "닌자의 인술", color: "#ffa838", desc: "MP 회복 +7% · 시작 MP +8%", mods: { mpRate: 0.07, startMpPct: 8 } },
+  "원피스": { id: "ANI_OP", kind: "anime", name: "패기의 결속", color: "#ff6248", desc: "최대 HP +60 · 충돌 피해 +3", mods: { maxHp: 60, collision: 3 } },
+  "체인소 맨": { id: "ANI_CSM", kind: "anime", name: "악마의 계약", color: "#ff485e", desc: "스킬 피해 +4% · KO 태그 회복 +8%", mods: { skillDmgPct: 0.04, tagKoHealPct: 0.08 } },
+  "나의 히어로 아카데미아": { id: "ANI_MHA", kind: "anime", name: "개성 연계", color: "#52e698", desc: "SP 충전 +8% · 태그 주자 SP +12", mods: { spRate: 0.08, tagNextSp: 12 } },
+  "주술회전": { id: "ANI_JJK", kind: "anime", name: "영역의 공명", color: "#9b7cff", desc: "MP·SP 충전 +5%", mods: { mpRate: 0.05, spRate: 0.05 } },
+  "죠죠의 기묘한 모험": { id: "ANI_JOJO", kind: "anime", name: "황금의 정신", color: "#ffd24a", desc: "HP 50% 이하 피해 감소 6% · 스킬 피해 +4%", mods: { lowHpThreshold: 0.50, lowHpReduce: 0.06, skillDmgPct: 0.04 } },
+  "블리치": { id: "ANI_BLEACH", kind: "anime", name: "영압 해방", color: "#ff7242", desc: "스페셜 피해 +6% · 시작 SP +10", mods: { specialDmgPct: 0.06, startSp: 10 } },
+  "원펀맨": { id: "ANI_OPM", kind: "anime", name: "리미터 돌파", color: "#ffcf48", desc: "충돌 피해 +4 · 이동 속도 +1.8", mods: { collision: 4, speed: 1.8 } },
+  "강철의 연금술사": { id: "ANI_FMA", kind: "anime", name: "연성진 공명", color: "#e8b854", desc: "MP 회복 +7% · 받는 피해 4% 감소", mods: { mpRate: 0.07, dmgReduce: 0.04 } },
+  "괴수 8호": { id: "ANI_K8", kind: "anime", name: "방위대 전선", color: "#36dfd2", desc: "스킬 피해 +4% · 시작 MP +10%", mods: { skillDmgPct: 0.04, startMpPct: 10 } },
+  "일곱 개의 대죄": { id: "ANI_SDS", kind: "anime", name: "일곱 개의 대죄", color: "#b87cff", desc: "최대 HP +55 · SP 충전 +7%", mods: { maxHp: 55, spRate: 0.07 } },
+});
+
+const TAG_TYPE_SYNERGIES = Object.freeze({
+  "폭격형": { id: "TYPE_BURST", kind: "type", name: "화력 집중", color: "#ff4f5e", desc: "스킬·스페셜 피해 +5%", mods: { skillDmgPct: 0.05 } },
+  "내구형": { id: "TYPE_TANK", kind: "type", name: "난공불락", color: "#38d9a9", desc: "최대 HP +80 · 받는 피해 4% 감소", mods: { maxHp: 80, dmgReduce: 0.04 } },
+  "원거리형": { id: "TYPE_RANGE", kind: "type", name: "탄막 포위", color: "#4dabf7", desc: "MP 회복 +8% · 시작 MP +10%", mods: { mpRate: 0.08, startMpPct: 10 } },
+  "밸런스형": { id: "TYPE_BAL", kind: "type", name: "완벽한 조화", color: "#ffd43b", desc: "최대 HP +45 · 이속 +1.5 · 스킬 피해 +3%", mods: { maxHp: 45, speed: 1.5, skillDmgPct: 0.03 } },
+  "기동형": { id: "TYPE_MOB", kind: "type", name: "초고속 연격", color: "#ff922b", desc: "이동 속도 +3 · 충돌 피해 +3", mods: { speed: 3, collision: 3 } },
+  "통제형": { id: "TYPE_CTRL", kind: "type", name: "전장 지배", color: "#b197fc", desc: "SP 충전 +9% · 적 충돌 시 MP +2 추가", mods: { spRate: 0.09, hitMpBonus: 2 } },
+  "변칙형": { id: "TYPE_TRICK", kind: "type", name: "예측 불가", color: "#f06595", desc: "시작 MP +10% · 시작 SP +12 · 이속 +1.5", mods: { startMpPct: 10, startSp: 12, speed: 1.5 } },
+});
+
+function tagSynergyMatchCount(sig, ids) {
+  let matched = 0;
+  const used = new Set();
+  for (const slot of sig.slots) {
+    const allowed = Array.isArray(slot) ? slot : [slot];
+    const hitIdx = ids.findIndex((id, idx) => !used.has(idx) && allowed.includes(id));
+    if (hitIdx >= 0) { used.add(hitIdx); matched++; }
+  }
+  return matched;
+}
+
+function evaluateTagTeamSynergies(picksOrChars) {
+  const chars = (picksOrChars || []).map(item =>
+    typeof item === "number" ? (item >= 0 ? CHARACTER_DATABASE[item] : null) : item
+  ).filter(Boolean);
+  const ids = chars.map(c => c.id);
+  const active = [];
+  const hints = [];
+
+  // 1. Signature 3-man trio (upgrades / replaces same-anime synergy when matched)
+  let matchedSignature = null;
+  if (chars.length === TAG_TEAM_SIZE) {
+    for (const sig of TAG_SIGNATURE_SYNERGIES) {
+      if (tagSynergyMatchCount(sig, ids) === 3) {
+        matchedSignature = sig;
+        active.push(sig);
+        break;
+      }
+    }
+    // 2. Same-anime 3-man synergy (only if no signature trio matched)
+    if (!matchedSignature && chars[0].anime && chars.every(c => c.anime === chars[0].anime)) {
+      const ani = TAG_ANIME_SYNERGIES[chars[0].anime];
+      if (ani) active.push(ani);
+    }
+    // 3. Same-battleType 3-man synergy (stacks with Signature or Anime!)
+    if (chars[0].battleType && chars.every(c => c.battleType === chars[0].battleType)) {
+      const typ = TAG_TYPE_SYNERGIES[chars[0].battleType];
+      if (typ) active.push(typ);
+    }
+  } else if (chars.length === 2) {
+    // Draft 2/3 hints
+    for (const sig of TAG_SIGNATURE_SYNERGIES) {
+      if (tagSynergyMatchCount(sig, ids) === 2) {
+        hints.push({ name: sig.name, color: sig.color, desc: sig.desc });
+        break;
+      }
+    }
+    if (!hints.length && chars[0].anime && chars[0].anime === chars[1].anime) {
+      const ani = TAG_ANIME_SYNERGIES[chars[0].anime];
+      if (ani) hints.push({ name: ani.name, color: ani.color, desc: ani.desc });
+    }
+    if (chars[0].battleType && chars[0].battleType === chars[1].battleType) {
+      const typ = TAG_TYPE_SYNERGIES[chars[0].battleType];
+      if (typ) hints.push({ name: `${chars[0].battleType}×3`, color: typ.color, desc: typ.desc });
+    }
+  }
+
+  // Merge numeric modifiers cleanly
+  const merged = {
+    maxHp: 0, speed: 0, collision: 0, mpRate: 0, spRate: 0,
+    startMpPct: 0, tagNextMpPct: 0, startSp: 0, tagNextSp: 0,
+    tagKoHealPct: 0, tagEntrySpeed: 0, regenPerSec: 0,
+    skillDmgPct: 0, specialDmgPct: 0, missingHpSkillPct: 0,
+    lifesteal: 0, dmgReduce: 0, lowHpThreshold: 0, lowHpReduce: 0,
+    cardPostReduce: 0, timeBossInvuln: false, wallMpBonus: 0, hitMpBonus: 0, ccReduce: 0,
+  };
+  for (const syn of active) {
+    const m = syn.mods || {};
+    merged.maxHp += m.maxHp || 0;
+    merged.speed += m.speed || 0;
+    merged.collision += m.collision || 0;
+    merged.mpRate += m.mpRate || 0;
+    merged.spRate += m.spRate || 0;
+    merged.startMpPct += m.startMpPct || 0;
+    merged.tagNextMpPct += m.tagNextMpPct || 0;
+    merged.startSp += m.startSp || 0;
+    merged.tagNextSp += m.tagNextSp || 0;
+    merged.tagKoHealPct += m.tagKoHealPct || 0;
+    merged.tagEntrySpeed += m.tagEntrySpeed || 0;
+    merged.regenPerSec += m.regenPerSec || 0;
+    merged.skillDmgPct += m.skillDmgPct || 0;
+    merged.specialDmgPct += m.specialDmgPct || 0;
+    merged.missingHpSkillPct += m.missingHpSkillPct || 0;
+    merged.lifesteal += m.lifesteal || 0;
+    if (m.dmgReduce) merged.dmgReduce = 1 - (1 - merged.dmgReduce) * (1 - m.dmgReduce);
+    if (m.lowHpReduce && m.lowHpReduce > merged.lowHpReduce) {
+      merged.lowHpThreshold = m.lowHpThreshold;
+      merged.lowHpReduce = m.lowHpReduce;
+    }
+    merged.cardPostReduce = Math.max(merged.cardPostReduce, m.cardPostReduce || 0);
+    if (m.timeBossInvuln) merged.timeBossInvuln = true;
+    merged.wallMpBonus += m.wallMpBonus || 0;
+    merged.hitMpBonus += m.hitMpBonus || 0;
+    merged.ccReduce = Math.max(merged.ccReduce, m.ccReduce || 0);
+  }
+  return { active, hints, merged };
+}
+
+function tagSynergyOf(actor) {
+  if (!actor || !isTagBattleActive()) return null;
+  return tagBattle.teams[actor.slot]?.synergy?.merged || null;
+}
+
+function tagSynergyReduction(actor) {
+  const syn = tagSynergyOf(actor);
+  if (!syn) return 0;
+  let r = syn.dmgReduce || 0;
+  if (syn.lowHpReduce && actor.hp <= actor.maxHp * syn.lowHpThreshold) {
+    r = 1 - (1 - r) * (1 - syn.lowHpReduce);
+  }
+  if (syn.cardPostReduce && defenseActive(actor, "tagCardShieldUntil")) {
+    r = 1 - (1 - r) * (1 - syn.cardPostReduce);
+  }
+  return r;
+}
+
+function applyTagSynergyToActor(actor, isTagIn = false) {
+  const syn = tagSynergyOf(actor);
+  if (!syn) return;
+  if (syn.maxHp > 0) {
+    actor.maxHp += syn.maxHp;
+    actor.hp += syn.maxHp;
+  }
+  const mpPct = (syn.startMpPct || 0) + (isTagIn ? (syn.tagNextMpPct || 0) : 0);
+  if (mpPct > 0) {
+    actor.mp = Math.min(opmResourceMax(actor, "mp"), actor.mp + actor.d.maxMp * mpPct / 100);
+  }
+  const spAdd = (syn.startSp || 0) + (isTagIn ? (syn.tagNextSp || 0) : 0);
+  if (spAdd > 0) {
+    actor.sp = Math.min(opmResourceMax(actor, "sp"), actor.sp + spAdd);
+  }
+  if (isTagIn && syn.tagEntrySpeed > 0) {
+    actor.tagSpeedBoostUntil = t + 2.0;
+  }
+  actor.tagRegenNext = t + 1.0;
+  actor.tagTimeInvulnUsed = false;
+  actor.tagCardShieldUntil = 0;
+}
+
+function checkTagSynergyHpTriggers(actor) {
+  if (!actor || !actor.alive || actor.hp <= 0) return;
+  const syn = tagSynergyOf(actor);
+  if (syn?.timeBossInvuln && !actor.tagTimeInvulnUsed && actor.hp <= actor.maxHp * 0.40) {
+    actor.tagTimeInvulnUsed = true;
+    actor.guyInvulnerableUntil = Math.max(actor.guyInvulnerableUntil || 0, t + 1.0);
+    if (!headless && world) {
+      fx("ring", actor.x, actor.z, 3.6, 0xe83b68, 0.45);
+      spawnFloatingText(actor.x, actor.z, "시간 지배 · 1초 무적!", "evade");
+    }
+  }
+}
+
+function updateTagSynergies(dt) {
+  if (!isTagBattleActive()) return;
+  for (const actor of actors) {
+    if (!actor?.alive) continue;
+    const syn = tagSynergyOf(actor);
+    if (!syn) continue;
+    if (syn.regenPerSec > 0) {
+      if (actor.tagRegenNext == null) actor.tagRegenNext = t + 1.0;
+      while (t + 1e-8 >= actor.tagRegenNext) {
+        actor.tagRegenNext += 1.0;
+        if (actor.hp < actor.maxHp) heal(actor, syn.regenPerSec);
+      }
+    }
+    if (syn.ccReduce > 0) {
+      const trim = dt * syn.ccReduce;
+      for (const k of ["slow", "ulquiorraSlowUntil", "kikoruSlowUntil", "pveSlimeSlowUntil", "rootUntil"]) {
+        if (actor[k] > t + 1e-8) actor[k] = Math.max(t, actor[k] - trim);
+      }
+    }
+  }
+}
+
+function renderTagSynergyPreviewHtml(teamPicks) {
+  const res = evaluateTagTeamSynergies(teamPicks);
+  if (res.active.length) {
+    return `<div class="tag-synergy-preview">${res.active.map(s =>
+      `<span class="tag-syn-chip syn-${s.kind}" style="--syn-color:${s.color}" title="${s.name} · ${s.desc}">★ ${s.name}<small>${s.desc}</small></span>`
+    ).join("")}</div>`;
+  }
+  if (res.hints.length) {
+    return `<div class="tag-synergy-preview">${res.hints.map(h =>
+      `<span class="tag-syn-hint" style="--syn-color:${h.color}" title="1명 더 선택 시 발동 · ${h.desc}">2/3 ${h.name}</span>`
+    ).join("")}</div>`;
+  }
+  return `<div class="tag-synergy-preview"></div>`;
+}
+
 function initTagBattleState(teamPicks, initialActors) {
   tagBattle = {
     active: true,
-    teams: [0, 1].map(slot => ({
-      picks: teamPicks[slot].slice(0, TAG_TEAM_SIZE),
-      activeIdx: 0,
-      members: [initialActors[slot], null, null],
-      respawnAt: null,
-      eliminated: false,
-      swapSeq: 0,
-    })),
+    teams: [0, 1].map(slot => {
+      const picks = teamPicks[slot].slice(0, TAG_TEAM_SIZE);
+      return {
+        picks,
+        synergy: evaluateTagTeamSynergies(picks),
+        activeIdx: 0,
+        members: [initialActors[slot], null, null],
+        respawnAt: null,
+        eliminated: false,
+        swapSeq: 0,
+      };
+    }),
     cutinSeq: 0,
     lastCutin: null,
   };
@@ -32934,6 +33322,7 @@ function initTagBattleState(teamPicks, initialActors) {
     actor.tagMemberIdx = 0;
     actor.tagRetired = false;
     actor.tagInvulnUntil = 0;
+    applyTagSynergyToActor(actor, false);
   });
 }
 
@@ -32988,17 +33377,20 @@ function handleTagMatchDeaths(newlyDead) {
         const nextChar = CHARACTER_DATABASE[team.picks[nextIdx]];
         pendingCutins.push({ slot, memberIdx: nextIdx, character: nextChar });
       }
-      // Surviving opponent receives +15% HP & +30% MP immediately and moves invulnerably during the 1s tag wait.
+      // Surviving opponent receives +15% HP (+ synergy KO bonus) & +30% MP immediately and moves invulnerably during the 1s tag wait.
       const survivor = actors[1 - slot];
       if (survivor && survivor.alive && survivor.hp > 0) {
-        const hpBonus = survivor.maxHp * TAG_SURVIVOR_HP_RATIO;
+        const extraKoPct = tagSynergyOf(survivor)?.tagKoHealPct || 0;
+        const hpRatio = TAG_SURVIVOR_HP_RATIO + extraKoPct;
+        const hpBonus = survivor.maxHp * hpRatio;
         const mpBonus = survivor.d.maxMp * TAG_SURVIVOR_MP_RATIO;
         restoreHealthNow(survivor, hpBonus, "hp");
         mpGain(survivor, mpBonus, true);
         survivor.tagInvulnUntil = Math.max(survivor.tagInvulnUntil || 0, t + TAG_RESPAWN_DELAY);
         if (!headless) {
-          spawnFloatingText(survivor.x, survivor.z, "+15% HP · +30% MP", "heal");
-          note(`P${survivor.slot + 1} ${survivor.d.short} 태그 보너스 (HP +15% · MP +30% · 1초 무적)`);
+          const hpPctTxt = Math.round(hpRatio * 100);
+          spawnFloatingText(survivor.x, survivor.z, `+${hpPctTxt}% HP · +30% MP`, "heal");
+          note(`P${survivor.slot + 1} ${survivor.d.short} 태그 보너스 (HP +${hpPctTxt}% · MP +30% · 1초 무적)`);
         }
       }
     } else {
@@ -33040,6 +33432,7 @@ function updateTagSpawns() {
     nextActor.tagMemberIdx = team.activeIdx;
     nextActor.tagRetired = false;
     nextActor.tagInvulnUntil = 0;
+    applyTagSynergyToActor(nextActor, true);
     const opponent = actors[1 - slot];
     const spawnPt = chooseTagSpawnPoint(slot, opponent);
     nextActor.x = spawnPt.x;
@@ -33100,6 +33493,7 @@ function collectTagHudData() {
         if (i === team.activeIdx) return team.members[i]?.alive ? 1 : 0;
         return 2; // waiting on bench
       }),
+      synergies: (team.synergy?.active || []).map(s => ({ id: s.id, kind: s.kind, name: s.name, color: s.color, desc: s.desc })),
     })),
     cutin: tagBattle.lastCutin ? { ...tagBattle.lastCutin } : null,
   };
@@ -33107,7 +33501,7 @@ function collectTagHudData() {
 
 function renderTagBenchHtml(slot, teamInfo) {
   if (!teamInfo || !Array.isArray(teamInfo.picks)) return "";
-  return `<div class="tag-bench-row" id="tagBench${slot}" aria-label="${slot + 1}P 팀 대기 주자">${teamInfo.picks.map((id, idx) => {
+  const benchRow = `<div class="tag-bench-row" id="tagBench${slot}" aria-label="${slot + 1}P 팀 대기 주자">${teamInfo.picks.map((id, idx) => {
     const ch = CHARACTER_DATABASE[onlineFighterIndex(id)];
     if (!ch) return "";
     const st = teamInfo.aliveMask?.[idx] ?? (idx === teamInfo.activeIdx ? 1 : idx < teamInfo.activeIdx ? 0 : 2);
@@ -33115,6 +33509,15 @@ function renderTagBenchHtml(slot, teamInfo) {
     const cls = isIncoming ? "is-incoming" : idx === teamInfo.activeIdx && st === 1 ? "is-active" : st === 0 ? "is-dead" : "";
     return `<span class="tag-bench-chip ${cls}" title="${idx + 1}번 주자 ${ch.name}"><img src="${rosterPortrait(ch)}" alt="${ch.short}" draggable="false"><span>${idx + 1}. ${ch.short}</span></span>`;
   }).join("")}</div>`;
+  const syns = Array.isArray(teamInfo.synergies) && teamInfo.synergies.length
+    ? teamInfo.synergies
+    : evaluateTagTeamSynergies(teamInfo.picks.map(id => CHARACTER_DATABASE[onlineFighterIndex(id)])).active;
+  const synRow = syns.length
+    ? `<div class="tag-hud-synergies" aria-label="${slot + 1}P 팀 시너지">${syns.map(s =>
+        `<span class="tag-hud-syn-chip" style="--syn-color:${s.color}" title="${s.name} · ${s.desc}"><b>★</b>${s.name}</span>`
+      ).join("")}</div>`
+    : "";
+  return benchRow + synRow;
 }
 
 function renderTagMvpBanner(statsList) {
@@ -33942,6 +34345,9 @@ function duelCardActive(actor) {
 function startDuelCard(owner, type) {
   hold(owner, DUEL_CARD_TIME);
   owner.duelCard = { type, until: t + DUEL_CARD_TIME, x: owner.x, z: owner.z, special: specialSourceOf(owner) };
+  if (tagSynergyOf(owner)?.cardPostReduce) {
+    owner.tagCardShieldUntil = t + DUEL_CARD_TIME + 3.0;
+  }
   if (!headless && world) owner.duelCard.mesh = duelCardVisual(type);
 }
 
