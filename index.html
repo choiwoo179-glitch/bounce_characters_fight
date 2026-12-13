@@ -300,7 +300,7 @@ button {
   transition: background 0.16s, border-color 0.16s, transform 0.16s, box-shadow 0.16s;
 }
 
-button:not(.roster-orb):not(.audio-toggle):not(.profile-tab):not(.favorite-toggle):not(.recent-chip):not(.patch-notes-btn):not(.type-legend-chip) {
+button:not(.roster-orb):not(.audio-toggle):not(.profile-tab):not(.favorite-toggle):not(.recent-chip):not(.patch-notes-btn):not(.type-legend-chip):not(.tag-manual-btn) {
   border-radius: 4px;
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%);
 }
@@ -4865,11 +4865,66 @@ body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter-status {
 .tag-bench-row {
   display: flex;
   align-items: center;
+  flex-wrap: nowrap;
   gap: 5px;
   margin-top: 5px;
 }
 .fighter-right .tag-bench-row {
   justify-content: flex-end;
+}
+.tag-manual-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  flex-shrink: 0;
+  padding: 3px 8px;
+  border-radius: 8px;
+  border: 1.5px solid #ffc83d;
+  background: linear-gradient(135deg, rgba(255, 59, 92, 0.9), rgba(255, 138, 42, 0.92));
+  color: #fff;
+  font-family: var(--battle-font);
+  font-size: 10.5px;
+  font-weight: 900;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 0 10px rgba(255, 200, 61, 0.35);
+  transition: transform 0.12s ease, filter 0.12s ease, opacity 0.15s ease;
+}
+.fighter-right .tag-manual-btn {
+  order: -1;
+  margin-left: 0;
+  margin-right: auto;
+}
+.tag-manual-btn kbd {
+  display: inline-block;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: rgba(11, 13, 22, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  color: #ffe89c;
+  font-family: var(--battle-font);
+  font-size: 9.5px;
+  font-weight: 900;
+  line-height: 1.3;
+}
+.tag-manual-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.1);
+}
+.tag-manual-btn:disabled {
+  background: rgba(24, 30, 44, 0.82);
+  border-color: rgba(145, 162, 188, 0.28);
+  color: #7d8ca3;
+  box-shadow: none;
+  cursor: not-allowed;
+  opacity: 0.58;
+}
+.tag-manual-btn:disabled kbd {
+  color: #7d8ca3;
+  border-color: rgba(145, 162, 188, 0.2);
 }
 .tag-bench-chip {
   position: relative;
@@ -26254,6 +26309,17 @@ function initUI() {
         running &&
         "BUTTON" !== e.target.tagName &&
         (e.preventDefault(), togglePause());
+      if (!e.repeat && running && isTagBattleActive()) {
+        const lk = e.key.toLowerCase();
+        if (e.code === "KeyA" || lk === "a") {
+          e.preventDefault();
+          return void requestManualTag(onlineSession ? onlineSession.slot : 0);
+        }
+        if (e.code === "KeyL" || lk === "l") {
+          e.preventDefault();
+          return void requestManualTag(onlineSession ? onlineSession.slot : 1);
+        }
+      }
       const key = SKILL_KEYS.indexOf(e.key.toLowerCase());
       if (key < 0 || e.repeat || (onlineSession && key > 1)) return;
       requestCast(onlineSession ? onlineSession.slot : Math.floor(key / 2), key % 2 === 1);
@@ -33912,6 +33978,9 @@ function initTagBattleState(teamPicks, initialActors) {
         synergy: evaluateTagTeamSynergies(picks),
         activeIdx: 0,
         members: [initialActors[slot], null, null],
+        deadMask: picks.map(() => false),
+        manualTagUsed: false,
+        nextRespawnIdx: null,
         respawnAt: null,
         eliminated: false,
         swapSeq: 0,
@@ -33926,6 +33995,131 @@ function initTagBattleState(teamPicks, initialActors) {
     actor.tagInvulnUntil = 0;
     applyTagSynergyToActor(actor, false);
   });
+}
+
+function tagTeamReserveIndices(team) {
+  if (!team || team.eliminated) return [];
+  const res = [];
+  for (let i = 0; i < team.picks.length; i++) {
+    if (i !== team.activeIdx && !team.deadMask?.[i]) res.push(i);
+  }
+  return res;
+}
+
+function canUseManualTag(slot) {
+  if (!isTagBattleActive() || slot < 0 || slot > 1) return false;
+  const team = tagBattle.teams?.[slot];
+  const active = actors[slot];
+  if (!team || team.eliminated || team.manualTagUsed || team.respawnAt != null) return false;
+  if (!active || !active.alive || active.hp <= 0) return false;
+  return tagTeamReserveIndices(team).length > 0;
+}
+
+function enterTagFighter(slot, nextIdx, { isManualTag = false } = {}) {
+  const team = tagBattle.teams[slot];
+  const prev = actors[slot];
+  if (prev) {
+    if (isManualTag) {
+      prev.dash = null;
+      prev.busy = 0;
+      prev.defenseMotion = null;
+      prev.rootUntil = 0;
+      prev.tagRetired = false;
+    }
+    if (prev.mesh) prev.mesh.visible = false;
+  }
+
+  let nextActor = team.members[nextIdx];
+  const isReturning = !!nextActor;
+  if (!nextActor) {
+    nextActor = makeBattleActor(team.picks[nextIdx], slot);
+    nextActor.tagMemberIdx = nextIdx;
+    nextActor.tagRetired = false;
+    applyTagSynergyToActor(nextActor, true);
+    team.members[nextIdx] = nextActor;
+  } else {
+    nextActor.alive = true;
+    nextActor.tagMemberIdx = nextIdx;
+    nextActor.tagRetired = false;
+    nextActor.dash = null;
+    nextActor.busy = 0;
+    nextActor.defenseMotion = null;
+    nextActor.rootUntil = 0;
+    const syn = tagSynergyOf(nextActor);
+    if (syn?.tagEntrySpeed > 0) nextActor.tagSpeedBoostUntil = t + 2.0;
+  }
+  nextActor.tagInvulnUntil = isManualTag ? t + 0.35 : 0;
+
+  const opponent = actors[1 - slot];
+  const spawnPt = chooseTagSpawnPoint(slot, opponent);
+  nextActor.x = spawnPt.x;
+  nextActor.z = spawnPt.z;
+  const aim = opponent && opponent.alive
+    ? unit(opponent.x - nextActor.x, opponent.z - nextActor.z)
+    : unit(-nextActor.x || (slot === 0 ? 1 : -1), -nextActor.z || 0.4);
+  const angleJitter = (Math.random() - 0.5) * 0.45;
+  const baseAngle = Math.atan2(aim.z, aim.x) + angleJitter;
+  nextActor.dx = Math.cos(baseAngle);
+  nextActor.dz = Math.sin(baseAngle);
+  nextActor.noContactUntil = t + 0.15;
+
+  team.activeIdx = nextIdx;
+  actors[slot] = nextActor;
+  team.swapSeq = (team.swapSeq || 0) + 1;
+
+  for (const key of [...pairs.keys()]) {
+    if (key.split(":").includes(String(slot))) pairs.delete(key);
+  }
+
+  if (!headless && world) {
+    if (!isReturning || !nextActor.mesh) {
+      model(nextActor, true);
+      preloadFighterBanners(nextActor.d);
+    } else {
+      nextActor.mesh.visible = true;
+      nextActor.mesh.position.set(nextActor.x, R, nextActor.z);
+    }
+    spawnTagEntryShockwave(nextActor.x, nextActor.z, nextActor.d.color);
+    if (isManualTag) spawnFloatingText(nextActor.x, nextActor.z, "TAG!", "evade");
+  }
+  if (onlineSession?.slot === 0 && onlineSession.arena && nextActor.mesh) {
+    onlineSession.arena.models[slot] = onlineModelParts(nextActor.mesh);
+  }
+  return nextActor;
+}
+
+function requestManualTag(slot) {
+  if (!routeOnlineCast(slot, "tag")) applyManualTag(slot);
+}
+
+function applyManualTag(slot) {
+  if (!running || paused || cinema.ending || timeStop || !canUseManualTag(slot)) return false;
+  const team = tagBattle.teams[slot];
+  const reserves = tagTeamReserveIndices(team);
+  if (!reserves.length) return false;
+  const nextIdx = reserves[Math.floor(Math.random() * reserves.length)];
+  team.manualTagUsed = true;
+  const prevShort = actors[slot]?.d?.short || "";
+  const nextActor = enterTagFighter(slot, nextIdx, { isManualTag: true });
+  tagBattle.cutinSeq++;
+  tagBattle.lastCutin = {
+    seq: tagBattle.cutinSeq,
+    slot,
+    memberIdx: nextIdx,
+    id: nextActor.d.id,
+  };
+  if (!headless) {
+    showTagCutin(slot, nextIdx, nextActor.d, true);
+    note(`P${slot + 1} 긴급 태그! ${prevShort} → ${nextIdx + 1}번 주자 ${nextActor.d.short} 투입`);
+  }
+  reEvaluateYutaPassives();
+  updateEscanorLighting();
+  recordKiraHistory();
+  if (!headless) {
+    buildHud(actors, false);
+    updateHud();
+  }
+  return true;
 }
 
 function reEvaluateYutaPassives() {
@@ -33970,12 +34164,15 @@ function handleTagMatchDeaths(newlyDead) {
     const slot = deadActor.slot;
     const team = tagBattle.teams[slot];
     if (!team || team.eliminated) continue;
+    const deadIdx = Number.isInteger(deadActor.tagMemberIdx) ? deadActor.tagMemberIdx : team.activeIdx;
+    if (team.deadMask) team.deadMask[deadIdx] = true;
     deadActor.tagRetired = true;
     deadActor.deadAt = t;
-    if (team.activeIdx + 1 < team.picks.length) {
+    const nextIdx = team.picks.findIndex((_, i) => !team.deadMask?.[i]);
+    if (nextIdx >= 0) {
       if (team.respawnAt == null) {
         team.respawnAt = t + TAG_RESPAWN_DELAY;
-        const nextIdx = team.activeIdx + 1;
+        team.nextRespawnIdx = nextIdx;
         const nextChar = CHARACTER_DATABASE[team.picks[nextIdx]];
         pendingCutins.push({ slot, memberIdx: nextIdx, character: nextChar });
       }
@@ -34025,48 +34222,19 @@ function updateTagSpawns() {
     if (t + 1e-8 < team.respawnAt) continue;
 
     team.respawnAt = null;
-    team.activeIdx += 1;
-    const prev = actors[slot];
-    if (prev?.mesh) prev.mesh.visible = false;
-
-    const nextCharIdx = team.picks[team.activeIdx];
-    const nextActor = makeBattleActor(nextCharIdx, slot);
-    nextActor.tagMemberIdx = team.activeIdx;
-    nextActor.tagRetired = false;
-    nextActor.tagInvulnUntil = 0;
-    applyTagSynergyToActor(nextActor, true);
-    const opponent = actors[1 - slot];
-    const spawnPt = chooseTagSpawnPoint(slot, opponent);
-    nextActor.x = spawnPt.x;
-    nextActor.z = spawnPt.z;
-    const aim = opponent && opponent.alive
-      ? unit(opponent.x - nextActor.x, opponent.z - nextActor.z)
-      : unit(-nextActor.x || (slot === 0 ? 1 : -1), -nextActor.z || 0.4);
-    const angleJitter = (Math.random() - 0.5) * 0.45;
-    const baseAngle = Math.atan2(aim.z, aim.x) + angleJitter;
-    nextActor.dx = Math.cos(baseAngle);
-    nextActor.dz = Math.sin(baseAngle);
-    nextActor.noContactUntil = t + 0.15;
-
-    actors[slot] = nextActor;
-    team.members[team.activeIdx] = nextActor;
-    team.swapSeq = (team.swapSeq || 0) + 1;
-
-    for (const key of [...pairs.keys()]) {
-      if (key.split(":").includes(String(slot))) pairs.delete(key);
+    const nextIdx = Number.isInteger(team.nextRespawnIdx) && !team.deadMask?.[team.nextRespawnIdx]
+      ? team.nextRespawnIdx
+      : team.picks.findIndex((_, i) => !team.deadMask?.[i]);
+    team.nextRespawnIdx = null;
+    if (nextIdx < 0) {
+      team.eliminated = true;
+      continue;
     }
 
-    if (!headless && world) {
-      model(nextActor, true);
-      preloadFighterBanners(nextActor.d);
-      spawnTagEntryShockwave(nextActor.x, nextActor.z, nextActor.d.color);
-    }
-    if (onlineSession?.slot === 0 && onlineSession.arena) {
-      onlineSession.arena.models[slot] = onlineModelParts(nextActor.mesh);
-    }
+    const nextActor = enterTagFighter(slot, nextIdx, { isManualTag: false });
     swappedAny = true;
     if (!headless) {
-      note(`P${slot + 1} ${team.activeIdx + 1}번 주자 ${nextActor.d.short} 전장 투입!`);
+      note(`P${slot + 1} ${nextIdx + 1}번 주자 ${nextActor.d.short} 전장 투입!`);
     }
   }
   if (swappedAny) {
@@ -34084,16 +34252,19 @@ function updateTagSpawns() {
 function collectTagHudData() {
   if (!isTagBattleActive()) return null;
   return {
-    teams: tagBattle.teams.map(team => ({
+    teams: tagBattle.teams.map((team, slot) => ({
       picks: team.picks.map(idx => CHARACTER_DATABASE[idx]?.id || ""),
       activeIdx: team.activeIdx,
       eliminated: !!team.eliminated,
       respawning: team.respawnAt != null,
+      nextRespawnIdx: team.nextRespawnIdx,
+      manualTagUsed: !!team.manualTagUsed,
+      canManualTag: canUseManualTag(slot),
       swapSeq: team.swapSeq || 0,
       aliveMask: team.picks.map((_, i) => {
-        if (i < team.activeIdx) return 0;
+        if (team.deadMask?.[i]) return 0;
         if (i === team.activeIdx) return team.members[i]?.alive ? 1 : 0;
-        return 2; // waiting on bench
+        return 2; // alive on bench
       }),
       synergies: (team.synergy?.active || []).map(s => ({ id: s.id, kind: s.kind, name: s.name, color: s.color, desc: s.desc })),
     })),
@@ -34106,20 +34277,31 @@ function tagBenchSignature(teamInfo) {
   const syns = Array.isArray(teamInfo.synergies) && teamInfo.synergies.length
     ? teamInfo.synergies
     : evaluateTagTeamSynergies(teamInfo.picks.map(id => CHARACTER_DATABASE[onlineFighterIndex(id)])).active;
-  return `${teamInfo.activeIdx ?? 0}|${(teamInfo.aliveMask || []).join("")}|${teamInfo.respawning ? 1 : 0}|${teamInfo.picks.join(",")}|${syns.map(s => s.id).join(",")}`;
+  return `${teamInfo.activeIdx ?? 0}|${(teamInfo.aliveMask || []).join("")}|${teamInfo.respawning ? 1 : 0}|${teamInfo.nextRespawnIdx ?? -1}|${teamInfo.manualTagUsed ? 1 : 0}|${teamInfo.canManualTag ? 1 : 0}|${teamInfo.picks.join(",")}|${syns.map(s => s.id).join(",")}`;
 }
 
 function renderTagBenchHtml(slot, teamInfo) {
   if (!teamInfo || !Array.isArray(teamInfo.picks)) return "";
   const sig = tagBenchSignature(teamInfo);
-  const benchRow = `<div class="tag-bench-row" aria-label="${slot + 1}P 팀 대기 주자">${teamInfo.picks.map((id, idx) => {
+  const incomingIdx = Number.isInteger(teamInfo.nextRespawnIdx) ? teamInfo.nextRespawnIdx : teamInfo.activeIdx + 1;
+  const chipsHtml = teamInfo.picks.map((id, idx) => {
     const ch = CHARACTER_DATABASE[onlineFighterIndex(id)];
     if (!ch) return "";
     const st = teamInfo.aliveMask?.[idx] ?? (idx === teamInfo.activeIdx ? 1 : idx < teamInfo.activeIdx ? 0 : 2);
-    const isIncoming = teamInfo.respawning && idx === teamInfo.activeIdx + 1;
+    const isIncoming = teamInfo.respawning && idx === incomingIdx;
     const cls = isIncoming ? "is-incoming" : idx === teamInfo.activeIdx && st === 1 ? "is-active" : st === 0 ? "is-dead" : "";
     return `<span class="tag-bench-chip ${cls}" title="${idx + 1}번 주자 ${ch.name}"><img src="${rosterPortrait(ch)}" alt="${ch.short}" draggable="false"><span>${idx + 1}. ${ch.short}</span></span>`;
-  }).join("")}</div>`;
+  }).join("");
+  const tagKey = slot === 0 ? "A" : "L";
+  const remoteLocked = !!(onlineSession && slot !== onlineSession.slot);
+  const used = !!teamInfo.manualTagUsed;
+  const canTag = !used && !remoteLocked && (teamInfo.canManualTag !== undefined ? !!teamInfo.canManualTag : true);
+  const tagBtnLabel = used ? `태그 완료` : `⇄ 태그 <kbd>${tagKey}</kbd>`;
+  const tagBtnTitle = used
+    ? `${slot + 1}P 긴급 태그 사용 완료 (1회 한정)`
+    : `${slot + 1}P 긴급 태그 (${tagKey}키) · 생존 대기 주자 중 랜덤 1명으로 즉시 교체 (1회)`;
+  const tagBtnHtml = `<button type="button" class="tag-manual-btn${used ? " is-used" : ""}" id="tagSwapBtn${slot}" onclick="requestManualTag(${slot})"${canTag ? "" : " disabled"} title="${tagBtnTitle}" aria-label="${tagBtnTitle}">${tagBtnLabel}</button>`;
+  const benchRow = `<div class="tag-bench-row" aria-label="${slot + 1}P 팀 대기 주자">${chipsHtml}${tagBtnHtml}</div>`;
   const syns = Array.isArray(teamInfo.synergies) && teamInfo.synergies.length
     ? teamInfo.synergies
     : evaluateTagTeamSynergies(teamInfo.picks.map(id => CHARACTER_DATABASE[onlineFighterIndex(id)])).active;
@@ -49935,7 +50117,7 @@ function updateClutchState() {
     const teamHasReserve = slot => {
       const team = tagBattle.teams?.[slot];
       if (!team) return false;
-      return team.members.some((m, idx) => idx !== team.activeIndex && !m.eliminated);
+      return tagTeamReserveIndices(team).length > 0;
     };
     if (teamHasReserve(0) || teamHasReserve(1)) return;
   }
@@ -53096,6 +53278,7 @@ function routeOnlineCast(slot, skill) {
 
 function applyOnlineCast(slot, skill) {
   if (skill === "mp" || skill === "sp") applyLocalCast(slot, skill === "sp");
+  else if (skill === "tag") applyManualTag(slot);
 }
 
 function collectOnlineHud() {
