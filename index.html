@@ -5174,15 +5174,63 @@ body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter-status {
   margin-top: 0;
 }
 #selection.tag-draft-mode #roster {
-  max-height: 405px;
+  max-height: 430px;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 10px 8px;
+  padding: 8px 6px;
   border-radius: 14px;
   border: 1px solid rgba(255, 200, 61, 0.20);
   background: rgba(11, 13, 21, 0.78);
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 200, 61, 0.45) rgba(255, 255, 255, 0.05);
+}
+#selection.tag-draft-mode #roster.roster-grouped {
+  gap: 10px;
+}
+#selection.tag-draft-mode #roster .roster-group h4 {
+  margin: 0 0 4px;
+  font-size: 11px;
+  padding: 2px 8px;
+}
+#selection.tag-draft-mode #roster .roster-group-scroll {
+  padding: 6px 4px 10px;
+}
+#selection.tag-draft-mode #roster .roster-orb {
+  border-width: 2px;
+}
+#selection.tag-draft-mode #roster .orb-name {
+  bottom: 2px;
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 13px;
+  padding: 0 2px;
+  letter-spacing: -0.03em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: rgba(7, 8, 14, 0.86);
+  text-shadow: 0 1px 2px #000;
+}
+#selection.tag-draft-mode #roster .random-orb > b {
+  font-size: 1.65em;
+}
+#selection.tag-draft-mode #roster .orb-players {
+  top: 3px;
+  font-size: 8px;
+  line-height: 13px;
+  padding: 0 4px;
+}
+#selection.tag-draft-mode #roster .orb-syn-tag {
+  top: -3px;
+  left: -2px;
+  padding: 0 4px;
+  font-size: 8px;
+  line-height: 1.25;
+}
+.type-legend-chip.syn-filter-chip[aria-pressed="true"] {
+  background: rgba(255, 200, 61, 0.24);
+  border-color: #ffc83d;
+  color: #fff6d1;
+  box-shadow: 0 0 12px rgba(255, 200, 61, 0.42);
 }
 #selection.tag-draft-mode .selection-info {
   grid-column: 2;
@@ -16649,6 +16697,7 @@ function renderProfileSkills(character) {
 const RECENT_PICKS_KEY = "bcf_recent_fighters_v1";
 const FAVORITE_PICKS_KEY = "bcf_favorite_fighters_v1";
 let rosterSearchQuery = "";
+let tagSynergyFilterOnly = false;
 let _rosterStatBounds = null;
 
 function loadStoredFighterIds(key) {
@@ -25100,8 +25149,10 @@ function selection(snapshot) {
     tagDraft = snapshot.tagDraft || null;
   } else if (tagMatchMode) {
     mode = 2;
+    tagSynergyFilterOnly = false;
     tagDraft = { step: 0, teams: [[], []], history: [], resolvedTeams: null };
   } else {
+    tagSynergyFilterOnly = false;
     tagDraft = null;
   }
   running = paused = false;
@@ -25144,9 +25195,11 @@ function selection(snapshot) {
 }
 
 function selectionGrid(e, a) {
-  const o = a < 460 ? 68 : 104,
-    n = a < 460 ? 8 : 12,
-    s = Math.max(1, Math.min(9, Math.floor((a + n) / (o + n)))),
+  const compactTag = !!(tagMatchMode && tagDraft);
+  const o = compactTag ? (a < 460 ? 50 : 60) : (a < 460 ? 68 : 104),
+    n = compactTag ? (a < 460 ? 5 : 7) : (a < 460 ? 8 : 12),
+    maxCols = compactTag ? 13 : 9,
+    s = Math.max(1, Math.min(maxCols, Math.floor((a + n) / (o + n)))),
     i = [];
   let r = 0;
   for (; r < e;) {
@@ -25165,29 +25218,35 @@ function matchesRosterSearch(character, query) {
 
 function drawSelectionRoster() {
   const roster = $("roster");
+  if (!tagMatchMode || !tagDraft) tagSynergyFilterOnly = false;
+  const synFilterActive = !!(tagMatchMode && tagDraft && tagSynergyFilterOnly);
   const query = rosterSearchQuery.trim().toLowerCase();
+  const filtered = !!(query || synFilterActive);
   const clearBtn = $("rosterSearchClear");
   const countBadge = $("rosterSearchCount");
   if (clearBtn) clearBtn.classList.toggle("hidden", !query);
   const matchedIndices = [];
   for (let i = 0; i < CHARACTER_DATABASE.length; i++) {
-    if (matchesRosterSearch(CHARACTER_DATABASE[i], query)) matchedIndices.push(i);
+    if (matchesRosterSearch(CHARACTER_DATABASE[i], query) && (!synFilterActive || tagRosterSynergyFilterMatch(i))) {
+      matchedIndices.push(i);
+    }
   }
   if (countBadge) {
-    countBadge.classList.toggle("hidden", !query);
-    if (query) countBadge.textContent = `검색 결과 ${matchedIndices.length}명`;
+    countBadge.classList.toggle("hidden", !filtered);
+    if (synFilterActive) countBadge.textContent = `${query ? "시너지 검색" : "시너지 가능"} ${matchedIndices.length}명`;
+    else if (query) countBadge.textContent = `검색 결과 ${matchedIndices.length}명`;
   }
   renderRecentRosterBar();
   const legendEl = $("rosterTypeLegend");
   if (legendEl) {
     const activeQ = rosterSearchQuery.trim();
     const synHintChip = tagMatchMode && tagDraft
-      ? `<span class="type-legend-chip" style="--type-color:#ffc83d;cursor:default" title="현재 팀과 시너지를 형성할 수 있는 캐릭터에 추가 테두리 표시"><span class="type-legend-dot" aria-hidden="true"></span>★시너지 가능</span>`
+      ? `<button type="button" class="type-legend-chip syn-filter-chip" data-synergy-filter="1" aria-pressed="${synFilterActive}" style="--type-color:#ffc83d" title="현재 확정 + 선택 중인 캐릭터 기준으로 시너지가 가능한 캐릭터만 표시"><span class="type-legend-dot" aria-hidden="true"></span>★시너지 가능</button>`
       : "";
     legendEl.innerHTML = `<span class="type-legend-label">유형 테두리</span>` + Object.entries(TYPE_COLORS)
       .map(([label, color]) => `<button type="button" class="type-legend-chip" data-type-filter="${label}" aria-pressed="${activeQ === label}" style="--type-color:${color}"><span class="type-legend-dot" aria-hidden="true"></span>${label}</button>`)
       .join("") + synHintChip;
-    legendEl.querySelectorAll(".type-legend-chip").forEach(btn => {
+    legendEl.querySelectorAll(".type-legend-chip[data-type-filter]").forEach(btn => {
       btn.onclick = () => {
         const next = rosterSearchQuery.trim() === btn.dataset.typeFilter ? "" : btn.dataset.typeFilter;
         rosterSearchQuery = next;
@@ -25197,11 +25256,18 @@ function drawSelectionRoster() {
         drawSelectionRoster();
       };
     });
+    const synFilterBtn = legendEl.querySelector(".type-legend-chip[data-synergy-filter]");
+    if (synFilterBtn) {
+      synFilterBtn.onclick = () => {
+        tagSynergyFilterOnly = !tagSynergyFilterOnly;
+        drawSelectionRoster();
+      };
+    }
   }
-  const itemCount = query ? matchedIndices.length : matchedIndices.length + 1;
+  const itemCount = filtered ? matchedIndices.length : matchedIndices.length + 1;
   const grid = selectionGrid(Math.max(1, itemCount), roster.clientWidth || 900);
   const grouped = rosterGrouping === "type" || rosterGrouping === "anime";
-  const layoutKey = JSON.stringify([rosterGrouping, query, matchedIndices.length, grouped ? [grid.diameter, grid.gap] : grid]);
+  const layoutKey = JSON.stringify([!!(tagMatchMode && tagDraft), synFilterActive, rosterGrouping, query, synFilterActive ? matchedIndices.join(",") : matchedIndices.length, grouped ? [grid.diameter, grid.gap] : grid]);
   // Keep the same buttons and scroll containers when only selection/READY state changes.
   const rosterPlayersLabel = (index) => {
     if (tagMatchMode && tagDraft) {
@@ -25227,7 +25293,7 @@ function drawSelectionRoster() {
       button.classList.toggle("orb-active", active);
       button.classList.toggle("orb-team-picked", activeTeamPicked(index));
       button.setAttribute("aria-pressed", String(active));
-      const synInfo = tagRosterSynergyCandidate(index);
+      const synInfo = tagRosterSynergyCandidate(index, synFilterActive);
       button.classList.toggle("orb-syn-sig", synInfo?.kind === "signature");
       button.classList.toggle("orb-syn-ani", synInfo?.kind === "anime");
       button.classList.toggle("orb-syn-type", synInfo?.kind === "type");
@@ -25258,9 +25324,11 @@ function drawSelectionRoster() {
   );
   roster.style.setProperty("--orb-size", grid.diameter + "px");
   roster.style.setProperty("--orb-gap", grid.gap + "px");
-  if (query && !matchedIndices.length) {
+  if (filtered && !matchedIndices.length) {
     roster.classList.remove("roster-grouped");
-    roster.innerHTML = `<div class="roster-empty">“${rosterSearchQuery.trim().replace(/[<>&"]/g, "")}”에 일치하는 캐릭터가 없습니다.</div>`;
+    roster.innerHTML = synFilterActive && !query
+      ? `<div class="roster-empty">현재 확정 + 선택 중인 캐릭터와 시너지가 가능한 캐릭터가 없습니다.</div>`
+      : `<div class="roster-empty">“${rosterSearchQuery.trim().replace(/[<>&"]/g, "")}”에 일치하는 캐릭터가 없습니다.</div>`;
     return;
   }
   const renderOrb = (index) => {
@@ -25275,7 +25343,7 @@ function drawSelectionRoster() {
     const players = rosterPlayersLabel(index);
     const pickedByTeam = activeTeamPicked(index);
     const typeColor = TYPE_COLORS[character.battleType] || "#dce6f2";
-    const synInfo = tagRosterSynergyCandidate(index);
+    const synInfo = tagRosterSynergyCandidate(index, synFilterActive);
     const synCls = synInfo ? (synInfo.kind === "signature" ? " orb-syn-sig" : synInfo.kind === "anime" ? " orb-syn-ani" : " orb-syn-type") : "";
     const synStyle = synInfo ? `;--syn-ring:${synInfo.color}` : "";
     const synTitle = synInfo ? ` title="시너지 가능 · ${synInfo.name}"` : "";
@@ -25289,7 +25357,7 @@ function drawSelectionRoster() {
       const rankOf = index => recent.get(CHARACTER_DATABASE[index].id) ?? recent.size + CHARACTER_DATABASE.length - index;
       indices.sort((a, b) => rankOf(a) - rankOf(b));
     }
-    if (!query) indices.unshift(RANDOM_PICK);
+    if (!filtered) indices.unshift(RANDOM_PICK);
     roster.innerHTML = grid.rows
       .map(
         (row) =>
@@ -25310,7 +25378,7 @@ function drawSelectionRoster() {
           : "";
       })
       .join("");
-    roster.innerHTML = (query ? "" : `<div class="orb-row">${renderOrb(RANDOM_PICK)}</div>`) + groupsHtml;
+    roster.innerHTML = (filtered ? "" : `<div class="orb-row">${renderOrb(RANDOM_PICK)}</div>`) + groupsHtml;
   }
   roster
     .querySelectorAll("button")
@@ -33764,11 +33832,22 @@ function updateTagSynergies(dt) {
   }
 }
 
-function tagRosterSynergyCandidate(candidateIdx) {
-  if (!tagMatchMode || !tagDraft || candidateIdx < 0) return null;
+function tagRosterSynergyBasePicks(includePreview = false) {
+  if (!tagMatchMode || !tagDraft) return [];
   const turnSlot = onlineSession ? onlineSession.slot : tagCurrentTurnSlot();
-  if (turnSlot < 0) return null;
-  const teamPicks = (tagDraft.teams[turnSlot] || []).filter(i => i >= 0);
+  if (turnSlot < 0) return [];
+  const locked = (tagDraft.teams[turnSlot] || []).filter(i => i >= 0);
+  const previewIdx = selectionChoices[turnSlot];
+  const base = [...locked];
+  if ((includePreview || !base.length) && base.length < TAG_TEAM_SIZE - 1 && previewIdx >= 0 && !base.includes(previewIdx)) {
+    base.push(previewIdx);
+  }
+  return base;
+}
+
+function tagRosterSynergyCandidate(candidateIdx, includePreview = false) {
+  if (!tagMatchMode || !tagDraft || candidateIdx < 0) return null;
+  const teamPicks = tagRosterSynergyBasePicks(includePreview);
   if (!teamPicks.length || teamPicks.length >= TAG_TEAM_SIZE || teamPicks.includes(candidateIdx)) return null;
   const pickedChars = teamPicks.map(i => CHARACTER_DATABASE[i]).filter(Boolean);
   const cand = CHARACTER_DATABASE[candidateIdx];
@@ -33793,6 +33872,19 @@ function tagRosterSynergyCandidate(candidateIdx) {
     if (typ) return { kind: "type", name: `${cand.battleType}×3`, color: TYPE_COLORS[cand.battleType] || "#ffc83d", badge: "★유형" };
   }
   return null;
+}
+
+function tagRosterSynergyFilterMatch(candidateIdx) {
+  if (!tagMatchMode || !tagDraft || candidateIdx < 0) return false;
+  if (tagRosterSynergyCandidate(candidateIdx, true)) return true;
+  const turnSlot = onlineSession ? onlineSession.slot : tagCurrentTurnSlot();
+  if (turnSlot < 0) return false;
+  const locked = (tagDraft.teams[turnSlot] || []).filter(i => i >= 0);
+  const previewIdx = selectionChoices[turnSlot];
+  if (candidateIdx === previewIdx && !locked.includes(candidateIdx)) {
+    return !locked.length || !!tagRosterSynergyCandidate(candidateIdx, false);
+  }
+  return false;
 }
 
 function renderTagSynergyPreviewHtml(teamPicks) {
