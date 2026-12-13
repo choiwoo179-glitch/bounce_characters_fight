@@ -4937,6 +4937,11 @@ body.battle-theme.spectator-auto:not(.practice-mode) #hud .fighter-status {
   font-size: 10px;
   font-weight: 700;
 }
+.tag-bench-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
 .tag-hud-synergies {
   display: flex;
   flex-wrap: wrap;
@@ -33499,9 +33504,18 @@ function collectTagHudData() {
   };
 }
 
+function tagBenchSignature(teamInfo) {
+  if (!teamInfo || !Array.isArray(teamInfo.picks)) return "";
+  const syns = Array.isArray(teamInfo.synergies) && teamInfo.synergies.length
+    ? teamInfo.synergies
+    : evaluateTagTeamSynergies(teamInfo.picks.map(id => CHARACTER_DATABASE[onlineFighterIndex(id)])).active;
+  return `${teamInfo.activeIdx ?? 0}|${(teamInfo.aliveMask || []).join("")}|${teamInfo.respawning ? 1 : 0}|${teamInfo.picks.join(",")}|${syns.map(s => s.id).join(",")}`;
+}
+
 function renderTagBenchHtml(slot, teamInfo) {
   if (!teamInfo || !Array.isArray(teamInfo.picks)) return "";
-  const benchRow = `<div class="tag-bench-row" id="tagBench${slot}" aria-label="${slot + 1}P 팀 대기 주자">${teamInfo.picks.map((id, idx) => {
+  const sig = tagBenchSignature(teamInfo);
+  const benchRow = `<div class="tag-bench-row" aria-label="${slot + 1}P 팀 대기 주자">${teamInfo.picks.map((id, idx) => {
     const ch = CHARACTER_DATABASE[onlineFighterIndex(id)];
     if (!ch) return "";
     const st = teamInfo.aliveMask?.[idx] ?? (idx === teamInfo.activeIdx ? 1 : idx < teamInfo.activeIdx ? 0 : 2);
@@ -33517,7 +33531,7 @@ function renderTagBenchHtml(slot, teamInfo) {
         `<span class="tag-hud-syn-chip" style="--syn-color:${s.color}" title="${s.name} · ${s.desc}"><b>★</b>${s.name}</span>`
       ).join("")}</div>`
     : "";
-  return benchRow + synRow;
+  return `<div class="tag-bench-wrap" id="tagBench${slot}" data-sig="${sig}">${benchRow}${synRow}</div>`;
 }
 
 function renderTagMvpBanner(statsList) {
@@ -38150,6 +38164,7 @@ function diavoloDecoyProxy(d) {
 
 function clearHero5Actions() {
   if (!headless && typeof document !== "undefined") document.body.classList.remove("diavolo-erased");
+  for (const p of marikLavaPools) p.mesh?.userData?.poolTex?.dispose?.();
   for (const p of [...marikLavaPools, ...diavoloDecoys, ...hero5Shots]) removeMesh(p.mesh);
   marikLavaPools = [];
   diavoloDecoys = [];
@@ -39690,6 +39705,7 @@ function updateHero5Systems(dt) {
   // 1. Marik Lava Pools (4s, r=6 -> applies 4s burn dealing 22/sec)
   marikLavaPools = marikLavaPools.filter(pool => {
     if (!ownerPersists(pool.owner) || t + 1e-8 >= pool.until) {
+      pool.mesh?.userData?.poolTex?.dispose?.();
       removeMesh(pool.mesh);
       return false;
     }
@@ -43220,8 +43236,7 @@ function triggerHoshinaCounter(actor,attacker) {
   if (!attacker || !attacker.alive || actor.hp<=0) return;
   // A counter interrupts a windup or rush and drops its pending actions.
   events=events.filter(event=>event.a!==actor);
-  actor.dash=null;
-  actor.bleachDash=null;
+  clearInterruptedDash(actor);
   actor.rootUntil=t;
   const direction=unit(attacker.dx,attacker.dz);
   const gap=actorRadius(actor)+actorRadius(attacker)+.18;
@@ -45759,7 +45774,7 @@ function advanceZipHand(shot,dt) {
 
 function startZipGrab(a,b,specialSource) {
   const grab={owner:a,until:t+ZIP_CONFIG.range/ZIP_CONFIG.pullSpeed+STEP*2,specialSource};
-  b.zipGrab=grab;b.dash=null;
+  b.zipGrab=grab;clearInterruptedDash(b);
   hold(a,grab.until-t);
   if(!headless && world) {
     const mesh=zipHandModel();
@@ -52537,9 +52552,12 @@ function applyOnlineHud(msg, remote=true) {
     if (shortEl && shortEl.textContent !== data.short) shortEl.textContent = data.short;
     if (msg.tag?.teams?.[slot]) {
       const benchEl = $("tagBench" + slot);
-      const nextBenchHtml = renderTagBenchHtml(slot, msg.tag.teams[slot]);
-      if (benchEl) benchEl.outerHTML = nextBenchHtml;
-      else card.querySelector(".fighter-copy")?.insertAdjacentHTML("beforeend", nextBenchHtml);
+      const nextSig = tagBenchSignature(msg.tag.teams[slot]);
+      if (!benchEl || benchEl.getAttribute?.("data-sig") !== nextSig) {
+        const nextBenchHtml = renderTagBenchHtml(slot, msg.tag.teams[slot]);
+        if (benchEl) benchEl.outerHTML = nextBenchHtml;
+        else card.querySelector(".fighter-copy")?.insertAdjacentHTML("beforeend", nextBenchHtml);
+      }
     }
     const hpGauge = fighter.gauges[0];
     const hpPct = Array.isArray(hpGauge) ? parseFloat(hpGauge[0]) : 100;
@@ -52879,6 +52897,7 @@ function collectOnlineScene(session) {
     banners: activeBanners.slice(-8).map(({x, z, key, slot, born, image}) =>
       [onlineRound(x), onlineRound(z), key, slot, onlineRound(born), image.alt.slice(0, 80)]),
     stopped: !!timeStop,
+    diavoloInverted: actors.some(a => a.alive && defenseActive(a, "diavoloInvertUntil")),
     ...(isTagBattleActive() ? {
       tagActive: actors.map(actor => actor.d.id),
       tagSwap: tagBattle.teams.map(team => team.swapSeq || 0),
@@ -53195,6 +53214,7 @@ function applyOnlineScene(session, encoded, now = performance.now(), final = fal
   animeApplyOnlineInk(arena,view.ink,!final&&arena.blendDuration>1,view.inkVfx);
   if (Array.isArray(view.banners)) onlineUpdateBanners(arena, view.banners);
   document.body.classList.toggle("time-stopped", view.stopped === true);
+  document.body.classList.toggle("diavolo-erased", view.diavoloInverted === true);
 }
 
 const onlineFromRotation = new THREE.Quaternion(), onlineToRotation = new THREE.Quaternion();
