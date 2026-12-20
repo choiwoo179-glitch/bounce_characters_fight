@@ -13318,8 +13318,8 @@ function reduction(e) {
       defenseActive(e,"merlinCubeUntil") ? .25 : 0,
       defenseActive(e,"escanorTheOneUntil") ? .30 : 0,
       defenseActive(e,"ulquiorraSegundaUntil") ? .15 : 0,
-      defenseActive(e,"syncFinaleUntil") ? .15 : 0,
-      defenseActive(e,"syncDashReduceUntil") ? .20 : 0,
+      defenseActive(e,"syncFinaleUntil") ? .12 : 0,
+      defenseActive(e,"syncDashReduceUntil") ? .15 : 0,
       e.d.id === "pve_obsidian_golem" ? (e.pveHardcore ? .15 : .10) : 0,
     ),
     o = Math.max(a, e.extraReduce && e.extraReduce.until > t + 1e-8 ? e.extraReduce.value : 0);
@@ -26223,7 +26223,7 @@ const HUD_STATUS_NAMES = Object.freeze({
   GLINT_SPECTRUM_SHOT: "굴절 스택 · 반사/피해 강화",
   GLINT_CHROMA_CAGE: "크로마 케이지 · 4면 거울벽",
   SYNC_DROP_THE_BASS: "PERFECT 비트 콤보 · 이속/충돌 상승",
-  SYNC_FINALE: "피날레 180 BPM · 이속 +10 · 피해 감소 15%",
+  SYNC_FINALE: "피날레 180 BPM · 이속 +7 · 피해 감소 12%",
   KIRI_ARENA_FOLDING: "종이 주름 가속 · 이속 +8",
   KIRI_PAPER_CUBE: "페이퍼 큐브 · 압축 속박",
   POLAR_MAGNETIC_TAG: "자력 표식 · 극성 인력/척력",
@@ -34446,9 +34446,9 @@ const DEFENSE_SKILLS = {
   GLINT_SPECTRUM_SHOT:["스펙트럼 샷","패시브: 벽 충돌 시 굴절 스택(최대 3, 6초)을 얻어 다음 스킬 피해·반사가 강화됩니다. 0.2초 조준 후 프리즘 광선(피해 85, 스택당 +7)을 발사하며, 벽이나 거울에 닿을 때마다 2갈래로 분열·가속합니다(분열탄 각 48, 시전당 최대 150 피해)."],
   GLINT_MIRROR_ANCHOR:["미러 앵커","전장에 6.5초간 유지되는 3D 프리즘 거울 패널을 설치해 주변 적에게 70 피해를 줍니다. 적의 투사체가 닿으면 65 피해의 프리즘 반사탄으로 되돌려 보내며, 적이 부딪히면 35 피해와 함께 튕겨냅니다."],
   GLINT_CHROMA_CAGE:["크로마 케이지","0.35초 준비 후 3.6초간 4면 벽을 프리즘 거울벽으로 전환하고 중앙 프리즘에서 7색 레이저를 2파(총 6발) 난반사시킵니다. 각 광선은 벽에서 2회 반사되며 발당 55, 최대 215 피해를 줍니다."],
-  SYNC_DROP_THE_BASS:["드롭 더 베이스","패시브: 120 BPM 비트 링 타이밍에 벽·적 충돌 또는 스킬 시전이 겹치면 PERFECT! 판정으로 비트 콤보(최대 5스택 · 스택당 이속 +2.2 · 충돌 +3 · MP +4 · SP +3)를 얻습니다. 약-약-강 3박자 음파 링(35 / 35 / 강박 75 + 강한 넉백, 최대 145 피해)을 연속 방출합니다."],
-  SYNC_SYNCOPATION_DASH:["싱코페이션 대시","엇박 리듬으로 Z자 3단 고속 대시를 전개합니다(돌진 중 받는 피해 20% 감소). 1·2타 각 42 피해 후, 3타에서 상대 측면으로 짧은 순간이동 강타(65 피해, 최대 149 피해)를 가합니다."],
-  SYNC_FINALE:["피날레 · 180 BPM","6.5초간 아레나 바닥을 180 BPM EQ 그리드로 전환합니다. 이동 속도 +10 · 충돌 피해 +10 · 받는 피해 15% 감소가 적용되며, 0.65초마다 자동으로 반경 6.2 베이스 충격파(각 32, 최대 210 피해)가 터집니다."],
+  SYNC_DROP_THE_BASS:["드롭 더 베이스","패시브: 120 BPM 비트 링 타이밍(±0.13초)에 벽·적 충돌 또는 스킬 시전이 겹치면 PERFECT! 판정으로 비트 콤보(최대 4스택 · 4초 유지 · 스택당 이속 +1.8 · 충돌 +2.5 · MP +3 · SP +2)를 얻습니다. 0.15초 예고 후 약-약-강 3박자 음파 링(34 / 34 / 강박 70 + 넉백, 최대 138 피해)을 방출합니다."],
+  SYNC_SYNCOPATION_DASH:["싱코페이션 대시","0.15초 예고 후 엇박 리듬으로 Z자 3단 고속 대시를 전개합니다(돌진 중 받는 피해 15% 감소). 1·2타 고속 지그재그 돌진(각 40 피해) 후, 3타에서 상대 측면으로 짧은 순간이동 강타(62 피해, 최대 142 피해)를 가합니다."],
+  SYNC_FINALE:["피날레 · 180 BPM","5.5초간 아레나를 180 BPM EQ 스펙트럼으로 전환합니다. 이동 속도 +7 · 충돌 피해 +7 · 받는 피해 12% 감소가 적용되며, 0.65초마다 자동으로 반경 6.0 베이스 충격파(각 32, 최대 190 피해)가 터집니다."],
   KIRI_ARENA_FOLDING:["아레나 폴딩","패시브: 벽 충돌 지점에 5초간 종이 주름 마크를 남겨 재접촉 시 2.2초간 이속 +8 가속을 얻고, 적이 닿으면 +25 추가 벽 충돌 피해를 줍니다. 상대 코너를 대각선으로 가르는 5초 임시 종이벽을 세워 전개 시 55 피해, 벽에 튕긴 적에게 35 피해(최대 140)를 줍니다."],
   KIRI_PREDICTIVE_CRANE:["예측 학 편대","상대의 0.38초 뒤 이동·반사 궤적을 예측해 그 앞 길목에 칼날 종이학 3기를 부채꼴로 전개합니다. 종이학은 고속 비행하며 기당 52, 최대 135 피해를 줍니다."],
   KIRI_PAPER_CUBE:["페이퍼 큐브","0.3초 준비 후 상대 위치에 회전·압축되는 3D 금박 종이 상자 감옥을 2초간 전개합니다. 갇힌 적은 압축 벽면에 튕기며 4회 절단 피해(각 35)와 마지막 폭발(75, 총 215 피해)을 입습니다."],
@@ -34458,7 +34458,7 @@ const DEFENSE_SKILLS = {
 };
 const DEFENSE_ROSTER = [
   {id:"glint", name:"글린트 (GLINT)", short:"글린트", anime:"BCF 오리지널", battleType:"원거리형", role:"벽 반사 분열 · 거울 반사 · 7색 난반사", color:0x9ef4ff, maxHp:1140, maxMp:82, maxSp:132, speed:37.8, baseDamage:45, types:["GLINT_SPECTRUM_SHOT","GLINT_MIRROR_ANCHOR","GLINT_CHROMA_CAGE"]},
-  {id:"sync", name:"싱크 (SYNC)", short:"싱크", anime:"BCF 오리지널", battleType:"기동형", role:"120 BPM 리듬 콤보 · 음파 · 180 BPM 쇼타임", color:0x2ee6a8, maxHp:1180, maxMp:80, maxSp:128, speed:40.5, baseDamage:47, types:["SYNC_DROP_THE_BASS","SYNC_SYNCOPATION_DASH","SYNC_FINALE"]},
+  {id:"sync", name:"싱크 (SYNC)", short:"싱크", anime:"BCF 오리지널", battleType:"기동형", role:"120 BPM 리듬 콤보 · 음파 · 180 BPM 쇼타임", color:0x2ee6a8, maxHp:1170, maxMp:80, maxSp:130, speed:39.5, baseDamage:46, types:["SYNC_DROP_THE_BASS","SYNC_SYNCOPATION_DASH","SYNC_FINALE"]},
   {id:"kiri", name:"키리 (KIRI)", short:"키리", anime:"BCF 오리지널", battleType:"통제형", role:"대각선 종이벽 · 궤적 예측 학 · 큐브 감옥", color:0xf0e4c8, maxHp:1170, maxMp:85, maxSp:135, speed:37.5, baseDamage:46, types:["KIRI_ARENA_FOLDING","KIRI_PREDICTIVE_CRANE","KIRI_PAPER_CUBE"]},
   {id:"polar", name:"폴라 (POLAR)", short:"폴라", anime:"BCF 오리지널", battleType:"변칙형", role:"N/S 극성 반전 · 자력 슬링샷 · 레일건 핀볼", color:0x3b82ff, maxHp:1260, maxMp:84, maxSp:140, speed:37.2, baseDamage:50, types:["POLAR_MAGNETIC_TAG","POLAR_COIL_SLINGSHOT","POLAR_RAILGUN_OVERLOAD"]},
   {id:"marik", name:"어둠의 마리크", short:"마리크", anime:"유희왕", battleType:"폭격형", role:"카드 소환 · 용암 장판 · 라의 익신룡", color:0xe6b43c, maxHp:1060, maxMp:73, maxSp:145, speed:34, baseDamage:43, types:["MARIK_LAVA_GOLEM","MARIK_TORTURE_WHEEL","MARIK_WINGED_DRAGON_OF_RA"]},
@@ -38195,24 +38195,28 @@ function updateHero5Systems(dt) {
 
 // ============================================================
 // BCF ORIGINAL 4 SYSTEM: GLINT · SYNC · KIRI · POLAR
+// (BCF_Design_skill.md 1~5차 연출 · 예고→발사/이동→적중→종료 적용)
 // ============================================================
 let orig4Shots = [];
 let orig4Fields = [];
 let orig4Walls = [];
+let orig4Fx = [];
 BATTLE_STATE_FIELDS.push(
   ["orig4Shots", () => orig4Shots, v => { orig4Shots = v; }, () => []],
   ["orig4Fields", () => orig4Fields, v => { orig4Fields = v; }, () => []],
   ["orig4Walls", () => orig4Walls, v => { orig4Walls = v; }, () => []],
+  ["orig4Fx", () => orig4Fx, v => { orig4Fx = v; }, () => []],
 );
 
 function clearOrig4Actions() {
-  for (const item of [...orig4Shots, ...orig4Fields, ...orig4Walls]) {
+  for (const item of [...orig4Shots, ...orig4Fields, ...orig4Walls, ...orig4Fx]) {
     if (item.mesh) removeMesh(item.mesh);
     if (item.extraMeshes) for (const m of item.extraMeshes) removeMesh(m);
   }
   orig4Shots = [];
   orig4Fields = [];
   orig4Walls = [];
+  orig4Fx = [];
   for (const a of actors) {
     a.glintStacks = 0;
     a.glintStackUntil = 0;
@@ -38235,13 +38239,193 @@ function clearOrig4Actions() {
   }
 }
 
+// Lightweight timed Three.js VFX entry (clock-driven, zero render-frame leak, mobile-budget friendly)
+const clamp01 = v => Math.max(0, Math.min(1, v));
+function orig4SpawnFx(mesh, duration, onUpdate) {
+  if (!mesh || headless || !world) return null;
+  world.add(mesh);
+  const item = { mesh, startedAt: t, until: t + duration, onUpdate };
+  orig4Fx.push(item);
+  return item;
+}
+
+// Shared translucent ground telegraph ring (예고 단계 전용 — 적중 연출과 분리)
+function orig4FloorTelegraph(x, z, radius, color, duration, style = "ring") {
+  if (headless || !world) return null;
+  const g = new THREE.Group();
+  g.position.set(x, 0.08, z);
+  const outer = new THREE.Mesh(
+    new THREE.RingGeometry(Math.max(0.2, radius - 0.18), radius, style === "diamond" ? 4 : 32),
+    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.72, side: THREE.DoubleSide, depthWrite: false })
+  );
+  outer.rotation.x = -Math.PI / 2;
+  const inner = new THREE.Mesh(
+    new THREE.CircleGeometry(radius, style === "diamond" ? 4 : 28),
+    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false })
+  );
+  inner.rotation.x = -Math.PI / 2;
+  g.add(outer, inner);
+  return orig4SpawnFx(g, duration, (item, u) => {
+    inner.scale.setScalar(0.18 + 0.82 * u);
+    outer.material.opacity = 0.72 * (1 - u * 0.45);
+    inner.material.opacity = 0.16 * (1 - u * 0.4);
+    if (style === "diamond") g.rotation.y = u * Math.PI * 0.5;
+  });
+}
+
+// Shared directional line telegraph (예고 벡터 / 예측선)
+function orig4LineTelegraph(x1, z1, x2, z2, width, color, duration) {
+  if (headless || !world) return null;
+  const dist = Math.hypot(x2 - x1, z2 - z1);
+  if (dist < 0.2) return null;
+  const g = new THREE.Group();
+  g.position.set((x1 + x2) * 0.5, 0.11, (z1 + z2) * 0.5);
+  g.rotation.y = Math.atan2(x2 - x1, z2 - z1);
+  const strip = new THREE.Mesh(
+    new THREE.PlaneGeometry(width, dist),
+    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.52, side: THREE.DoubleSide, depthWrite: false })
+  );
+  strip.rotation.x = -Math.PI / 2;
+  g.add(strip);
+  return orig4SpawnFx(g, duration, (item, u) => {
+    strip.material.opacity = 0.52 * (1 - u * 0.65);
+    strip.scale.x = 1 - u * 0.35;
+  });
+}
+
+// Shared 3D radial EQ bar burst (SYNC 전용 — 원형 링 대신 입체 이퀄라이저 파동)
+function orig4SyncEqWave(x, z, radius, color, strong = false) {
+  if (headless || !world) return;
+  const g = new THREE.Group();
+  g.position.set(x, 0.12, z);
+  const barCount = mobileGraphics() ? (strong ? 10 : 8) : (strong ? 16 : 12);
+  const bars = [];
+  for (let i = 0; i < barCount; i++) {
+    const ang = (i / barCount) * Math.PI * 2;
+    const h = strong ? (1.45 + (i % 2) * 0.65) : (0.78 + (i % 2) * 0.35);
+    const bar = new THREE.Mesh(
+      new THREE.BoxGeometry(strong ? 0.32 : 0.22, h, strong ? 0.22 : 0.16),
+      new THREE.MeshBasicMaterial({ color: i % 3 === 0 ? 0xffcf48 : color, transparent: true, opacity: 0.78, depthWrite: false })
+    );
+    bar.userData = { ang, baseH: h };
+    g.add(bar);
+    bars.push(bar);
+  }
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(0.84, 1.0, 32),
+    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: strong ? 0.68 : 0.50, side: THREE.DoubleSide, depthWrite: false })
+  );
+  ring.rotation.x = -Math.PI / 2;
+  g.add(ring);
+  orig4SpawnFx(g, strong ? 0.44 : 0.32, (item, u) => {
+    const ease = 1 - Math.pow(1 - u, 2.2);
+    const r = Math.max(0.5, radius * ease);
+    ring.scale.setScalar(r);
+    ring.material.opacity = (strong ? 0.68 : 0.50) * (1 - u);
+    for (const bar of bars) {
+      bar.position.set(Math.cos(bar.userData.ang) * r, bar.userData.baseH * 0.5 * (1 - u * 0.55), Math.sin(bar.userData.ang) * r);
+      bar.rotation.y = -bar.userData.ang;
+      bar.scale.y = Math.max(0.1, (1 - u * 0.75) * (0.85 + 0.25 * Math.sin(u * 14 + bar.userData.ang * 3)));
+      bar.material.opacity = 0.78 * (1 - u);
+    }
+  });
+}
+
+// Shared fluttering origami paper shards (KIRI 전용 — 부드러운 종이 파편 + 금박)
+function orig4PaperConfetti(x, z, count = 8, spread = 2.4) {
+  if (headless || !world) return;
+  const n = mobileGraphics() ? Math.max(4, Math.floor(count * 0.6)) : count;
+  const g = new THREE.Group();
+  g.position.set(x, 1.15, z);
+  const tris = [];
+  for (let i = 0; i < n; i++) {
+    const ang = (i / n) * Math.PI * 2 + (Math.random() - 0.5) * 0.4;
+    const spd = spread * (0.65 + Math.random() * 0.6);
+    const tri = new THREE.Mesh(
+      new THREE.ConeGeometry(0.22, 0.42, 3),
+      new THREE.MeshBasicMaterial({ color: i % 3 === 0 ? 0xebb948 : 0xf6efe0, transparent: true, opacity: 0.86, side: THREE.DoubleSide, depthWrite: false })
+    );
+    tri.scale.set(1, 1, 0.14);
+    tri.userData = { vx: Math.cos(ang) * spd, vy: 1.6 + Math.random() * 1.4, vz: Math.sin(ang) * spd, spin: (Math.random() - 0.5) * 12 };
+    g.add(tri);
+    tris.push(tri);
+  }
+  orig4SpawnFx(g, 0.48, (item, u) => {
+    const sec = u * 0.48;
+    for (const tri of tris) {
+      tri.position.set(tri.userData.vx * sec, tri.userData.vy * sec - 3.6 * sec * sec, tri.userData.vz * sec);
+      tri.rotation.set(sec * tri.userData.spin, sec * 5, sec * tri.userData.spin * 0.6);
+      tri.material.opacity = 0.86 * (1 - u);
+    }
+  });
+}
+
+// Shared Polar 3D dipole curved arc (POLAR 전용 — N/S 쌍극자 자기장 곡선)
+function orig4BuildDipoleArcMesh() {
+  if (headless || !world) return null;
+  const g = new THREE.Group();
+  const makeArcMat = (col, op) => new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op, depthWrite: false });
+  const arcMatA = makeArcMat(0x4ae8ff, 0.62);
+  const arcMatB = makeArcMat(0x9ed8ff, 0.42);
+  const segs = 10;
+  const nodesA = [], nodesB = [];
+  for (let i = 0; i < segs; i++) {
+    const mA = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.10, 0.24), arcMatA);
+    const mB = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.08, 0.20), arcMatB);
+    g.add(mA, mB);
+    nodesA.push(mA);
+    nodesB.push(mB);
+  }
+  const targetHalo = new THREE.Mesh(
+    new THREE.RingGeometry(1.32, 1.56, 20),
+    new THREE.MeshBasicMaterial({ color: 0x4ae8ff, transparent: true, opacity: 0.66, side: THREE.DoubleSide, depthWrite: false })
+  );
+  targetHalo.rotation.x = -Math.PI / 2;
+  g.add(targetHalo);
+  g.userData = { nodesA, nodesB, arcMatA, arcMatB, targetHalo };
+  world.add(g);
+  return g;
+}
+
+function orig4UpdateDipoleArcMesh(mesh, owner, target, samePole) {
+  if (!mesh?.userData) return;
+  const { nodesA, nodesB, arcMatA, arcMatB, targetHalo } = mesh.userData;
+  const col = samePole ? 0xff4868 : 0x38d8ff;
+  const col2 = samePole ? 0xffa6b8 : 0xb4f2ff;
+  arcMatA.color.setHex(col);
+  arcMatB.color.setHex(col2);
+  targetHalo.material.color.setHex(col);
+  targetHalo.position.set(target.x, 0.12, target.z);
+  targetHalo.rotation.z = t * (samePole ? -3.4 : 3.4);
+
+  const dx = target.x - owner.x, dz = target.z - owner.z;
+  const dist = Math.max(0.5, Math.hypot(dx, dz));
+  const nx = -dz / dist, nz = dx / dist;
+  const bow = Math.min(3.4, dist * 0.26) * (samePole ? 1.25 : 0.9);
+  const flow = (t * (samePole ? 2.4 : -2.4)) % 1;
+  for (let i = 0; i < nodesA.length; i++) {
+    const u = ((i / nodesA.length) + flow + 1) % 1;
+    const arch = Math.sin(Math.PI * u);
+    const px = owner.x + dx * u;
+    const pz = owner.z + dz * u;
+    const py = 1.25 + arch * 0.85;
+    const yaw = Math.atan2(dx, dz);
+    nodesA[i].position.set(px + nx * bow * arch, py, pz + nz * bow * arch);
+    nodesA[i].rotation.y = yaw;
+    nodesA[i].scale.z = Math.max(0.5, (dist / nodesA.length) * 2.2);
+    nodesB[i].position.set(px - nx * bow * arch, py, pz - nz * bow * arch);
+    nodesB[i].rotation.y = yaw;
+    nodesB[i].scale.z = Math.max(0.5, (dist / nodesB.length) * 2.0);
+  }
+}
+
 function orig4SpeedBonus(actor) {
   if (!actor) return 0;
   let bonus = 0;
   if (actor.syncBeatCombo > 0 && defenseActive(actor, "syncComboUntil")) {
-    bonus += actor.syncBeatCombo * 2.2;
+    bonus += actor.syncBeatCombo * 1.8;
   }
-  if (defenseActive(actor, "syncFinaleUntil")) bonus += 10;
+  if (defenseActive(actor, "syncFinaleUntil")) bonus += 7;
   if (defenseActive(actor, "kiriBoostUntil")) bonus += 8;
   if (actor.d?.id === "polar") {
     const opp = actors.find(o => o.alive && isHostile(actor, o) && o.polarMark?.owner === actor && o.polarMark.until > t + 1e-8);
@@ -38254,35 +38438,36 @@ function orig4CollisionBonus(actor, target) {
   if (!actor) return 0;
   let bonus = 0;
   if (actor.syncBeatCombo > 0 && defenseActive(actor, "syncComboUntil")) {
-    bonus += actor.syncBeatCombo * 3;
+    bonus += Math.round(actor.syncBeatCombo * 2.5);
   }
-  if (defenseActive(actor, "syncFinaleUntil")) bonus += 10;
+  if (defenseActive(actor, "syncFinaleUntil")) bonus += 7;
   if (actor.d?.id === "polar" && target?.polarMark?.owner === actor && target.polarMark.until > t + 1e-8) {
     if (target.polarMark.pole !== (actor.polarPolarity || 1)) bonus += 25;
   }
   return bonus;
 }
 
-// --- Shared Beat Helper for SYNC ---
+// --- Balanced Beat Helper for SYNC ---
 function syncBeatInterval(actor) {
   return defenseActive(actor, "syncFinaleUntil") ? 0.33 : 0.50;
 }
 
 function syncCheckPerfect(actor, reason = "move") {
   if (!actor || !actor.alive || actor.d?.id !== "sync") return false;
-  if (t - (actor.syncPerfectCooldown ?? -9) < 0.34) return false;
+  if (t - (actor.syncPerfectCooldown ?? -9) < 0.45) return false;
   const interval = syncBeatInterval(actor);
+  const windowSec = defenseActive(actor, "syncFinaleUntil") ? 0.105 : 0.13;
   const lastBeat = actor.syncLastBeatAt ?? 0;
   const nextBeat = actor.syncBeatNext ?? interval;
   const delta = Math.min(Math.abs(t - lastBeat), Math.abs(nextBeat - t));
-  if (delta > 0.165 && reason !== "cast_bonus") return false;
+  if (delta > windowSec && reason !== "cast_bonus") return false;
   actor.syncPerfectCooldown = t;
-  actor.syncBeatCombo = Math.min(5, (defenseActive(actor, "syncComboUntil") ? (actor.syncBeatCombo || 0) : 0) + 1);
-  actor.syncComboUntil = t + 4.5;
-  mpGain(actor, 4, true);
-  spGain(actor, 3);
+  actor.syncBeatCombo = Math.min(4, (defenseActive(actor, "syncComboUntil") ? (actor.syncBeatCombo || 0) : 0) + 1);
+  actor.syncComboUntil = t + 4.0;
+  mpGain(actor, 3, true);
+  spGain(actor, 2);
   if (!headless && world) {
-    fx("ring", actor.x, actor.z, 2.8 + actor.syncBeatCombo * 0.25, 0x2ee6a8, 0.32);
+    fx("ring", actor.x, actor.z, 2.4 + actor.syncBeatCombo * 0.22, 0x2ee6a8, 0.26);
     spawnFloatingText(actor.x, actor.z, `PERFECT! x${actor.syncBeatCombo}`, "evade");
   }
   return true;
@@ -38296,8 +38481,8 @@ function orig4WallBounce(actor) {
     actor.glintStacks = Math.min(3, (defenseActive(actor, "glintStackUntil") ? (actor.glintStacks || 0) : 0) + 1);
     actor.glintStackUntil = t + 6.0;
     if (!headless && world) {
-      fx("ring", actor.x, actor.z, 2.3, 0x9ef4ff, 0.28);
-      particleBurst(actor.x, 1.3, actor.z, 0xff98f6, 7, 1.6);
+      animeSonicBoom(actor.x, actor.z, { x: actor.dx, z: actor.dz }, 0x9ef4ff, 1.25, 1.2, 0.85);
+      particleBurst(actor.x, 1.3, actor.z, 0xff98f6, 6, 1.5);
     }
   }
   // 2. Sync: check PERFECT beat timing on wall bounce
@@ -38310,14 +38495,15 @@ function orig4WallBounce(actor) {
     if (nearExisting) {
       actor.kiriBoostUntil = t + 2.2;
       if (!headless && world) {
-        fx("ring", actor.x, actor.z, 2.8, 0xf2c95c, 0.32);
+        animeSonicBoom(actor.x, actor.z, { x: actor.dx, z: actor.dz }, 0xebb948, 1.45, 1.2, 1.0);
+        orig4PaperConfetti(actor.x, actor.z, 6, 2.0);
         spawnFloatingText(actor.x, actor.z, "종이 주름 가속!", "evade");
       }
     }
     const mark = { x: actor.x, z: actor.z, until: t + 5.0, mesh: null };
     if (!headless && world) {
       const m = new THREE.Mesh(
-        new THREE.RingGeometry(0.55, 1.15, 6),
+        new THREE.RingGeometry(0.55, 1.15, 4),
         new THREE.MeshBasicMaterial({ color: 0xf2c95c, transparent: true, opacity: 0.72, side: THREE.DoubleSide, depthWrite: false })
       );
       m.rotation.x = -Math.PI / 2;
@@ -38340,7 +38526,7 @@ function orig4WallBounce(actor) {
       const [used] = owner.kiriCreases.splice(hitIdx, 1);
       if (used?.mesh) removeMesh(used.mesh);
       defenseHit(owner, actor, "KIRI_ARENA_FOLDING", 25, "ranged");
-      if (!headless && world) fx("ring", actor.x, actor.z, 3.0, 0xf5ebd4, 0.3);
+      if (!headless && world) orig4PaperConfetti(actor.x, actor.z, 8, 2.4);
     }
   }
   // 4. Polar: flip N <-> S polarity on wall bounce
@@ -38349,7 +38535,7 @@ function orig4WallBounce(actor) {
     actor.polarPolarity = (actor.polarPolarity || 1) === 1 ? -1 : 1;
     if (!headless && world) {
       const col = actor.polarPolarity === 1 ? 0x3b82ff : 0xff3b5c;
-      fx("ring", actor.x, actor.z, 2.5, col, 0.3);
+      animeSonicBoom(actor.x, actor.z, { x: actor.dx, z: actor.dz }, col, 1.35, 1.25, 0.9);
       spawnFloatingText(actor.x, actor.z, actor.polarPolarity === 1 ? "N극 전환" : "S극 전환", "evade");
     }
   }
@@ -38360,8 +38546,9 @@ function orig4WallBounce(actor) {
     if (owner?.alive) {
       defenseHit(owner, actor, "POLAR_COIL_SLINGSHOT", 40, "ranged");
       if (!headless && world) {
-        fx("ring", actor.x, actor.z, 3.8, 0xff3b5c, 0.38);
-        particleBurst(actor.x, 1.4, actor.z, 0x3b82ff, 12, 2.2);
+        animeSonicBoom(actor.x, actor.z, { x: -actor.dx, z: -actor.dz }, 0xff3b5c, 2.1, 1.35, 1.25);
+        fx("ring", actor.x, actor.z, 3.8, 0xff3b5c, 0.34);
+        particleBurst(actor.x, 1.4, actor.z, 0x3b82ff, 10, 2.2);
         spawnFloatingText(actor.x, actor.z, "슬링샷 벽 충돌 +40!", "dmg");
       }
     }
@@ -38373,7 +38560,7 @@ function orig4WallBounce(actor) {
       actor.polarWallSlamCd = t;
       defenseHit(owner, actor, "POLAR_MAGNETIC_TAG", 35, "ranged");
       if (!headless && world) {
-        fx("ring", actor.x, actor.z, 3.2, 0xff5a7a, 0.34);
+        fx("ring", actor.x, actor.z, 3.0, 0xff5a7a, 0.30);
         spawnFloatingText(actor.x, actor.z, "척력 벽 충돌 +35!", "dmg");
       }
     }
@@ -38385,26 +38572,32 @@ function orig4BallCollision(a, b) {
   if (b?.d?.id === "sync") syncCheckPerfect(b, "hit");
 }
 
-// ---------- 1. GLINT (글린트) ----------
+// ---------- 1. GLINT (글린트 — 프리즘 굴절·거울·7색 난반사) ----------
 const GLINT_RAINBOW = [0xff4b6e, 0xff9b38, 0xffe44d, 0x3cf09a, 0x38d8ff, 0x9b6bff, 0xff62e0];
 
 function glintBeamMesh(color, width = 0.42, length = 3.2) {
   if (headless || !world) return null;
   const g = new THREE.Group();
   const core = new THREE.Mesh(
-    new THREE.BoxGeometry(width * 0.45, width * 0.45, length),
+    new THREE.BoxGeometry(width * 0.42, width * 0.42, length),
     new THREE.MeshBasicMaterial({ color: 0xffffff })
   );
   const halo = new THREE.Mesh(
-    new THREE.BoxGeometry(width, width, length * 1.1),
-    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false })
+    new THREE.BoxGeometry(width * 1.08, width * 0.85, length * 1.12),
+    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.54, depthWrite: false })
   );
   const tip = new THREE.Mesh(
-    new THREE.OctahedronGeometry(width * 0.7, 0),
+    new THREE.OctahedronGeometry(width * 0.72, 0),
     new THREE.MeshBasicMaterial({ color })
   );
-  tip.position.z = length * 0.52;
-  g.add(core, halo, tip);
+  tip.scale.set(0.75, 0.75, 1.55);
+  tip.position.z = length * 0.54;
+  const collar = new THREE.Mesh(
+    new THREE.RingGeometry(width * 0.65, width * 1.05, 6),
+    new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.65, side: THREE.DoubleSide, depthWrite: false })
+  );
+  collar.position.z = length * 0.25;
+  g.add(core, halo, tip, collar);
   world.add(g);
   return g;
 }
@@ -38416,6 +38609,9 @@ function glintSpawnPrismBeam(owner, x, z, dx, dz, opts = {}) {
   if (mesh) {
     mesh.position.set(x, 1.35, z);
     mesh.rotation.y = Math.atan2(dir.x, dir.z);
+  }
+  if (!headless && world && opts.muzzleBoom !== false) {
+    animeSonicBoom(x, z, dir, color, opts.boomRadius ?? 1.25, 1.35, 0.95);
   }
   const shot = {
     kind: "glintBeam",
@@ -38431,6 +38627,7 @@ function glintSpawnPrismBeam(owner, x, z, dx, dz, opts = {}) {
     maxGen: opts.maxGen ?? 2,
     r: opts.r ?? 0.85,
     color,
+    isFinalSpecial: !!opts.isFinalSpecial,
     castTotals: opts.castTotals || new Map(),
     castCap: opts.castCap ?? 150,
     hitSet: new Set(),
@@ -38446,6 +38643,11 @@ function glintSpectrumShot(actor, target) {
   actor.glintStacks = 0;
   actor.glintStackUntil = 0;
   hold(actor, 0.2);
+  // 예고 단계: 조준 방향 프리즘 삼각 레티클 + 발사 예고선
+  const initTgt = target?.alive ? target : nearestOpponent(actor);
+  const initDir = initTgt ? unit(initTgt.x - actor.x, initTgt.z - actor.z) : unit(actor.dx, actor.dz);
+  orig4FloorTelegraph(actor.x + initDir.x * 1.4, actor.z + initDir.z * 1.4, 1.85, 0x8cf4ff, 0.20, "diamond");
+  orig4LineTelegraph(actor.x + initDir.x * 1.4, actor.z + initDir.z * 1.4, actor.x + initDir.x * 12, actor.z + initDir.z * 12, 0.42, 0x8cf4ff, 0.20);
   schedule(actor, 0.2, () => {
     if (!actor.alive) return;
     const tgt = target?.alive ? target : nearestOpponent(actor);
@@ -38462,10 +38664,10 @@ function glintSpectrumShot(actor, target) {
       speed: 78 + stacks * 4,
       range: 36 + stacks * 6,
       color: 0x7ef6ff,
+      boomRadius: 1.55 + stacks * 0.2,
       castTotals,
       castCap: 150,
     });
-    if (!headless && world) fx("ring", actor.x, actor.z, 2.8, 0x9ef4ff, 0.3);
   });
 }
 
@@ -38474,7 +38676,6 @@ function glintMirrorAnchor(actor, target) {
   const mx = tgt ? clampAlchemy((actor.x + tgt.x) * 0.5, W, 3.5) : clampAlchemy(actor.x + actor.dx * 5, W, 3.5);
   const mz = tgt ? clampAlchemy((actor.z + tgt.z) * 0.5, H, 3.5) : clampAlchemy(actor.z + actor.dz * 5, H, 3.5);
   const toTgt = tgt ? unit(tgt.x - actor.x, tgt.z - actor.z) : unit(actor.dx, actor.dz);
-  // Mirror tangent angled slightly for dynamic ricochet
   const ang = Math.atan2(toTgt.z, toTgt.x) + Math.PI / 2 + 0.32;
   const tx = Math.cos(ang), tz = Math.sin(ang);
   const halfLen = 3.75;
@@ -38482,22 +38683,32 @@ function glintMirrorAnchor(actor, target) {
   if (!headless && world) {
     const g = new THREE.Group();
     g.name = "glint-mirror-anchor";
-    g.position.set(mx, 1.35, mz);
+    g.position.set(mx, 0.05, mz);
     g.rotation.y = Math.atan2(tx, tz);
+    // Sculpted beveled glass panel + cyan/magenta prism edge rails + corner diamond anchors
     const glass = new THREE.Mesh(
-      new THREE.BoxGeometry(0.22, 2.5, halfLen * 2),
-      new THREE.MeshPhongMaterial({ color: 0xc8faff, emissive: 0x2676a8, specular: 0xffffff, shininess: 140, transparent: true, opacity: 0.72 })
+      new THREE.BoxGeometry(0.18, 2.5, halfLen * 2),
+      new THREE.MeshPhongMaterial({ color: 0xd4fbff, emissive: 0x2676a8, specular: 0xffffff, shininess: 140, transparent: true, opacity: 0.62 })
     );
-    const frame = new THREE.Mesh(
-      new THREE.BoxGeometry(0.32, 2.65, halfLen * 2 + 0.25),
-      new THREE.MeshBasicMaterial({ color: 0xffa6f8, wireframe: true, transparent: true, opacity: 0.78 })
-    );
-    g.add(glass, frame);
+    glass.position.y = 1.3;
+    const topRail = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.14, halfLen * 2 + 0.3), new THREE.MeshBasicMaterial({ color: 0x8cf4ff }));
+    topRail.position.y = 2.58;
+    const botRail = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.12, halfLen * 2 + 0.3), new THREE.MeshBasicMaterial({ color: 0xff8ef4 }));
+    botRail.position.y = 0.08;
+    const anchors = [];
+    for (const end of [-1, 1]) {
+      const dm = new THREE.Mesh(new THREE.OctahedronGeometry(0.32, 0), new THREE.MeshBasicMaterial({ color: end < 0 ? 0x8cf4ff : 0xff8ef4 }));
+      dm.position.set(0, 1.35, end * (halfLen + 0.18));
+      g.add(dm);
+      anchors.push(dm);
+    }
+    g.add(glass, topRail, botRail);
+    g.scale.y = 0.08;
+    g.userData = { anchors };
     world.add(g);
     mesh = g;
-    fx("ring", mx, mz, 4.2, 0x9ef4ff, 0.38);
+    orig4FloorTelegraph(mx, mz, 4.2, 0x9ef4ff, 0.28, "diamond");
   }
-  // Keep max 2 mirrors per Glint
   const existing = orig4Walls.filter(w => w.kind === "glintMirror" && w.owner === actor);
   if (existing.length >= 2) {
     const oldest = existing[0];
@@ -38511,11 +38722,11 @@ function glintMirrorAnchor(actor, target) {
     ax: mx - tx * halfLen, az: mz - tz * halfLen,
     bx: mx + tx * halfLen, bz: mz + tz * halfLen,
     halfLen,
+    startedAt: t,
     until: t + 6.5,
     hitCd: new Map(),
     mesh,
   });
-  // Placement burst near mirror
   for (const enemy of actors) {
     if (!enemy.alive || !isHostile(actor, enemy) || kamuiHidden(enemy) || isTagInvulnerable(enemy)) continue;
     if (Math.hypot(enemy.x - mx, enemy.z - mz) <= 4.2 + actorRadius(enemy)) {
@@ -38526,6 +38737,11 @@ function glintMirrorAnchor(actor, target) {
 
 function glintChromaCage(actor) {
   hold(actor, 0.35);
+  // 0.35s 예고: 4모서리에서 중앙 프리즘으로 수렴하는 빛줄기 + 중앙 다이아몬드 예고
+  orig4FloorTelegraph(0, 0, 5.4, 0xffe878, 0.35, "diamond");
+  for (const [cx, cz, col] of [[-W * 0.45, -H * 0.45, 0x58f0ff], [W * 0.45, -H * 0.45, 0xff62e0], [-W * 0.45, H * 0.45, 0xffe44d], [W * 0.45, H * 0.45, 0x52ff9e]]) {
+    orig4LineTelegraph(cx, cz, 0, 0, 0.28, col, 0.35);
+  }
   schedule(actor, 0.35, () => {
     if (!actor.alive) return;
     actor.glintCageUntil = t + 3.6;
@@ -38535,37 +38751,41 @@ function glintChromaCage(actor) {
       const g = new THREE.Group();
       g.name = "glint-chroma-cage";
       const prism = new THREE.Mesh(
-        new THREE.OctahedronGeometry(1.55, 0),
-        new THREE.MeshPhongMaterial({ color: 0xffffff, emissive: 0x58c8ff, specular: 0xffffff, shininess: 140, transparent: true, opacity: 0.88 })
+        new THREE.OctahedronGeometry(1.45, 0),
+        new THREE.MeshPhongMaterial({ color: 0xffffff, emissive: 0x4db8ff, specular: 0xffffff, shininess: 140, transparent: true, opacity: 0.86, flatShading: true })
       );
-      prism.position.y = 2.6;
-      g.add(prism);
-      // 4 glowing mirror walls lining the arena perimeter
+      prism.position.y = 2.55;
+      const orbitA = new THREE.Mesh(new THREE.TorusGeometry(2.15, 0.06, 6, 28), new THREE.MeshBasicMaterial({ color: 0x58f0ff, transparent: true, opacity: 0.65 }));
+      orbitA.position.y = 2.55;
+      const orbitB = new THREE.Mesh(new THREE.TorusGeometry(2.45, 0.05, 6, 28), new THREE.MeshBasicMaterial({ color: 0xff62e0, transparent: true, opacity: 0.58 }));
+      orbitB.position.y = 2.55;
+      g.add(prism, orbitA, orbitB);
+      // Translucent iridescent perimeter mirror walls (subtle opacity so actors stay 100% readable)
       const wallSpecs = [
-        [0, -H / 2 + 0.15, W, 2.2, 0.18, 0x58f0ff],
-        [0,  H / 2 - 0.15, W, 2.2, 0.18, 0xff62e0],
-        [-W / 2 + 0.15, 0, 0.18, 2.2, H, 0xffe44d],
-        [ W / 2 - 0.15, 0, 0.18, 2.2, H, 0x52ff9e],
+        [0, -H / 2 + 0.14, W, 2.0, 0.16, 0x58f0ff],
+        [0,  H / 2 - 0.14, W, 2.0, 0.16, 0xff62e0],
+        [-W / 2 + 0.14, 0, 0.16, 2.0, H, 0xffe44d],
+        [ W / 2 - 0.14, 0, 0.16, 2.0, H, 0x52ff9e],
       ];
       for (const [wx, wz, sx, sy, sz, col] of wallSpecs) {
         const wm = new THREE.Mesh(
           new THREE.BoxGeometry(sx, sy, sz),
-          new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.34, blending: THREE.AdditiveBlending, depthWrite: false })
+          new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.24, depthWrite: false })
         );
-        wm.position.set(wx, 1.15, wz);
-        g.add(wm);
+        wm.position.set(wx, 1.05, wz);
+        const trim = new THREE.Mesh(
+          new THREE.BoxGeometry(sx > sz ? sx : 0.24, 0.12, sz > sx ? sz : 0.24),
+          new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.78 })
+        );
+        trim.position.set(wx, 2.08, wz);
+        g.add(wm, trim);
       }
-      g.userData = { prism };
+      g.userData = { prism, orbitA, orbitB };
       world.add(g);
       mesh = g;
     }
-    orig4Fields.push({
-      kind: "glintCage",
-      owner: actor,
-      until: t + 3.6,
-      mesh,
-    });
-    const fireWave = (angleOffset) => {
+    orig4Fields.push({ kind: "glintCage", owner: actor, until: t + 3.6, mesh });
+    const fireWave = (angleOffset, isSecondWave) => {
       if (!actor.alive) return;
       for (let i = 0; i < 3; i++) {
         const ang = angleOffset + (i / 3) * Math.PI * 2;
@@ -38574,36 +38794,42 @@ function glintChromaCage(actor) {
           damage: 55,
           splitDamage: 55,
           bouncesLeft: 2,
-          maxGen: 0, // bounces cleanly without exponential spam
+          maxGen: 0,
           speed: 82,
           range: 54,
-          width: 0.56,
-          length: 4.0,
-          color: GLINT_RAINBOW[(i * 2 + (angleOffset > 0 ? 1 : 0)) % GLINT_RAINBOW.length],
+          width: 0.54,
+          length: 3.8,
+          boomRadius: 1.8,
+          isFinalSpecial: isSecondWave,
+          color: GLINT_RAINBOW[(i * 2 + (isSecondWave ? 1 : 0)) % GLINT_RAINBOW.length],
           castTotals,
           castCap: 215,
         });
       }
-      if (!headless && world) fx("ring", 0, 0, 6.5, 0xffffff, 0.42);
+      if (!headless && world) fx("ring", 0, 0, 6.2, 0xffffff, 0.36);
     };
-    fireWave(0.35);
-    schedule(actor, 1.1, () => fireWave(1.4));
+    fireWave(0.35, false);
+    schedule(actor, 1.1, () => fireWave(1.4, true));
   });
 }
 
-// ---------- 2. SYNC (싱크) ----------
+// ---------- 2. SYNC (싱크 — 밸런스 조정 + 3D EQ 링 + 1~2차 돌진 변형) ----------
 function syncDropTheBass(actor) {
   const beats = [
-    { delay: 0.0, radius: 6.8, damage: 35, strong: false, color: 0x2ee6a8 },
-    { delay: 0.45, radius: 6.8, damage: 35, strong: false, color: 0x4ef5c8 },
-    { delay: 0.90, radius: 9.2, damage: 75, strong: true, color: 0xffcf48 },
+    { delay: 0.15, radius: 6.6, damage: 34, strong: false, color: 0x2ee6a8 },
+    { delay: 0.60, radius: 6.6, damage: 34, strong: false, color: 0x4ef5c8 },
+    { delay: 1.05, radius: 8.8, damage: 70, strong: true,  color: 0xffcf48 },
   ];
   for (const b of beats) {
+    // 0.15s 예고: 실제 판정 반경을 미리 보여주는 바닥 비트 링
+    schedule(actor, Math.max(0, b.delay - 0.15), () => {
+      if (!actor.alive) return;
+      orig4FloorTelegraph(actor.x, actor.z, b.radius, b.color, 0.15, "ring");
+    });
     schedule(actor, b.delay, () => {
       if (!actor.alive) return;
       if (!headless && world) {
-        fx("ring", actor.x, actor.z, b.radius, b.color, b.strong ? 0.5 : 0.34);
-        particleBurst(actor.x, 1.1, actor.z, b.color, b.strong ? 16 : 8, b.strong ? 2.6 : 1.7);
+        orig4SyncEqWave(actor.x, actor.z, b.radius, b.color, b.strong);
         if (b.strong) spawnFloatingText(actor.x, actor.z, "DROP THE BASS!", "dmg");
       }
       for (const enemy of actors) {
@@ -38615,8 +38841,8 @@ function syncDropTheBass(actor) {
             const away = unit(enemy.x - actor.x, enemy.z - actor.z);
             enemy.dx = away.x;
             enemy.dz = away.z;
-            enemy.x = clampAlchemy(enemy.x + away.x * 2.4, W, actorRadius(enemy));
-            enemy.z = clampAlchemy(enemy.z + away.z * 2.4, H, actorRadius(enemy));
+            enemy.x = clampAlchemy(enemy.x + away.x * 2.2, W, actorRadius(enemy));
+            enemy.z = clampAlchemy(enemy.z + away.z * 2.2, H, actorRadius(enemy));
             checkWallBounce(enemy);
           }
         }
@@ -38626,62 +38852,68 @@ function syncDropTheBass(actor) {
 }
 
 function syncSyncopationDash(actor, target) {
-  actor.syncDashReduceUntil = t + 0.95;
-  const doDashStep = (stepIdx) => {
+  actor.syncDashReduceUntil = t + 1.05;
+  hold(actor, 0.15);
+  const initTgt = target?.alive ? target : nearestOpponent(actor);
+  if (initTgt) orig4LineTelegraph(actor.x, actor.z, initTgt.x, initTgt.z, 0.55, 0x2ee6a8, 0.15);
+
+  const launchZigStep = (stepIdx) => {
     if (!actor.alive) return;
     const tgt = target?.alive ? target : nearestOpponent(actor);
     if (!tgt) return;
     const to = unit(tgt.x - actor.x, tgt.z - actor.z);
     if (stepIdx < 2) {
-      // Off-beat Z-zigzag dash
+      // Steps 1 & 2: real animated high-speed dash -> native 1st-stage sonic boom + 0.1s animeGhost + 2nd-stage 1.6x/0.7x stretch!
       const sign = stepIdx === 0 ? 1 : -1;
-      const ang = Math.atan2(to.z, to.x) + sign * 0.42;
+      const ang = Math.atan2(to.z, to.x) + sign * 0.22;
       const d = { x: Math.cos(ang), z: Math.sin(ang) };
       actor.dx = d.x; actor.dz = d.z;
-      const startX = actor.x, startZ = actor.z;
-      const endX = clampAlchemy(actor.x + d.x * 10.5, W, actorRadius(actor));
-      const endZ = clampAlchemy(actor.z + d.z * 10.5, H, actorRadius(actor));
-      actor.x = endX; actor.z = endZ;
-      checkWallBounce(actor);
-      if (!headless && world) {
-        fx("ring", startX, startZ, 2.2, 0x2ee6a8, 0.25);
-        fx("ring", endX, endZ, 2.6, 0xffcf48, 0.28);
-        particleBurst((startX + endX) * 0.5, 1.3, (startZ + endZ) * 0.5, 0x2ee6a8, 10, 2.0);
-      }
-      for (const enemy of actors) {
-        if (!enemy.alive || !isHostile(actor, enemy) || kamuiHidden(enemy) || isTagInvulnerable(enemy)) continue;
-        if (segmentDistance(enemy.x, enemy.z, startX, startZ, endX, endZ) <= 2.3 + actorRadius(enemy)) {
-          defenseHit(actor, enemy, "SYNC_SYNCOPATION_DASH", 42, "dash");
-        }
-      }
+      clearInterruptedDash(actor);
+      if (!headless && world) animeSonicBoom(actor.x, actor.z, d, stepIdx === 0 ? 0x2ee6a8 : 0xffcf48, 1.55, 1.25, 1.05);
+      actor.dash = {
+        animeSkill: "SYNC_SYNCOPATION_DASH",
+        specialSource: false,
+        speed: 80,
+        remaining: 11.0,
+        width: 2.8,
+        damage: 40,
+        reduce: 0.15,
+        slow: false,
+        hit: new Set(),
+      };
+      actor.busy = t + 0.15;
     } else {
-      // 3rd syncopated micro-blink strike onto target flank
+      // Step 3: off-beat micro-blink onto target flank (teleport ghost, NO running stretch!)
+      clearInterruptedDash(actor);
+      const startX = actor.x, startZ = actor.z;
       const dist = Math.hypot(tgt.x - actor.x, tgt.z - actor.z);
-      const jump = Math.min(13, Math.max(0, dist - 1.6));
+      const jump = Math.min(12.5, Math.max(0, dist - 1.5));
       const destX = clampAlchemy(actor.x + to.x * jump, W, actorRadius(actor));
       const destZ = clampAlchemy(actor.z + to.z * jump, H, actorRadius(actor));
+      if (!headless && world) {
+        animeGhost(actor, startX, startZ, 0x2ee6a8, 0.34, 0.48);
+        orig4LineTelegraph(startX, startZ, destX, destZ, 0.38, 0xffcf48, 0.22);
+      }
       actor.x = destX; actor.z = destZ;
       actor.dx = to.x; actor.dz = to.z;
-      if (!headless && world) {
-        fx("ring", destX, destZ, 4.4, 0xffcf48, 0.42);
-        particleBurst(destX, 1.3, destZ, 0xffcf48, 16, 2.4);
-      }
+      actor.noContactUntil = Math.max(actor.noContactUntil || 0, t + 0.18);
+      if (!headless && world) orig4SyncEqWave(destX, destZ, 4.4, 0xffcf48, true);
       for (const enemy of actors) {
         if (!enemy.alive || !isHostile(actor, enemy) || kamuiHidden(enemy) || isTagInvulnerable(enemy)) continue;
         if (Math.hypot(enemy.x - destX, enemy.z - destZ) <= 4.4 + actorRadius(enemy)) {
-          defenseHit(actor, enemy, "SYNC_SYNCOPATION_DASH", 65, "dash");
+          defenseHit(actor, enemy, "SYNC_SYNCOPATION_DASH", 62, "dash");
         }
       }
     }
   };
-  doDashStep(0);
-  schedule(actor, 0.28, () => doDashStep(1));
-  schedule(actor, 0.62, () => doDashStep(2));
+  schedule(actor, 0.15, () => launchZigStep(0));
+  schedule(actor, 0.44, () => launchZigStep(1));
+  schedule(actor, 0.76, () => launchZigStep(2));
 }
 
 function syncFinale(actor) {
-  actor.syncFinaleUntil = t + 6.5;
-  actor.syncFinalePulseNext = t + 0.45;
+  actor.syncFinaleUntil = t + 5.5;
+  actor.syncFinalePulseNext = t + 0.50;
   actor.syncFinaleTotals = new Map();
   let mesh = null;
   if (!headless && world) {
@@ -38689,40 +38921,50 @@ function syncFinale(actor) {
     g.name = "sync-finale-eq-grid";
     const plate = new THREE.Mesh(
       new THREE.PlaneGeometry(W - 0.6, H - 0.6),
-      new THREE.MeshBasicMaterial({ color: 0x06201a, transparent: true, opacity: 0.42, depthWrite: false })
+      new THREE.MeshBasicMaterial({ color: 0x051c17, transparent: true, opacity: 0.30, depthWrite: false })
     );
     plate.rotation.x = -Math.PI / 2;
     plate.position.y = 0.04;
     g.add(plate);
     const bars = [];
-    for (let i = -4; i <= 4; i++) {
+    // Subtle floor tempo lines
+    for (let i = -3; i <= 3; i++) {
       const bar = new THREE.Mesh(
-        new THREE.BoxGeometry(W * 0.88, 0.06, 0.22),
-        new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0x2ee6a8 : 0xffcf48, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false })
+        new THREE.BoxGeometry(W * 0.88, 0.04, 0.18),
+        new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0x2ee6a8 : 0xffcf48, transparent: true, opacity: 0.32, depthWrite: false })
       );
-      bar.position.set(0, 0.07, i * (H * 0.095));
-      bar.userData = { idx: i };
+      bar.position.set(0, 0.06, i * (H * 0.125));
+      bar.userData = { idx: i, kind: "floor" };
       g.add(bar);
       bars.push(bar);
+    }
+    // 3D Vertical Stereo Equalizer columns lining top/bottom edges (never obscuring characters!)
+    const colCount = mobileGraphics() ? 6 : 10;
+    for (let side of [-1, 1]) {
+      for (let i = 0; i < colCount; i++) {
+        const u = (i + 0.5) / colCount - 0.5;
+        const eqCol = new THREE.Mesh(
+          new THREE.BoxGeometry(0.45, 1.8, 0.22),
+          new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0x2ee6a8 : 0xffcf48, transparent: true, opacity: 0.56, depthWrite: false })
+        );
+        eqCol.position.set(u * (W * 0.84), 0.9, side * (H / 2 - 0.35));
+        eqCol.userData = { idx: i + side * 3, kind: "eqCol" };
+        g.add(eqCol);
+        bars.push(eqCol);
+      }
     }
     g.userData = { bars };
     world.add(g);
     mesh = g;
-    fx("ring", actor.x, actor.z, 7.2, 0xffcf48, 0.5);
+    orig4SyncEqWave(actor.x, actor.z, 6.2, 0xffcf48, true);
     spawnFloatingText(actor.x, actor.z, "180 BPM OVERDRIVE!", "evade");
   }
-  orig4Fields.push({
-    kind: "syncFinale",
-    owner: actor,
-    until: t + 6.5,
-    mesh,
-  });
+  orig4Fields.push({ kind: "syncFinale", owner: actor, until: t + 5.5, mesh });
 }
 
-// ---------- 3. KIRI (키리) ----------
+// ---------- 3. KIRI (키리 — 접힘 예고→상승 종이벽·예측 궤적 학·접히는 3D 큐브) ----------
 function kiriArenaFolding(actor, target) {
   const tgt = target?.alive ? target : nearestOpponent(actor);
-  // Fold a diagonal washi paper wall slicing across the corner closest to the target
   const sx = (tgt?.x ?? 0) >= 0 ? 1 : -1;
   const sz = (tgt?.z ?? 0) >= 0 ? 1 : -1;
   const ax = sx * (W * 0.04), az = sz * (H * 0.48);
@@ -38730,27 +38972,47 @@ function kiriArenaFolding(actor, target) {
   const mx = (ax + bx) * 0.5, mz = (az + bz) * 0.5;
   const segLen = Math.hypot(bx - ax, bz - az);
   const dir = unit(bx - ax, bz - az);
+  // 예고선: 대각선 접힘 금박 주름선
+  orig4LineTelegraph(ax, az, bx, bz, 0.65, 0xebb948, 0.24);
   let mesh = null;
   if (!headless && world) {
     const g = new THREE.Group();
     g.name = "kiri-folded-wall";
-    g.position.set(mx, 1.45, mz);
+    g.position.set(mx, 0.04, mz);
     g.rotation.y = Math.atan2(dir.x, dir.z);
+    // Textured layered washi panel with sumi-ink geometric fold ribs & kintsugi gold top rim
     const paper = new THREE.Mesh(
-      new THREE.BoxGeometry(0.28, 2.9, segLen),
-      celMaterial({ color: 0xf4ede0, roughness: 0.65, metalness: 0.08 })
+      new THREE.BoxGeometry(0.24, 2.8, segLen),
+      celMaterial({ color: 0xf4ede0, roughness: 0.68, metalness: 0.05 })
     );
+    paper.position.y = 1.4;
     const goldEdge = new THREE.Mesh(
-      new THREE.BoxGeometry(0.36, 0.16, segLen + 0.1),
+      new THREE.BoxGeometry(0.32, 0.15, segLen + 0.12),
       new THREE.MeshBasicMaterial({ color: 0xebb948 })
     );
-    goldEdge.position.y = 1.45;
-    g.add(paper, goldEdge);
+    goldEdge.position.y = 2.82;
+    const baseShadow = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.1, segLen + 0.2),
+      new THREE.MeshBasicMaterial({ color: 0x12101a, transparent: true, opacity: 0.34, depthWrite: false })
+    );
+    baseShadow.rotation.x = -Math.PI / 2;
+    baseShadow.position.y = 0.03;
+    g.add(paper, goldEdge, baseShadow);
+    // Diagonal sumi-ink fold creases along the wall face
+    for (let i = -2; i <= 2; i++) {
+      const rib = new THREE.Mesh(
+        new THREE.BoxGeometry(0.30, 2.75, 0.07),
+        new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0x262430 : 0xebb948, transparent: true, opacity: 0.72 })
+      );
+      rib.position.set(0, 1.4, i * (segLen * 0.18));
+      rib.rotation.x = 0.24;
+      g.add(rib);
+    }
+    g.scale.y = 0.06;
     world.add(g);
     mesh = g;
-    fx("ring", mx, mz, 5.2, 0xebb948, 0.42);
+    orig4PaperConfetti(mx, mz, 9, 2.8);
   }
-  // Max 1 active folded wall per Kiri
   orig4Walls = orig4Walls.filter(w => {
     if (w.kind === "kiriFoldWall" && w.owner === actor) { removeMesh(w.mesh); return false; }
     return true;
@@ -38761,13 +39023,13 @@ function kiriArenaFolding(actor, target) {
     owner: actor,
     ax, az, bx, bz, mx, mz,
     tx: dir.x, tz: dir.z,
+    startedAt: t,
     until: t + 5.0,
     hitCd: new Map(),
     castTotals,
     castCap: 140,
     mesh,
   });
-  // Initial fold-up slam near the crease line
   for (const enemy of actors) {
     if (!enemy.alive || !isHostile(actor, enemy) || kamuiHidden(enemy) || isTagInvulnerable(enemy)) continue;
     if (segmentDistance(enemy.x, enemy.z, ax, az, bx, bz) <= 2.8 + actorRadius(enemy)) {
@@ -38794,27 +39056,38 @@ function kiriCraneMesh() {
   if (headless || !world) return null;
   const g = new THREE.Group();
   const body = new THREE.Mesh(
-    new THREE.ConeGeometry(0.32, 1.35, 4),
+    new THREE.ConeGeometry(0.30, 1.38, 4),
     celMaterial({ color: 0xf7f0e2, roughness: 0.55, flatShading: true })
   );
   body.rotation.x = Math.PI / 2;
   g.add(body);
+  const wings = [];
   for (const side of [-1, 1]) {
     const wing = new THREE.Mesh(
-      new THREE.ConeGeometry(0.42, 1.05, 3),
+      new THREE.ConeGeometry(0.42, 1.12, 3),
       celMaterial({ color: side > 0 ? 0xf7f0e2 : 0xebb948, roughness: 0.4, flatShading: true })
     );
-    wing.scale.set(0.22, 1, 1.2);
-    wing.position.set(side * 0.55, 0.08, 0);
+    wing.scale.set(0.22, 1, 1.25);
+    wing.position.set(side * 0.52, 0.08, 0);
     wing.rotation.z = -side * 1.35;
+    wing.userData = { side };
     g.add(wing);
+    wings.push(wing);
   }
+  g.userData = { wings };
   world.add(g);
   return g;
 }
 
 function kiriPredictiveCrane(actor, target) {
   hold(actor, 0.22);
+  // 예고 단계: 상대의 예상 도착 지점에 금박 다이아몬드 + 예측 궤적선 표시!
+  const initTgt = target?.alive ? target : nearestOpponent(actor);
+  if (initTgt) {
+    const previewPred = kiriPredictPoint(initTgt, 0.38);
+    orig4FloorTelegraph(previewPred.x, previewPred.z, 2.4, 0xebb948, 0.24, "diamond");
+    orig4LineTelegraph(initTgt.x, initTgt.z, previewPred.x, previewPred.z, 0.24, 0xf5ebd4, 0.24);
+  }
   schedule(actor, 0.22, () => {
     if (!actor.alive) return;
     const tgt = target?.alive ? target : nearestOpponent(actor);
@@ -38822,7 +39095,10 @@ function kiriPredictiveCrane(actor, target) {
     const baseDir = unit(pred.x - actor.x, pred.z - actor.z);
     const baseAng = Math.atan2(baseDir.z, baseDir.x);
     const castTotals = new Map();
-    if (!headless && world) fx("ring", pred.x, pred.z, 3.0, 0xebb948, 0.36);
+    if (!headless && world) {
+      animeSonicBoom(actor.x + baseDir.x * 1.2, actor.z + baseDir.z * 1.2, baseDir, 0xebb948, 1.45, 1.35, 1.0);
+      orig4PaperConfetti(actor.x, actor.z, 6, 1.9);
+    }
     for (const deg of [-22, 0, 22]) {
       const ang = baseAng + (deg * Math.PI) / 180;
       const dx = Math.cos(ang), dz = Math.sin(ang);
@@ -38855,24 +39131,30 @@ function kiriPaperCube(actor, target) {
   const initialTgt = target?.alive ? target : nearestOpponent(actor);
   const cx = clampAlchemy(initialTgt?.x ?? 0, W, 5.2);
   const cz = clampAlchemy(initialTgt?.z ?? 0, H, 5.2);
-  if (!headless && world) fx("ring", cx, cz, 5.2, 0xebb948, 0.32);
+  // 0.30s 예고: 바닥에 펼쳐진 금박 십자 전개도(origami cross-net) 예고!
+  orig4FloorTelegraph(cx, cz, 5.2, 0xebb948, 0.30, "diamond");
+  orig4LineTelegraph(cx - 5.2, cz, cx + 5.2, cz, 0.28, 0xebb948, 0.30);
+  orig4LineTelegraph(cx, cz - 5.2, cx, cz + 5.2, 0.28, 0xebb948, 0.30);
   schedule(actor, 0.30, () => {
     if (!actor.alive) return;
     let mesh = null;
     if (!headless && world) {
       const g = new THREE.Group();
       g.name = "kiri-paper-cube";
-      g.position.set(cx, 2.2, cz);
-      const box = new THREE.Mesh(
-        new THREE.BoxGeometry(1, 1, 1),
-        new THREE.MeshPhongMaterial({ color: 0xf4ede0, emissive: 0x3b2c12, transparent: true, opacity: 0.36, side: THREE.DoubleSide, depthWrite: false })
-      );
-      const wire = new THREE.Mesh(
-        new THREE.BoxGeometry(1.02, 1.02, 1.02),
-        new THREE.MeshBasicMaterial({ color: 0xebb948, wireframe: true })
-      );
-      g.add(box, wire);
-      g.scale.set(10.4, 4.4, 10.4);
+      g.position.set(cx, 0.05, cz);
+      // 4 hinged translucent washi walls folding upright + gold wireframe cage
+      const wallMat = new THREE.MeshPhongMaterial({ color: 0xf4ede0, emissive: 0x3b2c12, transparent: true, opacity: 0.26, side: THREE.DoubleSide, depthWrite: false });
+      const wireMat = new THREE.MeshBasicMaterial({ color: 0xebb948, wireframe: true, transparent: true, opacity: 0.85 });
+      const cubeCore = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), wallMat);
+      cubeCore.position.y = 0.5;
+      const wire = new THREE.Mesh(new THREE.BoxGeometry(1.01, 1.01, 1.01), wireMat);
+      wire.position.y = 0.5;
+      const topRim = new THREE.Mesh(new THREE.RingGeometry(0.52, 0.68, 4), new THREE.MeshBasicMaterial({ color: 0xff3b5c, transparent: true, opacity: 0.72, side: THREE.DoubleSide, depthWrite: false }));
+      topRim.rotation.x = -Math.PI / 2;
+      topRim.position.y = 1.02;
+      g.add(cubeCore, wire, topRim);
+      g.scale.set(10.4, 0.2, 10.4);
+      g.userData = { topRim };
       world.add(g);
       mesh = g;
     }
@@ -38894,20 +39176,25 @@ function kiriPaperCube(actor, target) {
   });
 }
 
-// ---------- 4. POLAR (폴라) ----------
+// ---------- 4. POLAR (폴라 — 쌍극자 자기장 아크·코일 슬링샷·전자석 레일건) ----------
 function polarMagneticTag(actor, target) {
   const tgt = target?.alive ? target : nearestOpponent(actor);
   const dir = tgt ? unit(tgt.x - actor.x, tgt.z - actor.z) : unit(actor.dx, actor.dz);
   const pole = actor.polarPolarity || 1;
   const col = pole === 1 ? 0x3b82ff : 0xff3b5c;
+  const sx = actor.x + dir.x * 1.4, sz = actor.z + dir.z * 1.4;
   let mesh = null;
   if (!headless && world) {
+    animeSonicBoom(sx, sz, dir, col, 1.35, 1.35, 1.0);
     const g = new THREE.Group();
-    const orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.62, 1), new THREE.MeshBasicMaterial({ color: col }));
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.08, 6, 20), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 }));
-    ring.rotation.x = Math.PI / 2;
-    g.add(orb, ring);
-    g.position.set(actor.x + dir.x * 1.4, 1.35, actor.z + dir.z * 1.4);
+    const orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.58, 1), new THREE.MeshBasicMaterial({ color: col }));
+    const ringA = new THREE.Mesh(new THREE.TorusGeometry(0.92, 0.07, 6, 20), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 }));
+    ringA.rotation.x = Math.PI / 2;
+    const ringB = new THREE.Mesh(new THREE.TorusGeometry(0.86, 0.06, 6, 20), new THREE.MeshBasicMaterial({ color: pole === 1 ? 0xff4b6e : 0x4ae8ff, transparent: true, opacity: 0.78 }));
+    ringB.rotation.z = Math.PI / 2;
+    g.add(orb, ringA, ringB);
+    g.position.set(sx, 1.35, sz);
+    g.userData = { ringA, ringB };
     world.add(g);
     mesh = g;
   }
@@ -38915,7 +39202,7 @@ function polarMagneticTag(actor, target) {
     kind: "polarOrb",
     type: "POLAR_MAGNETIC_TAG",
     owner: actor, a: actor,
-    x: actor.x + dir.x * 1.4, z: actor.z + dir.z * 1.4,
+    x: sx, z: sz,
     dx: dir.x, dz: dir.z,
     speed: 76,
     remaining: 28,
@@ -38930,20 +39217,9 @@ function polarCoilSlingshot(actor, target) {
   const tgt = target?.alive ? target : nearestOpponent(actor);
   if (!tgt || Math.hypot(tgt.x - actor.x, tgt.z - actor.z) > 24) return;
   defenseHit(actor, tgt, "POLAR_COIL_SLINGSHOT", 45, "ranged");
-  // Create 0.55s elastic tether field, then flip polarity and slingshot launch!
-  let mesh = null;
-  if (!headless && world) {
-    const g = new THREE.Group();
-    const beam = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.14, 0.14, 1, 8),
-      new THREE.MeshBasicMaterial({ color: 0x5ec8ff, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false })
-    );
-    beam.rotation.x = Math.PI / 2;
-    g.add(beam);
-    g.userData = { beam };
-    world.add(g);
-    mesh = g;
-  }
+  // 0.55s 탄성 코일 예고 + 조임 링
+  orig4FloorTelegraph(tgt.x, tgt.z, 2.4, 0x3b82ff, 0.55, "ring");
+  const mesh = orig4BuildDipoleArcMesh();
   orig4Fields.push({
     kind: "polarTether",
     owner: actor,
@@ -38957,11 +39233,12 @@ function polarCoilSlingshot(actor, target) {
     const away = unit(tgt.x - actor.x, tgt.z - actor.z);
     tgt.dx = away.x;
     tgt.dz = away.z;
-    tgt.polarSlingshot = { owner: actor, until: t + 0.50, vx: away.x * 62, vz: away.z * 62, slammed: false };
+    tgt.polarSlingshot = { owner: actor, until: t + 0.50, vx: away.x * 62, vz: away.z * 62, slammed: false, trailNext: t };
     defenseHit(actor, tgt, "POLAR_COIL_SLINGSHOT", 65, "ranged");
     if (!headless && world) {
-      fx("ring", tgt.x, tgt.z, 4.5, 0xff3b5c, 0.42);
-      particleBurst(tgt.x, 1.35, tgt.z, 0x3b82ff, 14, 2.3);
+      animeSonicBoom(tgt.x, tgt.z, away, 0xff3b5c, 2.0, 1.35, 1.2);
+      fx("ring", tgt.x, tgt.z, 4.2, 0xff3b5c, 0.36);
+      particleBurst(tgt.x, 1.35, tgt.z, 0x3b82ff, 12, 2.2);
       spawnFloatingText(actor.x, actor.z, "극성 반전 · 슬링샷!", "evade");
     }
   });
@@ -38969,35 +39246,51 @@ function polarCoilSlingshot(actor, target) {
 
 function polarRailgunOverload(actor, target) {
   hold(actor, 0.35);
+  const initTgt = target?.alive ? target : nearestOpponent(actor);
+  const leftX = -W * 0.36, rightX = W * 0.36;
+  const previewZ = clampAlchemy(initTgt?.z ?? 0, H, 4.5);
+  // 0.35s 예고: 양쪽 전자석 기둥 착지 예고 + 중앙 레일 통로 예고선
+  orig4FloorTelegraph(leftX, previewZ, 2.2, 0x2b7cff, 0.35, "ring");
+  orig4FloorTelegraph(rightX, previewZ, 2.2, 0xff3b5c, 0.35, "ring");
+  orig4LineTelegraph(leftX, previewZ, rightX, previewZ, 1.35, 0x78c8ff, 0.35);
   schedule(actor, 0.35, () => {
     if (!actor.alive) return;
     const tgt = target?.alive ? target : nearestOpponent(actor);
-    const leftX = -W * 0.36, rightX = W * 0.36;
-    const zLine = clampAlchemy(tgt?.z ?? 0, H, 4.5);
+    const zLine = clampAlchemy(tgt?.z ?? previewZ, H, 4.5);
     let mesh = null;
     if (!headless && world) {
       const g = new THREE.Group();
       g.name = "polar-railgun-pillars";
+      const coilRings = [];
       for (const [px, col] of [[leftX, 0x2b7cff], [rightX, 0xff3b5c]]) {
         const pillar = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.75, 0.95, 5.2, 12),
-          celMaterial({ color: col, roughness: 0.25, metalness: 0.7 })
+          new THREE.CylinderGeometry(0.68, 0.92, 5.0, 10),
+          celMaterial({ color: col, roughness: 0.25, metalness: 0.72 })
         );
-        pillar.position.set(px, 2.6, zLine);
-        const coil = new THREE.Mesh(
-          new THREE.TorusGeometry(1.15, 0.14, 8, 24),
-          new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 })
-        );
-        coil.rotation.x = Math.PI / 2;
-        coil.position.set(px, 1.5, zLine);
-        g.add(pillar, coil);
+        pillar.position.set(px, 2.5, zLine);
+        g.add(pillar);
+        for (let rIdx = 0; rIdx < 3; rIdx++) {
+          const coil = new THREE.Mesh(
+            new THREE.TorusGeometry(1.18 - rIdx * 0.14, 0.10, 6, 22),
+            new THREE.MeshBasicMaterial({ color: rIdx === 1 ? 0xffffff : col, transparent: true, opacity: 0.82 })
+          );
+          coil.rotation.x = Math.PI / 2;
+          coil.position.set(px, 1.1 + rIdx * 1.25, zLine);
+          coil.userData = { side: px < 0 ? -1 : 1, idx: rIdx };
+          g.add(coil);
+          coilRings.push(coil);
+        }
       }
-      const rail = new THREE.Mesh(
-        new THREE.BoxGeometry(rightX - leftX, 0.35, 1.15),
-        new THREE.MeshBasicMaterial({ color: 0xa8d8ff, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false })
-      );
-      rail.position.set(0, 1.35, zLine);
-      g.add(rail);
+      // Twin parallel rail beams flanking corridor
+      for (const dzOff of [-0.62, 0.62]) {
+        const rail = new THREE.Mesh(
+          new THREE.BoxGeometry(rightX - leftX, 0.16, 0.16),
+          new THREE.MeshBasicMaterial({ color: dzOff < 0 ? 0x5ec8ff : 0xff7090, transparent: true, opacity: 0.62, depthWrite: false })
+        );
+        rail.position.set(0, 1.35, zLine + dzOff);
+        g.add(rail);
+      }
+      g.userData = { coilRings };
       world.add(g);
       mesh = g;
     }
@@ -39018,10 +39311,17 @@ function polarRailgunOverload(actor, target) {
 
 // ---------- MASTER UPDATE LOOP FOR ORIGINAL 4 ----------
 function updateOrig4Systems(dt) {
-  // 1. Per-actor passives (Sync 120/180 BPM Beat Ring, Kiri Creases, Polar Magnetic Field & Slingshot)
+  // 0. Update timed BCF-Design VFX entries
+  orig4Fx = orig4Fx.filter(item => {
+    const u = clamp01((t - item.startedAt) / Math.max(0.01, item.until - item.startedAt));
+    if (item.onUpdate) item.onUpdate(item, u);
+    if (t >= item.until) { removeMesh(item.mesh); return false; }
+    return true;
+  });
+
+  // 1. Per-actor passives (Sync Beat Ring, Kiri Creases, Polar Magnetic Dipole & Slingshot)
   for (const a of actors) {
     if (!a?.alive) continue;
-    // Sync Beat Ring
     if (a.d?.id === "sync") {
       const iv = syncBeatInterval(a);
       if (a.syncBeatNext == null) a.syncBeatNext = t + iv;
@@ -39029,45 +39329,46 @@ function updateOrig4Systems(dt) {
         a.syncLastBeatAt = a.syncBeatNext;
         a.syncBeatNext += iv;
         if (!headless && world) {
-          fx("ring", a.x, a.z, defenseActive(a, "syncFinaleUntil") ? 3.5 : 2.6, defenseActive(a, "syncFinaleUntil") ? 0xffcf48 : 0x2ee6a8, 0.24);
+          fx("ring", a.x, a.z, defenseActive(a, "syncFinaleUntil") ? 3.2 : 2.4, defenseActive(a, "syncFinaleUntil") ? 0xffcf48 : 0x2ee6a8, 0.22);
         }
       }
-      // Sync Finale auto 8-beat bass pulses
       if (defenseActive(a, "syncFinaleUntil") && t + 1e-8 >= (a.syncFinalePulseNext ?? 0)) {
         a.syncFinalePulseNext = t + 0.65;
-        if (!headless && world) fx("ring", a.x, a.z, 6.2, 0x2ee6a8, 0.32);
+        if (!headless && world) orig4SyncEqWave(a.x, a.z, 6.0, 0x2ee6a8, false);
         const totals = a.syncFinaleTotals || (a.syncFinaleTotals = new Map());
         for (const enemy of actors) {
           if (!enemy.alive || !isHostile(a, enemy) || kamuiHidden(enemy) || isTagInvulnerable(enemy)) continue;
-          if (Math.hypot(enemy.x - a.x, enemy.z - a.z) <= 6.2 + actorRadius(enemy)) {
+          if (Math.hypot(enemy.x - a.x, enemy.z - a.z) <= 6.0 + actorRadius(enemy)) {
             const dealt = totals.get(enemy) || 0;
-            const dmg = Math.min(32, Math.max(0, 210 - dealt));
+            const dmg = Math.min(32, Math.max(0, 190 - dealt));
             if (dmg > 0) {
               totals.set(enemy, dealt + dmg);
-              defenseHit(a, enemy, "SYNC_FINALE", dmg, "ranged");
+              defenseHit(a, enemy, "SYNC_FINALE", dmg, "ranged", { final: dealt + dmg >= 190 });
             }
           }
         }
       }
     }
-    // Kiri Crease expiry cleanup
     if (a.kiriCreases?.length) {
       a.kiriCreases = a.kiriCreases.filter(c => {
         if (t >= c.until) { if (c.mesh) removeMesh(c.mesh); return false; }
+        if (c.mesh) c.mesh.rotation.z = t * 1.4;
         return true;
       });
     }
-    // Polar Slingshot impulse
     if (a.polarSlingshot) {
       if (t >= a.polarSlingshot.until) {
         a.polarSlingshot = null;
       } else {
         a.x += a.polarSlingshot.vx * dt;
         a.z += a.polarSlingshot.vz * dt;
+        if (!headless && world && t >= (a.polarSlingshot.trailNext ?? 0)) {
+          a.polarSlingshot.trailNext = t + 0.08;
+          animeGhost(a, a.x, a.z, 0xff4868, 0.26, 0.36);
+        }
         checkWallBounce(a);
       }
     }
-    // Polar Magnetic Mark continuous dipole curve force
     if (a.polarMark) {
       const m = a.polarMark;
       if (t >= m.until || !m.owner?.alive) {
@@ -39077,38 +39378,36 @@ function updateOrig4Systems(dt) {
         const owner = m.owner;
         const dx = owner.x - a.x, dz = owner.z - a.z;
         const dist = Math.hypot(dx, dz);
+        const samePole = m.pole === (owner.polarPolarity || 1);
         if (dist > 0.5 && !a.dash && !duelCardActive(a)) {
-          const samePole = m.pole === (owner.polarPolarity || 1);
           const dir = unit(dx, dz);
-          const sign = samePole ? -1 : 1; // same pole repels toward walls, opposite attracts!
+          const sign = samePole ? -1 : 1;
           const force = samePole ? 15.5 : 13.0;
           a.x += dir.x * sign * force * dt;
           a.z += dir.z * sign * force * dt;
-          // Gently curve velocity vector for true magnetic orbit feel
           const steer = unit(a.dx + dir.x * sign * dt * 1.4, a.dz + dir.z * sign * dt * 1.4);
           a.dx = steer.x; a.dz = steer.z;
           checkWallBounce(a);
         }
-        if (m.mesh) {
-          const mx = (owner.x + a.x) * 0.5, mz = (owner.z + a.z) * 0.5;
-          m.mesh.position.set(mx, 1.35, mz);
-          m.mesh.rotation.y = Math.atan2(owner.x - a.x, owner.z - a.z);
-          m.mesh.scale.set(1, 1, Math.max(0.4, dist));
-          const samePole = m.pole === (owner.polarPolarity || 1);
-          if (m.mesh.userData?.lineMat) m.mesh.userData.lineMat.color.setHex(samePole ? 0xff4868 : 0x4ae8ff);
-        }
+        if (m.mesh) orig4UpdateDipoleArcMesh(m.mesh, owner, a, samePole);
       }
     }
   }
 
-  // 2. Update Mirrors & Folded Paper Walls (orig4Walls)
+  // 2. Update Mirrors & Folded Paper Walls (smooth rise animation + reflection + contact)
   orig4Walls = orig4Walls.filter(w => {
     if (t >= w.until || !w.owner?.alive) {
       removeMesh(w.mesh);
       return false;
     }
+    if (w.mesh) {
+      const rise = clamp01((t - (w.startedAt ?? t)) / 0.18);
+      w.mesh.scale.y = 0.08 + 0.92 * Math.sin(rise * Math.PI * 0.5);
+      if (w.mesh.userData?.anchors) {
+        for (const dm of w.mesh.userData.anchors) dm.rotation.y = t * 3.2;
+      }
+    }
     const nx = -w.tz, nz = w.tx;
-    // Reflect hostile projectiles hitting Glint's Mirror Anchor
     if (w.kind === "glintMirror") {
       const checkLists = [shots, extraShots, hero5Shots];
       for (const list of checkLists) {
@@ -39130,14 +39429,13 @@ function updateOrig4Systems(dt) {
               maxGen: 0,
               speed: 80,
               range: 30,
+              boomRadius: 1.65,
               color: 0xff98f6,
             });
-            if (!headless && world) fx("ring", s.x, s.z, 2.5, 0xff98f6, 0.28);
           }
         }
       }
     }
-    // Actor contact with Glint Mirror or Kiri Folded Paper Wall
     for (const enemy of actors) {
       if (!enemy.alive || !isHostile(w.owner, enemy) || kamuiHidden(enemy) || isTagInvulnerable(enemy)) continue;
       const dist = segmentDistance(enemy.x, enemy.z, w.ax, w.az, w.bx, w.bz);
@@ -39156,6 +39454,7 @@ function updateOrig4Systems(dt) {
           w.hitCd.set(enemy, t);
           if (w.kind === "glintMirror") {
             defenseHit(w.owner, enemy, "GLINT_MIRROR_ANCHOR", 35, "ranged");
+            if (!headless && world) animeSonicBoom(enemy.x, enemy.z, { x: nx * side, z: nz * side }, 0x9ef4ff, 1.4, 1.3, 0.9);
           } else if (w.kind === "kiriFoldWall") {
             const dealt = w.castTotals.get(enemy) || 0;
             const dmg = Math.min(35, Math.max(0, w.castCap - dealt));
@@ -39163,40 +39462,48 @@ function updateOrig4Systems(dt) {
               w.castTotals.set(enemy, dealt + dmg);
               defenseHit(w.owner, enemy, "KIRI_ARENA_FOLDING", dmg, "ranged");
             }
+            if (!headless && world) {
+              animeSonicBoom(enemy.x, enemy.z, { x: nx * side, z: nz * side }, 0xebb948, 1.45, 1.3, 0.95);
+              orig4PaperConfetti(enemy.x, enemy.z, 7, 2.2);
+            }
           }
-          if (!headless && world) fx("ring", enemy.x, enemy.z, 2.4, w.kind === "glintMirror" ? 0x9ef4ff : 0xebb948, 0.25);
         }
       }
     }
     return true;
   });
 
-  // 3. Update Active Fields (Glint Cage, Sync Finale EQ Grid, Kiri Paper Cube, Polar Tether & Railgun)
+  // 3. Update Active Fields
   orig4Fields = orig4Fields.filter(f => {
     if (f.kind === "glintCage") {
       if (t >= f.until || !f.owner?.alive) { removeMesh(f.mesh); return false; }
-      if (f.mesh?.userData?.prism) {
-        f.mesh.userData.prism.rotation.y = t * 3.8;
-        f.mesh.userData.prism.rotation.x = Math.sin(t * 2.5) * 0.4;
-      }
+      const u = f.mesh?.userData;
+      if (u?.prism) { u.prism.rotation.y = t * 3.8; u.prism.rotation.x = Math.sin(t * 2.5) * 0.4; }
+      if (u?.orbitA) { u.orbitA.rotation.x = t * 2.6; u.orbitA.rotation.y = t * 1.9; }
+      if (u?.orbitB) { u.orbitB.rotation.x = -t * 2.1; u.orbitB.rotation.z = t * 2.4; }
       return true;
     }
     if (f.kind === "syncFinale") {
       if (t >= f.until || !f.owner?.alive) { removeMesh(f.mesh); return false; }
       if (f.mesh?.userData?.bars) {
         for (const bar of f.mesh.userData.bars) {
-          const wave = 0.45 + 0.55 * Math.abs(Math.sin(t * 14 + bar.userData.idx * 0.8));
-          bar.material.opacity = 0.2 + wave * 0.45;
-          bar.scale.z = 0.6 + wave * 1.4;
+          const wave = 0.4 + 0.6 * Math.abs(Math.sin(t * 16 + bar.userData.idx * 0.85));
+          if (bar.userData.kind === "eqCol") {
+            bar.scale.y = 0.35 + wave * 1.35;
+            bar.position.y = 0.9 * bar.scale.y;
+          } else {
+            bar.material.opacity = 0.16 + wave * 0.34;
+          }
         }
       }
       return true;
     }
     if (f.kind === "kiriCube") {
-      const prog = Math.min(1, Math.max(0, (t - f.startedAt) / Math.max(0.01, f.until - f.startedAt)));
+      const prog = clamp01((t - f.startedAt) / Math.max(0.01, f.until - f.startedAt));
+      const foldRise = clamp01((t - f.startedAt) / 0.22);
       const half = f.halfStart + (f.halfEnd - f.halfStart) * prog;
       if (f.mesh) {
-        f.mesh.scale.set(half * 2, 4.4, half * 2);
+        f.mesh.scale.set(half * 2, 0.2 + 4.2 * Math.sin(foldRise * Math.PI * 0.5), half * 2);
         f.mesh.rotation.y = prog * Math.PI * 0.75;
       }
       for (const e of f.trapped) {
@@ -39213,7 +39520,11 @@ function updateOrig4Systems(dt) {
         for (const e of f.trapped) {
           if (e?.alive && f.owner?.alive) defenseHit(f.owner, e, "KIRI_PAPER_CUBE", 35, "ranged");
         }
-        if (!headless && world) fx("ring", f.cx, f.cz, half * 1.15, 0xebb948, 0.3);
+        if (!headless && world) {
+          const ang = f.cutsDone * 0.85;
+          orig4LineTelegraph(f.cx - Math.cos(ang) * half, f.cz - Math.sin(ang) * half, f.cx + Math.cos(ang) * half, f.cz + Math.sin(ang) * half, 0.42, 0xff4858, 0.22);
+          orig4PaperConfetti(f.cx, f.cz, 6, 2.2);
+        }
       }
       if (t >= f.until || !f.owner?.alive) {
         if (f.owner?.alive) {
@@ -39221,8 +39532,8 @@ function updateOrig4Systems(dt) {
             if (e?.alive) defenseHit(f.owner, e, "KIRI_PAPER_CUBE", 75, "ranged", { final: true });
           }
           if (!headless && world) {
-            fx("ring", f.cx, f.cz, 6.0, 0xf5ebd4, 0.48);
-            particleBurst(f.cx, 1.5, f.cz, 0xebb948, 18, 2.6);
+            fx("ring", f.cx, f.cz, 5.8, 0xf5ebd4, 0.44);
+            orig4PaperConfetti(f.cx, f.cz, 16, 3.6);
           }
         }
         removeMesh(f.mesh);
@@ -39235,16 +39546,16 @@ function updateOrig4Systems(dt) {
       const pull = unit(f.owner.x - f.target.x, f.owner.z - f.target.z);
       f.target.x = clampAlchemy(f.target.x + pull.x * 10 * dt, W, actorRadius(f.target));
       f.target.z = clampAlchemy(f.target.z + pull.z * 10 * dt, H, actorRadius(f.target));
-      if (f.mesh) {
-        const dist = Math.hypot(f.target.x - f.owner.x, f.target.z - f.owner.z);
-        f.mesh.position.set((f.owner.x + f.target.x) * 0.5, 1.35, (f.owner.z + f.target.z) * 0.5);
-        f.mesh.rotation.y = Math.atan2(f.target.x - f.owner.x, f.target.z - f.owner.z);
-        f.mesh.scale.set(1, 1, Math.max(0.3, dist));
-      }
+      if (f.mesh) orig4UpdateDipoleArcMesh(f.mesh, f.owner, f.target, false);
       return true;
     }
     if (f.kind === "polarRailgun") {
       if (t >= f.until || !f.owner?.alive) { removeMesh(f.mesh); return false; }
+      if (f.mesh?.userData?.coilRings) {
+        for (const c of f.mesh.userData.coilRings) {
+          c.rotation.z = t * (3.2 + c.userData.idx) * c.userData.side;
+        }
+      }
       const tgt = f.target;
       if (tgt?.alive && !kamuiHidden(tgt) && !isTagInvulnerable(tgt)) {
         if (f.slamsDone < 3) {
@@ -39260,8 +39571,9 @@ function updateOrig4Systems(dt) {
             defenseHit(f.owner, tgt, "POLAR_RAILGUN_OVERLOAD", 45, "ranged");
             if (!headless && world) {
               const col = f.slamsDone % 2 === 1 ? 0x2b7cff : 0xff3b5c;
-              fx("ring", sideX, f.zLine, 4.4, col, 0.36);
-              particleBurst(sideX, 1.5, f.zLine, col, 14, 2.2);
+              animeSonicBoom(sideX, f.zLine, { x: sideX < 0 ? 1 : -1, z: 0 }, col, 2.2, 1.4, 1.25);
+              orig4LineTelegraph(f.leftX, f.zLine, f.rightX, f.zLine, 0.72, col, 0.22);
+              particleBurst(sideX, 1.5, f.zLine, col, 12, 2.2);
             }
           }
         } else if (!f.burstDone && t + 1e-8 >= f.nextSlamAt) {
@@ -39274,8 +39586,9 @@ function updateOrig4Systems(dt) {
             }
           }
           if (!headless && world) {
-            fx("ring", 0, f.zLine, 8.5, 0xa8e0ff, 0.52);
-            particleBurst(0, 1.6, f.zLine, 0xff3b5c, 22, 3.0);
+            fx("ring", 0, f.zLine, 8.5, 0x3b82ff, 0.46);
+            fx("ring", 0, f.zLine, 6.2, 0xff3b5c, 0.36);
+            particleBurst(0, 1.6, f.zLine, 0xa8e0ff, 18, 2.8);
           }
         }
       }
@@ -39285,7 +39598,7 @@ function updateOrig4Systems(dt) {
     return false;
   });
 
-  // 4. Update Custom Projectiles (Glint Prism Beams, Kiri Origami Cranes, Polar Magnetic Orbs)
+  // 4. Update Custom Projectiles
   const spawnedBeams = [];
   orig4Shots = orig4Shots.filter(s => {
     if (!s.owner?.alive) { removeMesh(s.mesh); return false; }
@@ -39296,7 +39609,6 @@ function updateOrig4Systems(dt) {
     s.remaining -= stepDist;
 
     if (s.kind === "glintBeam") {
-      // Check hit against Glint's own Mirror Anchor (boost + split!)
       if (t - s.mirrorCd >= 0.14) {
         for (const w of orig4Walls) {
           if (w.kind !== "glintMirror" || w.owner !== s.owner) continue;
@@ -39326,7 +39638,6 @@ function updateOrig4Systems(dt) {
           }
         }
       }
-      // Wall bounce + split for Prism Beams
       const limX = W / 2 - 0.35, limZ = H / 2 - 0.35;
       let bounced = false;
       if (s.x > limX) { s.x = limX; s.dx = -Math.abs(s.dx); bounced = true; }
@@ -39337,7 +39648,7 @@ function updateOrig4Systems(dt) {
         if (s.bouncesLeft > 0) {
           s.bouncesLeft--;
           s.hitSet.clear();
-          if (!headless && world) fx("ring", s.x, s.z, 2.2, s.color, 0.25);
+          if (!headless && world) animeSonicBoom(s.x, s.z, { x: s.dx, z: s.dz }, s.color, 1.35, 1.35, 0.95);
           if (s.splitGen < s.maxGen) {
             const baseAng = Math.atan2(s.dz, s.dx);
             for (const deg of [-22, 22]) {
@@ -39369,9 +39680,9 @@ function updateOrig4Systems(dt) {
           const dmg = Math.min(s.damage, Math.max(0, s.castCap - dealt));
           if (dmg > 0) {
             s.castTotals.set(enemy, dealt + dmg);
-            defenseHit(s.owner, enemy, s.type, dmg, "ranged");
+            defenseHit(s.owner, enemy, s.type, dmg, "ranged", s.isFinalSpecial ? { final: true } : undefined);
           }
-          if (!headless && world) particleBurst(s.x, 1.35, s.z, s.color, 9, 1.8);
+          if (!headless && world) particleBurst(s.x, 1.35, s.z, s.color, 8, 1.7);
         }
       }
       if (s.remaining <= 1e-8) { removeMesh(s.mesh); return false; }
@@ -39382,6 +39693,10 @@ function updateOrig4Systems(dt) {
       if (s.mesh) {
         s.mesh.position.set(s.x, 1.4, s.z);
         s.mesh.rotation.y = Math.atan2(s.dx, s.dz);
+        if (s.mesh.userData?.wings) {
+          const flap = Math.sin(t * 24) * 0.34;
+          for (const w of s.mesh.userData.wings) w.rotation.z = -w.userData.side * (1.35 + flap);
+        }
       }
       for (const enemy of actors) {
         if (!enemy.alive || !isHostile(s.owner, enemy) || s.hitSet.has(enemy) || kamuiHidden(enemy) || isTagInvulnerable(enemy)) continue;
@@ -39393,7 +39708,7 @@ function updateOrig4Systems(dt) {
             s.castTotals.set(enemy, dealt + dmg);
             defenseHit(s.owner, enemy, s.type, dmg, "ranged");
           }
-          if (!headless && world) particleBurst(s.x, 1.4, s.z, 0xebb948, 8, 1.7);
+          if (!headless && world) orig4PaperConfetti(s.x, s.z, 6, 2.0);
         }
       }
       if (s.remaining <= 1e-8 || Math.abs(s.x) > W / 2 + 1 || Math.abs(s.z) > H / 2 + 1) { removeMesh(s.mesh); return false; }
@@ -39404,25 +39719,16 @@ function updateOrig4Systems(dt) {
       if (s.mesh) {
         s.mesh.position.set(s.x, 1.35, s.z);
         s.mesh.rotation.y = t * 6.5;
+        if (s.mesh.userData?.ringB) s.mesh.userData.ringB.rotation.x = t * 8.0;
       }
       for (const enemy of actors) {
         if (!enemy.alive || !isHostile(s.owner, enemy) || kamuiHidden(enemy) || isTagInvulnerable(enemy)) continue;
         if (segmentDistance(enemy.x, enemy.z, ox, oz, s.x, s.z) <= s.r + actorRadius(enemy)) {
           defenseHit(s.owner, enemy, s.type, s.damage, "ranged");
           if (enemy.polarMark?.mesh) removeMesh(enemy.polarMark.mesh);
-          let lineMesh = null;
-          if (!headless && world) {
-            const g = new THREE.Group();
-            const lineMat = new THREE.MeshBasicMaterial({ color: 0x4ae8ff, transparent: true, opacity: 0.65, blending: THREE.AdditiveBlending, depthWrite: false });
-            const line = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 1, 6), lineMat);
-            line.rotation.x = Math.PI / 2;
-            g.add(line);
-            g.userData = { lineMat };
-            world.add(g);
-            lineMesh = g;
-            fx("ring", enemy.x, enemy.z, 3.2, s.pole === 1 ? 0x3b82ff : 0xff3b5c, 0.34);
-          }
-          enemy.polarMark = { owner: s.owner, pole: s.pole, until: t + 6.0, mesh: lineMesh };
+          const arcMesh = orig4BuildDipoleArcMesh();
+          if (!headless && world) fx("ring", enemy.x, enemy.z, 3.0, s.pole === 1 ? 0x3b82ff : 0xff3b5c, 0.32);
+          enemy.polarMark = { owner: s.owner, pole: s.pole, until: t + 6.0, mesh: arcMesh };
           removeMesh(s.mesh);
           return false;
         }
@@ -47460,9 +47766,15 @@ const ANIME_FLIGHT_STYLES = Object.freeze({
   NARUMI_BAYONET_BURST: [0xff5aa8,.34,.24,1.15],
   ULQUIORRA_SEGUNDA_ETAPA: [0x14ff96,1.05,.32,1.6],
   GAROU_WHIRLWIND_IRON: [0x8beeff,.92,.28,1.35],
+  GLINT_SPECTRUM_SHOT: [0x8cf4ff,.58,.32,1.35],
+  GLINT_MIRROR_ANCHOR: [0xff96f4,.54,.30,1.25],
+  GLINT_CHROMA_CAGE: [0xffe878,.78,.36,1.55],
+  KIRI_PREDICTIVE_CRANE: [0xf5ebd4,.52,.26,1.20],
+  POLAR_MAGNETIC_TAG: [0x4ea6ff,.62,.28,1.30],
 });
 
 const ANIME_DASH_STYLES = Object.freeze({
+  SYNC_SYNCOPATION_DASH:[0x2ee6a8,true,true],
   NARUMI_FUTURE_SIGHT:[0xff52a0,true,true],
   NARUMI_BAYONET_BURST:[0xff66a3,true,true],
   DIAVOLO_CRIMSON_STRIKE:[0xe61c4c,true,true],
@@ -47543,14 +47855,15 @@ const ANIME_TELEPORT_COLORS = Object.freeze({
   BOOGIE_BLACK_FLASH:0xff4248, ZIP_AMBUSH:0xc6e5ff, ARRIVEDERCI:0xc6e5ff,
   KYOKA_SUIGETSU:0x30243f, PVE_REAPER_SHADOW_LEAP:0x8c0e28,
   DIAVOLO_EPITAPH:0xe61c4c, GAROU_MONSTER_CALAMITY:0x2ad8ff, NARUMI_PRECISION_CUT:0xff52a0,
+  SYNC_SYNCOPATION_DASH:0xffcf48,
 });
 const ANIME_TRAIL_FORMS = new Map();
 for (const [form, skills] of Object.entries({
-  spiral:["SAGE_RASENSHURIKEN","KURAMA_RASENGAN","CURSED_BLUE","CURSED_RED","HOLLOW_PURPLE","PVE_WYVERN_CHAIN_ORB","ULQUIORRA_SEGUNDA_ETAPA"],
+  spiral:["SAGE_RASENSHURIKEN","KURAMA_RASENGAN","CURSED_BLUE","CURSED_RED","HOLLOW_PURPLE","PVE_WYVERN_CHAIN_ORB","ULQUIORRA_SEGUNDA_ETAPA","POLAR_MAGNETIC_TAG"],
   flame:["ESCANOR_CRUEL_SUN","MARCO_BLUE_FLAME","DAI_FUNKA","RYUSEI_KAZAN","SOKATSUI","DESTRUCTIVE_DEATH_AIR_TYPE","REZE_SHOT","DUEL_MAGICIAN_GIRL","MARIK_WINGED_DRAGON_OF_RA"],
-  crystal:["PHEASANT_BEAK","ICE_BALL","PVE_ASTRAL_VOID_LANCE"],
+  crystal:["PHEASANT_BEAK","ICE_BALL","PVE_ASTRAL_VOID_LANCE","GLINT_SPECTRUM_SHOT","GLINT_MIRROR_ANCHOR","GLINT_CHROMA_CAGE"],
   sand:["GAARA_COFFIN","GAARA_SHOWER","GAARA_BURIAL"],
-  wind:["SMASH_KICK","DAYTIME_TIGER","PSYCHIC_THROW","HIGURUMA_GAVEL_VOLLEY","STONE_FLAIL","STONE_DUAL_CHAIN","EDWARD_CANNON","GAROU_WHIRLWIND_IRON"],
+  wind:["SMASH_KICK","DAYTIME_TIGER","PSYCHIC_THROW","HIGURUMA_GAVEL_VOLLEY","STONE_FLAIL","STONE_DUAL_CHAIN","EDWARD_CANNON","GAROU_WHIRLWIND_IRON","KIRI_PREDICTIVE_CRANE"],
 })) for (const type of skills) ANIME_TRAIL_FORMS.set(ANIME_FLIGHT_STYLES[type],form);
 const animeSilhouetteCache = new WeakMap();
 const animeGeometryCache = new Map();
