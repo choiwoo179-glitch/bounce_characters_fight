@@ -6487,6 +6487,17 @@ button.tag-bench-chip.is-taggable:active {
           <span>캐릭터 <span id="homeCharacterCount"></span>명</span>
         </div>
           <template id="patchNotesTemplate">
+  <section class="patch-entry">
+    <h3>2026.12.20 · BCF 오리지널 신규 캐릭터 4종 추가</h3>
+    <ul>
+      <li><strong>신규 오리지널 캐릭터 4종</strong>(글린트 · 싱크 · 키리 · 폴라)을 추가했습니다. (총 89명)</li>
+      <li><strong>글린트 (원거리형)</strong>: 벽 반사 굴절 스택, 벽·거울에서 분열하는 <em>스펙트럼 샷</em>, 적 투사체를 반사하는 <em>미러 앵커</em>, 4면 거울벽 난반사 스페셜 <em>크로마 케이지</em>.</li>
+      <li><strong>싱크 (기동형)</strong>: 120 BPM 비트 링 <em>PERFECT!</em> 리듬 콤보, 3박자 <em>드롭 더 베이스</em>, 엇박 Z자 3단 <em>싱코페이션 대시</em>, 180 BPM EQ 쇼타임 <em>피날레</em>.</li>
+      <li><strong>키리 (통제형)</strong>: 벽 충돌 종이 주름 탄성 가속, 대각선 임시 종이벽 <em>아레나 폴딩</em>, 이동 궤적 예측 <em>예측 학 편대</em>, 압축 3D 상자 감옥 <em>페이퍼 큐브</em>.</li>
+      <li><strong>폴라 (변칙형)</strong>: 벽 충돌 시 N↔S 극성 자동 반전, 쌍극자 자기장 <em>마그네틱 태그</em>, 극성 반전 탄환 발사 <em>코일 슬링샷</em>, 양극 핀볼 왕복 <em>레일건 오버로드</em>.</li>
+      <li>3:3 태그매치에 <strong>BCF 오리지널</strong> 전용 시너지 <em>창조자의 공명</em>(이동 속도 +2 · 벽 충돌 MP +2 · 스킬 피해 +4%)을 추가했습니다.</li>
+    </ul>
+  </section>
                 <strong>최신 패치 · 3:3 태그매치 팀 시너지 &amp; 3열 드래프트 UI 개편</strong>
                 <p>3:3 태그매치 선택 화면을 중앙 스크롤 로스터 · 양측 P1/P2 6슬롯 동시 3D 렌더링 및 대형 캐릭터명 · 현재 선택 순서(1-1~2-3) 강조 테두리 · 초상화 하단 스탯 게이지 전용 바(개별 텍스트 설명 제거) 구조로 개편했습니다. 1·2번째 주자 선택 시 시너지 조합이 가능한 캐릭터에 추가 테두리(★조합·★작품·★유형)를 자동 표시합니다.</p>
                 <p>3:3 태그매치에 팀 조합 시너지 버프를 추가했습니다. 특정 3인 조합 15종(카마보코대·상현 1·2·3·제7반·괴물 3인방·해군 구 3대장·공안 특이 4과·유에이 1-A 트리오·고죠반·시간을 지배하는 자들·사신 대행과 동료·호정 13대 대장·아메스트리스 연금술사·방위대 최강 라인·삼환신의 주인·Z시 히어로 &amp; 사제), 같은 작품 3인 시너지(전 13작품), 같은 전투 유형 3인 시너지(전 7유형)를 지원합니다.</p>
@@ -7048,6 +7059,18 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   "GAROU_WATER_STREAM": "./assets/sfx/garou-water-stream-rock-smashing-fist.mp3",
   "GAROU_WHIRLWIND_IRON": "./assets/sfx/garou-whirlwind-iron-cutting-fist.mp3",
   "GAROU_MONSTER_CALAMITY": "./assets/sfx/garou-monster-calamity-god-slayer-fist.mp3",
+  "GLINT_SPECTRUM_SHOT": "./assets/sfx/glint-spectrum-shot.mp3",
+  "GLINT_MIRROR_ANCHOR": "./assets/sfx/glint-mirror-anchor.mp3",
+  "GLINT_CHROMA_CAGE": "./assets/sfx/glint-chroma-cage.mp3",
+  "SYNC_DROP_THE_BASS": "./assets/sfx/sync-drop-the-bass.mp3",
+  "SYNC_SYNCOPATION_DASH": "./assets/sfx/sync-syncopation-dash.mp3",
+  "SYNC_FINALE": "./assets/sfx/sync-finale.mp3",
+  "KIRI_ARENA_FOLDING": "./assets/sfx/kiri-arena-folding.mp3",
+  "KIRI_PREDICTIVE_CRANE": "./assets/sfx/kiri-predictive-crane-formation.mp3",
+  "KIRI_PAPER_CUBE": "./assets/sfx/kiri-paper-cube.mp3",
+  "POLAR_MAGNETIC_TAG": "./assets/sfx/polar-magnetic-tag.mp3",
+  "POLAR_COIL_SLINGSHOT": "./assets/sfx/polar-coil-slingshot.mp3",
+  "POLAR_RAILGUN_OVERLOAD": "./assets/sfx/polar-railgun-overload.mp3",
   "BATTLE_END": "./assets/sfx/BATTLE_END.mp3"
 }
 </script><script type="application/json" id="skill-image-data">
@@ -7336,7 +7359,19 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   "ULQUIORRA_SEGUNDA_ETAPA": "./assets/skill-banners/ulquiorra-segunda-etapa.webp",
   "GAROU_WATER_STREAM": "./assets/skill-banners/garou-water-stream-rock-smashing-fist.webp",
   "GAROU_WHIRLWIND_IRON": "./assets/skill-banners/garou-whirlwind-iron-cutting-fist.webp",
-  "GAROU_MONSTER_CALAMITY": "./assets/skill-banners/garou-monster-calamity-god-slayer-fist.webp"
+  "GAROU_MONSTER_CALAMITY": "./assets/skill-banners/garou-monster-calamity-god-slayer-fist.webp",
+  "GLINT_SPECTRUM_SHOT": "./assets/skill-banners/glint-spectrum-shot.webp",
+  "GLINT_MIRROR_ANCHOR": "./assets/skill-banners/glint-mirror-anchor.webp",
+  "GLINT_CHROMA_CAGE": "./assets/skill-banners/glint-chroma-cage.webp",
+  "SYNC_DROP_THE_BASS": "./assets/skill-banners/sync-drop-the-bass.webp",
+  "SYNC_SYNCOPATION_DASH": "./assets/skill-banners/sync-syncopation-dash.webp",
+  "SYNC_FINALE": "./assets/skill-banners/sync-finale.webp",
+  "KIRI_ARENA_FOLDING": "./assets/skill-banners/kiri-arena-folding.webp",
+  "KIRI_PREDICTIVE_CRANE": "./assets/skill-banners/kiri-predictive-crane-formation.webp",
+  "KIRI_PAPER_CUBE": "./assets/skill-banners/kiri-paper-cube.webp",
+  "POLAR_MAGNETIC_TAG": "./assets/skill-banners/polar-magnetic-tag.webp",
+  "POLAR_COIL_SLINGSHOT": "./assets/skill-banners/polar-coil-slingshot.webp",
+  "POLAR_RAILGUN_OVERLOAD": "./assets/skill-banners/polar-railgun-overload.webp"
 }
 </script><script type="application/json" id="official-portrait-data">
 {
@@ -7420,7 +7455,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   "narumi": "./assets/portraits/narumi.webp",
   "diavolo": "./assets/portraits/diabolo.webp",
   "ulquiorra": "./assets/portraits/ulquiorra.webp",
-  "garou": "./assets/portraits/garou.webp"
+  "garou": "./assets/portraits/garou.webp",
+  "glint": "./assets/portraits/glint.jpg",
+  "sync": "./assets/portraits/sync.jpg",
+  "kiri": "./assets/portraits/kiri.jpg",
+  "polar": "./assets/portraits/polar.jpg"
 }
 </script><script id="music-data" type="application/json">
 {
@@ -7566,7 +7605,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   "yuta": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAMAAABg3Am1AAAAXVBMVEX///////78/f34/Pz29/fy9vbx8/Tu8fHs7/Hq6+/o6efe3+T05cri18/U1NrQzdDRwbjDw8q9trurrremoqikkZSLiJJwcXZaXmBBTlI0Oz8bHiEAALoAAAAAAACtdhYUAAAAH3RSTlP///////////////////////////////////////8AzRl2EAAAAnRJREFUeNrVleuS2yAMhbVcDYoBgXzNdN//MSuyuzNtE2/pz57xjBNbHweBkOH9HwX/D3C8v5//Auz7fhz7MHDuXxoEtq/47RwCju14zKhfQ8B5HMcpktsocJ7dpEP3IeA8Vt62Zb8fYznc72VdbmXn834fA87bxsasvG73wWUttw8tozvNpocbHi+NR3z5MQysWyf2bRRIbd1K2TemNgZMMKXKTDHyGIAQEFTSKo0BFY3ChMK42v4KTBqg1oQRM1WqACZ+BziQCBNybCktLYuVkQffAKCMMQ5mrmXOPGNUxhmIl0AEK4CFeSlc51IS5mC8UpfAW8BuAXG5zeVWyjzH/CbZXwKAJCkYbZelPorpjkmeqXQBYH8pgFHzNvfiKNVkoAZXgANsrgMG8tKBqk1WLYG6AMDohsrannfqxIwmhYb2F4vfHQxQBmdFYrbIMZozmeYU4EuAwZnYwLgur3XtB49p0TnBSwDBOU0mug/CKhaiIEdaA7wCovJe50CPcC+EXmTvoHmo/BIgIwAhWf8pq9cCuEZruL4AVmenSeab3PQpyagF4mTdlOkZqCAxlgj9R7jXso2Na042yBl8BnQfWdcWHw7eOKrWZkqTWFpoT0CCME1B4RrEwZqQGmkfMqiIzgV+zgH6TLzKq5Yb1taS/HC5OlDy93kfHgZ2Im4qOB8RvekD5LZSSvSiliLIOoZKLeuAXiutexFaKaWLJpBiDCo3YkkBiaRpJBEmzxdATSTKtcluOI+5Shatos9pueganGlttdaM1lmtlDbOOifLet2XFpZh3xulEEXSl1qjRts1kMCG2r+JOzOvIubtPP7o+T8By4nRQJyRUY4AAAAASUVORK5CYII=",
   "yuugi": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAMAAABg3Am1AAAAXVBMVEX///7y8NDk1r3iwp+/vq2wra3FrHu5mHeamIGMgmWcZ2J9blaePHFsa1hnVFBXU1NGRU0+N0QvMTF4HFE/Hj4sKy0sIjUgJSccHCgVEh8MBQ4AAyAABQAAAAAAAABK+vqDAAAAH3RSTlP///////////////////////////////////////8AzRl2EAAAA8FJREFUeNqFlYly4yAMhm1uBYMENhjaqd//MVd4c3TTTerMJA7+P+tETMeLa1m6CduyPq9P3+67f9yvS95lqO+BY7HrStfbuJOMbVkeT9GXZ6AtZhnXaaAFEVpcNl4nXrtYu/6wcKwWthNZYt6DDC0t63r+B3v17l/gWI1vKbOmlIyech7sukUDt2iegO0ifct73kLs0dOeMeW9RHO5R/8EHJs1aacAYc7Rxi7JlQQ+PbL1A1ijj95YkIYsggQgC+Vbdp8Bzk+04GPwBqKX4L31fV2O18CxrARxXDYaH9jex3f9f4B1qcXzm3P2MTO217MWLwDO4urBGmuMtwARrOV/l2s5n4CN078iOy6t46iNMdIayT8QAxZ+GJ8tbKv3EImy957ACCmsT8m7gDmGuP10KbBuXWtPHCsFYgMJXfCXTj7WI/8AKJwxrytbiE4LsCCc5jAiVyG8ztKxbZwkJ421IwBr/0nST6BvK+eJI5fjS8iwtOMtMExE61FIaVi/13XdfgMOTtZXYhvS9L7Vz18tVHCWtlEDu0Xt0q/AEZRzGALGiHrC+jvQlUZCaq2TE/V4D4R2BEKXEgbeawkChS+l3wCTS21WwPvNuUskp3XTs3oDOIGfMIXcvU8l4CQ+nQravXHJQUWBae8fe0hlrmgAlHoJoLIFaWcgp0A9YzVSOjfhCwAnZ/fC2pwpYymldTn2h577x3+AL5w0mZI4RSnxSGoMZLZgtVaut+9AH18fMCkEEweQMwY2UHriilsntEqptgfgQmpNTyo4J2NOhCWHtPO83AsDErTSPGhrrVeAHBKpiTtCO5FaolAQOxvIpVsOgleVTpU/6S8QsOLMen6RnX0fAIfNVylfMBqdN6AKLK/1BAg3N828H5VyRmBJSNwXp567abQ5Ry00jWScQA3iqhdOCuJJjyOlI6tFDUCy6VkhVcIBVM1yoYdeBSnzvmM4X89J1VqbYWJyanaJ0gDczHrFPabEBDTbve3cSidQNId7mnAHTIIo0eTYG9YLPGCepw4y9gB8jJwe8SwKXHseBuyImBwRTadcizF35kkfPCHHkLRcgFPPgBgEn8gwhw3p9EaLW/taaX2MAMBtkcvZDFrvvArn44Q4qRHrfUfJEMbhkLwfZW7310j59/xmgPXfun0GtJFnsTdc6Jz6HRD+BrBc3Jvdz/TJQ2lE4dte+s2CuAHEIYn5Pmj5SSXywOcJxErp5hLcAc7B4eCxIaT9ADLsFIXaHZbrcry7dOC/O87YuhcTc2u51L3ex/ADOP4A1cWzk5YZqikAAAAASUVORK5CYII=",
   "zenitsu": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAMAAABg3Am1AAAAXVBMVEX0+PX/8IH54qb+4mf+13f+1Vjy1ob3zWj7zFH4u0z8ozLmw3vTwpTiq2LGqW72mTT+lxv4jyH1hBjdkkTdgTLHi1Ckh13dbR6mazuxTh5nVT5RPS0lEQwAAAAAAAAoNXMbAAAAH3RSTlP///////////////////////////////////////8AzRl2EAAABLtJREFUeNp1loeSqzgQRRUAIRSwUWoB8/+/ubeF3/PsVm1XOUEfdboSFud5Xj//Y/f5bu04shDHq3+uiesk6h2Xj/7L876KmWc9z4n25oRQIO4HON7HC/Y+klj+hCpSSzhbu85aa0NlURle79avW7yFP4ZlLFTG8hO8iVJKTCCOoX5g3bHwS3ghROKfsBSO+zydNrqEMpCwzkZrGZDye9hL7HtYfDp4CS6QpNRGBqOlCWw1cFI6qvBEeIsXLw3y1VrzhaKcrDFBYl02GWj8WJFIYGJH0SO1o7fXy/tgsPJE0zQ9xCTLVKYpyBJdeA/g8W/wP1oMAJIhJzmINuAmB2dZjOmvx8TH//3mEgPClxqlmfBtMmaSBu7OTGCOX0Cu9EKLggu4EaqUQSYUg+QeNMhootr+Akc/hXq9O7ydq5LkNAA5JQB2IZDSRq/+Au2qwqc9WFNljADgkMoAJpTkHJG0prQvcAvhKadwOlMAOBMWAJNLQcoUFhkJvZAh75gcA/1K+7blRGRDKRPVybpEi6QMZ5Qgo4N7sinl94jQuWWbLehTKRSIk87oLcQxSfRh9FX3bCkjJQyZgY1DpJKo4BVMoBIQjoJ06AEAkunIXIWAutsA9syWYsksO4oxIb+iA2kTdSg25A1DDqKNsW1bcDZ3yjm4ZGvayEdQDmkiXLEpIP6+QRmiH5jDsW0WKs9Agp+0i3tSzqKiUnaUmnhvcPwjoJ8Vu68x4Fvrnfz1Q06VFvS8phLTjmXgvlPPmZoC4P3e2mYtvmNznyLeP6dCJRiYEr70EQF3cqNt815UELkDcN7o1IsXdN3eu3jBcLPse07l7H231ubWxYEj440IK5teV/AeulE4fe77rirlPVPJvVvLfWxi7IW2r9juFieL9coroRQni4KEyi2X6jvKG23PQ0utZQbW2SkV1fN6ylM+BxV9RBrPnDjCa/sA8wyvqhT82PwAlIhRoXtETKQ6NpAr3XKAeRGqwPsBvsY9QqdyeqMnCPByonYGNE6/tf4bQJAO/z0tIHL1YgOA+dXAEZIz2kbxC4hUz97yvgahuI9WQKYMIPdVzxnz1cn/qYL9vTj3HU3EwbSsWFSwsDe/LFRwijIwz+FJSigfkfPZ92wHIBySeADMbe5cg4WCjM1jEpVKReSbdouLXi2GGynG3sEKupxaW6tXtUCY3p8XRSgH887wn014Gj+POWx8rssrIQJGsaxb/zkrdFQr/C/2/9oX0OFWMU2obU6sIl/vi/V06t/+M+/pUcKMENUnRHD6/LnwfDvv68bDi/4DQHlQBrSLHt/Xqq1YLPK4r3qznXeY/2U4wRhhmeSt3xICnBJ2AnK6hv/NXo6fj88XSDL2D5DyOUEhmpA7QnD++MC0FrE+wIonXCV6gJx3Ir6uz+vZPVz0eRV0WnxCGExv1PAQO41Br/AfxPOJcwnP6VE4QgnRvkAmvqrLcDzP6/OuWRV+AOoLHG9ILEECo4TfduFB7RY3AK+c6F+70iqgl/sL8MkBAcyr/RQNtY7/Cv1oR+uUlLC6/HxXhzq4CKgS1KOQB8Ape7StRSHWGQfS3wCcvfDsmNJsVtbfH4D/NlzYSKut9XcNFZK1vHJqfrTqH0KngJIwhiVlAAAAAElFTkSuQmCC",
-  "zoro": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAMAAABg3Am1AAAAXVBMVEX9+qD62YL5wYP0rFvUzZrSpWt51duNp5zpj0S0i2HraCara0aNemSNWjxPdI5bVVbVKxF4NyNNQDNQIBo0Nz8uLikmJCEkExUUHDwTFRMKCwwGAAEAAAEAAAAAAACXgnQuAAAAH3RSTlP///////////////////////////////////////8AzRl2EAAABGxJREFUeNrdVduW4ygMxFzMzcIBDB7cSf7/M6eE0z3zsA+7r6s+J6djVyGJKini/R9D/N8I4d8QzN8Ep9yfb72Pf4AKOb/Eep5nfTu3qM/r3Foprd9vb8KsRuRcaz3l9hrXdZ1I8sGXsm/7XsrM4qP5Ll/g6Ot6bf51XeM6zxzuRvZ9s5u123bcB8Tv0kWtHcWOr0FljDEZ5/utqQAc82b3/mHomyJCrg3Rr81f/QKFXK5k4m4k/sAoDEvv8MkhVCylHEfr552JjFOGaDNSGm9ytfvEpUA3Q6hAaLC0k9P0UYxWUhJJKYXdwCyTIJMLMXop38KFEHJpo8/CWpRCoRISRksJSKZtnpsSCEbom1BxQ2c/WhskI0qnmDUCxBj13bNPi8vcuFgcZBhIgEaOYYQnbXzMRgttTCQuZ5ogrcg2CUu+0G5vwLfGnXKK7IUR1vz45hFS2iJuQYug3IPxTOi0SBwLVqxeaP1jIxucTjb6qLWID7XkX4xvR/dCcAppKD/3v3xnnVpSgkGQgc6oHNfPGaSQHJSpPF+vPwRvnUtJBwdCbO0R4sHiHWURSIEmIg124k8HDjKkZBX34Es7SoAvURMJiawgGCa86s+chGSZsBinhaR2jBx25Nj3euLmpVSx32b/JHiENb1TSssGwgJZS6NYcvm1e8LtS+ULbNif2X3w7/e6vi0ISWnuEjrVnAtyQi3uoBzslFNL3OLi1Jy2MAluEkytxy+rrfWeOKD4aB010tt7iGWMEBpV3SUxgXC43XYTjfS+HHBih7v63QNFsLR2ICh/l2T8vsFv2ccYc9nHODZc2fnnXmO2FgQbjDJQFqPiXT17Y3+Q8fBh6W3fPxl0QNN690yAbAJw+HjjotjSqLa+CUYfO300CI8QMKtr8iAYDAqksjM27JWd4hvX3Ns1/PNkuOOJCTmtyTghNeawVviisVSj1RPTAckGvqL3BwIM56jaNQWlIpuYN1kmHL4X/FM6g0GqrWxxjoJa4N6VCYvxwjmckjkmjw4Qj47F+SA/lQ4SNdG2rnDsAkkI+wPzDRbhUi8iaF6onfOAB9+px5MNBK1A2MTzvF6DS0fxmAHvo8rZYD9lZBGmQvkt71avq0IGm8T1vJ5V0AvxvF4F06Bi7YWwzCtJtFSIHgn41TmlUhIdK+O1F+xixMvw+FDFYHw9r7Pm2NDX472CYJTydt3FmMDnxZv4q4m5UKuQlR9cGI/MjTNhWTZokQWeY62e0AGZNrYWXBXrc/CLfk65UQ9a9glXS4J30mi0X19oXizsXcznDcf2qZHxs2WmFRDGDLi5v/xMUFHfeeO/CaAYASUSlm4jXsNYev3VgV9MfXE7fS5n/BTEYIC3i+BPnuFW5p4/x/MSwsuFeC/zWuOgkkkxUll8mg3jJXK54B7YZ2wG69305zx7rs6jYaq4IDfxHohDkKJaOuQx+Dngid7796o9Cu5r4k1aNabXxJzg1oVxET9rhIyl0j5mhjLxLLF3dlFGe8Lwr78ByM2eJ7+fodUAAAAASUVORK5CYII="
+  "zoro": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAMAAABg3Am1AAAAXVBMVEX9+qD62YL5wYP0rFvUzZrSpWt51duNp5zpj0S0i2HraCara0aNemSNWjxPdI5bVVbVKxF4NyNNQDNQIBo0Nz8uLikmJCEkExUUHDwTFRMKCwwGAAEAAAEAAAAAAACXgnQuAAAAH3RSTlP///////////////////////////////////////8AzRl2EAAABGxJREFUeNrdVduW4ygMxFzMzcIBDB7cSf7/M6eE0z3zsA+7r6s+J6djVyGJKini/R9D/N8I4d8QzN8Ep9yfb72Pf4AKOb/Eep5nfTu3qM/r3Foprd9vb8KsRuRcaz3l9hrXdZ1I8sGXsm/7XsrM4qP5Ll/g6Ot6bf51XeM6zxzuRvZ9s5u123bcB8Tv0kWtHcWOr0FljDEZ5/utqQAc82b3/mHomyJCrg3Rr81f/QKFXK5k4m4k/sAoDEvv8MkhVCylHEfr552JjFOGaDNSGm9ytfvEpUA3Q6hAaLC0k9P0UYxWUhJJKYXdwCyTIJMLMXop38KFEHJpo8/CWpRCoRISRksJSKZtnpsSCEbom1BxQ2c/WhskI0qnmDUCxBj13bNPi8vcuFgcZBhIgEaOYYQnbXzMRgttTCQuZ5ogrcg2CUu+0G5vwLfGnXKK7IUR1vz45hFS2iJuQYug3IPxTOi0SBwLVqxeaP1jIxucTjb6qLWID7XkX4xvR/dCcAppKD/3v3xnnVpSgkGQgc6oHNfPGaSQHJSpPF+vPwRvnUtJBwdCbO0R4sHiHWURSIEmIg124k8HDjKkZBX34Es7SoAvURMJiawgGCa86s+chGSZsBinhaR2jBx25Nj3euLmpVSx32b/JHiENb1TSssGwgJZS6NYcvm1e8LtS+ULbNif2X3w7/e6vi0ISWnuEjrVnAtyQi3uoBzslFNL3OLi1Jy2MAluEkytxy+rrfWeOKD4aB010tt7iGWMEBpV3SUxgXC43XYTjfS+HHBih7v63QNFsLR2ICh/l2T8vsFv2ccYc9nHODZc2fnnXmO2FgQbjDJQFqPiXT17Y3+Q8fBh6W3fPxl0QNN690yAbAJw+HjjotjSqLa+CUYfO300CI8QMKtr8iAYDAqksjM27JWd4hvX3Ns1/PNkuOOJCTmtyTghNeawVviisVSj1RPTAckGvqL3BwIM56jaNQWlIpuYN1kmHL4X/FM6g0GqrWxxjoJa4N6VCYvxwjmckjkmjw4Qj47F+SA/lQ4SNdG2rnDsAkkI+wPzDRbhUi8iaF6onfOAB9+px5MNBK1A2MTzvF6DS0fxmAHvo8rZYD9lZBGmQvkt71avq0IGm8T1vJ5V0AvxvF4F06Bi7YWwzCtJtFSIHgn41TmlUhIdK+O1F+xixMvw+FDFYHw9r7Pm2NDX472CYJTydt3FmMDnxZv4q4m5UKuQlR9cGI/MjTNhWTZokQWeY62e0AGZNrYWXBXrc/CLfk65UQ9a9glXS4J30mi0X19oXizsXcznDcf2qZHxs2WmFRDGDLi5v/xMUFHfeeO/CaAYASUSlm4jXsNYev3VgV9MfXE7fS5n/BTEYIC3i+BPnuFW5p4/x/MSwsuFeC/zWuOgkkkxUll8mg3jJXK54B7YZ2wG69305zx7rs6jYaq4IDfxHohDkKJaOuQx+Dngid7796o9Cu5r4k1aNabXxJzg1oVxET9rhIyl0j5mhjLxLLF3dlFGe8Lwr78ByM2eJ7+fodUAAAAASUVORK5CYII=",
+  "glint": "data:image/png;base64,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",
+  "sync": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAqeSURBVGhDzZlrkcS6DoQXwkIIhEAIBEMwBEMwBEMwBEMIhIEwEJaBb30tKclmZx/n1Plxt8o1s3nYaqnVkj1vb+/L/G68/x+Nu23H+HLhxct/Hss/GPd3/zDudr4EcH/p13E37N+M+5w/jLu9nwDcH/523A24j3Wd79umsSQb+p/rC+PFO/8QzL8HcF/wGGb0ktPcSraR81xzmmuywb3PYO5z/BsQL268HPdFrmNdD8NLLTNh8LrNZVnnsiwazMH/KedZeptryQbkp4jcbbiNvwO4T3yMVcZvNc/a6sVwMxqDV8At69y2bY4x5r7v+uxjn1ur/wGIFxf/bvwm4/d9zFLyXKAQhq8Yvs11swGw5/M5Pz4+9AmInMvMpc6tlt9B/ADkZwD3ST4Zb7QZe5dHzdNu/LbNbUszpaxPvN9am8/nY358PEWz3vvsfczGu9DptwS/2/YrgPsEl4GRS0qzjTZrKQdNRBk3Hg/X2g4QcQ/DAUIk+F5bm7lVS/CfEvsbEK8B3F/UMA/JeIyseeacneeWsEGbLSUZj3GtdyUu183AVdGARny21mftXVE4n7mv/T2IrwDuRjOhL7xuNuAsihPehiJX7+N1IlBKFYjE91pnKsXmfH8XwADRx5ipN817rOEOe0mrbwHcH/SChFe2dE4MfXIrc0M6oQdRicQlsQGVkjzPd4zv+5gJ1ZGcLkr8x+MhoDybe9O84agtQFwc+ArE7wDWdaZ0mRAvIZu9zhVqHHrv9HIgAeLIB6fJ29v7oUrkQFCPorcomU2RcBjrHlX9VwB34x09kySqp8vmgtHVCpbJpk18l851Sz4sJ2TgurKgIkIil1IUJagE1VbmzKci5YwjrlG42fgbANSFSQIMkxNmPGkJ7FXWi9biFLoOSWi1SEW7UmuV9JIrRAFp7VCSWsK8Odl6vn4k/xcbDwD3Gw6Alw/eu/HB/8z3ZZmtROUNCp3Gcy2nbT4Gz29zIwJv74qK1CklASEaieSl8VO/ZH2TqLRtevclgOUHABge1FFH6RTAS/CfygvA3vGu0+iSBwEmZepF0cjV+p9QLKJIdR6jyXikWVEAvFf2w5GvKCQALy7yEsbbS6sll7hs8tl6E49pA1IvM7Uig3DGkdDM0bhf50bC1+IcNwpCEQAomVs9OtgE3QDJ4DlXJSX0Fzu/AWCy+dX7eJPwVgewhnFUUp73aBqARe/RsOXRZ3mMmZ5DAsDz5qTktaAqArTevJOc99coYI/lwh8A4Pkr9/E+EREoZLHSJpS5tTLLxz7bx8M87EDXUgSU4jTmc+7zOetzl/GaP55bVxU0IqAcYC0Uy9e65oIK3N8A2MNCG8ojLltYVQfo+7VhSfJmGn1u8JjqzEBqocNoGkQBsDyvyGyblEg0S1ntRGnlqAPcN/Wx6IcimVP/CEDe9x3WkdCemHgGvmbuUY3JAfeuhsulNjlEaVR5dPXoYjye51m125EfG/LJOu4wOdBoa0Xzq5x+AmBFySMQcuaFCe9ZW3EmWCIKMojrl4p+GXh8tDS31b63VtRGRIcqI6tpv+YWAOO8ZDW2ojjLKXSl0gsA3i47gFAfJVhsWiIKlYatmHHv72rSPgOwa1HwtCd4sA/oVid875Bc0SLf1O1CRdYPO1x6Lam/iYDQiTKW+UxQW547Gh4RYVyi0FAiFrgY/HnYdRSH5o3ChfeP1jn2yhRIlM0LJhGngrM+NgUAVO9UPFoTvB38JvtJJmiz0rejNnmOUeboXonVfToAZJLCRkK6MV8AuPdRrTHYSmZV1uWSkGpH6JHojZBYd9zzUWfv7N44KDhzgnwzWmWLgLQ+FKSiw6BP4jgGt5bn6EUTR04o1OQAjZ23xDLo5n3RZFls9wVVQg4v4PhOy6B9gQNoHacVsYCGj2jkYkVQSe3NpFHIFYObhIiXhRhj6Vc6TVeRVwAn4yk41AJPRrx3NnanYcvyrr4J7yOZEaXIN3ojosL+uO92UgFlgro6T9JGif6pzLR71+r5aL0QXuKiGrU866AygpytYZ7P3UDxvbesxOJsJyF7wXHOe0pVZaU5s82Kda37/jDZfDcFOdsN60x5trHB7/3wPD3WY6+zOCPUO0FpooLxYksxAPI0F5d11sIGxMJGsaKTxPvaA9c826izeDMXHWeAwBg7bbCBYRjPhkZdqO8ZMNyA7dbMsR+oVVTtg22oGQ0QCYi379prF7askbPpVKG3ZVHDZFxjw2LexgtIHAAA0nY24nDZwmoePTXfhl1jUe0D3t50P9Qn9gBxTkQrUelsR5t9Z49cjc45aX0iz7CIworIt8uGBgClUOIBUATksRcr8eg9akRIe9NEyN4JwBVF0mYgMDoG0QEIFMPgOT/c+Md8jDpbQSjaHByQdWhI95p9XUAYfbGL0bnnVdlk1IsDyoPXzfNGHRKKtniMKgrlXn2zHhE4e3WMxXiuX2WU+4DGSAx/PHbRC3ruiEYL2hUZRh5A1cUTGhE5QOQ8R2P9AHDZ+dvuCcmkTTAlkITCe3oaNJ++hsS6A/CKy3eiE1TS/x4xeZnGb9vmvve5D45WHnb04vxWjVhX1R6AqNojLK5KBtq3s8qB6FkiMeiDLi0EfOMzvH89TvmUAzLe/o/rsScOQHgZENxjFyb1abQVFkG8SvRNRMzzuxcy5UThiMaaSwGwQwLnrme1jA+pU/e5Wo/uhQTPh6ejBkgePSI8b8cpplDnwdcy+7BiBiBt5P1Y5Uh8RY9DgDRL4T1jhfYK0R95IZNtx57Yky8SkZfkFW1OstHHu0G1EJ60GBoAMBStJ1EjsTGcAoeMYsCQtHK8vqtwBbAjWuTWkV92FsU4QbqjBMLy9isA39BrP0Bho20OSvgZj7gt48xY8X+lGpOQTc9wXWefves6RtHIYXwAJRpBuaAax4+RMzjtqnahZBQ9tRzblUIXEEiqtpGerNH2xnEJk2EE/MXz1wSOImbG2tlPKJNywO8RAXIghCBA2Nmqjajk8T+Fj3d0LL/bsfy3h7vIF62yIb8mpu2orMruoojpvN2zKHT/EcOMZ14OAVActJ8o6AeP+WE91CUKMa4CwGdU7XifX3g4T30J4A1DOm1BOxPMvYjxLB4DmsjLHuIrJeJ7HKcD2n6pOaswskpkVKVvjorvrMnf+c6w4/vRXwOAPvzywsRxHU/wvzVrZkScb5KY1jZ89mS0DbGRCcMZVGPmYnvJH8+Z3FrSBgicEtGyIoj00g3YgfEXAPB/LZweoxQGACMJfwAII4JCALl68DrOpo73LGpXADYn+UJ/9CHjrlFnfms97L2YS+33GPY78dV49gUoz1PJgoJg/D73R3jejGdC+4XF6GFJfOOxKw/vXSMXvVAYxDqfaWnVGhCfgdv6ll8mzccP3QKBB9F7ThKkFFZ4MPKhH+jMcCgT3g8vRo5cjeczDIifWDEk+HwdERE9R58kWhJd1rP9Bc8UNv7eHBLxT7/U29GGcQ+PI3l0fyRMTLQPowQDxeGThSICGpcEtsS1581z9FYWlXBIfOd6KJh9t+jG8/zx/lX1zghwQbt92+LFixQlm3RYM/UgGfEWvw3zv2n5mXhnrSAvAmzQiPmM9/RCZlgM1kNu9cnuzis2z1uUpg6Wo+1gjf8BOU8Wj+LGifwAAAAASUVORK5CYII=",
+  "kiri": "data:image/png;base64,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",
+  "polar": "data:image/png;base64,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"
 }
 </script>
 <script type="application/json" id="tag-match-assets">
@@ -13097,7 +13140,7 @@ function collisionDamage(e, a = null) {
   o += higurumaCollisionBonus(e);
   o += 2*metalStacks(e)+(e.batBarrageUntil>t?20:0)+(defenseActive(e,"kaijuUntil")?15:0);
   o += (defenseActive(e,"meliodasDemonUntil")?20:0) + (escanorDayBuff(e)?5:0) + (defenseActive(e,"escanorTheOneUntil")?20:0) + (e.pvePhase2?10:0) + (e.pveHardcore?6:0) + (tagSynergyOf(e)?.collision || 0);
-  o += banFestDamageDelta(e);
+  o += banFestDamageDelta(e) + orig4CollisionBonus(e, a);
   (e.powerHammerUntil > t && ((o += 50), (e.powerSwingAt = t)),
     (o += (e.doumaBuddhaUntil > t + 1e-8 ? 20 : 0) + 10 * (e.projectionStacks || 0)),
     e.jackpotUntil > t + 1e-8 && (o += HAKARI_CONFIG.collisionBonus),
@@ -13197,6 +13240,7 @@ function makeActor(e, a, hpScale = 1, powerScale = hpScale) {
     teachFlights: [],
     teachHoles: [],
     combatStats: { dealt: 0, taken: 0, healed: 0 },
+    polarPolarity: 1,
     mesh: null,
   };
 }
@@ -13248,7 +13292,7 @@ function speedOf(e) {
     (e.pveHardcore ? 2.5 : 0) +
     (tagSynergyOf(e)?.speed || 0) +
     (defenseActive(e, "tagSpeedBoostUntil") ? (tagSynergyOf(e)?.tagEntrySpeed || 0) : 0) +
-    banFestSpeedDelta(e);
+    banFestSpeedDelta(e) + orig4SpeedBonus(e);
   const movementSpeed=Math.max(0, (e.dash ? e.dash.speed : a) + iceSpeedOffset(e)) *
     (e.slow > t ? 0.8 : 1) * (e.bankaiUntil>t||ichigoHollowActive(e)?1.25:1) *
     (kenpachiBankaiActive(e) ? 1.2 : 1) * (opmPhasing(e)?1.5:1) * (bleachSnowSlow(e)?.75:1);
@@ -13274,6 +13318,8 @@ function reduction(e) {
       defenseActive(e,"merlinCubeUntil") ? .25 : 0,
       defenseActive(e,"escanorTheOneUntil") ? .30 : 0,
       defenseActive(e,"ulquiorraSegundaUntil") ? .15 : 0,
+      defenseActive(e,"syncFinaleUntil") ? .15 : 0,
+      defenseActive(e,"syncDashReduceUntil") ? .20 : 0,
       e.d.id === "pve_obsidian_golem" ? (e.pveHardcore ? .15 : .10) : 0,
     ),
     o = Math.max(a, e.extraReduce && e.extraReduce.until > t + 1e-8 ? e.extraReduce.value : 0);
@@ -14269,6 +14315,7 @@ function castSkill(e, a) {
     e[i] < r ||
     ((e[i] = 0),
     !a && e.d.id==='child_emperor' && spGain(e,25),
+    e.d.id==='sync' && syncCheckPerfect(e, "cast"),
     s.endsWith('_CHOICE') && BLEACH_IDS.includes(e.d.id) && (s = e.d.id==='ichigo'&&ichigoHollowActive(e) ? (Math.random()<.6?'HOLLOW_GETSUGA':'HOLLOW_SHUNPO') : e.d.id==='ichigo'&&e.bankaiUntil>t ? 'BLACK_GETSUGA' : ({ichigo:['GETSUGA','ICHIGO_SHUNPO'],byakuya:['SENBONZAKURA','BYAKUYA_SHUNPO'],aizen:['KYOKA_SUIGETSU','SOKATSUI'],toshiro:['RYOJIN_HYOHEKI','TENSO_JURIN']})[e.d.id][Math.random()<.5?0:1]),
     "KENPACHI_CHOICE" === s && (s = chooseKenpachiSkill()),
     s === "KAFKA_CHOICE" && (s = kafkaRegularSkill(e)),
@@ -16047,6 +16094,7 @@ function checkWallBounce(e) {
     e.z < -n && ((e.z = -n), (e.dz = Math.abs(e.dz)), (a = !0)),
     a && powerWallHit(e),
     a && ninjaWallHit(e),
+    a && orig4WallBounce(e),
     a &&
       (e.shotoBoostAt !== t && (e.shotoBoost = false),
       t - e.wallAt >= 0.25 - 1e-8 && (spGain(e, defenseActive(e, "merlinCubeUntil") ? 4.5 : 3), tagSynergyOf(e)?.wallMpBonus && mpGain(e, tagSynergyOf(e).wallMpBonus, true), e.d.id === "pve_obsidian_golem" && spGain(e, 5), e.d.id === "pve_volt_wyvern" && ((e.pveStaticStacks = Math.min(e.pveHardcore ? 3 : 2, (defenseActive(e, "pveStaticUntil") ? e.pveStaticStacks || 0 : 0) + 1)), (e.pveStaticUntil = t + 3)), (e.wallAt = t)),
@@ -16104,6 +16152,7 @@ function resolveBallCollision(e, a) {
       if (!eBankai && !(e.renjiShikai?.until > t) && !(e.sanjiParty?.hits && e.sanjiParty.until > t)) hurt(e, a, collisionDamage(e, a), "collision");
       if (!aBankai && !(a.renjiShikai?.until > t) && !(a.sanjiParty?.hits && a.sanjiParty.until > t)) hurt(a, e, collisionDamage(a, e), "collision");
       for (const o of [e, a]) (mpGain(o, 10 + (tagSynergyOf(o)?.hitMpBonus || 0)), spGain(o, 8));
+      orig4BallCollision(e, a);
       n.last = t;
     }
   }
@@ -26171,6 +26220,14 @@ const HUD_STATUS_NAMES = Object.freeze({
   ULQUIORRA_SONIDO_ASSAULT: "초속 재생",
   ULQUIORRA_SEGUNDA_ETAPA: "세군다 에타파 · 이속 50 · 피해 감소 15%",
   GAROU_MONSTER_CALAMITY: "괴인화 · 이속 50 · 충돌 60",
+  GLINT_SPECTRUM_SHOT: "굴절 스택 · 반사/피해 강화",
+  GLINT_CHROMA_CAGE: "크로마 케이지 · 4면 거울벽",
+  SYNC_DROP_THE_BASS: "PERFECT 비트 콤보 · 이속/충돌 상승",
+  SYNC_FINALE: "피날레 180 BPM · 이속 +10 · 피해 감소 15%",
+  KIRI_ARENA_FOLDING: "종이 주름 가속 · 이속 +8",
+  KIRI_PAPER_CUBE: "페이퍼 큐브 · 압축 속박",
+  POLAR_MAGNETIC_TAG: "자력 표식 · 극성 인력/척력",
+  POLAR_COIL_SLINGSHOT: "자력 극성 · N/S 반전",
   ITEM_SHIELD: "보호막 · 피해 50% 감소",
   ITEM_BOOTS: "속력 강화 · 이동 속도 +30",
 });
@@ -26268,6 +26325,14 @@ function fighterStatusEffects(actor) {
   if (actor.ulquiorraRegen?.remaining > 0) add("ULQUIORRA_SONIDO_ASSAULT");
   timed(actor.ulquiorraSegundaUntil, "ULQUIORRA_SEGUNDA_ETAPA");
   timed(actor.garouMonsterUntil, "GAROU_MONSTER_CALAMITY");
+  if (actor.glintStacks > 0 && defenseActive(actor, "glintStackUntil")) add("GLINT_SPECTRUM_SHOT", actor.glintStacks);
+  timed(actor.glintCageUntil, "GLINT_CHROMA_CAGE");
+  if (actor.syncBeatCombo > 0 && defenseActive(actor, "syncComboUntil")) add("SYNC_DROP_THE_BASS", actor.syncBeatCombo);
+  timed(actor.syncFinaleUntil, "SYNC_FINALE");
+  timed(actor.kiriBoostUntil, "KIRI_ARENA_FOLDING");
+  timed(actor.kiriCubeTrapUntil, "KIRI_PAPER_CUBE");
+  if (actor.polarMark?.until > t + 1e-8) timed(actor.polarMark.until, "POLAR_MAGNETIC_TAG");
+  if (actor.d.id === "polar") add("POLAR_COIL_SLINGSHOT", actor.polarPolarity === -1 ? 2 : 1);
   timed(actor.hoshinaGuardUntil,"HOSHINA_COUNTER");
   if (actor.kaijuRegen) add("KAFKA_REGEN",actor.kaijuRegen.remaining);
   timed(actor.renjiShikai?.until, "RENJI_ZABIMARU");
@@ -27084,6 +27149,10 @@ const MOVEMENT_SCALE = 1.6,
     DIAVOLO_EPITAPH:diavoloEpitaph, DIAVOLO_CRIMSON_STRIKE:diavoloCrimsonStrike, DIAVOLO_TIME_ERASURE:diavoloTimeErasure,
     ULQUIORRA_CERO_OSCURA:ulquiorraCeroOscura, ULQUIORRA_SONIDO_ASSAULT:ulquiorraSonidoAssault, ULQUIORRA_SEGUNDA_ETAPA:ulquiorraSegundaEtapa,
     GAROU_WATER_STREAM:garouWaterStream, GAROU_WHIRLWIND_IRON:garouWhirlwindIron, GAROU_MONSTER_CALAMITY:garouMonsterCalamity,
+    GLINT_SPECTRUM_SHOT:glintSpectrumShot, GLINT_MIRROR_ANCHOR:glintMirrorAnchor, GLINT_CHROMA_CAGE:glintChromaCage,
+    SYNC_DROP_THE_BASS:syncDropTheBass, SYNC_SYNCOPATION_DASH:syncSyncopationDash, SYNC_FINALE:syncFinale,
+    KIRI_ARENA_FOLDING:kiriArenaFolding, KIRI_PREDICTIVE_CRANE:kiriPredictiveCrane, KIRI_PAPER_CUBE:kiriPaperCube,
+    POLAR_MAGNETIC_TAG:polarMagneticTag, POLAR_COIL_SLINGSHOT:polarCoilSlingshot, POLAR_RAILGUN_OVERLOAD:polarRailgunOverload,
     PVE_SLIME_BOUNCE_PRESS:pveSlimeBouncePress, PVE_SLIME_BARRAGE:pveSlimeBarrage, PVE_SLIME_KING_SPLASH:pveSlimeKingSplash,
     PVE_GOLEM_ROCK_PILLAR:pveGolemRockPillar, PVE_GOLEM_ROLLING_CRASH:pveGolemRollingCrash, PVE_GOLEM_TECTONIC_SHATTER:pveGolemTectonicShatter,
     PVE_WYVERN_LIGHTNING_DIVE:pveWyvernLightningDive, PVE_WYVERN_CHAIN_ORB:pveWyvernChainOrb, PVE_WYVERN_THUNDER_STORM:pveWyvernThunderStorm,
@@ -31091,6 +31160,7 @@ const TAG_ANIME_SYNERGIES = Object.freeze({
   "강철의 연금술사": { id: "ANI_FMA", kind: "anime", name: "연성진 공명", color: "#e8b854", desc: "MP 회복 +7% · 받는 피해 4% 감소", mods: { mpRate: 0.07, dmgReduce: 0.04 } },
   "괴수 8호": { id: "ANI_K8", kind: "anime", name: "방위대 전선", color: "#36dfd2", desc: "스킬 피해 +4% · 시작 MP +10%", mods: { skillDmgPct: 0.04, startMpPct: 10 } },
   "일곱 개의 대죄": { id: "ANI_SDS", kind: "anime", name: "일곱 개의 대죄", color: "#b87cff", desc: "최대 HP +55 · SP 충전 +7%", mods: { maxHp: 55, spRate: 0.07 } },
+  "BCF 오리지널": { id: "ANI_BCF_ORIG", kind: "anime", name: "창조자의 공명", color: "#ff9e42", desc: "이동 속도 +2 · 벽 충돌 시 MP +2 · 스킬 피해 +4%", mods: { speed: 2, wallMpBonus: 2, skillDmgPct: 0.04 } },
 });
 
 const TAG_TYPE_SYNERGIES = Object.freeze({
@@ -33163,6 +33233,7 @@ const TYPE_COLORS = Object.freeze({
 });
 
 const ANIME_COLORS = Object.freeze({
+  "BCF 오리지널": "#ff9e42",
   "일곱 개의 대죄": "#f5ba4a",
   "괴수 8호": "#67dbbd",
   "유희왕": "#bb94f4",
@@ -33271,6 +33342,7 @@ function clearNewcomerActions() {
   sinsCubes = [];
   sinsCancels = [];
   clearHero5Actions();
+  clearOrig4Actions();
   resetEscanorLighting();
   clearPveActions();
   for (const actor of actors) {
@@ -34371,8 +34443,24 @@ const DEFENSE_SKILLS = {
   GAROU_WATER_STREAM:["유수암쇄권","패시브: 잃은 HP에 비례해 이동 속도 최대 50, 충돌 피해 최대 60까지 상승하며 머리카락이 붉어집니다. 실버 팽의 유수암쇄권-아삽지와 동일하게 적을 추적하며 연속 돌진 타격합니다."],
   GAROU_WHIRLWIND_IRON:["선풍철참권","상대를 관통하는 회오리 참격을 0.4초 간격으로 거리 25만큼 2회 날려 회당 70, 최대 140 피해를 줍니다."],
   GAROU_MONSTER_CALAMITY:["괴인화-괴해신살권","8초간 각성 외형 전환(이동 속도 50 · 충돌 피해 60). 발동 3초 후 상대 뒤로 초고속 연속 3단 순간이동 타격(각 60 피해)하고 마지막 3타에 반경 5 폭발 잔상(추가 30, 최대 210 피해)을 남깁니다."],
+  GLINT_SPECTRUM_SHOT:["스펙트럼 샷","패시브: 벽 충돌 시 굴절 스택(최대 3, 6초)을 얻어 다음 스킬 피해·반사가 강화됩니다. 0.2초 조준 후 프리즘 광선(피해 85, 스택당 +7)을 발사하며, 벽이나 거울에 닿을 때마다 2갈래로 분열·가속합니다(분열탄 각 48, 시전당 최대 150 피해)."],
+  GLINT_MIRROR_ANCHOR:["미러 앵커","전장에 6.5초간 유지되는 3D 프리즘 거울 패널을 설치해 주변 적에게 70 피해를 줍니다. 적의 투사체가 닿으면 65 피해의 프리즘 반사탄으로 되돌려 보내며, 적이 부딪히면 35 피해와 함께 튕겨냅니다."],
+  GLINT_CHROMA_CAGE:["크로마 케이지","0.35초 준비 후 3.6초간 4면 벽을 프리즘 거울벽으로 전환하고 중앙 프리즘에서 7색 레이저를 2파(총 6발) 난반사시킵니다. 각 광선은 벽에서 2회 반사되며 발당 55, 최대 215 피해를 줍니다."],
+  SYNC_DROP_THE_BASS:["드롭 더 베이스","패시브: 120 BPM 비트 링 타이밍에 벽·적 충돌 또는 스킬 시전이 겹치면 PERFECT! 판정으로 비트 콤보(최대 5스택 · 스택당 이속 +2.2 · 충돌 +3 · MP +4 · SP +3)를 얻습니다. 약-약-강 3박자 음파 링(35 / 35 / 강박 75 + 강한 넉백, 최대 145 피해)을 연속 방출합니다."],
+  SYNC_SYNCOPATION_DASH:["싱코페이션 대시","엇박 리듬으로 Z자 3단 고속 대시를 전개합니다(돌진 중 받는 피해 20% 감소). 1·2타 각 42 피해 후, 3타에서 상대 측면으로 짧은 순간이동 강타(65 피해, 최대 149 피해)를 가합니다."],
+  SYNC_FINALE:["피날레 · 180 BPM","6.5초간 아레나 바닥을 180 BPM EQ 그리드로 전환합니다. 이동 속도 +10 · 충돌 피해 +10 · 받는 피해 15% 감소가 적용되며, 0.65초마다 자동으로 반경 6.2 베이스 충격파(각 32, 최대 210 피해)가 터집니다."],
+  KIRI_ARENA_FOLDING:["아레나 폴딩","패시브: 벽 충돌 지점에 5초간 종이 주름 마크를 남겨 재접촉 시 2.2초간 이속 +8 가속을 얻고, 적이 닿으면 +25 추가 벽 충돌 피해를 줍니다. 상대 코너를 대각선으로 가르는 5초 임시 종이벽을 세워 전개 시 55 피해, 벽에 튕긴 적에게 35 피해(최대 140)를 줍니다."],
+  KIRI_PREDICTIVE_CRANE:["예측 학 편대","상대의 0.38초 뒤 이동·반사 궤적을 예측해 그 앞 길목에 칼날 종이학 3기를 부채꼴로 전개합니다. 종이학은 고속 비행하며 기당 52, 최대 135 피해를 줍니다."],
+  KIRI_PAPER_CUBE:["페이퍼 큐브","0.3초 준비 후 상대 위치에 회전·압축되는 3D 금박 종이 상자 감옥을 2초간 전개합니다. 갇힌 적은 압축 벽면에 튕기며 4회 절단 피해(각 35)와 마지막 폭발(75, 총 215 피해)을 입습니다."],
+  POLAR_MAGNETIC_TAG:["마그네틱 태그","패시브: 벽에 닿을 때마다 극성이 N↔S로 반전됩니다. 자력 표식이 붙은 적은 서로 다른 극이면 인력으로 끌려와 충돌 피해 +25·이속 +5, 같은 극이면 척력으로 벽에 밀려나 +35 벽 충돌 피해를 입습니다. 자력 펄스(피해 75)를 쏴 6초간 표식을 부착합니다."],
+  POLAR_COIL_SLINGSHOT:["코일 슬링샷","거리 24 내 적과 0.55초간 탄성 자기장 선으로 연결해 끌어당기며 45 피해를 준 뒤, 극성을 반전시켜 상대를 반대편으로 강하게 튕겨냅니다(방전 65 + 벽 충돌 시 추가 40, 최대 150 피해)."],
+  POLAR_RAILGUN_OVERLOAD:["레일건 오버로드","0.35초 준비 후 아레나 양쪽에 2.6초간 N/S 전자석 레일 기둥을 소환해 상대를 양 극성 사이로 3회 왕복 핀볼 충돌(회당 45)시킨 뒤 중앙에서 반경 8.5 방전 폭발(80, 총 215 피해)을 일으킵니다."],
 };
 const DEFENSE_ROSTER = [
+  {id:"glint", name:"글린트 (GLINT)", short:"글린트", anime:"BCF 오리지널", battleType:"원거리형", role:"벽 반사 분열 · 거울 반사 · 7색 난반사", color:0x9ef4ff, maxHp:1140, maxMp:82, maxSp:132, speed:37.8, baseDamage:45, types:["GLINT_SPECTRUM_SHOT","GLINT_MIRROR_ANCHOR","GLINT_CHROMA_CAGE"]},
+  {id:"sync", name:"싱크 (SYNC)", short:"싱크", anime:"BCF 오리지널", battleType:"기동형", role:"120 BPM 리듬 콤보 · 음파 · 180 BPM 쇼타임", color:0x2ee6a8, maxHp:1180, maxMp:80, maxSp:128, speed:40.5, baseDamage:47, types:["SYNC_DROP_THE_BASS","SYNC_SYNCOPATION_DASH","SYNC_FINALE"]},
+  {id:"kiri", name:"키리 (KIRI)", short:"키리", anime:"BCF 오리지널", battleType:"통제형", role:"대각선 종이벽 · 궤적 예측 학 · 큐브 감옥", color:0xf0e4c8, maxHp:1170, maxMp:85, maxSp:135, speed:37.5, baseDamage:46, types:["KIRI_ARENA_FOLDING","KIRI_PREDICTIVE_CRANE","KIRI_PAPER_CUBE"]},
+  {id:"polar", name:"폴라 (POLAR)", short:"폴라", anime:"BCF 오리지널", battleType:"변칙형", role:"N/S 극성 반전 · 자력 슬링샷 · 레일건 핀볼", color:0x3b82ff, maxHp:1260, maxMp:84, maxSp:140, speed:37.2, baseDamage:50, types:["POLAR_MAGNETIC_TAG","POLAR_COIL_SLINGSHOT","POLAR_RAILGUN_OVERLOAD"]},
   {id:"marik", name:"어둠의 마리크", short:"마리크", anime:"유희왕", battleType:"폭격형", role:"카드 소환 · 용암 장판 · 라의 익신룡", color:0xe6b43c, maxHp:1060, maxMp:73, maxSp:145, speed:34, baseDamage:43, types:["MARIK_LAVA_GOLEM","MARIK_TORTURE_WHEEL","MARIK_WINGED_DRAGON_OF_RA"]},
   {id:"narumi", name:"나루미 겐", short:"나루미", anime:"괴수 8호", battleType:"폭격형", role:"미래예지 · 관통 총검술 · 정밀 절단", color:0xff66a3, maxHp:1230, maxMp:90, maxSp:124, speed:39, baseDamage:50, types:["NARUMI_FUTURE_SIGHT","NARUMI_BAYONET_BURST","NARUMI_PRECISION_CUT"]},
   {id:"diavolo", name:"디아볼로", short:"디아볼로", anime:"죠죠의 기묘한 모험", battleType:"기동형", role:"에피타프 · 진홍 일격 · 시간 삭제", color:0xe0285a, maxHp:1230, maxMp:99, maxSp:166, speed:37.7, baseDamage:51, types:["DIAVOLO_EPITAPH","DIAVOLO_CRIMSON_STRIKE","DIAVOLO_TIME_ERASURE"]},
@@ -36293,6 +36381,7 @@ function updateSinsSystems(dt) {
     }
   }
   updateHero5Systems(dt);
+  updateOrig4Systems(dt);
 }
 
 // ============================================================
@@ -38101,6 +38190,1251 @@ function updateHero5Systems(dt) {
     removeMesh(s.mesh);
     return false;
   });
+}
+
+
+// ============================================================
+// BCF ORIGINAL 4 SYSTEM: GLINT · SYNC · KIRI · POLAR
+// ============================================================
+let orig4Shots = [];
+let orig4Fields = [];
+let orig4Walls = [];
+BATTLE_STATE_FIELDS.push(
+  ["orig4Shots", () => orig4Shots, v => { orig4Shots = v; }, () => []],
+  ["orig4Fields", () => orig4Fields, v => { orig4Fields = v; }, () => []],
+  ["orig4Walls", () => orig4Walls, v => { orig4Walls = v; }, () => []],
+);
+
+function clearOrig4Actions() {
+  for (const item of [...orig4Shots, ...orig4Fields, ...orig4Walls]) {
+    if (item.mesh) removeMesh(item.mesh);
+    if (item.extraMeshes) for (const m of item.extraMeshes) removeMesh(m);
+  }
+  orig4Shots = [];
+  orig4Fields = [];
+  orig4Walls = [];
+  for (const a of actors) {
+    a.glintStacks = 0;
+    a.glintStackUntil = 0;
+    a.glintCageUntil = 0;
+    a.syncBeatNext = 0.5;
+    a.syncLastBeatAt = -9;
+    a.syncPerfectCooldown = -9;
+    a.syncBeatCombo = 0;
+    a.syncComboUntil = 0;
+    a.syncFinaleUntil = 0;
+    a.syncFinalePulseNext = 0;
+    a.syncDashReduceUntil = 0;
+    a.kiriCreases = [];
+    a.kiriBoostUntil = 0;
+    a.kiriCubeTrapUntil = 0;
+    a.polarPolarity = 1; // +1 = N (Cobalt), -1 = S (Crimson)
+    a.polarMark = null;
+    a.polarWallSlamCd = -9;
+    a.polarSlingshot = null;
+  }
+}
+
+function orig4SpeedBonus(actor) {
+  if (!actor) return 0;
+  let bonus = 0;
+  if (actor.syncBeatCombo > 0 && defenseActive(actor, "syncComboUntil")) {
+    bonus += actor.syncBeatCombo * 2.2;
+  }
+  if (defenseActive(actor, "syncFinaleUntil")) bonus += 10;
+  if (defenseActive(actor, "kiriBoostUntil")) bonus += 8;
+  if (actor.d?.id === "polar") {
+    const opp = actors.find(o => o.alive && isHostile(actor, o) && o.polarMark?.owner === actor && o.polarMark.until > t + 1e-8);
+    if (opp && opp.polarMark.pole !== (actor.polarPolarity || 1)) bonus += 5;
+  }
+  return bonus;
+}
+
+function orig4CollisionBonus(actor, target) {
+  if (!actor) return 0;
+  let bonus = 0;
+  if (actor.syncBeatCombo > 0 && defenseActive(actor, "syncComboUntil")) {
+    bonus += actor.syncBeatCombo * 3;
+  }
+  if (defenseActive(actor, "syncFinaleUntil")) bonus += 10;
+  if (actor.d?.id === "polar" && target?.polarMark?.owner === actor && target.polarMark.until > t + 1e-8) {
+    if (target.polarMark.pole !== (actor.polarPolarity || 1)) bonus += 25;
+  }
+  return bonus;
+}
+
+// --- Shared Beat Helper for SYNC ---
+function syncBeatInterval(actor) {
+  return defenseActive(actor, "syncFinaleUntil") ? 0.33 : 0.50;
+}
+
+function syncCheckPerfect(actor, reason = "move") {
+  if (!actor || !actor.alive || actor.d?.id !== "sync") return false;
+  if (t - (actor.syncPerfectCooldown ?? -9) < 0.34) return false;
+  const interval = syncBeatInterval(actor);
+  const lastBeat = actor.syncLastBeatAt ?? 0;
+  const nextBeat = actor.syncBeatNext ?? interval;
+  const delta = Math.min(Math.abs(t - lastBeat), Math.abs(nextBeat - t));
+  if (delta > 0.165 && reason !== "cast_bonus") return false;
+  actor.syncPerfectCooldown = t;
+  actor.syncBeatCombo = Math.min(5, (defenseActive(actor, "syncComboUntil") ? (actor.syncBeatCombo || 0) : 0) + 1);
+  actor.syncComboUntil = t + 4.5;
+  mpGain(actor, 4, true);
+  spGain(actor, 3);
+  if (!headless && world) {
+    fx("ring", actor.x, actor.z, 2.8 + actor.syncBeatCombo * 0.25, 0x2ee6a8, 0.32);
+    spawnFloatingText(actor.x, actor.z, `PERFECT! x${actor.syncBeatCombo}`, "evade");
+  }
+  return true;
+}
+
+function orig4WallBounce(actor) {
+  if (!actor || !actor.alive) return;
+  // 1. Glint: gain Refraction Stack on wall bounce
+  if (actor.d?.id === "glint" && t - (actor.glintWallCd ?? -9) >= 0.30) {
+    actor.glintWallCd = t;
+    actor.glintStacks = Math.min(3, (defenseActive(actor, "glintStackUntil") ? (actor.glintStacks || 0) : 0) + 1);
+    actor.glintStackUntil = t + 6.0;
+    if (!headless && world) {
+      fx("ring", actor.x, actor.z, 2.3, 0x9ef4ff, 0.28);
+      particleBurst(actor.x, 1.3, actor.z, 0xff98f6, 7, 1.6);
+    }
+  }
+  // 2. Sync: check PERFECT beat timing on wall bounce
+  if (actor.d?.id === "sync") syncCheckPerfect(actor, "wall");
+  // 3. Kiri: leave Golden Paper Crease mark & trigger elastic rebound boost
+  if (actor.d?.id === "kiri" && t - (actor.kiriWallCd ?? -9) >= 0.32) {
+    actor.kiriWallCd = t;
+    const creases = (actor.kiriCreases = (actor.kiriCreases || []).filter(c => c.until > t));
+    const nearExisting = creases.find(c => Math.hypot(c.x - actor.x, c.z - actor.z) <= 4.2);
+    if (nearExisting) {
+      actor.kiriBoostUntil = t + 2.2;
+      if (!headless && world) {
+        fx("ring", actor.x, actor.z, 2.8, 0xf2c95c, 0.32);
+        spawnFloatingText(actor.x, actor.z, "종이 주름 가속!", "evade");
+      }
+    }
+    const mark = { x: actor.x, z: actor.z, until: t + 5.0, mesh: null };
+    if (!headless && world) {
+      const m = new THREE.Mesh(
+        new THREE.RingGeometry(0.55, 1.15, 6),
+        new THREE.MeshBasicMaterial({ color: 0xf2c95c, transparent: true, opacity: 0.72, side: THREE.DoubleSide, depthWrite: false })
+      );
+      m.rotation.x = -Math.PI / 2;
+      m.position.set(actor.x, 0.09, actor.z);
+      world.add(m);
+      mark.mesh = m;
+    }
+    creases.push(mark);
+    if (creases.length > 3) {
+      const old = creases.shift();
+      if (old?.mesh) removeMesh(old.mesh);
+    }
+  }
+  // Check enemy slamming into Kiri's crease mark
+  for (const owner of actors) {
+    if (!owner?.alive || owner.d?.id !== "kiri" || !isHostile(owner, actor) || !owner.kiriCreases?.length) continue;
+    const hitIdx = owner.kiriCreases.findIndex(c => c.until > t && Math.hypot(c.x - actor.x, c.z - actor.z) <= 3.6);
+    if (hitIdx >= 0 && t - (actor.kiriCreaseHitCd ?? -9) >= 0.8) {
+      actor.kiriCreaseHitCd = t;
+      const [used] = owner.kiriCreases.splice(hitIdx, 1);
+      if (used?.mesh) removeMesh(used.mesh);
+      defenseHit(owner, actor, "KIRI_ARENA_FOLDING", 25, "ranged");
+      if (!headless && world) fx("ring", actor.x, actor.z, 3.0, 0xf5ebd4, 0.3);
+    }
+  }
+  // 4. Polar: flip N <-> S polarity on wall bounce
+  if (actor.d?.id === "polar" && t - (actor.polarFlipCd ?? -9) >= 0.30) {
+    actor.polarFlipCd = t;
+    actor.polarPolarity = (actor.polarPolarity || 1) === 1 ? -1 : 1;
+    if (!headless && world) {
+      const col = actor.polarPolarity === 1 ? 0x3b82ff : 0xff3b5c;
+      fx("ring", actor.x, actor.z, 2.5, col, 0.3);
+      spawnFloatingText(actor.x, actor.z, actor.polarPolarity === 1 ? "N극 전환" : "S극 전환", "evade");
+    }
+  }
+  // Polar Coil Slingshot wall-slam bonus (+40)
+  if (actor.polarSlingshot && actor.polarSlingshot.until > t && !actor.polarSlingshot.slammed) {
+    actor.polarSlingshot.slammed = true;
+    const owner = actor.polarSlingshot.owner;
+    if (owner?.alive) {
+      defenseHit(owner, actor, "POLAR_COIL_SLINGSHOT", 40, "ranged");
+      if (!headless && world) {
+        fx("ring", actor.x, actor.z, 3.8, 0xff3b5c, 0.38);
+        particleBurst(actor.x, 1.4, actor.z, 0x3b82ff, 12, 2.2);
+        spawnFloatingText(actor.x, actor.z, "슬링샷 벽 충돌 +40!", "dmg");
+      }
+    }
+  }
+  // Polar Same-Polarity Magnetic Repulsion wall-slam bonus (+35)
+  if (actor.polarMark && actor.polarMark.until > t + 1e-8 && actor.polarMark.owner?.alive) {
+    const owner = actor.polarMark.owner;
+    if (actor.polarMark.pole === (owner.polarPolarity || 1) && t - (actor.polarWallSlamCd ?? -9) >= 1.0) {
+      actor.polarWallSlamCd = t;
+      defenseHit(owner, actor, "POLAR_MAGNETIC_TAG", 35, "ranged");
+      if (!headless && world) {
+        fx("ring", actor.x, actor.z, 3.2, 0xff5a7a, 0.34);
+        spawnFloatingText(actor.x, actor.z, "척력 벽 충돌 +35!", "dmg");
+      }
+    }
+  }
+}
+
+function orig4BallCollision(a, b) {
+  if (a?.d?.id === "sync") syncCheckPerfect(a, "hit");
+  if (b?.d?.id === "sync") syncCheckPerfect(b, "hit");
+}
+
+// ---------- 1. GLINT (글린트) ----------
+const GLINT_RAINBOW = [0xff4b6e, 0xff9b38, 0xffe44d, 0x3cf09a, 0x38d8ff, 0x9b6bff, 0xff62e0];
+
+function glintBeamMesh(color, width = 0.42, length = 3.2) {
+  if (headless || !world) return null;
+  const g = new THREE.Group();
+  const core = new THREE.Mesh(
+    new THREE.BoxGeometry(width * 0.45, width * 0.45, length),
+    new THREE.MeshBasicMaterial({ color: 0xffffff })
+  );
+  const halo = new THREE.Mesh(
+    new THREE.BoxGeometry(width, width, length * 1.1),
+    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false })
+  );
+  const tip = new THREE.Mesh(
+    new THREE.OctahedronGeometry(width * 0.7, 0),
+    new THREE.MeshBasicMaterial({ color })
+  );
+  tip.position.z = length * 0.52;
+  g.add(core, halo, tip);
+  world.add(g);
+  return g;
+}
+
+function glintSpawnPrismBeam(owner, x, z, dx, dz, opts = {}) {
+  const dir = unit(dx, dz);
+  const color = opts.color ?? GLINT_RAINBOW[Math.floor(Math.random() * GLINT_RAINBOW.length)];
+  const mesh = glintBeamMesh(color, opts.width ?? 0.44, opts.length ?? 3.1);
+  if (mesh) {
+    mesh.position.set(x, 1.35, z);
+    mesh.rotation.y = Math.atan2(dir.x, dir.z);
+  }
+  const shot = {
+    kind: "glintBeam",
+    type: opts.type || "GLINT_SPECTRUM_SHOT",
+    owner, a: owner,
+    x, z, dx: dir.x, dz: dir.z,
+    speed: opts.speed ?? 78,
+    remaining: opts.range ?? 34,
+    damage: opts.damage ?? 85,
+    splitDamage: opts.splitDamage ?? 48,
+    bouncesLeft: opts.bouncesLeft ?? 1,
+    splitGen: opts.splitGen ?? 0,
+    maxGen: opts.maxGen ?? 2,
+    r: opts.r ?? 0.85,
+    color,
+    castTotals: opts.castTotals || new Map(),
+    castCap: opts.castCap ?? 150,
+    hitSet: new Set(),
+    mirrorCd: -9,
+    mesh,
+  };
+  orig4Shots.push(shot);
+  return shot;
+}
+
+function glintSpectrumShot(actor, target) {
+  const stacks = defenseActive(actor, "glintStackUntil") ? (actor.glintStacks || 0) : 0;
+  actor.glintStacks = 0;
+  actor.glintStackUntil = 0;
+  hold(actor, 0.2);
+  schedule(actor, 0.2, () => {
+    if (!actor.alive) return;
+    const tgt = target?.alive ? target : nearestOpponent(actor);
+    const dir = tgt ? unit(tgt.x - actor.x, tgt.z - actor.z) : unit(actor.dx, actor.dz);
+    const dmg = 85 + stacks * 7;
+    const bounces = 1 + Math.min(2, stacks);
+    const castTotals = new Map();
+    glintSpawnPrismBeam(actor, actor.x + dir.x * 1.4, actor.z + dir.z * 1.4, dir.x, dir.z, {
+      type: "GLINT_SPECTRUM_SHOT",
+      damage: dmg,
+      splitDamage: 48,
+      bouncesLeft: bounces,
+      maxGen: 2,
+      speed: 78 + stacks * 4,
+      range: 36 + stacks * 6,
+      color: 0x7ef6ff,
+      castTotals,
+      castCap: 150,
+    });
+    if (!headless && world) fx("ring", actor.x, actor.z, 2.8, 0x9ef4ff, 0.3);
+  });
+}
+
+function glintMirrorAnchor(actor, target) {
+  const tgt = target?.alive ? target : nearestOpponent(actor);
+  const mx = tgt ? clampAlchemy((actor.x + tgt.x) * 0.5, W, 3.5) : clampAlchemy(actor.x + actor.dx * 5, W, 3.5);
+  const mz = tgt ? clampAlchemy((actor.z + tgt.z) * 0.5, H, 3.5) : clampAlchemy(actor.z + actor.dz * 5, H, 3.5);
+  const toTgt = tgt ? unit(tgt.x - actor.x, tgt.z - actor.z) : unit(actor.dx, actor.dz);
+  // Mirror tangent angled slightly for dynamic ricochet
+  const ang = Math.atan2(toTgt.z, toTgt.x) + Math.PI / 2 + 0.32;
+  const tx = Math.cos(ang), tz = Math.sin(ang);
+  const halfLen = 3.75;
+  let mesh = null;
+  if (!headless && world) {
+    const g = new THREE.Group();
+    g.name = "glint-mirror-anchor";
+    g.position.set(mx, 1.35, mz);
+    g.rotation.y = Math.atan2(tx, tz);
+    const glass = new THREE.Mesh(
+      new THREE.BoxGeometry(0.22, 2.5, halfLen * 2),
+      new THREE.MeshPhongMaterial({ color: 0xc8faff, emissive: 0x2676a8, specular: 0xffffff, shininess: 140, transparent: true, opacity: 0.72 })
+    );
+    const frame = new THREE.Mesh(
+      new THREE.BoxGeometry(0.32, 2.65, halfLen * 2 + 0.25),
+      new THREE.MeshBasicMaterial({ color: 0xffa6f8, wireframe: true, transparent: true, opacity: 0.78 })
+    );
+    g.add(glass, frame);
+    world.add(g);
+    mesh = g;
+    fx("ring", mx, mz, 4.2, 0x9ef4ff, 0.38);
+  }
+  // Keep max 2 mirrors per Glint
+  const existing = orig4Walls.filter(w => w.kind === "glintMirror" && w.owner === actor);
+  if (existing.length >= 2) {
+    const oldest = existing[0];
+    removeMesh(oldest.mesh);
+    orig4Walls = orig4Walls.filter(w => w !== oldest);
+  }
+  orig4Walls.push({
+    kind: "glintMirror",
+    owner: actor,
+    x: mx, z: mz, tx, tz,
+    ax: mx - tx * halfLen, az: mz - tz * halfLen,
+    bx: mx + tx * halfLen, bz: mz + tz * halfLen,
+    halfLen,
+    until: t + 6.5,
+    hitCd: new Map(),
+    mesh,
+  });
+  // Placement burst near mirror
+  for (const enemy of actors) {
+    if (!enemy.alive || !isHostile(actor, enemy) || kamuiHidden(enemy) || isTagInvulnerable(enemy)) continue;
+    if (Math.hypot(enemy.x - mx, enemy.z - mz) <= 4.2 + actorRadius(enemy)) {
+      defenseHit(actor, enemy, "GLINT_MIRROR_ANCHOR", 70, "ranged");
+    }
+  }
+}
+
+function glintChromaCage(actor) {
+  hold(actor, 0.35);
+  schedule(actor, 0.35, () => {
+    if (!actor.alive) return;
+    actor.glintCageUntil = t + 3.6;
+    const castTotals = new Map();
+    let mesh = null;
+    if (!headless && world) {
+      const g = new THREE.Group();
+      g.name = "glint-chroma-cage";
+      const prism = new THREE.Mesh(
+        new THREE.OctahedronGeometry(1.55, 0),
+        new THREE.MeshPhongMaterial({ color: 0xffffff, emissive: 0x58c8ff, specular: 0xffffff, shininess: 140, transparent: true, opacity: 0.88 })
+      );
+      prism.position.y = 2.6;
+      g.add(prism);
+      // 4 glowing mirror walls lining the arena perimeter
+      const wallSpecs = [
+        [0, -H / 2 + 0.15, W, 2.2, 0.18, 0x58f0ff],
+        [0,  H / 2 - 0.15, W, 2.2, 0.18, 0xff62e0],
+        [-W / 2 + 0.15, 0, 0.18, 2.2, H, 0xffe44d],
+        [ W / 2 - 0.15, 0, 0.18, 2.2, H, 0x52ff9e],
+      ];
+      for (const [wx, wz, sx, sy, sz, col] of wallSpecs) {
+        const wm = new THREE.Mesh(
+          new THREE.BoxGeometry(sx, sy, sz),
+          new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.34, blending: THREE.AdditiveBlending, depthWrite: false })
+        );
+        wm.position.set(wx, 1.15, wz);
+        g.add(wm);
+      }
+      g.userData = { prism };
+      world.add(g);
+      mesh = g;
+    }
+    orig4Fields.push({
+      kind: "glintCage",
+      owner: actor,
+      until: t + 3.6,
+      mesh,
+    });
+    const fireWave = (angleOffset) => {
+      if (!actor.alive) return;
+      for (let i = 0; i < 3; i++) {
+        const ang = angleOffset + (i / 3) * Math.PI * 2;
+        glintSpawnPrismBeam(actor, 0, 0, Math.cos(ang), Math.sin(ang), {
+          type: "GLINT_CHROMA_CAGE",
+          damage: 55,
+          splitDamage: 55,
+          bouncesLeft: 2,
+          maxGen: 0, // bounces cleanly without exponential spam
+          speed: 82,
+          range: 54,
+          width: 0.56,
+          length: 4.0,
+          color: GLINT_RAINBOW[(i * 2 + (angleOffset > 0 ? 1 : 0)) % GLINT_RAINBOW.length],
+          castTotals,
+          castCap: 215,
+        });
+      }
+      if (!headless && world) fx("ring", 0, 0, 6.5, 0xffffff, 0.42);
+    };
+    fireWave(0.35);
+    schedule(actor, 1.1, () => fireWave(1.4));
+  });
+}
+
+// ---------- 2. SYNC (싱크) ----------
+function syncDropTheBass(actor) {
+  const beats = [
+    { delay: 0.0, radius: 6.8, damage: 35, strong: false, color: 0x2ee6a8 },
+    { delay: 0.45, radius: 6.8, damage: 35, strong: false, color: 0x4ef5c8 },
+    { delay: 0.90, radius: 9.2, damage: 75, strong: true, color: 0xffcf48 },
+  ];
+  for (const b of beats) {
+    schedule(actor, b.delay, () => {
+      if (!actor.alive) return;
+      if (!headless && world) {
+        fx("ring", actor.x, actor.z, b.radius, b.color, b.strong ? 0.5 : 0.34);
+        particleBurst(actor.x, 1.1, actor.z, b.color, b.strong ? 16 : 8, b.strong ? 2.6 : 1.7);
+        if (b.strong) spawnFloatingText(actor.x, actor.z, "DROP THE BASS!", "dmg");
+      }
+      for (const enemy of actors) {
+        if (!enemy.alive || !isHostile(actor, enemy) || kamuiHidden(enemy) || isTagInvulnerable(enemy)) continue;
+        const dist = Math.hypot(enemy.x - actor.x, enemy.z - actor.z);
+        if (dist <= b.radius + actorRadius(enemy)) {
+          defenseHit(actor, enemy, "SYNC_DROP_THE_BASS", b.damage, "ranged");
+          if (b.strong) {
+            const away = unit(enemy.x - actor.x, enemy.z - actor.z);
+            enemy.dx = away.x;
+            enemy.dz = away.z;
+            enemy.x = clampAlchemy(enemy.x + away.x * 2.4, W, actorRadius(enemy));
+            enemy.z = clampAlchemy(enemy.z + away.z * 2.4, H, actorRadius(enemy));
+            checkWallBounce(enemy);
+          }
+        }
+      }
+    });
+  }
+}
+
+function syncSyncopationDash(actor, target) {
+  actor.syncDashReduceUntil = t + 0.95;
+  const doDashStep = (stepIdx) => {
+    if (!actor.alive) return;
+    const tgt = target?.alive ? target : nearestOpponent(actor);
+    if (!tgt) return;
+    const to = unit(tgt.x - actor.x, tgt.z - actor.z);
+    if (stepIdx < 2) {
+      // Off-beat Z-zigzag dash
+      const sign = stepIdx === 0 ? 1 : -1;
+      const ang = Math.atan2(to.z, to.x) + sign * 0.42;
+      const d = { x: Math.cos(ang), z: Math.sin(ang) };
+      actor.dx = d.x; actor.dz = d.z;
+      const startX = actor.x, startZ = actor.z;
+      const endX = clampAlchemy(actor.x + d.x * 10.5, W, actorRadius(actor));
+      const endZ = clampAlchemy(actor.z + d.z * 10.5, H, actorRadius(actor));
+      actor.x = endX; actor.z = endZ;
+      checkWallBounce(actor);
+      if (!headless && world) {
+        fx("ring", startX, startZ, 2.2, 0x2ee6a8, 0.25);
+        fx("ring", endX, endZ, 2.6, 0xffcf48, 0.28);
+        particleBurst((startX + endX) * 0.5, 1.3, (startZ + endZ) * 0.5, 0x2ee6a8, 10, 2.0);
+      }
+      for (const enemy of actors) {
+        if (!enemy.alive || !isHostile(actor, enemy) || kamuiHidden(enemy) || isTagInvulnerable(enemy)) continue;
+        if (segmentDistance(enemy.x, enemy.z, startX, startZ, endX, endZ) <= 2.3 + actorRadius(enemy)) {
+          defenseHit(actor, enemy, "SYNC_SYNCOPATION_DASH", 42, "dash");
+        }
+      }
+    } else {
+      // 3rd syncopated micro-blink strike onto target flank
+      const dist = Math.hypot(tgt.x - actor.x, tgt.z - actor.z);
+      const jump = Math.min(13, Math.max(0, dist - 1.6));
+      const destX = clampAlchemy(actor.x + to.x * jump, W, actorRadius(actor));
+      const destZ = clampAlchemy(actor.z + to.z * jump, H, actorRadius(actor));
+      actor.x = destX; actor.z = destZ;
+      actor.dx = to.x; actor.dz = to.z;
+      if (!headless && world) {
+        fx("ring", destX, destZ, 4.4, 0xffcf48, 0.42);
+        particleBurst(destX, 1.3, destZ, 0xffcf48, 16, 2.4);
+      }
+      for (const enemy of actors) {
+        if (!enemy.alive || !isHostile(actor, enemy) || kamuiHidden(enemy) || isTagInvulnerable(enemy)) continue;
+        if (Math.hypot(enemy.x - destX, enemy.z - destZ) <= 4.4 + actorRadius(enemy)) {
+          defenseHit(actor, enemy, "SYNC_SYNCOPATION_DASH", 65, "dash");
+        }
+      }
+    }
+  };
+  doDashStep(0);
+  schedule(actor, 0.28, () => doDashStep(1));
+  schedule(actor, 0.62, () => doDashStep(2));
+}
+
+function syncFinale(actor) {
+  actor.syncFinaleUntil = t + 6.5;
+  actor.syncFinalePulseNext = t + 0.45;
+  actor.syncFinaleTotals = new Map();
+  let mesh = null;
+  if (!headless && world) {
+    const g = new THREE.Group();
+    g.name = "sync-finale-eq-grid";
+    const plate = new THREE.Mesh(
+      new THREE.PlaneGeometry(W - 0.6, H - 0.6),
+      new THREE.MeshBasicMaterial({ color: 0x06201a, transparent: true, opacity: 0.42, depthWrite: false })
+    );
+    plate.rotation.x = -Math.PI / 2;
+    plate.position.y = 0.04;
+    g.add(plate);
+    const bars = [];
+    for (let i = -4; i <= 4; i++) {
+      const bar = new THREE.Mesh(
+        new THREE.BoxGeometry(W * 0.88, 0.06, 0.22),
+        new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0x2ee6a8 : 0xffcf48, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false })
+      );
+      bar.position.set(0, 0.07, i * (H * 0.095));
+      bar.userData = { idx: i };
+      g.add(bar);
+      bars.push(bar);
+    }
+    g.userData = { bars };
+    world.add(g);
+    mesh = g;
+    fx("ring", actor.x, actor.z, 7.2, 0xffcf48, 0.5);
+    spawnFloatingText(actor.x, actor.z, "180 BPM OVERDRIVE!", "evade");
+  }
+  orig4Fields.push({
+    kind: "syncFinale",
+    owner: actor,
+    until: t + 6.5,
+    mesh,
+  });
+}
+
+// ---------- 3. KIRI (키리) ----------
+function kiriArenaFolding(actor, target) {
+  const tgt = target?.alive ? target : nearestOpponent(actor);
+  // Fold a diagonal washi paper wall slicing across the corner closest to the target
+  const sx = (tgt?.x ?? 0) >= 0 ? 1 : -1;
+  const sz = (tgt?.z ?? 0) >= 0 ? 1 : -1;
+  const ax = sx * (W * 0.04), az = sz * (H * 0.48);
+  const bx = sx * (W * 0.48), bz = sz * (H * 0.04);
+  const mx = (ax + bx) * 0.5, mz = (az + bz) * 0.5;
+  const segLen = Math.hypot(bx - ax, bz - az);
+  const dir = unit(bx - ax, bz - az);
+  let mesh = null;
+  if (!headless && world) {
+    const g = new THREE.Group();
+    g.name = "kiri-folded-wall";
+    g.position.set(mx, 1.45, mz);
+    g.rotation.y = Math.atan2(dir.x, dir.z);
+    const paper = new THREE.Mesh(
+      new THREE.BoxGeometry(0.28, 2.9, segLen),
+      celMaterial({ color: 0xf4ede0, roughness: 0.65, metalness: 0.08 })
+    );
+    const goldEdge = new THREE.Mesh(
+      new THREE.BoxGeometry(0.36, 0.16, segLen + 0.1),
+      new THREE.MeshBasicMaterial({ color: 0xebb948 })
+    );
+    goldEdge.position.y = 1.45;
+    g.add(paper, goldEdge);
+    world.add(g);
+    mesh = g;
+    fx("ring", mx, mz, 5.2, 0xebb948, 0.42);
+  }
+  // Max 1 active folded wall per Kiri
+  orig4Walls = orig4Walls.filter(w => {
+    if (w.kind === "kiriFoldWall" && w.owner === actor) { removeMesh(w.mesh); return false; }
+    return true;
+  });
+  const castTotals = new Map();
+  orig4Walls.push({
+    kind: "kiriFoldWall",
+    owner: actor,
+    ax, az, bx, bz, mx, mz,
+    tx: dir.x, tz: dir.z,
+    until: t + 5.0,
+    hitCd: new Map(),
+    castTotals,
+    castCap: 140,
+    mesh,
+  });
+  // Initial fold-up slam near the crease line
+  for (const enemy of actors) {
+    if (!enemy.alive || !isHostile(actor, enemy) || kamuiHidden(enemy) || isTagInvulnerable(enemy)) continue;
+    if (segmentDistance(enemy.x, enemy.z, ax, az, bx, bz) <= 2.8 + actorRadius(enemy)) {
+      castTotals.set(enemy, 55);
+      defenseHit(actor, enemy, "KIRI_ARENA_FOLDING", 55, "ranged");
+    }
+  }
+}
+
+function kiriPredictPoint(target, leadSec) {
+  const spd = speedOf(target);
+  let px = target.x + (target.dx || 0) * spd * leadSec;
+  let pz = target.z + (target.dz || 0) * spd * leadSec;
+  const limX = W / 2 - actorRadius(target);
+  const limZ = H / 2 - actorRadius(target);
+  if (px > limX) px = 2 * limX - px;
+  if (px < -limX) px = -2 * limX - px;
+  if (pz > limZ) pz = 2 * limZ - pz;
+  if (pz < -limZ) pz = -2 * limZ - pz;
+  return { x: clampAlchemy(px, W, 1.5), z: clampAlchemy(pz, H, 1.5) };
+}
+
+function kiriCraneMesh() {
+  if (headless || !world) return null;
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(
+    new THREE.ConeGeometry(0.32, 1.35, 4),
+    celMaterial({ color: 0xf7f0e2, roughness: 0.55, flatShading: true })
+  );
+  body.rotation.x = Math.PI / 2;
+  g.add(body);
+  for (const side of [-1, 1]) {
+    const wing = new THREE.Mesh(
+      new THREE.ConeGeometry(0.42, 1.05, 3),
+      celMaterial({ color: side > 0 ? 0xf7f0e2 : 0xebb948, roughness: 0.4, flatShading: true })
+    );
+    wing.scale.set(0.22, 1, 1.2);
+    wing.position.set(side * 0.55, 0.08, 0);
+    wing.rotation.z = -side * 1.35;
+    g.add(wing);
+  }
+  world.add(g);
+  return g;
+}
+
+function kiriPredictiveCrane(actor, target) {
+  hold(actor, 0.22);
+  schedule(actor, 0.22, () => {
+    if (!actor.alive) return;
+    const tgt = target?.alive ? target : nearestOpponent(actor);
+    const pred = tgt ? kiriPredictPoint(tgt, 0.38) : { x: actor.x + actor.dx * 8, z: actor.z + actor.dz * 8 };
+    const baseDir = unit(pred.x - actor.x, pred.z - actor.z);
+    const baseAng = Math.atan2(baseDir.z, baseDir.x);
+    const castTotals = new Map();
+    if (!headless && world) fx("ring", pred.x, pred.z, 3.0, 0xebb948, 0.36);
+    for (const deg of [-22, 0, 22]) {
+      const ang = baseAng + (deg * Math.PI) / 180;
+      const dx = Math.cos(ang), dz = Math.sin(ang);
+      const sx = actor.x + dx * 1.3, sz = actor.z + dz * 1.3;
+      const mesh = kiriCraneMesh();
+      if (mesh) {
+        mesh.position.set(sx, 1.4, sz);
+        mesh.rotation.y = Math.atan2(dx, dz);
+      }
+      orig4Shots.push({
+        kind: "kiriCrane",
+        type: "KIRI_PREDICTIVE_CRANE",
+        owner: actor, a: actor,
+        x: sx, z: sz, dx, dz,
+        speed: 74,
+        remaining: 25,
+        damage: 52,
+        r: 1.0,
+        hitSet: new Set(),
+        castTotals,
+        castCap: 135,
+        mesh,
+      });
+    }
+  });
+}
+
+function kiriPaperCube(actor, target) {
+  hold(actor, 0.30);
+  const initialTgt = target?.alive ? target : nearestOpponent(actor);
+  const cx = clampAlchemy(initialTgt?.x ?? 0, W, 5.2);
+  const cz = clampAlchemy(initialTgt?.z ?? 0, H, 5.2);
+  if (!headless && world) fx("ring", cx, cz, 5.2, 0xebb948, 0.32);
+  schedule(actor, 0.30, () => {
+    if (!actor.alive) return;
+    let mesh = null;
+    if (!headless && world) {
+      const g = new THREE.Group();
+      g.name = "kiri-paper-cube";
+      g.position.set(cx, 2.2, cz);
+      const box = new THREE.Mesh(
+        new THREE.BoxGeometry(1, 1, 1),
+        new THREE.MeshPhongMaterial({ color: 0xf4ede0, emissive: 0x3b2c12, transparent: true, opacity: 0.36, side: THREE.DoubleSide, depthWrite: false })
+      );
+      const wire = new THREE.Mesh(
+        new THREE.BoxGeometry(1.02, 1.02, 1.02),
+        new THREE.MeshBasicMaterial({ color: 0xebb948, wireframe: true })
+      );
+      g.add(box, wire);
+      g.scale.set(10.4, 4.4, 10.4);
+      world.add(g);
+      mesh = g;
+    }
+    const trapped = actors.filter(e => e.alive && isHostile(actor, e) && !kamuiHidden(e) && !isTagInvulnerable(e) && Math.abs(e.x - cx) <= 5.4 && Math.abs(e.z - cz) <= 5.4);
+    for (const e of trapped) e.kiriCubeTrapUntil = t + 2.0;
+    orig4Fields.push({
+      kind: "kiriCube",
+      owner: actor,
+      cx, cz,
+      startedAt: t,
+      until: t + 2.0,
+      halfStart: 5.2,
+      halfEnd: 2.2,
+      nextCutAt: t + 0.45,
+      cutsDone: 0,
+      trapped,
+      mesh,
+    });
+  });
+}
+
+// ---------- 4. POLAR (폴라) ----------
+function polarMagneticTag(actor, target) {
+  const tgt = target?.alive ? target : nearestOpponent(actor);
+  const dir = tgt ? unit(tgt.x - actor.x, tgt.z - actor.z) : unit(actor.dx, actor.dz);
+  const pole = actor.polarPolarity || 1;
+  const col = pole === 1 ? 0x3b82ff : 0xff3b5c;
+  let mesh = null;
+  if (!headless && world) {
+    const g = new THREE.Group();
+    const orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.62, 1), new THREE.MeshBasicMaterial({ color: col }));
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.08, 6, 20), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 }));
+    ring.rotation.x = Math.PI / 2;
+    g.add(orb, ring);
+    g.position.set(actor.x + dir.x * 1.4, 1.35, actor.z + dir.z * 1.4);
+    world.add(g);
+    mesh = g;
+  }
+  orig4Shots.push({
+    kind: "polarOrb",
+    type: "POLAR_MAGNETIC_TAG",
+    owner: actor, a: actor,
+    x: actor.x + dir.x * 1.4, z: actor.z + dir.z * 1.4,
+    dx: dir.x, dz: dir.z,
+    speed: 76,
+    remaining: 28,
+    damage: 75,
+    pole,
+    r: 1.05,
+    mesh,
+  });
+}
+
+function polarCoilSlingshot(actor, target) {
+  const tgt = target?.alive ? target : nearestOpponent(actor);
+  if (!tgt || Math.hypot(tgt.x - actor.x, tgt.z - actor.z) > 24) return;
+  defenseHit(actor, tgt, "POLAR_COIL_SLINGSHOT", 45, "ranged");
+  // Create 0.55s elastic tether field, then flip polarity and slingshot launch!
+  let mesh = null;
+  if (!headless && world) {
+    const g = new THREE.Group();
+    const beam = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.14, 0.14, 1, 8),
+      new THREE.MeshBasicMaterial({ color: 0x5ec8ff, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    beam.rotation.x = Math.PI / 2;
+    g.add(beam);
+    g.userData = { beam };
+    world.add(g);
+    mesh = g;
+  }
+  orig4Fields.push({
+    kind: "polarTether",
+    owner: actor,
+    target: tgt,
+    until: t + 0.55,
+    mesh,
+  });
+  schedule(actor, 0.55, () => {
+    if (!actor.alive || !tgt.alive || kamuiHidden(tgt) || isTagInvulnerable(tgt)) return;
+    actor.polarPolarity = (actor.polarPolarity || 1) === 1 ? -1 : 1;
+    const away = unit(tgt.x - actor.x, tgt.z - actor.z);
+    tgt.dx = away.x;
+    tgt.dz = away.z;
+    tgt.polarSlingshot = { owner: actor, until: t + 0.50, vx: away.x * 62, vz: away.z * 62, slammed: false };
+    defenseHit(actor, tgt, "POLAR_COIL_SLINGSHOT", 65, "ranged");
+    if (!headless && world) {
+      fx("ring", tgt.x, tgt.z, 4.5, 0xff3b5c, 0.42);
+      particleBurst(tgt.x, 1.35, tgt.z, 0x3b82ff, 14, 2.3);
+      spawnFloatingText(actor.x, actor.z, "극성 반전 · 슬링샷!", "evade");
+    }
+  });
+}
+
+function polarRailgunOverload(actor, target) {
+  hold(actor, 0.35);
+  schedule(actor, 0.35, () => {
+    if (!actor.alive) return;
+    const tgt = target?.alive ? target : nearestOpponent(actor);
+    const leftX = -W * 0.36, rightX = W * 0.36;
+    const zLine = clampAlchemy(tgt?.z ?? 0, H, 4.5);
+    let mesh = null;
+    if (!headless && world) {
+      const g = new THREE.Group();
+      g.name = "polar-railgun-pillars";
+      for (const [px, col] of [[leftX, 0x2b7cff], [rightX, 0xff3b5c]]) {
+        const pillar = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.75, 0.95, 5.2, 12),
+          celMaterial({ color: col, roughness: 0.25, metalness: 0.7 })
+        );
+        pillar.position.set(px, 2.6, zLine);
+        const coil = new THREE.Mesh(
+          new THREE.TorusGeometry(1.15, 0.14, 8, 24),
+          new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 })
+        );
+        coil.rotation.x = Math.PI / 2;
+        coil.position.set(px, 1.5, zLine);
+        g.add(pillar, coil);
+      }
+      const rail = new THREE.Mesh(
+        new THREE.BoxGeometry(rightX - leftX, 0.35, 1.15),
+        new THREE.MeshBasicMaterial({ color: 0xa8d8ff, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false })
+      );
+      rail.position.set(0, 1.35, zLine);
+      g.add(rail);
+      world.add(g);
+      mesh = g;
+    }
+    orig4Fields.push({
+      kind: "polarRailgun",
+      owner: actor,
+      target: tgt,
+      leftX, rightX, zLine,
+      startedAt: t,
+      until: t + 2.6,
+      slamsDone: 0,
+      nextSlamAt: t + 0.55,
+      burstDone: false,
+      mesh,
+    });
+  });
+}
+
+// ---------- MASTER UPDATE LOOP FOR ORIGINAL 4 ----------
+function updateOrig4Systems(dt) {
+  // 1. Per-actor passives (Sync 120/180 BPM Beat Ring, Kiri Creases, Polar Magnetic Field & Slingshot)
+  for (const a of actors) {
+    if (!a?.alive) continue;
+    // Sync Beat Ring
+    if (a.d?.id === "sync") {
+      const iv = syncBeatInterval(a);
+      if (a.syncBeatNext == null) a.syncBeatNext = t + iv;
+      if (t + 1e-8 >= a.syncBeatNext) {
+        a.syncLastBeatAt = a.syncBeatNext;
+        a.syncBeatNext += iv;
+        if (!headless && world) {
+          fx("ring", a.x, a.z, defenseActive(a, "syncFinaleUntil") ? 3.5 : 2.6, defenseActive(a, "syncFinaleUntil") ? 0xffcf48 : 0x2ee6a8, 0.24);
+        }
+      }
+      // Sync Finale auto 8-beat bass pulses
+      if (defenseActive(a, "syncFinaleUntil") && t + 1e-8 >= (a.syncFinalePulseNext ?? 0)) {
+        a.syncFinalePulseNext = t + 0.65;
+        if (!headless && world) fx("ring", a.x, a.z, 6.2, 0x2ee6a8, 0.32);
+        const totals = a.syncFinaleTotals || (a.syncFinaleTotals = new Map());
+        for (const enemy of actors) {
+          if (!enemy.alive || !isHostile(a, enemy) || kamuiHidden(enemy) || isTagInvulnerable(enemy)) continue;
+          if (Math.hypot(enemy.x - a.x, enemy.z - a.z) <= 6.2 + actorRadius(enemy)) {
+            const dealt = totals.get(enemy) || 0;
+            const dmg = Math.min(32, Math.max(0, 210 - dealt));
+            if (dmg > 0) {
+              totals.set(enemy, dealt + dmg);
+              defenseHit(a, enemy, "SYNC_FINALE", dmg, "ranged");
+            }
+          }
+        }
+      }
+    }
+    // Kiri Crease expiry cleanup
+    if (a.kiriCreases?.length) {
+      a.kiriCreases = a.kiriCreases.filter(c => {
+        if (t >= c.until) { if (c.mesh) removeMesh(c.mesh); return false; }
+        return true;
+      });
+    }
+    // Polar Slingshot impulse
+    if (a.polarSlingshot) {
+      if (t >= a.polarSlingshot.until) {
+        a.polarSlingshot = null;
+      } else {
+        a.x += a.polarSlingshot.vx * dt;
+        a.z += a.polarSlingshot.vz * dt;
+        checkWallBounce(a);
+      }
+    }
+    // Polar Magnetic Mark continuous dipole curve force
+    if (a.polarMark) {
+      const m = a.polarMark;
+      if (t >= m.until || !m.owner?.alive) {
+        if (m.mesh) removeMesh(m.mesh);
+        a.polarMark = null;
+      } else {
+        const owner = m.owner;
+        const dx = owner.x - a.x, dz = owner.z - a.z;
+        const dist = Math.hypot(dx, dz);
+        if (dist > 0.5 && !a.dash && !duelCardActive(a)) {
+          const samePole = m.pole === (owner.polarPolarity || 1);
+          const dir = unit(dx, dz);
+          const sign = samePole ? -1 : 1; // same pole repels toward walls, opposite attracts!
+          const force = samePole ? 15.5 : 13.0;
+          a.x += dir.x * sign * force * dt;
+          a.z += dir.z * sign * force * dt;
+          // Gently curve velocity vector for true magnetic orbit feel
+          const steer = unit(a.dx + dir.x * sign * dt * 1.4, a.dz + dir.z * sign * dt * 1.4);
+          a.dx = steer.x; a.dz = steer.z;
+          checkWallBounce(a);
+        }
+        if (m.mesh) {
+          const mx = (owner.x + a.x) * 0.5, mz = (owner.z + a.z) * 0.5;
+          m.mesh.position.set(mx, 1.35, mz);
+          m.mesh.rotation.y = Math.atan2(owner.x - a.x, owner.z - a.z);
+          m.mesh.scale.set(1, 1, Math.max(0.4, dist));
+          const samePole = m.pole === (owner.polarPolarity || 1);
+          if (m.mesh.userData?.lineMat) m.mesh.userData.lineMat.color.setHex(samePole ? 0xff4868 : 0x4ae8ff);
+        }
+      }
+    }
+  }
+
+  // 2. Update Mirrors & Folded Paper Walls (orig4Walls)
+  orig4Walls = orig4Walls.filter(w => {
+    if (t >= w.until || !w.owner?.alive) {
+      removeMesh(w.mesh);
+      return false;
+    }
+    const nx = -w.tz, nz = w.tx;
+    // Reflect hostile projectiles hitting Glint's Mirror Anchor
+    if (w.kind === "glintMirror") {
+      const checkLists = [shots, extraShots, hero5Shots];
+      for (const list of checkLists) {
+        for (let i = list.length - 1; i >= 0; i--) {
+          const s = list[i];
+          const src = s.a || s.owner;
+          if (!src || !isHostile(w.owner, src)) continue;
+          if (segmentDistance(s.x, s.z, w.ax, w.az, w.bx, w.bz) <= (s.r || 0.8) + 0.65) {
+            const dot = (s.dx || 0) * nx + (s.dz || 0) * nz;
+            const rdx = (s.dx || 0) - 2 * dot * nx;
+            const rdz = (s.dz || 0) - 2 * dot * nz;
+            removeMesh(s.mesh);
+            list.splice(i, 1);
+            glintSpawnPrismBeam(w.owner, s.x, s.z, rdx, rdz, {
+              type: "GLINT_MIRROR_ANCHOR",
+              damage: 65,
+              splitDamage: 40,
+              bouncesLeft: 1,
+              maxGen: 0,
+              speed: 80,
+              range: 30,
+              color: 0xff98f6,
+            });
+            if (!headless && world) fx("ring", s.x, s.z, 2.5, 0xff98f6, 0.28);
+          }
+        }
+      }
+    }
+    // Actor contact with Glint Mirror or Kiri Folded Paper Wall
+    for (const enemy of actors) {
+      if (!enemy.alive || !isHostile(w.owner, enemy) || kamuiHidden(enemy) || isTagInvulnerable(enemy)) continue;
+      const dist = segmentDistance(enemy.x, enemy.z, w.ax, w.az, w.bx, w.bz);
+      if (dist <= actorRadius(enemy) + 0.35) {
+        const side = ((enemy.x - w.ax) * nx + (enemy.z - w.az) * nz) >= 0 ? 1 : -1;
+        const push = (actorRadius(enemy) + 0.42) - dist;
+        enemy.x = clampAlchemy(enemy.x + nx * side * push, W, actorRadius(enemy));
+        enemy.z = clampAlchemy(enemy.z + nz * side * push, H, actorRadius(enemy));
+        const dot = enemy.dx * (nx * side) + enemy.dz * (nz * side);
+        if (dot < 0) {
+          const refl = unit(enemy.dx - 2 * dot * nx * side, enemy.dz - 2 * dot * nz * side);
+          enemy.dx = refl.x; enemy.dz = refl.z;
+        }
+        const lastHit = w.hitCd.get(enemy) ?? -9;
+        if (t - lastHit >= 0.65) {
+          w.hitCd.set(enemy, t);
+          if (w.kind === "glintMirror") {
+            defenseHit(w.owner, enemy, "GLINT_MIRROR_ANCHOR", 35, "ranged");
+          } else if (w.kind === "kiriFoldWall") {
+            const dealt = w.castTotals.get(enemy) || 0;
+            const dmg = Math.min(35, Math.max(0, w.castCap - dealt));
+            if (dmg > 0) {
+              w.castTotals.set(enemy, dealt + dmg);
+              defenseHit(w.owner, enemy, "KIRI_ARENA_FOLDING", dmg, "ranged");
+            }
+          }
+          if (!headless && world) fx("ring", enemy.x, enemy.z, 2.4, w.kind === "glintMirror" ? 0x9ef4ff : 0xebb948, 0.25);
+        }
+      }
+    }
+    return true;
+  });
+
+  // 3. Update Active Fields (Glint Cage, Sync Finale EQ Grid, Kiri Paper Cube, Polar Tether & Railgun)
+  orig4Fields = orig4Fields.filter(f => {
+    if (f.kind === "glintCage") {
+      if (t >= f.until || !f.owner?.alive) { removeMesh(f.mesh); return false; }
+      if (f.mesh?.userData?.prism) {
+        f.mesh.userData.prism.rotation.y = t * 3.8;
+        f.mesh.userData.prism.rotation.x = Math.sin(t * 2.5) * 0.4;
+      }
+      return true;
+    }
+    if (f.kind === "syncFinale") {
+      if (t >= f.until || !f.owner?.alive) { removeMesh(f.mesh); return false; }
+      if (f.mesh?.userData?.bars) {
+        for (const bar of f.mesh.userData.bars) {
+          const wave = 0.45 + 0.55 * Math.abs(Math.sin(t * 14 + bar.userData.idx * 0.8));
+          bar.material.opacity = 0.2 + wave * 0.45;
+          bar.scale.z = 0.6 + wave * 1.4;
+        }
+      }
+      return true;
+    }
+    if (f.kind === "kiriCube") {
+      const prog = Math.min(1, Math.max(0, (t - f.startedAt) / Math.max(0.01, f.until - f.startedAt)));
+      const half = f.halfStart + (f.halfEnd - f.halfStart) * prog;
+      if (f.mesh) {
+        f.mesh.scale.set(half * 2, 4.4, half * 2);
+        f.mesh.rotation.y = prog * Math.PI * 0.75;
+      }
+      for (const e of f.trapped) {
+        if (!e?.alive) continue;
+        const lim = Math.max(0.5, half - actorRadius(e));
+        if (e.x > f.cx + lim) { e.x = f.cx + lim; e.dx = -Math.abs(e.dx); }
+        if (e.x < f.cx - lim) { e.x = f.cx - lim; e.dx = Math.abs(e.dx); }
+        if (e.z > f.cz + lim) { e.z = f.cz + lim; e.dz = -Math.abs(e.dz); }
+        if (e.z < f.cz - lim) { e.z = f.cz - lim; e.dz = Math.abs(e.dz); }
+      }
+      if (f.cutsDone < 4 && t + 1e-8 >= f.nextCutAt) {
+        f.cutsDone++;
+        f.nextCutAt += 0.45;
+        for (const e of f.trapped) {
+          if (e?.alive && f.owner?.alive) defenseHit(f.owner, e, "KIRI_PAPER_CUBE", 35, "ranged");
+        }
+        if (!headless && world) fx("ring", f.cx, f.cz, half * 1.15, 0xebb948, 0.3);
+      }
+      if (t >= f.until || !f.owner?.alive) {
+        if (f.owner?.alive) {
+          for (const e of f.trapped) {
+            if (e?.alive) defenseHit(f.owner, e, "KIRI_PAPER_CUBE", 75, "ranged", { final: true });
+          }
+          if (!headless && world) {
+            fx("ring", f.cx, f.cz, 6.0, 0xf5ebd4, 0.48);
+            particleBurst(f.cx, 1.5, f.cz, 0xebb948, 18, 2.6);
+          }
+        }
+        removeMesh(f.mesh);
+        return false;
+      }
+      return true;
+    }
+    if (f.kind === "polarTether") {
+      if (t >= f.until || !f.owner?.alive || !f.target?.alive) { removeMesh(f.mesh); return false; }
+      const pull = unit(f.owner.x - f.target.x, f.owner.z - f.target.z);
+      f.target.x = clampAlchemy(f.target.x + pull.x * 10 * dt, W, actorRadius(f.target));
+      f.target.z = clampAlchemy(f.target.z + pull.z * 10 * dt, H, actorRadius(f.target));
+      if (f.mesh) {
+        const dist = Math.hypot(f.target.x - f.owner.x, f.target.z - f.owner.z);
+        f.mesh.position.set((f.owner.x + f.target.x) * 0.5, 1.35, (f.owner.z + f.target.z) * 0.5);
+        f.mesh.rotation.y = Math.atan2(f.target.x - f.owner.x, f.target.z - f.owner.z);
+        f.mesh.scale.set(1, 1, Math.max(0.3, dist));
+      }
+      return true;
+    }
+    if (f.kind === "polarRailgun") {
+      if (t >= f.until || !f.owner?.alive) { removeMesh(f.mesh); return false; }
+      const tgt = f.target;
+      if (tgt?.alive && !kamuiHidden(tgt) && !isTagInvulnerable(tgt)) {
+        if (f.slamsDone < 3) {
+          const sideX = f.slamsDone % 2 === 0 ? f.leftX : f.rightX;
+          const stepDir = unit(sideX - tgt.x, f.zLine - tgt.z);
+          tgt.noContactUntil = Math.max(tgt.noContactUntil || 0, t + 0.12);
+          tgt.x = clampAlchemy(tgt.x + stepDir.x * 58 * dt, W, actorRadius(tgt));
+          tgt.z = clampAlchemy(tgt.z + stepDir.z * 58 * dt, H, actorRadius(tgt));
+          if (t + 1e-8 >= f.nextSlamAt) {
+            f.slamsDone++;
+            f.nextSlamAt += 0.55;
+            tgt.x = sideX; tgt.z = f.zLine;
+            defenseHit(f.owner, tgt, "POLAR_RAILGUN_OVERLOAD", 45, "ranged");
+            if (!headless && world) {
+              const col = f.slamsDone % 2 === 1 ? 0x2b7cff : 0xff3b5c;
+              fx("ring", sideX, f.zLine, 4.4, col, 0.36);
+              particleBurst(sideX, 1.5, f.zLine, col, 14, 2.2);
+            }
+          }
+        } else if (!f.burstDone && t + 1e-8 >= f.nextSlamAt) {
+          f.burstDone = true;
+          tgt.x = 0; tgt.z = f.zLine;
+          for (const enemy of actors) {
+            if (!enemy.alive || !isHostile(f.owner, enemy) || kamuiHidden(enemy) || isTagInvulnerable(enemy)) continue;
+            if (Math.hypot(enemy.x, enemy.z - f.zLine) <= 8.5 + actorRadius(enemy)) {
+              defenseHit(f.owner, enemy, "POLAR_RAILGUN_OVERLOAD", 80, "ranged", { final: true });
+            }
+          }
+          if (!headless && world) {
+            fx("ring", 0, f.zLine, 8.5, 0xa8e0ff, 0.52);
+            particleBurst(0, 1.6, f.zLine, 0xff3b5c, 22, 3.0);
+          }
+        }
+      }
+      return true;
+    }
+    removeMesh(f.mesh);
+    return false;
+  });
+
+  // 4. Update Custom Projectiles (Glint Prism Beams, Kiri Origami Cranes, Polar Magnetic Orbs)
+  const spawnedBeams = [];
+  orig4Shots = orig4Shots.filter(s => {
+    if (!s.owner?.alive) { removeMesh(s.mesh); return false; }
+    const ox = s.x, oz = s.z;
+    const stepDist = Math.min(s.remaining, s.speed * dt);
+    s.x += s.dx * stepDist;
+    s.z += s.dz * stepDist;
+    s.remaining -= stepDist;
+
+    if (s.kind === "glintBeam") {
+      // Check hit against Glint's own Mirror Anchor (boost + split!)
+      if (t - s.mirrorCd >= 0.14) {
+        for (const w of orig4Walls) {
+          if (w.kind !== "glintMirror" || w.owner !== s.owner) continue;
+          if (segmentDistance(s.x, s.z, w.ax, w.az, w.bx, w.bz) <= 0.85) {
+            s.mirrorCd = t;
+            const nx = -w.tz, nz = w.tx;
+            const dot = s.dx * nx + s.dz * nz;
+            const rdx = s.dx - 2 * dot * nx, rdz = s.dz - 2 * dot * nz;
+            const ang = Math.atan2(rdz, rdx);
+            s.dx = Math.cos(ang); s.dz = Math.sin(ang);
+            s.speed = Math.min(105, s.speed * 1.18);
+            s.hitSet.clear();
+            if (s.splitGen < s.maxGen) {
+              for (const deg of [-22, 22]) {
+                const a2 = ang + (deg * Math.PI) / 180;
+                spawnedBeams.push([s.owner, s.x, s.z, Math.cos(a2), Math.sin(a2), {
+                  type: s.type, damage: s.splitDamage, splitDamage: s.splitDamage,
+                  bouncesLeft: Math.max(0, s.bouncesLeft - 1), splitGen: s.splitGen + 1, maxGen: s.maxGen,
+                  speed: s.speed, range: Math.max(18, s.remaining), width: 0.36, length: 2.6,
+                  castTotals: s.castTotals, castCap: s.castCap,
+                }]);
+              }
+              removeMesh(s.mesh);
+              return false;
+            }
+            break;
+          }
+        }
+      }
+      // Wall bounce + split for Prism Beams
+      const limX = W / 2 - 0.35, limZ = H / 2 - 0.35;
+      let bounced = false;
+      if (s.x > limX) { s.x = limX; s.dx = -Math.abs(s.dx); bounced = true; }
+      else if (s.x < -limX) { s.x = -limX; s.dx = Math.abs(s.dx); bounced = true; }
+      if (s.z > limZ) { s.z = limZ; s.dz = -Math.abs(s.dz); bounced = true; }
+      else if (s.z < -limZ) { s.z = -limZ; s.dz = Math.abs(s.dz); bounced = true; }
+      if (bounced) {
+        if (s.bouncesLeft > 0) {
+          s.bouncesLeft--;
+          s.hitSet.clear();
+          if (!headless && world) fx("ring", s.x, s.z, 2.2, s.color, 0.25);
+          if (s.splitGen < s.maxGen) {
+            const baseAng = Math.atan2(s.dz, s.dx);
+            for (const deg of [-22, 22]) {
+              const a2 = baseAng + (deg * Math.PI) / 180;
+              spawnedBeams.push([s.owner, s.x, s.z, Math.cos(a2), Math.sin(a2), {
+                type: s.type, damage: s.splitDamage, splitDamage: s.splitDamage,
+                bouncesLeft: s.bouncesLeft, splitGen: s.splitGen + 1, maxGen: s.maxGen,
+                speed: Math.min(102, s.speed * 1.12), range: Math.max(18, s.remaining + 12), width: 0.36, length: 2.6,
+                castTotals: s.castTotals, castCap: s.castCap,
+              }]);
+            }
+            removeMesh(s.mesh);
+            return false;
+          }
+        } else {
+          removeMesh(s.mesh);
+          return false;
+        }
+      }
+      if (s.mesh) {
+        s.mesh.position.set(s.x, 1.35, s.z);
+        s.mesh.rotation.y = Math.atan2(s.dx, s.dz);
+      }
+      for (const enemy of actors) {
+        if (!enemy.alive || !isHostile(s.owner, enemy) || s.hitSet.has(enemy) || kamuiHidden(enemy) || isTagInvulnerable(enemy)) continue;
+        if (segmentDistance(enemy.x, enemy.z, ox, oz, s.x, s.z) <= s.r + actorRadius(enemy)) {
+          s.hitSet.add(enemy);
+          const dealt = s.castTotals.get(enemy) || 0;
+          const dmg = Math.min(s.damage, Math.max(0, s.castCap - dealt));
+          if (dmg > 0) {
+            s.castTotals.set(enemy, dealt + dmg);
+            defenseHit(s.owner, enemy, s.type, dmg, "ranged");
+          }
+          if (!headless && world) particleBurst(s.x, 1.35, s.z, s.color, 9, 1.8);
+        }
+      }
+      if (s.remaining <= 1e-8) { removeMesh(s.mesh); return false; }
+      return true;
+    }
+
+    if (s.kind === "kiriCrane") {
+      if (s.mesh) {
+        s.mesh.position.set(s.x, 1.4, s.z);
+        s.mesh.rotation.y = Math.atan2(s.dx, s.dz);
+      }
+      for (const enemy of actors) {
+        if (!enemy.alive || !isHostile(s.owner, enemy) || s.hitSet.has(enemy) || kamuiHidden(enemy) || isTagInvulnerable(enemy)) continue;
+        if (segmentDistance(enemy.x, enemy.z, ox, oz, s.x, s.z) <= s.r + actorRadius(enemy)) {
+          s.hitSet.add(enemy);
+          const dealt = s.castTotals.get(enemy) || 0;
+          const dmg = Math.min(s.damage, Math.max(0, s.castCap - dealt));
+          if (dmg > 0) {
+            s.castTotals.set(enemy, dealt + dmg);
+            defenseHit(s.owner, enemy, s.type, dmg, "ranged");
+          }
+          if (!headless && world) particleBurst(s.x, 1.4, s.z, 0xebb948, 8, 1.7);
+        }
+      }
+      if (s.remaining <= 1e-8 || Math.abs(s.x) > W / 2 + 1 || Math.abs(s.z) > H / 2 + 1) { removeMesh(s.mesh); return false; }
+      return true;
+    }
+
+    if (s.kind === "polarOrb") {
+      if (s.mesh) {
+        s.mesh.position.set(s.x, 1.35, s.z);
+        s.mesh.rotation.y = t * 6.5;
+      }
+      for (const enemy of actors) {
+        if (!enemy.alive || !isHostile(s.owner, enemy) || kamuiHidden(enemy) || isTagInvulnerable(enemy)) continue;
+        if (segmentDistance(enemy.x, enemy.z, ox, oz, s.x, s.z) <= s.r + actorRadius(enemy)) {
+          defenseHit(s.owner, enemy, s.type, s.damage, "ranged");
+          if (enemy.polarMark?.mesh) removeMesh(enemy.polarMark.mesh);
+          let lineMesh = null;
+          if (!headless && world) {
+            const g = new THREE.Group();
+            const lineMat = new THREE.MeshBasicMaterial({ color: 0x4ae8ff, transparent: true, opacity: 0.65, blending: THREE.AdditiveBlending, depthWrite: false });
+            const line = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 1, 6), lineMat);
+            line.rotation.x = Math.PI / 2;
+            g.add(line);
+            g.userData = { lineMat };
+            world.add(g);
+            lineMesh = g;
+            fx("ring", enemy.x, enemy.z, 3.2, s.pole === 1 ? 0x3b82ff : 0xff3b5c, 0.34);
+          }
+          enemy.polarMark = { owner: s.owner, pole: s.pole, until: t + 6.0, mesh: lineMesh };
+          removeMesh(s.mesh);
+          return false;
+        }
+      }
+      if (s.remaining <= 1e-8 || Math.abs(s.x) > W / 2 + 1 || Math.abs(s.z) > H / 2 + 1) { removeMesh(s.mesh); return false; }
+      return true;
+    }
+
+    removeMesh(s.mesh);
+    return false;
+  });
+  for (const args of spawnedBeams) glintSpawnPrismBeam(...args);
 }
 
 // ============================================================
@@ -41916,6 +43250,231 @@ function defenseAvatar(actor,root,appearance,sphere) {
   root.add(avatar);
   actor.defenseAvatar=avatar;
   const {id}=actor.d;
+
+  if (id==="glint") {
+    appearance.visible=false;
+    sphere.visible=false;
+    const crystalMat=new THREE.MeshPhongMaterial({
+      color:0xd8f8ff, emissive:0x1b4566, specular:0xffffff, shininess:120, transparent:true, opacity:0.9, flatShading:true,
+    });
+    const coreHead=new THREE.Mesh(new THREE.IcosahedronGeometry(1.12,1), crystalMat);
+    avatar.add(coreHead);
+    // Faceted prism visor & glowing white-cyan slit eyes
+    const visorMat=new THREE.MeshPhongMaterial({ color:0xf4fcff, emissive:0x3ca0d8, specular:0xffffff, shininess:130, flatShading:true });
+    const visor=new THREE.Mesh(new THREE.ConeGeometry(0.95,0.68,4), visorMat);
+    visor.rotation.set(Math.PI/2, Math.PI/4, 0);
+    visor.scale.set(1.22,0.52,0.58);
+    visor.position.set(0,0.16,0.92);
+    avatar.add(visor);
+    for (const side of [-1,1]) {
+      const eye=new THREE.Mesh(
+        new THREE.BoxGeometry(0.32,0.09,0.08),
+        new THREE.MeshBasicMaterial({ color:0xd8ffff })
+      );
+      eye.position.set(side*0.32,0.18,1.16);
+      eye.rotation.z=-side*0.18;
+      avatar.add(eye);
+      // Angular prism shoulder crystals
+      const sh=new THREE.Mesh(new THREE.OctahedronGeometry(0.42,0), crystalMat);
+      sh.scale.set(0.8,1.45,0.75);
+      sh.position.set(side*1.04,-0.32,0.06);
+      sh.rotation.z=-side*0.52;
+      avatar.add(sh);
+    }
+    // Orbiting RGB chromatic crystal shards
+    const shards=new THREE.Group();
+    const prismColors=[0x58f0ff,0xff5ce0,0xffdc4e,0x68ff9a,0xa878ff,0xff6270];
+    for (let i=0;i<6;i++) {
+      const ang=(i/6)*Math.PI*2;
+      const sh=new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.22,0),
+        new THREE.MeshBasicMaterial({ color:prismColors[i], transparent:true, opacity:0.92 })
+      );
+      sh.scale.set(0.55,1.45,0.55);
+      sh.position.set(Math.cos(ang)*1.62, 0.25+Math.sin(i*2)*0.36, Math.sin(ang)*1.62);
+      sh.userData={ ang, baseY:sh.position.y };
+      shards.add(sh);
+    }
+    avatar.add(shards);
+    actor.orig4Rig={ kind:"glint", shards, crystalMat };
+    return;
+  }
+
+  if (id==="sync") {
+    appearance.visible=false;
+    sphere.visible=false;
+    const helmMat=celMaterial({ color:0xf0f4fa, roughness:0.25, metalness:0.42 });
+    const visorMat=celMaterial({ color:0x0c1118, roughness:0.15, metalness:0.65 });
+    const helm=new THREE.Mesh(new THREE.SphereGeometry(1.14,22,18), helmMat);
+    avatar.add(helm);
+    const face=new THREE.Mesh(new THREE.SphereGeometry(1.06,20,16), visorMat);
+    face.scale.set(0.88,0.86,0.55);
+    face.position.set(0,0.06,0.68);
+    avatar.add(face);
+    // Pulsing Mint & Gold EQ Equalizer Visor Bars
+    const eqBars=[];
+    for (let i=-2;i<=2;i++) {
+      const bar=new THREE.Mesh(
+        new THREE.BoxGeometry(0.14,0.44,0.07),
+        new THREE.MeshBasicMaterial({ color:Math.abs(i)===1?0xffcf48:0x2ee6a8 })
+      );
+      bar.position.set(i*0.21, 0.14, 1.24-Math.abs(i)*0.04);
+      bar.userData={ phase:i*1.1 };
+      avatar.add(bar);
+      eqBars.push(bar);
+    }
+    // Dual headphones + floating holographic golden speakers
+    const speakers=new THREE.Group();
+    for (const side of [-1,1]) {
+      const cup=duelPart(avatar, new THREE.CylinderGeometry(0.32,0.32,0.22,16), 0x1a202c, side*1.14, 0.1, 0.05);
+      cup.rotation.z=Math.PI/2;
+      const cupRing=new THREE.Mesh(
+        new THREE.TorusGeometry(0.32,0.045,8,20),
+        new THREE.MeshBasicMaterial({ color:0x2ee6a8 })
+      );
+      cupRing.position.set(side*1.24,0.1,0.05);
+      cupRing.rotation.y=Math.PI/2;
+      avatar.add(cupRing);
+      const spk=new THREE.Group();
+      spk.position.set(side*1.65, -0.05, -0.35);
+      spk.rotation.y=side*0.42;
+      for (const [rad,col] of [[0.46,0xffcf48],[0.30,0x2ee6a8],[0.15,0xffffff]]) {
+        const ring=new THREE.Mesh(
+          new THREE.TorusGeometry(rad,0.04,6,20),
+          new THREE.MeshBasicMaterial({ color:col, transparent:true, opacity:0.88 })
+        );
+        spk.add(ring);
+      }
+      speakers.add(spk);
+    }
+    avatar.add(speakers);
+    // Concentric golden metronome ring behind Sync
+    const metroRing=new THREE.Mesh(
+      new THREE.TorusGeometry(1.52,0.055,8,32),
+      new THREE.MeshBasicMaterial({ color:0xffcf48, transparent:true, opacity:0.78 })
+    );
+    metroRing.position.set(0,0.08,-0.55);
+    avatar.add(metroRing);
+    actor.orig4Rig={ kind:"sync", eqBars, speakers, metroRing };
+    return;
+  }
+
+  if (id==="kiri") {
+    appearance.visible=false;
+    sphere.visible=false;
+    const washiMat=celMaterial({ color:0xf4ede0, roughness:0.62, metalness:0.06, flatShading:true });
+    const goldMat=celMaterial({ color:0xebb948, roughness:0.28, metalness:0.78 });
+    const darkMat=celMaterial({ color:0x1b1a22, roughness:0.55, metalness:0.2 });
+    // Angular folded origami head & asymmetrical peaked paper hood
+    const head=new THREE.Mesh(new THREE.DodecahedronGeometry(1.06,0), washiMat);
+    avatar.add(head);
+    const hood=new THREE.Mesh(new THREE.ConeGeometry(1.26,1.42,5), washiMat);
+    hood.position.set(0,0.72,-0.16);
+    hood.rotation.set(-0.24,0.2,0.06);
+    avatar.add(hood);
+    const mask=new THREE.Mesh(new THREE.ConeGeometry(0.76,0.92,4), washiMat);
+    mask.position.set(0,-0.06,0.76);
+    mask.rotation.set(Math.PI,Math.PI/4,0);
+    avatar.add(mask);
+    // Kintsugi gold fold seams & glowing crimson eyes
+    const goldSeam=new THREE.Mesh(new THREE.TorusGeometry(1.08,0.045,6,6), goldMat);
+    goldSeam.rotation.set(Math.PI/2+0.2,0.2,0);
+    goldSeam.position.y=-0.12;
+    avatar.add(goldSeam);
+    const collar=new THREE.Mesh(new THREE.ConeGeometry(1.16,0.75,6), darkMat);
+    collar.position.set(0,-0.78,0);
+    collar.rotation.x=Math.PI;
+    avatar.add(collar);
+    for (const side of [-1,1]) {
+      const eye=new THREE.Mesh(
+        new THREE.ConeGeometry(0.14,0.32,3),
+        new THREE.MeshBasicMaterial({ color:0xff2840 })
+      );
+      eye.position.set(side*0.32,0.16,1.04);
+      eye.rotation.set(0,0,side*1.35);
+      avatar.add(eye);
+    }
+    // 3 Orbiting 3D Folded Origami Cranes
+    const cranes=new THREE.Group();
+    for (let i=0;i<3;i++) {
+      const ang=(i/3)*Math.PI*2;
+      const crane=new THREE.Group();
+      const cBody=new THREE.Mesh(new THREE.ConeGeometry(0.16,0.52,4), washiMat);
+      cBody.rotation.x=Math.PI/2;
+      crane.add(cBody);
+      for (const wSide of [-1,1]) {
+        const wing=new THREE.Mesh(new THREE.ConeGeometry(0.22,0.44,3), wSide>0?washiMat:goldMat);
+        wing.scale.set(0.28,1,1.1);
+        wing.position.set(wSide*0.24,0.04,0);
+        wing.rotation.z=-wSide*1.25;
+        crane.add(wing);
+      }
+      crane.position.set(Math.cos(ang)*1.72, 0.25+i*0.18, Math.sin(ang)*1.72);
+      crane.userData={ ang, baseY:crane.position.y };
+      cranes.add(crane);
+    }
+    avatar.add(cranes);
+    actor.orig4Rig={ kind:"kiri", cranes };
+    return;
+  }
+
+  if (id==="polar") {
+    appearance.visible=false;
+    sphere.visible=false;
+    const blueMat=celMaterial({ color:0x2b7cff, roughness:0.22, metalness:0.72 });
+    const redMat=celMaterial({ color:0xff3b5c, roughness:0.22, metalness:0.72 });
+    const chromeMat=celMaterial({ color:0xe6f0ff, roughness:0.18, metalness:0.86 });
+    // Left half Cobalt Blue (N), Right half Crimson Red (S)
+    const leftHemi=new THREE.Mesh(new THREE.SphereGeometry(1.14,20,16,0,Math.PI), blueMat);
+    leftHemi.rotation.y=Math.PI/2;
+    const rightHemi=new THREE.Mesh(new THREE.SphereGeometry(1.14,20,16,0,Math.PI), redMat);
+    rightHemi.rotation.y=-Math.PI/2;
+    avatar.add(leftHemi, rightHemi);
+    // Glowing silver-white center magnetic seam
+    const seam=new THREE.Mesh(
+      new THREE.TorusGeometry(1.155,0.055,8,32),
+      new THREE.MeshBasicMaterial({ color:0xf4faff })
+    );
+    seam.rotation.y=Math.PI/2;
+    avatar.add(seam);
+    // Glowing visor eyes & angular shoulder magnetic coils
+    for (const side of [-1,1]) {
+      const eye=new THREE.Mesh(
+        new THREE.BoxGeometry(0.32,0.11,0.08),
+        new THREE.MeshBasicMaterial({ color:side<0?0xa8ecff:0xffb8c8 })
+      );
+      eye.position.set(side*0.34,0.18,1.12);
+      eye.rotation.z=-side*0.15;
+      avatar.add(eye);
+      const coil=new THREE.Mesh(
+        new THREE.TorusGeometry(0.42,0.09,8,18,Math.PI*1.35),
+        side<0?blueMat:redMat
+      );
+      coil.position.set(side*1.06,-0.25,0.08);
+      coil.rotation.set(0.3,side*0.4,-side*0.5);
+      avatar.add(coil);
+    }
+    // Dipole magnetic field rings reflecting live N / S polarity
+    const fieldRings=new THREE.Group();
+    const fieldMat=new THREE.MeshBasicMaterial({ color:0x3ca4ff, transparent:true, opacity:0.72 });
+    for (const side of [-1,1]) {
+      const fr=new THREE.Mesh(new THREE.TorusGeometry(1.18,0.038,6,28), fieldMat);
+      fr.position.set(side*1.05, 0.08, -0.2);
+      fr.rotation.y=side*0.35;
+      fieldRings.add(fr);
+    }
+    avatar.add(fieldRings);
+    const poleHalo=new THREE.Mesh(
+      new THREE.RingGeometry(1.26,1.46,28),
+      new THREE.MeshBasicMaterial({ color:0x3ca4ff, transparent:true, opacity:0.62, side:THREE.DoubleSide, depthWrite:false })
+    );
+    poleHalo.rotation.x=-Math.PI/2;
+    poleHalo.position.y=-0.95;
+    avatar.add(poleHalo);
+    actor.orig4Rig={ kind:"polar", fieldRings, fieldMat, poleHalo, chromeMat };
+    return;
+  }
+
   if (id==="milio") {
 
 
@@ -42721,6 +44280,49 @@ function updateDefenseAvatar(actor) {
   avatar.visible=!kaiju && !ulqSeg && !garouMon;
   if (defenseActive(actor,"milioPhaseUntil") && !headless && world) defensePhaseTrail(actor);
 
+
+  if (actor.orig4Rig) {
+    const rig = actor.orig4Rig;
+    if (rig.kind === "glint" && rig.shards) {
+      const stacks = defenseActive(actor, "glintStackUntil") ? (actor.glintStacks || 0) : 0;
+      const spin = 1.6 + stacks * 1.1 + (defenseActive(actor, "glintCageUntil") ? 2.4 : 0);
+      rig.shards.rotation.y = t * spin;
+      for (const sh of rig.shards.children) {
+        sh.position.y = sh.userData.baseY + Math.sin(t * 5.2 + sh.userData.ang) * 0.16;
+        sh.rotation.x = t * 2.5 + sh.userData.ang;
+        sh.scale.setScalar(1 + stacks * 0.12);
+      }
+    } else if (rig.kind === "sync") {
+      const bpmFreq = defenseActive(actor, "syncFinaleUntil") ? Math.PI * 6 : Math.PI * 4;
+      const beatPulse = Math.pow(Math.abs(Math.sin(t * bpmFreq)), 2);
+      if (rig.eqBars) {
+        for (const bar of rig.eqBars) {
+          bar.scale.y = 0.45 + (0.75 + beatPulse * 0.95) * (0.55 + 0.45 * Math.abs(Math.sin(t * 8.5 + bar.userData.phase)));
+        }
+      }
+      if (rig.speakers) rig.speakers.scale.setScalar(1 + beatPulse * 0.18);
+      if (rig.metroRing) {
+        rig.metroRing.rotation.z = t * (defenseActive(actor, "syncFinaleUntil") ? 3.8 : 1.9);
+        rig.metroRing.scale.setScalar(0.96 + beatPulse * 0.12);
+      }
+    } else if (rig.kind === "kiri" && rig.cranes) {
+      rig.cranes.rotation.y = t * (defenseActive(actor, "kiriBoostUntil") ? 3.6 : 1.7);
+      for (const c of rig.cranes.children) {
+        c.position.y = c.userData.baseY + Math.sin(t * 4.2 + c.userData.ang) * 0.18;
+        c.rotation.y = -c.userData.ang + Math.PI / 2;
+      }
+    } else if (rig.kind === "polar") {
+      const isSouth = actor.polarPolarity === -1;
+      const col = isSouth ? 0xff3b5c : 0x3ca4ff;
+      if (rig.fieldMat) rig.fieldMat.color.setHex(col);
+      if (rig.poleHalo) {
+        rig.poleHalo.material.color.setHex(col);
+        rig.poleHalo.rotation.z = t * (isSouth ? -2.8 : 2.8);
+      }
+      if (rig.fieldRings) rig.fieldRings.rotation.z = Math.sin(t * 4.5) * 0.22;
+    }
+  }
+
   if (actor.kaijuAvatar) actor.kaijuAvatar.visible=kaiju;
   if (actor.ulquiorraSegundaAvatar) {
     actor.ulquiorraSegundaAvatar.visible=ulqSeg;
@@ -42898,7 +44500,7 @@ function updateDefenseAvatar(actor) {
 const RECENT_FIGHTER_IDS = [...DEFENSE_IDS,"renji", "uryu", "buggy", "sanji", "yuugi", "kaiba", "gaara", "shikamaru", "higuruma", "kenpachi", "aki_gun_fiend", "scar", "roy", "alphonse", "edward",
   "metal_bat", "child_emperor", "silver_fang", "tatsumaki", "genos", "saitama",
   "toshiro", "aizen", "byakuya", "ichigo", "bucciarati", "dio", "kakashi", "pain"];
-const NEW_FIGHTER_IDS = new Set(["marik", "narumi", "diavolo", "ulquiorra", "garou"]);
+const NEW_FIGHTER_IDS = new Set(["glint", "sync", "kiri", "polar"]);
 for (const character of CHARACTER_DATABASE) Object.assign(character, character.id === "dio" ? CHARACTER_TAGS.jotaro : CHARACTER_TAGS[character.id]);
 
 const STARTING_MP_PERCENT = Object.freeze({
@@ -42919,6 +44521,7 @@ const STARTING_MP_PERCENT = Object.freeze({
   milio:30, kafka:25, kikoru:35, hoshina:30, mina:40, marco:30,
   meliodas:30, ban:25, king:35, merlin:40, escanor:25,
   marik:30, narumi:30, diavolo:25, ulquiorra:30, garou:25,
+  glint:35, sync:30, kiri:35, polar:30,
 });
 
 let rosterGrouping = "type";
@@ -42927,6 +44530,10 @@ const sharedTextures = new WeakSet(),
   disposedResources = new WeakSet();
 
 const AVATAR_STYLES = {
+  glint:{skin:0xdff8ff,hair:0xffffff,tip:0x9ef6ff,cut:"spiky",coat:0x202736,pattern:"zip",accent:0x78f0ff,collar:0xffffff},
+  sync:{skin:0x141922,hair:0x1b202b,tip:0x2ee6a8,cut:"slick",coat:0xf0f4fa,pattern:"zip",accent:0xffc83d,collar:0x2ee6a8},
+  kiri:{skin:0xf4ede0,hair:0xfbf6ea,tip:0xe8c468,cut:"spiky",coat:0xf0e7d4,pattern:"kimono",accent:0xdcb24c,collar:0x1b1a20},
+  polar:{skin:0x24304a,hair:0x2b7cff,tip:0xff3b5c,cut:"slick",coat:0x1d2334,pattern:"armor",accent:0xe8f2ff,collar:0xff3b5c},
   marik:{skin:0x9c6e4b,hair:0xf2e8be,tip:0xfff7dc,cut:"spiky",coat:0x4b336b,pattern:"open",accent:0xe8be42,collar:0xd4a428},
   narumi:{skin:0xf0cfb8,hair:0xe89eb8,tip:0xffc7dc,cut:"spiky",coat:0x22242a,pattern:"zip",accent:0x6d7d46,collar:0x2f333a},
   diavolo:{skin:0xe8bc9b,hair:0xe8487c,tip:0xff7aa8,cut:"long",coat:0x1b151e,pattern:"open",accent:0xd92652,collar:0x291a2d},
@@ -45111,7 +46718,11 @@ const SKILL_DESCRIPTIONS = Object.freeze({
      "NARUMI_FUTURE_SIGHT","NARUMI_BAYONET_BURST","NARUMI_PRECISION_CUT",
      "DIAVOLO_EPITAPH","DIAVOLO_CRIMSON_STRIKE","DIAVOLO_TIME_ERASURE",
      "ULQUIORRA_CERO_OSCURA","ULQUIORRA_SONIDO_ASSAULT","ULQUIORRA_SEGUNDA_ETAPA",
-     "GAROU_WATER_STREAM","GAROU_WHIRLWIND_IRON","GAROU_MONSTER_CALAMITY"]
+     "GAROU_WATER_STREAM","GAROU_WHIRLWIND_IRON","GAROU_MONSTER_CALAMITY",
+     "GLINT_SPECTRUM_SHOT","GLINT_MIRROR_ANCHOR","GLINT_CHROMA_CAGE",
+     "SYNC_DROP_THE_BASS","SYNC_SYNCOPATION_DASH","SYNC_FINALE",
+     "KIRI_ARENA_FOLDING","KIRI_PREDICTIVE_CRANE","KIRI_PAPER_CUBE",
+     "POLAR_MAGNETIC_TAG","POLAR_COIL_SLINGSHOT","POLAR_RAILGUN_OVERLOAD"]
       .map(k => [k, DEFENSE_SKILLS[k][1]])
   ),
 
@@ -46304,6 +47915,7 @@ function animeCollectFlights() {
   collect(hawksFeathers,s=>s.kind==="rose"?"FIERCE_WINGS_SHOT":"FIERCE_WINGS_BARRAGE");
   collect(newcomerMissiles,s=>s.type);collect(higurumaGavels,"HIGURUMA_GAVEL_VOLLEY");
   collect(hero5Shots,s=>s.type);
+  collect(orig4Shots,s=>s.type);
   collect(edwardCannons.flatMap(c=>c.shot?[c.shot]:[]),"EDWARD_CANNON");
   return flights;
 }
@@ -46545,6 +48157,8 @@ function animeBlendRemoteStretch(actor,blend) {
 
 // Stage 5: character visual identity. No profile value is used by combat physics.
 const ANIME_VFX_PROFILES = Object.freeze({
+  glint:[0x9ef4ff,0xff96f4,1.14], sync:[0x2ee6a8,0xffcf48,1.12],
+  kiri:[0xf5ebd4,0xff4858,1.10], polar:[0x3b82ff,0xff3b5c,1.14],
   marik:[0xffa629,0xfff0a3,1.14], narumi:[0xff5da2,0xffd6eb,1.12],
   diavolo:[0xe01c48,0xff9cb4,1.14], ulquiorra:[0x18e89a,0x10241c,1.16],
   garou:[0xe0283c,0x94eaff,1.15],
@@ -46595,6 +48209,10 @@ const ANIME_VFX_PROFILES = Object.freeze({
 });
 const ANIME_VFX_SKILLS = new Map();
 for(const [color,accent,strength,skills] of [
+  [0x9ef4ff,0xff98f6,1.14,"GLINT_SPECTRUM_SHOT GLINT_MIRROR_ANCHOR GLINT_CHROMA_CAGE"],
+  [0x2ee6a8,0xffcf48,1.14,"SYNC_DROP_THE_BASS SYNC_SYNCOPATION_DASH SYNC_FINALE"],
+  [0xf6ebd4,0xe8bc52,1.12,"KIRI_ARENA_FOLDING KIRI_PREDICTIVE_CRANE KIRI_PAPER_CUBE"],
+  [0x3b82ff,0xff3b5c,1.16,"POLAR_MAGNETIC_TAG POLAR_COIL_SLINGSHOT POLAR_RAILGUN_OVERLOAD"],
   [0xff6218,0xffe07a,1.12,"MARIK_LAVA_GOLEM"],
   [0xc43cb0,0xf8c2ff,1.06,"MARIK_TORTURE_WHEEL"],
   [0xffcf30,0xfff7c4,1.18,"MARIK_WINGED_DRAGON_OF_RA"],
@@ -46746,6 +48364,10 @@ for (const [index,skills] of [
   [14,"DIAVOLO_EPITAPH DIAVOLO_CRIMSON_STRIKE DIAVOLO_TIME_ERASURE GAROU_MONSTER_CALAMITY"],
   [12,"ULQUIORRA_CERO_OSCURA ULQUIORRA_SONIDO_ASSAULT ULQUIORRA_SEGUNDA_ETAPA"],
   [3,"GAROU_WATER_STREAM GAROU_WHIRLWIND_IRON"],
+  [13,"GLINT_SPECTRUM_SHOT GLINT_MIRROR_ANCHOR GLINT_CHROMA_CAGE"],
+  [16,"SYNC_DROP_THE_BASS SYNC_SYNCOPATION_DASH SYNC_FINALE"],
+  [19,"KIRI_ARENA_FOLDING KIRI_PREDICTIVE_CRANE KIRI_PAPER_CUBE"],
+  [14,"POLAR_MAGNETIC_TAG POLAR_COIL_SLINGSHOT POLAR_RAILGUN_OVERLOAD"],
 ]) for (const type of skills.split(" ")) ANIME_INK_SKILLS.set(type,index);
 
 // Older persistent skill objects sometimes carry only a Korean damage label.
@@ -46762,6 +48384,7 @@ const ANIME_INK_FALLBACK = Object.freeze({
   izuku:12, dark_deku:12, guy:12, tatsumaki:12, naoya:12, child_emperor:12,
   hawks:14, power:14, megumi:0, shikamaru:9, marco:2, meliodas:9, ban:14, king:13, merlin:9, escanor:1,
   marik:13, narumi:20, diavolo:14, ulquiorra:12, garou:14,
+  glint:13, sync:16, kiri:19, polar:14,
 });
 const animeInkLabelCache = new WeakMap();
 const animeInkRecentHits = new WeakMap();
